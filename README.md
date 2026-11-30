@@ -1,175 +1,200 @@
-# Skoura
+<p align="center">
+  <picture>
+    <source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="./.github/readme/skoura-banner-mobile-dark.png">
+    <source media="(max-width: 620px) and (prefers-color-scheme: light)" srcset="./.github/readme/skoura-banner-mobile.png">
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/skoura-banner-dark.png">
+    <img src="./.github/readme/skoura-banner.png" width="1400" alt="Skoura. Make Japanese part of your day. A study desk for learning Japanese, from the first sound to the first story.">
+  </picture>
+</p>
 
-Skoura is a local-first Windows study desk for everyday Japanese learning. It
-combines a focused daily task list with Kana, vocabulary, kanji, grammar, and
-optional AnkiConnect insights. Learner data stays on the computer and can be
-backed up from Settings.
+<p align="center">
+  <a href="https://github.com/marclourens19/skoura/releases"><img alt="Windows 10 or newer" src="https://img.shields.io/badge/Windows-10%2B-2b6cb0?style=flat-square"></a>
+  <img alt="Public alpha" src="https://img.shields.io/badge/status-public%20alpha-e8a33d?style=flat-square">
+  <img alt="JLPT N5 available" src="https://img.shields.io/badge/JLPT-N5%20available-6cb4f5?style=flat-square">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-3f9b6e?style=flat-square"></a>
+  <a href="https://github.com/marclourens19/skoura/actions/workflows/ci.yml"><img alt="Tests" src="https://github.com/marclourens19/skoura/actions/workflows/ci.yml/badge.svg"></a>
+</p>
 
-> Skoura is an N5-focused public alpha. Expect bugs, back up important progress,
-> and do not treat its content as an official JLPT syllabus or a substitute for
-> a qualified teacher.
+<p align="center">
+  <a href="#get-skoura"><strong>Get Skoura</strong></a> ·
+  <a href="#inside-skoura-alpha-v01">See what you can study</a> ·
+  <a href="#a-look-inside">Take a look</a> ·
+  <a href="#community">Help shape Skoura</a>
+</p>
 
-## What is included
+Start with five minutes of kana. Come back tomorrow to practise a sentence. When you're ready, open a short story and see how much you recognise.
 
-- **Today:** dated and repeating study tasks, an optional daily routine (Light,
-  Steady, or Intensive) that adds preset kana, vocab, grammar, kanji, and Anki
-  tasks, reminders, notes, timers, automatic completion evidence, and
-  crash-safe active sessions
-- **Kana:** selectable hiragana and katakana, dakuten and combinations,
-  reading, typing and listening directions, adaptive retries, mastery
-  tracking, and an optional timer that never ends practice
-- **Grammar:** 115 short lessons in 18 units that unlock in order, each one
-  scrolling page with the pattern, tables and a cheat sheet, a timed quiz with
-  an explanation for every answer, listen buttons on every example, a test at
-  the end of each unit, and a searchable 149-point grammar dictionary
-- **Vocab:** the Skoura N5 deck, 1,261 words in 20 groups studied as
-  flashcards with spaced repetition (FSRS), furigana, example sentences,
-  audio and pictures, plus a searchable dictionary
-- **Kanji:** 104 N5 kanji taught through 94 radicals and 228 words across five
-  levels, with lessons, mnemonics, stroke order, spaced-repetition reviews,
-  extra study, a practice tab and a dictionary
-- **Reading:** a shelf for your own Japanese books, kept in a local
-  `reading-library` folder, with page-by-page reading and narration
-- **Anki Stats:** optional AnkiConnect session capture, card-level evidence,
-  SQLite history, weakness interpretation, and repair suggestions
-- **Profile:** an overview, study statistics, a calendar and milestones
-- **Settings:** the daily routine, system/light/dark themes, tray behavior,
-  Windows startup, notifications, backup and restore, diagnostics, privacy, and
-  local-data tools
+Skoura is a free, local-first study desk for Windows. It holds everything you need for your first steps in Japanese in one quiet place: kana, grammar, vocabulary, kanji and reading, with a **Today** plan that tells you what to do next and a **Profile** that shows how far you've come. **JLPT N5 is available now, with more levels planned.**
 
-## Requirements
+<table align="center">
+  <tr>
+    <td align="center"><strong>208</strong><br><sub>kana, with dakuten<br>and combinations</sub></td>
+    <td align="center"><strong>115</strong><br><sub>grammar lessons<br>in 18 units</sub></td>
+    <td align="center"><strong>1,261</strong><br><sub>vocab cards<br>with audio</sub></td>
+    <td align="center"><strong>104</strong><br><sub>kanji, built from<br>94 radicals</sub></td>
+    <td align="center"><strong>0</strong><br><sub>accounts, ads<br>or tracking</sub></td>
+  </tr>
+</table>
 
-- Windows 10 or newer
-- Node.js 24 or newer for development (the version bundled with Electron 43;
-  the Anki history uses `node:sqlite`)
-- Anki desktop and AnkiConnect only if Anki tracking is wanted
+## Inside Skoura Alpha V0.1
 
-Skoura is independent from the JLPT administrators, Anki, Cure Dolly, Tae Kim,
-Genki, and The Japan Times Publishing. It does not include Genki textbook
-pages, answers, audio, or other paid course content.
+| Section | What you can do |
+| :---: | --- |
+| <img src="./.github/readme/today.png" width="26" height="26" alt=""><br>**Today** | Pick a Light, Steady or Intensive routine, or plan your own tasks with reminders and timers. Tasks tick themselves off as you study, so the day's list always shows what's left. |
+| <img src="./.github/readme/kana.png" width="26" height="26" alt=""><br>**Kana** | Type, choose or listen to all the hiragana and katakana. The kana you miss come back sooner, and **Mastery** shows which ones have stuck. |
+| <img src="./.github/readme/grammar.png" width="26" height="26" alt=""><br>**Grammar** | Work through **115 lessons across 18 units**. Each is one page that ends in a quiz explaining every answer, and each unit ends in a test. Every example has a listen button. You can also try exam-style practice, look up **149 grammar points**, or keep your own sentences in **My log**. |
+| <img src="./.github/readme/vocab.png" width="26" height="26" alt=""><br>**Vocab** | Study the **Skoura N5 deck**: 1,261 cards with furigana, an example sentence, word and sentence audio and a picture. Answer **Again, Hard, Good or Easy**, and spaced repetition (FSRS) brings each card back just before you'd forget it. |
+| <img src="./.github/readme/kanji.png" width="26" height="26" alt=""><br>**Kanji** | Learn **104 kanji across five levels**, starting from their radicals. Lessons cover mnemonics, readings, useful words and stroke order, and reviews keep them fresh. |
+| <img src="./.github/readme/reading.png" width="26" height="26" alt=""><br>**Reading** | Pick a short illustrated book, read a page at your own pace and carry on where you stopped. Some books have narration, and some can be saved as an EPUB. In this alpha, books are added to Skoura's `reading-library` folder rather than coming with the installer. |
+| <img src="./.github/readme/profile.png" width="26" height="26" alt=""><br>**Profile** | See your study days on a calendar, your statistics for each section, and the milestones you've reached. |
+| <img src="./.github/readme/anki.png" width="26" height="26" alt=""><br>**Anki&nbsp;Stats** | Already use Anki? You can connect Anki Desktop to see your review sessions and the cards you struggle with. Anki still does the scheduling. |
 
-AnkiConnect can be installed in Anki through **Tools → Add-ons → Get Add-ons**
-using code `2055492159`. Skoura reads review evidence and does not change Anki
-scheduling.
+## How a day with Skoura works
 
-## Run locally
+1. **Open Today.** Your routine has already laid out the day's work: a few minutes of kana, the next grammar lesson, today's vocab cards and your kanji reviews.
+2. **Study in place.** Each task opens its section in focus mode, and the timer runs while you work.
+3. **Watch it add up.** Finished work ticks itself off. Your streak, calendar and milestones in **Profile** grow with every session.
+
+You can skip the routine and add your own tasks, or simply open any section from the sidebar and study.
+
+## A look inside
+
+### Practise kana recall and build sentences
+
+See a kana, type its romaji from memory, and repeat the characters you miss until they come to mind faster. In Grammar, the first lesson shows how the topic particle は works in a real introduction, with furigana and audio for every line.
+
+![The opening Grammar lesson, The Topic Particle, alongside a Kana typing round that prompts the learner for romaji](./.github/readme/skoura-practice.png)
+
+### Build your vocabulary and kanji
+
+Each day's deck mixes new words with the ones due for review, each shown in an example sentence with audio. In Kanji, you start with a few radicals, then learn the kanji built from them and the words that use those kanji, and come back for reviews.
+
+![Skoura's Vocab page with its daily deck and free practice, alongside the Kanji page with lessons and a review forecast](./.github/readme/skoura-vocab-kanji.png)
+
+### Read your first story
+
+Pick a short book from the shelf and read a page at your own pace. Furigana sits above every kanji, and Skoura remembers where you stopped. In this alpha the shelf shows the books in Skoura's `reading-library` folder.
+
+![Skoura's Reading shelf next to an illustrated page from a Japanese story about a convenience store](./.github/readme/skoura-reading.png)
+
+## What makes Skoura different
+
+- **It's yours.** Your tasks, notes and progress stay on your PC. There are no accounts, ads, analytics or cloud sync, and nothing is sent online.
+- **Study comes first.** The daily plan, the lessons and the reviews are built to work together, so you always know what's next.
+- **Japanese you can trust.** Every kanji in a lesson has furigana, and every wrong answer in a quiz is explained. The readings, meanings and example sentences have been checked against JMdict, KANJIDIC and other references.
+- **Calm by design.** Light and dark themes, full keyboard use, screen-reader labels and reduced motion are built in.
+- **Free and open source.** Skoura is MIT-licensed. Read the code, suggest a fix or build it yourself.
+
+## Get Skoura
+
+**Windows 10 or newer.** Skoura is in public alpha, so expect rough edges and back up your progress now and then.
+
+1. Download the installer from the [latest release](https://github.com/marclourens19/skoura/releases).
+2. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
+3. Start with **Today**. You can change your routine, theme and reminders at any time in **Settings**.
+
+<details>
+<summary><strong>Run from source</strong></summary>
+
+<br>
+
+You'll need Windows and [Node.js](https://nodejs.org/) 24 or newer. Then run these commands from the repository folder:
 
 ```powershell
-npm install
+npm ci
 npm start
 ```
 
-The application runs from Electron. Development dependencies, build output,
-local databases, logs, and editor metadata are excluded from Git.
+A source checkout is fully usable with a few differences:
 
-## Verify a change
+- **Voice:** it speaks with your Windows Japanese voice. To add the VOICEVOX engine that installed builds use, run `npm run voice:fetch` (about 1.9 GB) and then `npm run voice:prepare`.
+- **Pictures:** the いらすとや illustrations can't be redistributed, so they aren't in this repository, and cards show placeholders instead.
+- **Books:** the Reading shelf shows the books in a local `reading-library` folder, if you have one.
 
-```powershell
-npm test
-```
+Run the full test suite with `npm test`. It covers learning rules, all course content, end-to-end flows, accessibility and contrast in both themes. More focused commands are listed in `package.json`.
 
-The test suite covers syntax and source integrity, learning rules, the full
-versioned vocabulary/kanji/grammar datasets, renderer logic, SQLite storage, the
-Anki worker, main-process lifecycle behavior, end-to-end workflows, UI
-consistency, accessibility, display scaling, and light/dark contrast.
+</details>
 
-The Electron-based suites run in throwaway profiles under your system temp
-folder and delete them afterwards, so a test run does not touch your saved
-Skoura data or leave files in the repository. Start them through the `npm run`
-scripts, which use `tests/run-electron-test.js`, rather than calling `electron`
-on a test file directly.
+<details>
+<summary><strong>Connect Anki Desktop</strong> (optional)</summary>
 
-Useful focused commands are listed in `package.json`, including:
+<br>
 
-- `npm run test:unit`
-- `npm run test:content`
-- `npm run test:e2e`
-- `npm run test:ui`
-- `npm run test:accessibility`
-- `npm run test:display-scale`
-- `npm run test:contrast`
-- `npm run test:licenses`
-- `npm run test:profiles`
+1. In Anki, open **Tools → Add-ons → Get Add-ons**, enter `2055492159` to install AnkiConnect, then restart Anki.
+2. Leave Anki open and visit **Anki Stats** in Skoura.
 
-## Project layout
+Skoura only reads your review history. It never changes your cards or your Anki scheduling, and the connection stays on your computer.
 
-```text
-skoura/
-├── .github/                CI workflow, Dependabot, and issue templates
-├── assets/                 Runtime icons, original artwork, and bundled data
-│   ├── app/
-│   ├── icons/
-│   ├── milestones/
-│   ├── source/navigation/
-│   └── third-party/        Bundled third-party data, fonts, and licences
-├── docs/                   Architecture, privacy, security, release, and contribution notes
-├── scripts/                Content checks, pictures, voice engine, packaging, and signing
-├── src/
-│   ├── main/               Electron main process and desktop integrations
-│   │   └── anki/           AnkiConnect, SQLite, and analysis worker
-│   ├── renderer/           Feature controllers and browser runtime
-│   ├── shared/             Learning data and pure domain logic
-│   ├── styles/             Shared and feature-specific styles
-│   └── index.html          Application shell
-├── tests/                  Unit, integration, UI, and release checks
-├── LICENSE
-└── package.json
-```
+</details>
 
-Packaging is configured in `scripts/electron-builder.config.cjs`. Release notes
-are in the [changelog](docs/CHANGELOG.md).
+## Your study data
 
-The renderer is split by feature and loads larger Vocabulary, Kanji, and Anki
-features only when needed. Anki history is stored in indexed SQLite tables and
-lifetime analysis runs in a worker so it cannot block typing or scrolling.
-See [Architecture](docs/ARCHITECTURE.md) for the boundaries.
+Skoura keeps your tasks, notes and practice history on your computer. In **Settings → Data & backup** you can export a backup, restore one, or delete everything. Backups aren't encrypted, so keep them somewhere private and never attach one to a public issue.
 
-## Local data and privacy
+Read the full [privacy notice](docs/PRIVACY.md).
 
-Skoura stores study data in the Electron user-data folder, not in this
-repository. Settings can open that folder, export or restore a backup, copy
-privacy-safe diagnostics, and delete all local data.
+## Questions
 
-Closing the window can keep Skoura in the system tray so reminders and Anki
-capture continue. This is optional and can be disabled. Uninstalling preserves
-learner data for upgrades until it is explicitly deleted.
+<details>
+<summary><strong>Is Skoura really free?</strong></summary>
+<br>
+Yes. There are no paid features, subscriptions or ads, and the code is open source under the MIT licence.
+</details>
 
-Read the full [Privacy notice](docs/PRIVACY.md) and
-[Third-party notices](docs/THIRD_PARTY_NOTICES.md).
+<details>
+<summary><strong>Do I need to know any Japanese first?</strong></summary>
+<br>
+No. Start with Kana and the first Grammar lesson. Everything at N5 assumes you're beginning from zero.
+</details>
 
-Study data and exported backups are not encrypted by Skoura. Keep them within a
-trusted Windows account and do not attach a real backup to a public bug report.
+<details>
+<summary><strong>Does it work offline?</strong></summary>
+<br>
+Yes. Everything you study is built into the app. You only need a connection to open an outside resource, such as a lesson's Learn more link.
+</details>
 
-## Windows packaging
+<details>
+<summary><strong>Do I need Anki?</strong></summary>
+<br>
+No. Vocab has its own flashcard deck with spaced repetition. Anki Stats is only there for people who already study in Anki and want to see those reviews next to the rest of their work.
+</details>
 
-Public installers must be signed. The release command fails closed when signing
-credentials are unavailable. An explicitly labelled unsigned installer can be
-built for local testing only.
+<details>
+<summary><strong>Is it available for Mac or Linux?</strong></summary>
+<br>
+Not yet. The alpha is for Windows 10 and newer.
+</details>
 
-See [Windows release process](docs/RELEASING.md) before distributing a build.
+<details>
+<summary><strong>What comes after N5?</strong></summary>
+<br>
+More JLPT levels are planned. You can see the level picker at the top of the sidebar, and new levels will appear there as they're ready.
+</details>
 
-## Licence
+## Community
 
-Skoura is free, open-source software under the [MIT License](LICENSE). Anyone
-may use, copy, change and share it, as source or as installers, as long as the
-licence and copyright notice go with it. The licence doesn't cover the Skoura
-name and logo: a changed build shouldn't present itself as official Skoura.
+If Skoura helps you, [star the repository](https://github.com/marclourens19/skoura) so you hear about new levels and releases.
 
-Third-party assets and data remain under their own terms, and some of them
-(the Irasutoya pictures, for example) only allow non-commercial use. See
-[asset provenance](docs/ASSET_PROVENANCE.md) and
-[third-party notices](docs/THIRD_PARTY_NOTICES.md).
+- **Found a bug?** Use **Settings → Help & about → Report a problem**, or open a [GitHub issue](https://github.com/marclourens19/skoura/issues). Include your Skoura version, your Windows version and what you clicked. **Copy diagnostics** on the same page gives you a summary to check before you paste it. It never includes your study content or file paths.
+- **Spotted a Japanese mistake?** Tell us the section and the lesson or card, the exact wording, and what you'd change. A source or an example sentence helps a lot.
+- **Want to contribute?** Start with the [contribution guide](docs/CONTRIBUTING.md), keep the change focused and run `npm test` before asking for a review.
+- **Found a security issue?** Please report it privately, as the [security policy](docs/SECURITY.md) explains.
 
-## Reporting problems
+## Changes
 
-Use the privacy-safe **Copy diagnostics** and **Report a problem** actions in
-Settings. Do not post backups, card content, deck names, notes, or personal
-paths. Report security issues privately as described in the
-[security policy](docs/SECURITY.md).
+This is the first public alpha, **0.1.0-alpha.1**. The [changelog](docs/CHANGELOG.md) lists what's in it, and each later release will add its own entry there.
 
-## Contributing
+## Licence and credits
 
-Keep changes inside the existing feature boundaries, reuse the shared UI
-primitives, and run `npm test` before opening a pull request. Do not commit local
-study data, Anki databases, build output, credentials, or generated test
-profiles. See the [contribution guide](docs/CONTRIBUTING.md) for details.
+Skoura's code is released under the [MIT License](LICENSE). The Skoura name and logo identify the official project, so a modified build shouldn't present itself as official Skoura.
+
+Skoura is built with the work of many others. Thank you to:
+
+- **いらすとや (Irasutoya)**, by みふねたかし, for the illustrations;
+- **VOICEVOX** and its voice providers, for the Japanese voices;
+- **NPO Tadoku Supporters**, **Storybooks Japan** and **Aozora Bunko**, for the graded readers and stories;
+- **EDRDG** (JMdict and KRADFILE), **KanjiVG**, the **JLPT word list** and **FSRS**, for the data and the scheduler.
+
+Each of these keeps its own licence and terms. See the [third-party notices](docs/THIRD_PARTY_NOTICES.md) and [asset provenance](docs/ASSET_PROVENANCE.md) for the details.
+
+Skoura is independent and isn't affiliated with the JLPT administrators, Anki, or any textbook publisher.
