@@ -79,8 +79,10 @@ app.disableHardwareAcceleration();
 const APP_NAME = "Skoura";
 const APP_ICON = path.resolve(__dirname, "../../assets/app/app-icon.ico");
 const ENTRY_PATH = path.resolve(__dirname, "../index.html");
+// The Reading shelf's books ship beside the app as resources/reading-library
+// (read only); a source checkout reads the git-ignored reading-library folder.
 const readingLibrary = createReadingLibrary(path.join(
-  app.isPackaged ? app.getPath("userData") : path.resolve(__dirname, "../.."),
+  app.isPackaged ? process.resourcesPath : path.resolve(__dirname, "../.."),
   "reading-library"
 ));
 // The guides and tools the Grammar section links to, opened in the default

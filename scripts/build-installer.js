@@ -10,11 +10,14 @@ const voicevoxEngine = require("./voicevox-engine");
 const appDir = path.resolve(__dirname, "..");
 const releaseDir = path.join(appDir, "release");
 const mode = process.argv[2];
-if (!new Set(["--signed", "--unsigned-test"]).has(mode)) {
-  throw new Error("Choose --signed or --unsigned-test.");
+if (!new Set(["--signed", "--unsigned-release", "--unsigned-test"]).has(mode)) {
+  throw new Error("Choose --signed, --unsigned-release or --unsigned-test.");
 }
 
 const unsignedTest = mode === "--unsigned-test";
+// A public release without a certificate: everything a signed release needs
+// (pictures, voice and books), only not signed.
+const unsignedRelease = mode === "--unsigned-release";
 const builder = require.resolve("electron-builder/out/cli/cli.js");
 
 function resetReleaseDirectory() {
@@ -41,6 +44,11 @@ if (unsignedTest) {
   environment.SKOURA_UNSIGNED_TEST = "1";
   environment.CSC_IDENTITY_AUTO_DISCOVERY = "false";
   process.stdout.write("Building an explicitly unsigned installer for local installation testing only.\n");
+} else if (unsignedRelease) {
+  delete environment.SKOURA_UNSIGNED_TEST;
+  environment.SKOURA_UNSIGNED_RELEASE = "1";
+  environment.CSC_IDENTITY_AUTO_DISCOVERY = "false";
+  process.stdout.write("Building an unsigned public release. Windows SmartScreen will ask people to confirm before it runs.\n");
 } else {
   delete environment.SKOURA_UNSIGNED_TEST;
   let signing;
@@ -86,6 +94,18 @@ if (!voice.present && !unsignedTest && environment.SKOURA_ALLOW_NO_VOICE !== "1"
   process.exit(1);
 }
 
+// The Reading shelf's books (reading-library, git-ignored) ship as
+// resources/reading-library. A public release must carry them.
+let bookCount = 0;
+try {
+  bookCount = JSON.parse(fs.readFileSync(path.join(appDir, "reading-library", "catalogue.json"), "utf8")).length;
+} catch {}
+process.stdout.write(`Books: ${bookCount} will be included.\n`);
+if (!bookCount && !unsignedTest && environment.SKOURA_ALLOW_NO_BOOKS !== "1") {
+  process.stderr.write("A public release needs the Reading books in reading-library (see docs/RELEASING.md), or set SKOURA_ALLOW_NO_BOOKS=1 to release an empty shelf.\n");
+  process.exit(1);
+}
+
 resetReleaseDirectory();
 
 const result = spawnSync(process.execPath, [builder, "--win", "nsis", "--x64", "--publish", "never"], {
@@ -99,6 +119,7 @@ if (result.status !== 0) failBuild(result.status, "Installer build failed; incom
 
 const verifyArguments = [path.join(__dirname, "verify-installer.js")];
 if (unsignedTest) verifyArguments.push("--allow-unsigned-test");
+if (unsignedRelease) verifyArguments.push("--unsigned-release");
 const verification = spawnSync(process.execPath, verifyArguments, { cwd: appDir, stdio: "inherit" });
 if (verification.error) failBuild(1, `Installer verification could not start: ${verification.error.message}`);
 if (verification.status !== 0) failBuild(verification.status, "Installer verification failed; incomplete release artifacts were removed.");

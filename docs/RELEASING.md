@@ -1,8 +1,10 @@
 # Windows release process
 
-Skoura uses an assisted NSIS installer for 64-bit Windows. The public release
-path requires a valid Authenticode signature. It fails instead of silently
-shipping an unsigned application.
+Skoura uses an assisted NSIS installer for 64-bit Windows. The signed release
+path requires a valid Authenticode signature and fails instead of silently
+shipping an unsigned application. Until Skoura has a code-signing certificate,
+public alphas use the unsigned release path below, which carries everything a
+signed release does.
 
 ## One-time signing setup
 
@@ -55,7 +57,30 @@ many pictures it includes. A signed release stops if any picture is missing;
 set `SKOURA_ALLOW_NO_PICTURES=1` only to ship deliberately with placeholders.
 An unsigned test build always works, with or without pictures.
 
-## Build a public release
+## Books
+
+The Reading shelf's books are git-ignored too. Official builds carry them in
+`reading-library/` at the repository root (a `catalogue.json` and one folder
+per book), and they install as `resources/reading-library`. A public release
+stops if the folder is missing; set `SKOURA_ALLOW_NO_BOOKS=1` only to ship an
+empty shelf on purpose.
+
+## Build an unsigned public release
+
+Use this until a code-signing certificate is set up.
+
+1. Prepare the pictures (see Pictures), the books (see Books) and the voice
+   (`npm run voice:fetch`, then `npm run voice:prepare`).
+2. Run `npm run release:win:unsigned`. It checks dependency advisories, runs
+   the full test suite, builds the installer, checks that the voice engine and
+   books are inside it, and writes `release/SHA256SUMS.txt`.
+3. Install `release/Skoura-Setup-<version>-x64.exe` and try it before
+   publishing.
+4. Create the GitHub release from a version tag, mark it as a pre-release, and
+   attach the installer and `SHA256SUMS.txt`. Say in the notes that Windows
+   SmartScreen asks people to choose **More info → Run anyway**.
+
+## Build a signed public release
 
 1. Start from a clean Git checkout.
 2. Run `npm ci`, and set the picture source (see Pictures).

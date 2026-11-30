@@ -9,6 +9,7 @@ const { signingConfiguration, assertSigningReady } = require("../scripts/signing
 const configPath = path.resolve(__dirname, "..", "scripts", "electron-builder.config.cjs");
 const controlledKeys = [
   "SKOURA_UNSIGNED_TEST",
+  "SKOURA_UNSIGNED_RELEASE",
   "SKOURA_AZURE_PUBLISHER",
   "SKOURA_AZURE_ENDPOINT",
   "SKOURA_AZURE_CERTIFICATE_PROFILE",
@@ -18,9 +19,10 @@ const controlledKeys = [
 ];
 const previous = Object.fromEntries(controlledKeys.map((key) => [key, process.env[key]]));
 
-function loadConfig(unsignedTest) {
+function loadConfig(unsignedTest, unsignedRelease = false) {
   controlledKeys.forEach((key) => delete process.env[key]);
   if (unsignedTest) process.env.SKOURA_UNSIGNED_TEST = "1";
+  if (unsignedRelease) process.env.SKOURA_UNSIGNED_RELEASE = "1";
   delete require.cache[configPath];
   return require(configPath);
 }
@@ -79,7 +81,11 @@ try {
   assert.equal(release.nsis.deleteAppDataOnUninstall, false, "Uninstall data retention must remain explicit and disclosed in Settings.");
   // The VOICEVOX engine is a separate program beside the app, outside app.asar,
   // where src/main/voicevox.js looks for it. It is prepared locally, never in git.
-  assert.deepEqual(release.extraResources, [{ from: "vendor/voicevox", to: "voicevox", filter: ["**/*"] }], "The VOICEVOX engine installs as resources/voicevox.");
+  assert.deepEqual(release.extraResources, [
+    { from: "vendor/voicevox", to: "voicevox", filter: ["**/*"] },
+    { from: "reading-library", to: "reading-library", filter: ["**/*"] }
+  ], "The VOICEVOX engine and the Reading books install beside the app.");
+  assert.ok(fs.readFileSync(path.resolve(__dirname, "..", ".gitignore"), "utf8").split(/\r?\n/).includes("reading-library/"), "The books stay out of git.");
   assert.ok(!release.files.some((pattern) => pattern.includes("vendor")), "The engine must not be packed into app.asar.");
   assert.ok(fs.readFileSync(path.resolve(__dirname, "..", ".gitignore"), "utf8").split(/\r?\n/).includes("vendor/voicevox*/"), "The engine and its download must be git-ignored.");
   const { engineDirectory } = require("../src/main/voicevox");
@@ -87,6 +93,14 @@ try {
   const buildScript = fs.readFileSync(path.resolve(__dirname, "..", "scripts", "build-installer.js"), "utf8");
   assert.ok(buildScript.includes("SKOURA_ALLOW_NO_VOICE"), "A signed release must carry the voice unless told otherwise.");
   assert.ok(release.files.includes("assets/**/*"), "The VOICEVOX licence texts in assets/third-party/voicevox ship with the app.");
+
+  // An unsigned public release is named like a release and doesn't demand a certificate.
+  const unsignedPublic = loadConfig(false, true);
+  assert.equal(unsignedPublic.forceCodeSigning, false);
+  assert.ok(!unsignedPublic.win.artifactName.includes("UNSIGNED-TEST"));
+  assert.ok(buildScript.includes("SKOURA_ALLOW_NO_BOOKS"), "A public release must carry the books unless told otherwise.");
+  assert.ok(packageJson.scripts["release:win:unsigned"].includes("--unsigned-release"));
+  assert.ok(packageJson.scripts["release:win:unsigned"].includes("npm test"), "An unsigned release still runs the whole suite first.");
 
   const testBuild = loadConfig(true);
   assert.equal(testBuild.forceCodeSigning, false);

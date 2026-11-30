@@ -4,6 +4,9 @@ const path = require("path");
 const { signingConfiguration } = require("./signing-readiness");
 
 const unsignedTest = process.env.SKOURA_UNSIGNED_TEST === "1";
+// A public build without a code-signing certificate: named like a release,
+// but Windows SmartScreen asks people to confirm before it runs.
+const unsignedRelease = process.env.SKOURA_UNSIGNED_RELEASE === "1";
 const signing = signingConfiguration(process.env);
 const azureSignOptions = signing.method === "azure"
   ? {
@@ -34,7 +37,7 @@ module.exports = {
     onlyLoadAppFromAsar: true
   },
   compression: "maximum",
-  forceCodeSigning: !unsignedTest,
+  forceCodeSigning: !unsignedTest && !unsignedRelease,
   directories: {
     output: "release",
     buildResources: "assets"
@@ -61,7 +64,13 @@ module.exports = {
   // app.asar. scripts/voicevox-engine.js prepares the git-ignored
   // vendor/voicevox folder with one voice model (0.vvm, 四国めたん). Without the
   // folder the build still works and the app uses the system's voice.
-  extraResources: [{ from: "vendor/voicevox", to: "voicevox", filter: ["**/*"] }],
+  //
+  // The Reading shelf's books (the git-ignored reading-library folder, see
+  // docs/RELEASING.md) install as resources/reading-library.
+  extraResources: [
+    { from: "vendor/voicevox", to: "voicevox", filter: ["**/*"] },
+    { from: "reading-library", to: "reading-library", filter: ["**/*"] }
+  ],
   win: {
     icon: path.join("assets", "app", "app-icon.ico"),
     executableName: "Skoura",

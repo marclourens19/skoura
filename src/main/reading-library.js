@@ -13,8 +13,8 @@ function titleRuby(parts, title) {
   return parts.map(([text, reading]) => reading ?? text).join("") === title ? parts : null;
 }
 
-// Personal books live outside the shipped app. The renderer can ask for a
-// numbered page of a listed book, never for a file path.
+// The books live outside app.asar, in resources/reading-library. The renderer
+// can ask for a numbered page of a listed book, never for a file path.
 function createReadingLibrary(directory) {
   async function readCatalogue() {
     let contents;

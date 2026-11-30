@@ -45,7 +45,7 @@ Skoura is a free, local-first study desk for Windows. It holds everything you ne
 | <img src="./.github/readme/grammar.png" width="26" height="26" alt=""><br>**Grammar** | Work through **115 lessons across 18 units**. Each is one page that ends in a quiz explaining every answer, and each unit ends in a test. Every example has a listen button. You can also try exam-style practice, look up **149 grammar points**, or keep your own sentences in **My log**. |
 | <img src="./.github/readme/vocab.png" width="26" height="26" alt=""><br>**Vocab** | Study the **Skoura N5 deck**: 1,261 cards with furigana, an example sentence, word and sentence audio and a picture. Answer **Again, Hard, Good or Easy**, and spaced repetition (FSRS) brings each card back just before you'd forget it. |
 | <img src="./.github/readme/kanji.png" width="26" height="26" alt=""><br>**Kanji** | Learn **104 kanji across five levels**, starting from their radicals. Lessons cover mnemonics, readings, useful words and stroke order, and reviews keep them fresh. |
-| <img src="./.github/readme/reading.png" width="26" height="26" alt=""><br>**Reading** | Pick a short illustrated book, read a page at your own pace and carry on where you stopped. Some books have narration, and some can be saved as an EPUB. In this alpha, books are added to Skoura's `reading-library` folder rather than coming with the installer. |
+| <img src="./.github/readme/reading.png" width="26" height="26" alt=""><br>**Reading** | Pick a short illustrated book, read a page at your own pace and carry on where you stopped. **84 books** come with Skoura, from beginner picture books to short stories. Some have narration, and some can be saved as an EPUB. |
 | <img src="./.github/readme/profile.png" width="26" height="26" alt=""><br>**Profile** | See your study days on a calendar, your statistics for each section, and the milestones you've reached. |
 | <img src="./.github/readme/anki.png" width="26" height="26" alt=""><br>**Anki&nbsp;Stats** | Already use Anki? You can connect Anki Desktop to see your review sessions and the cards you struggle with. Anki still does the scheduling. |
 
@@ -73,7 +73,7 @@ Each day's deck mixes new words with the ones due for review, each shown in an e
 
 ### Read your first story
 
-Pick a short book from the shelf and read a page at your own pace. Furigana sits above every kanji, and Skoura remembers where you stopped. In this alpha the shelf shows the books in Skoura's `reading-library` folder.
+Pick a short book from the shelf and read a page at your own pace. Furigana sits above every kanji, and Skoura remembers where you stopped. Skoura's own illustrated stories are narrated, so you can listen as you read.
 
 ![Skoura's Reading shelf next to an illustrated page from a Japanese story about a convenience store](./.github/readme/skoura-reading.png)
 
@@ -89,7 +89,8 @@ Pick a short book from the shelf and read a page at your own pace. Furigana sits
 
 **Windows 10 or newer.** Skoura is in public alpha, so expect rough edges and back up your progress now and then.
 
-1. Download the installer from the [latest release](https://github.com/marclourens19/skoura/releases).
+1. Download **Skoura-Setup-0.1.0-alpha.1-x64.exe** from the [latest release](https://github.com/marclourens19/skoura/releases/latest). Everything is included: the pictures, the Japanese voices and all 84 books.
+   > The alpha isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Choose **More info → Run anyway** to install.
 2. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
 3. Start with **Today**. You can change your routine, theme and reminders at any time in **Settings**.
 
@@ -109,7 +110,7 @@ A source checkout is fully usable with a few differences:
 
 - **Voice:** it speaks with your Windows Japanese voice. To add the VOICEVOX engine that installed builds use, run `npm run voice:fetch` (about 1.9 GB) and then `npm run voice:prepare`.
 - **Pictures:** the いらすとや illustrations can't be redistributed, so they aren't in this repository, and cards show placeholders instead.
-- **Books:** the Reading shelf shows the books in a local `reading-library` folder, if you have one.
+- **Books:** the books aren't in this repository either. A source checkout shows the books in a local `reading-library` folder, if you have one. The installer includes them all.
 
 Run the full test suite with `npm test`. It covers learning rules, all course content, end-to-end flows, accessibility and contrast in both themes. More focused commands are listed in `package.json`.
 

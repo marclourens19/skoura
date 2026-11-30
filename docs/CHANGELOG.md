@@ -26,8 +26,9 @@ Japanese at JLPT N5.
   levels. It has lessons with mnemonics and stroke order, spaced-repetition
   reviews with Retype and Wrap up, extra study, a practice tab and a
   dictionary.
-- **Reading:** a shelf for your own Japanese books in a local
-  `reading-library` folder, with page-by-page reading and narration.
+- **Reading:** a shelf of 84 books: 10 narrated Skoura Books, Tadoku
+  graded readers, Storybooks Japan picture books and Aozora Bunko short
+  stories. Each one is read page by page, and some can be saved as an EPUB.
 
 ### Progress and tools
 
@@ -43,6 +44,9 @@ Japanese at JLPT N5.
 ### Known limits
 
 - The content covers JLPT N5 only, and later levels are planned.
-- The いらすとや pictures and the VOICEVOX engine are not in the repository.
-  Official builds add them (see `docs/RELEASING.md`). Without them the app
-  shows placeholders and uses the system voice.
+- The installer is not code-signed yet, so Windows SmartScreen asks you to
+  choose **More info → Run anyway** the first time.
+- The いらすとや pictures, the VOICEVOX engine and the Reading books are not
+  in the repository. The installer includes all of them (see
+  `docs/RELEASING.md`). A source checkout without them shows placeholders and
+  uses the system voice.

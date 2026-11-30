@@ -43,12 +43,13 @@
     "test": "npm run check && npm run test:source && npm run test:licenses && npm run test:unit && npm run test:deck-cards && npm run test:content && npm run test:renderer-logic && npm run test:main && npm run test:anki-db && npm run test:anki-worker && npm run test:release-config && npm run test:profiles && npm run test:profile-overview && npm run test:e2e && npm run test:ui && npm run test:accessibility && npm run test:display-scale && npm run test:contrast",
     "package:win:test": "node scripts/build-installer.js --unsigned-test && npm run test:installer",
     "release:win": "npm run check:signing && npm run audit:dependencies && npm test && node scripts/build-installer.js --signed",
+    "release:win:unsigned": "npm run audit:dependencies && npm test && node scripts/build-installer.js --unsigned-release",
     "verify:installer": "node scripts/verify-installer.js",
     "test:installer": "node tests/installed-release.js",
     "test:vocab": "node tests/vocab-srs-unit.js && node scripts/check-deck-cards.js && node tests/run-electron-test.js tests/vocab-practice-e2e.js && node tests/run-electron-test.js tests/vocab-deck-full-e2e.js"
   },
   "devDependencies": {
-    "electron": "44.9.0",
+    "electron": "44.11.6",
     "electron-builder": "26.15.3"
   },
   "overrides": {

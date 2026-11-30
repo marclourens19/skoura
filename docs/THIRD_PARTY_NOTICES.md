@@ -108,8 +108,9 @@ voices, and the narration button's tooltip names the voices speaking.
 The original Level S, Level 0 and Level 1 editions credit NPO Tadoku
 Supporters (NPO多言語多読), the creators, and any other rights holders named
 in each book. The additions listed below use the original PDF pages in order,
-including the books’ credit and licence pages. The collection is stored separately
-from the installer for local noncommercial reading.
+including the books’ credit and licence pages, unchanged and without added
+narration. Skoura is free and non-commercial, and the books ship with its
+installer under the licence above, so the Reading shelf works straight away.
 
 - Original editions and creator credits. [Free Tadoku Books](https://tadoku.org/japanese/en/free-books-en/)
 - Licence. [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/)

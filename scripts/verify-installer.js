@@ -8,6 +8,7 @@ const path = require("path");
 const appDir = path.resolve(__dirname, "..");
 const releaseDir = path.join(appDir, "release");
 const allowUnsignedTest = process.argv.includes("--allow-unsigned-test");
+const unsignedRelease = process.argv.includes("--unsigned-release");
 
 function newest(paths) {
   return paths.sort((left, right) => fs.statSync(right).mtimeMs - fs.statSync(left).mtimeMs)[0];
@@ -87,6 +88,18 @@ if (allowUnsignedTest) {
   if (!path.basename(installer).includes("UNSIGNED-TEST")) {
     throw new Error("An unsigned installer must be visibly labelled UNSIGNED-TEST.");
   }
+} else if (unsignedRelease) {
+  if (installerSignature.Status !== "NotSigned" || appSignature.Status !== "NotSigned") {
+    throw new Error(`The unsigned release unexpectedly contains a partial or invalid signature (installer: ${installerSignature.Status}; application: ${appSignature.Status}).`);
+  }
+  // Everything the full experience needs sits beside the app.
+  const resources = path.join(releaseDir, "win-unpacked", "resources");
+  for (const [label, file] of [
+    ["VOICEVOX engine", path.join(resources, "voicevox", "run.exe")],
+    ["Reading books", path.join(resources, "reading-library", "catalogue.json")]
+  ]) {
+    if (!fs.existsSync(file)) throw new Error(`The unsigned release is missing the ${label}: ${file}`);
+  }
 } else {
   for (const [label, inspected] of [["installer", installerSignature], ["application", appSignature]]) {
     if (inspected.Status !== "Valid" || !inspected.Subject || !inspected.Thumbprint) {
@@ -139,7 +152,7 @@ process.stdout.write(`${voiceReport(packagedVoice)}\n`);
 
 const checksumFile = path.join(releaseDir, "SHA256SUMS.txt");
 fs.writeFileSync(checksumFile, `${sha256(installer)}  ${path.basename(installer)}\n`, "utf8");
-process.stdout.write(`${allowUnsignedTest ? "Unsigned test" : "Signed release"} installer verified:\n`);
+process.stdout.write(`${allowUnsignedTest ? "Unsigned test" : unsignedRelease ? "Unsigned release" : "Signed release"} installer verified:\n`);
 process.stdout.write(`  ${installer}\n`);
 process.stdout.write(`  Signature: ${installerSignature.Status}${installerSignature.Subject ? ` (${installerSignature.Subject})` : ""}\n`);
 process.stdout.write(`  SHA-256: ${sha256(installer)}\n`);

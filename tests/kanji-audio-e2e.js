@@ -112,12 +112,16 @@ app.whenReady().then(async () => {
     const play = document.querySelector(".kh-stroke-play");
     play?.click(); await tick();
     const animating = (document.querySelector(".kh-stroke-svg .kh-stroke-path")?.getAnimations() || []).length > 0;
-    return { last: [...document.querySelectorAll(".kh-lesson-tab")].pop()?.textContent, expected, blocks, animating, played: play?.textContent, credit: document.querySelector(".kh-stroke-credit")?.textContent || "" };
+    // Windows with animations turned off (as on a server) asks for reduced
+    // motion: then Play stays hidden and nothing moves.
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return { last: [...document.querySelectorAll(".kh-lesson-tab")].pop()?.textContent, expected, blocks, animating, reduced, playHidden: Boolean(play?.hidden), played: play?.textContent, credit: document.querySelector(".kh-stroke-credit")?.textContent || "" };
   `);
   check(strokes.last === "Stroke order", "a word lesson's last tab is Stroke order");
   check(JSON.stringify(strokes.blocks.map((block) => block.character)) === JSON.stringify(strokes.expected), `stroke order for each kanji in the word (${strokes.expected.join("")})`);
   check(strokes.blocks.length > 0 && strokes.blocks.every((block) => block.main && block.steps), "a numbered diagram and one box per stroke");
-  check(strokes.animating && strokes.played === "Replay", "Play draws the strokes in order");
+  if (strokes.reduced) check(strokes.playHidden && !strokes.animating, "with reduced motion, Play is hidden and nothing moves");
+  else check(strokes.animating && strokes.played === "Replay", "Play draws the strokes in order");
   check(strokes.credit.includes("KanjiVG") && strokes.credit.includes("CC BY-SA 3.0"), "KanjiVG is credited");
 
   // A kanji's own pages: its words, and which reading each uses.
