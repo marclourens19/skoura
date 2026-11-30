@@ -1,0 +1,2992 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:;" />
+    <title>Skoura</title>
+    <link rel="icon" href="../assets/app/app-icon-32.png" />
+    <script src="renderer/theme-init.js"></script>
+    <link rel="stylesheet" href="styles/fonts.css" />
+    <link rel="stylesheet" href="styles/study-theme.css" />
+    <link rel="stylesheet" href="styles/shell.css" />
+    <link rel="stylesheet" href="styles/dashboard.css" />
+    <link rel="stylesheet" href="styles/primitives.css" />
+    <link rel="stylesheet" href="styles/today.css" />
+    <link rel="stylesheet" href="styles/anki-stats.css" />
+    <link rel="stylesheet" href="styles/profile.css" />
+    <link rel="stylesheet" href="styles/settings.css" />
+    <link rel="stylesheet" href="styles/kana.css" />
+    <link rel="stylesheet" href="styles/vocab-drill.css" />
+    <link rel="stylesheet" href="styles/kanji.css" />
+    <link rel="stylesheet" href="styles/kanji-home.css" />
+    <link rel="stylesheet" href="styles/reading.css" />
+    <link rel="stylesheet" href="styles/anki-repair.css" />
+    <link rel="stylesheet" href="styles/grammar.css" />
+    <link rel="stylesheet" href="styles/grammar-lessons.css" />
+    <link rel="stylesheet" href="styles/vocab-home.css" />
+    <link rel="stylesheet" href="styles/practice.css" />
+    <link rel="stylesheet" href="styles/accessibility.css" />
+    <link rel="stylesheet" href="styles/responsive.css" />
+  </head>
+  <body>
+    <div class="desktop-shell">
+      <aside class="app-sidebar" id="appSidebar">
+        <div class="sidebar-head">
+          <span class="level-picker-label" id="levelPickerLabel">Japanese level</span>
+          <button id="sidebarToggle" class="sidebar-toggle" type="button"
+                  aria-label="Hide sidebar" aria-expanded="true" aria-controls="appSidebar"
+                  aria-keyshortcuts="Control+B" data-tooltip="Hide sidebar (Ctrl+B)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="3"></rect>
+              <path d="M9.5 4.5v15"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="level-picker">
+          <button id="levelTrigger" class="level-trigger" type="button"
+                  aria-haspopup="listbox" aria-expanded="false" aria-controls="levelMenu"
+                  aria-labelledby="levelPickerLabel levelTriggerValue">
+            <span class="level-mark">
+              <img class="level-mark-icon" src="../assets/icons/japanese-level.png" alt="" />
+            </span>
+            <span class="level-trigger-copy">
+              <strong id="levelTriggerValue">N5 Foundation</strong>
+              <small id="levelTriggerHint">More levels planned</small>
+            </span>
+            <svg class="level-chevron" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </button>
+          <div id="levelMenu" class="level-menu" role="listbox" aria-labelledby="levelPickerLabel" hidden>
+            <div id="levelOptions" class="level-options"></div>
+            <p class="level-menu-note">More levels are planned after the N5 foundation is complete.</p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Study tools">
+          <span class="sidebar-label">Overview</span>
+          <button id="dashboardNav" class="sidebar-item active" type="button" aria-current="page">
+            <span class="sidebar-icon dashboard-brand-mark">
+              <img class="dashboard-app-icon" src="../assets/icons/dashboard.png" alt="" />
+            </span>
+            <span>Today</span>
+          </button>
+          <button id="ankiStatsNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon anki-brand-mark">
+              <img class="anki-app-icon" src="../assets/icons/anki.png" alt="" />
+            </span>
+            <span>Anki Stats</span>
+          </button>
+
+          <span class="sidebar-label">Practice</span>
+          <button id="kanaNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon kana-blitz-mark">
+              <img class="kana-blitz-icon" src="../assets/icons/kana-blitz.png" alt="" />
+            </span>
+            <span>Kana</span>
+          </button>
+          <button id="grammarNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon grammar-brand-mark">
+              <img class="grammar-app-icon" src="../assets/icons/grammar.png" alt="" />
+            </span>
+            <span>Grammar</span>
+          </button>
+          <button id="vocabNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon vocab-brand-mark">
+              <img class="vocab-app-icon" src="../assets/icons/vocab.png" alt="" />
+            </span>
+            <span>Vocab</span>
+          </button>
+          <button id="kanjiNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon kanji-brand-mark">
+              <img class="kanji-app-icon" src="../assets/icons/kanji.png" alt="" />
+            </span>
+            <span>Kanji</span>
+          </button>
+          <button id="readingNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon">
+              <img class="reading-app-icon" src="../assets/icons/reading.png" alt="" />
+            </span>
+            <span>Reading</span>
+          </button>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+          <span class="sidebar-label">Account</span>
+          <button id="profileNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon profile-brand-mark">
+              <img class="profile-app-icon" src="../assets/icons/profile.png" alt="" />
+            </span>
+            <span>Profile</span>
+          </button>
+          <button id="openSettings" class="sidebar-item settings-item" type="button">
+            <span class="sidebar-icon settings-brand-mark">
+              <img class="settings-app-icon" src="../assets/icons/settings.png" alt="" />
+            </span>
+            <span>Settings</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="app-shell">
+      <section id="dashboardView" class="view-panel dashboard-view">
+        <header class="topbar page-header dashboard-header">
+          <div class="page-heading">
+            <h1 id="dashboardTitle">Today</h1>
+            <p id="dashboardFullDate"></p>
+          </div>
+          <div class="dashboard-header-actions">
+            <button id="addTask" class="button button-primary dashboard-add-task" type="button"><span aria-hidden="true">+</span> Add task</button>
+          </div>
+        </header>
+
+        <div class="dashboard-scroll-frame">
+          <div id="dashboardScroll" class="dashboard-scroll">
+            <section class="dashboard-week" aria-label="Week">
+              <div class="dashboard-week-head">
+                <div class="date-navigation">
+                  <button id="previousDay" class="date-arrow" type="button" aria-label="Previous week">‹</button>
+                  <button id="todayButton" class="date-current" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Choose a date">
+                    <strong id="dashboardDateLabel"></strong>
+                  </button>
+                  <button id="nextDay" class="date-arrow" type="button" aria-label="Next week">›</button>
+                </div>
+              </div>
+              <div id="dashboardWeekDays" class="dashboard-week-days"></div>
+            </section>
+
+            <section id="ankiSession" class="anki-session" hidden>
+              <span class="anki-session-mark anki-brand-mark">
+                <img class="anki-app-icon" src="../assets/icons/anki.png" alt="" />
+              </span>
+              <div class="anki-session-copy">
+                <strong id="ankiSessionTitle">Anki review</strong>
+                <span id="ankiSessionStatus"></span>
+              </div>
+              <div class="anki-session-stats">
+                <strong id="ankiSessionTime" class="anki-session-time">0:00</strong>
+                <span id="ankiSessionCards" class="anki-session-cards" hidden></span>
+              </div>
+              <div class="anki-session-actions">
+                <button id="ankiSessionDone" class="button button-primary" type="button">Done</button>
+                <button id="ankiSessionCancel" class="button button-secondary" type="button">Cancel</button>
+              </div>
+            </section>
+
+            <section id="dashboardDone" class="dashboard-done" aria-labelledby="dashboardDoneTitle" hidden>
+              <span class="dashboard-done-eyebrow">All done for today</span>
+              <h2 id="dashboardDoneTitle" tabindex="-1"></h2>
+              <p id="dashboardDoneSummary"></p>
+              <div class="dashboard-done-actions">
+                <button id="dashboardPlanTomorrow" class="button button-primary" type="button">Plan tomorrow</button>
+                <button id="dashboardDoMore" class="button button-secondary" type="button" aria-expanded="false" aria-controls="dashboardQuickAdd">Do a bit more</button>
+              </div>
+            </section>
+
+            <section class="task-list-card" aria-labelledby="taskListTitle">
+              <div id="dashboardTaskHeader" class="task-list-header">
+                <div class="task-list-heading">
+                  <h2 id="taskListTitle" tabindex="-1">Today’s tasks</h2>
+                  <p class="task-list-summary"><strong id="dashboardProgressText"></strong><span id="taskListHint"></span></p>
+                </div>
+                <div class="dashboard-progress-track" aria-hidden="true">
+                  <span id="dashboardProgressBar"></span>
+                </div>
+              </div>
+              <div id="dashboardTaskList" class="dashboard-task-list"></div>
+            </section>
+          </div>
+          <div id="dashboardScrollbar" class="settings-scrollbar dashboard-scrollbar" aria-hidden="true" hidden>
+            <div id="dashboardScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="ankiStatsView" class="view-panel study-theme anki-stats-view" hidden>
+        <header class="topbar page-header anki-stats-header">
+          <div class="page-heading">
+            <span class="eyebrow">Anki</span>
+            <h1 id="ankiStatsHeading" tabindex="-1">Anki Stats</h1>
+            <p id="ankiStatsSummary">Your Anki reviews, saved here while Anki and Skoura are both open.</p>
+          </div>
+          <div class="topbar-actions">
+            <!-- In the header, so it stays in view while a session page scrolls. -->
+            <button id="ankiSessionBack" class="button kh-button-outline anki-session-back" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+              All sessions
+            </button>
+            <span id="ankiConnectionPill" class="anki-connection-pill" data-state="checking" role="status">
+              <span class="anki-connection-dot" aria-hidden="true"></span>
+              <span id="ankiConnectionPillText">Checking Anki…</span>
+            </span>
+          </div>
+        </header>
+
+        <div class="anki-page-scroll-frame">
+          <div id="ankiStatsScroll" class="anki-page-scroll">
+            <!-- A slim notice when saved sessions exist but Anki can't be
+                 reached. Saving errors use the same space. -->
+            <section id="ankiStatsConnection" class="anki-card anki-notice" hidden>
+              <img class="anki-app-icon anki-notice-icon" src="../assets/icons/anki.png" alt="" />
+              <div class="anki-notice-copy">
+                <h2 id="ankiStatsConnectionTitle">Open Anki to capture new reviews</h2>
+                <p id="ankiStatsConnectionBody">Your saved reviews are still available.</p>
+                <p id="ankiStatsRetryResult" class="anki-check-result" role="status"></p>
+              </div>
+              <div class="anki-notice-actions">
+                <button id="ankiStatsNotWorking" class="button settings-button anki-setup-button" type="button" aria-expanded="false" aria-controls="ankiStatsTroubleshoot">Not working?</button>
+                <button id="ankiStatsRetry" class="button settings-button anki-setup-button" type="button">Check connection</button>
+              </div>
+            </section>
+
+            <!-- First run: nothing is saved yet and Anki can't be reached. Laid
+                 out as Welcome is: heading, numbered steps, buttons of one size. -->
+            <section id="ankiStatsSetup" class="anki-card anki-setup-card" aria-labelledby="ankiStatsSetupTitle" hidden>
+              <header class="anki-setup-head">
+                <img class="anki-app-icon anki-setup-icon" src="../assets/icons/anki.png" alt="" />
+                <div>
+                  <h2 id="ankiStatsSetupTitle">Connect Anki</h2>
+                  <p>Three steps, once. After that, every review you do in Anki is saved here as a session.</p>
+                </div>
+              </header>
+              <ol class="anki-setup-steps">
+                <li class="anki-setup-step">
+                  <span class="anki-step-number" aria-hidden="true">1</span>
+                  <div class="anki-step-copy">
+                    <h3>Install Anki desktop</h3>
+                    <p>Free for Windows, Mac and Linux.</p>
+                  </div>
+                  <button id="ankiStatsGetAnki" class="button settings-button anki-setup-button" type="button">
+                    Get Anki
+                    <svg class="anki-link-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>
+                    <span class="sr-only">(opens apps.ankiweb.net in your browser)</span>
+                  </button>
+                </li>
+                <li class="anki-setup-step">
+                  <span class="anki-step-number" aria-hidden="true">2</span>
+                  <div class="anki-step-copy">
+                    <h3>Add AnkiConnect</h3>
+                    <p>In Anki, choose <strong>Tools › Add-ons › Get Add-ons</strong> and enter the code <code id="ankiStatsAddonCode">2055492159</code></p>
+                  </div>
+                  <button id="ankiStatsCopyCode" class="button settings-button anki-setup-button" type="button" aria-describedby="ankiStatsAddonCode">Copy code</button>
+                </li>
+                <li class="anki-setup-step">
+                  <span class="anki-step-number" aria-hidden="true">3</span>
+                  <div class="anki-step-copy">
+                    <h3>Restart Anki and leave it open</h3>
+                    <p>Minimised is fine. Skoura saves your reviews while both apps are open.</p>
+                  </div>
+                </li>
+              </ol>
+              <div class="anki-setup-footer">
+                <p id="ankiStatsCheckResult" class="anki-check-result" role="status"></p>
+                <button id="ankiStatsCheckConnection" class="button settings-button-primary anki-setup-button" type="button">Check connection</button>
+              </div>
+            </section>
+
+            <section id="ankiStatsTroubleshoot" class="anki-card anki-troubleshoot" aria-labelledby="ankiStatsTroubleshootTitle" hidden>
+              <details id="ankiStatsTroubleshootFold" class="anki-troubleshoot-fold">
+              <summary>
+                <h2 id="ankiStatsTroubleshootTitle">Still not connecting? Check these</h2>
+                <svg class="anki-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+              </summary>
+              <ul class="anki-checklist">
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    <span><strong>Anki is open</strong><small>Having it installed isn't enough. Skoura can only talk to Anki while it's running.</small></span>
+                  </label>
+                </li>
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    <span><strong>You restarted Anki after adding the add-on</strong><small>Close Anki fully, then open it again.</small></span>
+                  </label>
+                </li>
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    <span><strong>No Anki pop-up is waiting</strong><small>Close any sync, update or login message in Anki, then check again.</small></span>
+                  </label>
+                </li>
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    <span><strong>Nothing is blocking it</strong><small>A firewall or antivirus can block Anki's local connection (port 8765). Allow Anki, then check again.</small></span>
+                  </label>
+                </li>
+              </ul>
+              </details>
+            </section>
+
+            <section id="ankiStatsEmpty" class="anki-card anki-stats-empty" hidden>
+              <img class="anki-app-icon anki-setup-icon" src="../assets/icons/anki.png" alt="" />
+              <h2>Ready for your first review</h2>
+              <p>Study in Anki as usual. Each session appears here with a summary of what went well and what to look at again.</p>
+            </section>
+
+            <section id="ankiActivity" class="anki-card anki-activity" aria-labelledby="ankiActivityHeading" hidden>
+              <header class="anki-card-head">
+                <div>
+                  <h2 id="ankiActivityHeading">Review activity</h2>
+                  <p id="ankiActivityDates"></p>
+                </div>
+                <div class="kh-segmented anki-activity-range" role="group" aria-label="Review activity date range">
+                  <button class="kh-segment anki-range-button active" data-anki-range="7" type="button" aria-pressed="true">7 days</button>
+                  <button class="kh-segment anki-range-button" data-anki-range="30" type="button" aria-pressed="false">30 days</button>
+                </div>
+              </header>
+              <dl class="anki-tiles anki-activity-metrics">
+                <div><dt>Reviews</dt><dd id="ankiActivityReviews">0</dd></div>
+                <div><dt>Recalled first time</dt><dd id="ankiActivityRecall">–</dd></div>
+                <div><dt>Days reviewed</dt><dd id="ankiActivityDays">0</dd></div>
+              </dl>
+              <p id="ankiActivityResult" class="sr-only" role="status"></p>
+              <div class="anki-activity-calendar">
+                <div id="ankiActivityStrip" class="anki-activity-strip" role="img"></div>
+                <p id="ankiActivityEmpty" hidden>No reviews saved in this period.</p>
+              </div>
+              <p class="anki-activity-definition">Recalled first time counts your first answer to each card each day: Hard, Good and Easy count as recalled, Again as forgotten.</p>
+            </section>
+
+            <section id="ankiSessionsSection" class="anki-card anki-sessions" aria-labelledby="ankiSessionsHeading" hidden>
+              <header class="anki-card-head">
+                <div>
+                  <h2 id="ankiSessionsHeading">Sessions</h2>
+                  <p id="ankiHistoryCount"></p>
+                </div>
+              </header>
+              <div id="ankiSessionList" class="anki-session-list"></div>
+              <button id="ankiHistoryMore" class="button kh-button-outline anki-history-more" type="button" hidden>Show older sessions</button>
+            </section>
+
+            <!-- One session on its own page: what was hard, what was easy,
+                 and what to try next time. -->
+            <section id="ankiStatsDetail" class="anki-session-page" aria-labelledby="ankiDetailTitle" hidden>
+              <div class="anki-card anki-session-summary">
+                <header class="anki-session-head">
+                  <div class="anki-session-heading">
+                    <p id="ankiDetailDate" class="anki-session-date"></p>
+                    <h2 id="ankiDetailTitle" tabindex="-1">Session</h2>
+                    <p id="ankiDetailMeta"></p>
+                  </div>
+                  <div class="anki-session-menu">
+                    <button id="ankiSessionMenuButton" class="icon-button anki-menu-button" type="button" aria-label="Session options" aria-expanded="false" aria-controls="ankiSessionMenu">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="18" cy="12" r="1.6"></circle></svg>
+                    </button>
+                    <div id="ankiSessionMenu" class="anki-menu-panel" hidden>
+                      <button id="renameAnkiSession" class="anki-menu-item" type="button">Rename session</button>
+                      <button id="deleteAnkiSession" class="anki-menu-item is-danger" type="button">Delete session</button>
+                    </div>
+                  </div>
+                </header>
+                <dl class="anki-tiles anki-detail-stats">
+                <div><dt>Cards</dt><dd id="ankiDetailUnique">0</dd></div>
+                <div><dt>Recalled first time</dt><dd id="ankiDetailSuccess">–</dd></div>
+                <div><dt>Answers</dt><dd id="ankiDetailAttempts">0</dd></div>
+                <div><dt>Average answer</dt><dd id="ankiDetailResponse">–</dd></div>
+                </dl>
+                <div id="ankiSessionFirstAnswers" class="anki-first-answers" hidden>
+                  <h3>First answers</h3>
+                  <div id="ankiSessionFirstAnswerCounts" class="anki-first-answer-counts"></div>
+                </div>
+                <p id="ankiSessionRecapStatus" class="anki-recap-status" role="status" tabindex="-1"></p>
+                <button id="ankiSessionRetryDetails" class="button button-secondary button-compact" type="button" hidden>Try again</button>
+              </div>
+              <div class="anki-session-columns">
+                <section id="ankiSessionTrouble" class="anki-card anki-recap-list anki-recap-trouble" aria-labelledby="ankiSessionTroubleTitle" hidden>
+                  <header class="anki-card-head">
+                    <div>
+                      <h3 id="ankiSessionTroubleTitle">Struggled with</h3>
+                      <p id="ankiSessionTroubleCount"></p>
+                    </div>
+                  </header>
+                  <ul id="ankiSessionTroubleCards"></ul>
+                  <button id="ankiSessionTroubleMore" class="text-button anki-recap-more" type="button" hidden></button>
+                </section>
+                <section id="ankiSessionEasy" class="anki-card anki-recap-list anki-recap-easy" aria-labelledby="ankiSessionEasyTitle" hidden>
+                  <header class="anki-card-head">
+                    <div>
+                      <h3 id="ankiSessionEasyTitle">Came easily</h3>
+                      <p id="ankiSessionEasyCount"></p>
+                    </div>
+                  </header>
+                  <ul id="ankiSessionEasyCards"></ul>
+                  <button id="ankiSessionEasyMore" class="text-button anki-recap-more" type="button" hidden></button>
+                </section>
+              </div>
+              <section id="ankiSessionNext" class="anki-card anki-session-next" aria-labelledby="ankiSessionNextTitle" hidden>
+                <h3 id="ankiSessionNextTitle">Next time</h3>
+                <ul id="ankiSessionTips"></ul>
+              </section>
+            </section>
+          </div>
+          <div id="ankiStatsScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
+            <div id="ankiStatsScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="ankiSessionEditor" class="settings-dialog study-theme anki-session-editor" aria-labelledby="ankiSessionEditorTitle">
+        <form id="ankiSessionEditorForm" method="dialog" novalidate>
+          <div class="dialog-heading">
+            <div>
+              <span class="eyebrow">Saved session</span>
+              <h2 id="ankiSessionEditorTitle">Rename session</h2>
+            </div>
+            <button id="closeAnkiSessionEditor" class="icon-button" type="button" aria-label="Close">×</button>
+          </div>
+          <label class="field">
+            <span>Session title</span>
+            <input id="ankiSessionTitleInput" maxlength="80" autocomplete="off" required />
+            <small id="ankiSessionTitleError" class="field-error" role="alert" hidden>Please enter a session title.</small>
+          </label>
+          <div class="dialog-actions">
+            <button id="cancelAnkiSessionEditor" class="button button-secondary" type="button">Cancel</button>
+            <button class="button button-primary" type="submit">Save title</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog id="deleteAnkiSessionDialog" class="settings-dialog study-theme anki-session-editor" aria-labelledby="deleteAnkiSessionTitle">
+        <div class="dialog-heading">
+          <div>
+            <span class="eyebrow">Delete session</span>
+            <h2 id="deleteAnkiSessionTitle">Remove this saved session?</h2>
+          </div>
+          <button id="closeDeleteAnkiSession" class="icon-button" type="button" aria-label="Close">×</button>
+        </div>
+        <p class="dialog-description">This removes the session and its card statistics from this computer. This cannot be undone.</p>
+        <div class="dialog-actions">
+          <button id="cancelDeleteAnkiSession" class="button button-secondary" type="button" autofocus>Keep session</button>
+          <button id="confirmDeleteAnkiSession" class="button button-danger-soft" type="button">Delete session</button>
+        </div>
+      </dialog>
+
+      <section id="kanjiView" class="view-panel study-theme kanji-view" hidden>
+        <header class="topbar page-header kanji-header">
+          <div class="page-heading">
+            <span class="eyebrow">Practice</span>
+            <h1>Kanji</h1>
+            <p>Learn the N5 kanji a level at a time, then keep them with short daily reviews.</p>
+          </div>
+          <div class="topbar-actions kanji-header-actions">
+            <div id="kanjiTaskCountdown" class="task-countdown" hidden>
+              <span>Daily task</span>
+              <strong id="kanjiTaskCountdownTime">0:00 remaining</strong>
+            </div>
+            <button id="kanjiHeaderBack" class="button button-secondary kh-header-back" type="button" hidden>
+              <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
+              <span>Home</span>
+            </button>
+            <div class="vocab-mode-tabs section-tabs kanji-mode-tabs" role="tablist" aria-label="Kanji section">
+              <button id="kanjiHomeTab" class="vocab-mode-tab section-tab active" type="button" role="tab" aria-selected="true" aria-controls="kanjiHomePage">Home</button>
+              <button id="kanjiPracticeTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="kanjiPracticePage">Practice</button>
+              <button id="kanjiLibraryTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="kanjiLibraryPage">Dictionary</button>
+            </div>
+            <div id="kanjiHeaderSettings" class="practice-settings kanji-settings">
+              <button id="kanjiSettingsButton" class="practice-gear" type="button" aria-label="Kanji settings" aria-expanded="false" aria-controls="kanjiSettingsPanel">
+                <span class="practice-gear-icon settings-brand-mark" aria-hidden="true">
+                  <img class="settings-app-icon" src="../assets/icons/settings.png" alt="" />
+                </span>
+              </button>
+              <div id="kanjiSettingsPanel" class="practice-settings-panel" role="group" aria-label="Kanji settings" hidden>
+                <label class="practice-setting">
+                  <span>Japanese font <span class="kanji-font-preview" lang="ja" aria-hidden="true">日本語</span></span>
+                  <select id="kanjiFont">
+                    <option value="rounded">Rounded (Skoura)</option>
+                    <option value="gothic">Gothic</option>
+                    <option value="ud">UD Gothic (easy to read)</option>
+                    <option value="mincho">Mincho (print)</option>
+                    <option value="textbook">Textbook (handwritten)</option>
+                  </select>
+                </label>
+                <label class="practice-setting">
+                  <span>Lessons per batch</span>
+                  <select id="kanjiLessonBatch">
+                    <option value="3">3</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                  </select>
+                </label>
+                <label class="practice-setting">
+                  <span>Lessons per day</span>
+                  <select id="kanjiDailyLessons">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="30">30</option>
+                  </select>
+                </label>
+                <p class="kanji-settings-note">More lessons a day means more reviews a few days later. Advanced still lets you take more on any day.</p>
+                <label class="practice-check">
+                  <input id="kanjiAutoplayAudio" type="checkbox" />
+                  <span>Say a word aloud after you get its reading right</span>
+                </label>
+                <label class="practice-check">
+                  <input id="kanjiVacation" type="checkbox" />
+                  <span>Vacation mode: pause every review timer</span>
+                </label>
+                <p class="vh-settings-group">Practice</p>
+                <label class="practice-setting">
+                  <span>Round length</span>
+                  <select id="kanjiPracticeRoundLength">
+                    <option value="endless">Until I end the session</option>
+                    <option value="all">Every selected kanji once</option>
+                    <option value="10">10 questions</option>
+                    <option value="20">20 questions</option>
+                    <option value="50">50 questions</option>
+                  </select>
+                </label>
+                <label class="practice-check">
+                  <input id="kanjiPracticePressEnter" type="checkbox" />
+                  <span>Press Enter to continue after each answer</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section id="kanjiHomePage" class="kanji-scroll-page kanji-home-page" role="tabpanel" aria-labelledby="kanjiHomeTab">
+          <div id="kanjiHomeScroll" class="kanji-scroll-body kanji-home-scroll">
+            <div id="kanjiHomeMount" class="kanji-home-mount"></div>
+          </div>
+          <div id="kanjiHomeScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanjiHomeScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+        </section>
+
+        <section id="kanjiPracticePage" class="kanji-practice-page focus-practice kanji-practice" role="tabpanel" aria-labelledby="kanjiPracticeTab" hidden>
+          <!-- Laid out exactly as Kana practice: set up (choose the learned
+               kanji), the round full window, then the results. Kana's styles
+               apply through the kanji-practice class (kana.css). -->
+          <div id="kanjiPracticeSetup" class="practice-setup" data-practice-state="setup">
+            <div class="kana-panel">
+              <div class="kana-filter-bar">
+                <div id="kanjiPracticeKinds" class="segmented" role="group" aria-label="What to practice">
+                  <button class="script-option active" type="button" data-kanji-kind="kanji" aria-pressed="true">Kanji</button>
+                  <button class="script-option" type="button" data-kanji-kind="word" aria-pressed="false">Words</button>
+                </div>
+                <div class="segmented" role="group" aria-label="What to answer">
+                  <button class="script-option active" type="button" data-kanji-ask="meaning" aria-pressed="true">Meaning</button>
+                  <button class="script-option" type="button" data-kanji-ask="reading" aria-pressed="false">Reading</button>
+                  <button class="script-option" type="button" data-kanji-ask="both" aria-pressed="false">Both</button>
+                </div>
+                <div id="kanjiPracticeLevels" class="segmented" role="group" aria-label="Level"></div>
+                <div class="practice-carry-slot" data-practice-carry-slot="setup"></div>
+              </div>
+              <p id="kanjiPracticeTaskNote" class="practice-task-note" hidden></p>
+              <div class="practice-setup-frame">
+                <div id="kanjiPracticeSetupScroll" class="practice-setup-scroll">
+                  <div id="kanjiPracticeGroups" class="practice-groups"></div>
+                </div>
+                <div id="kanjiPracticeSetupScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanjiPracticeSetupScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+              </div>
+              <footer class="practice-setup-footer">
+                <div class="kana-setup-status">
+                  <p id="kanjiPracticeSummaryLine" class="practice-setup-summary" aria-live="polite">0 kanji selected</p>
+                  <p id="kanjiPracticeMode" class="kana-setup-mode"></p>
+                </div>
+                <button id="kanjiPracticeStart" class="button button-primary practice-start" type="button" data-practice-autofocus>Start</button>
+              </footer>
+            </div>
+          </div>
+
+          <div id="kanjiPracticeRound" class="practice-focus kana-focus" data-practice-state="practice" hidden>
+            <header class="kana-focus-header">
+              <div class="practice-focus-bar kana-focus-bar">
+                <button id="kanjiPracticeEnd" class="button button-secondary kana-focus-end" type="button">
+                  <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                  <span>End session</span>
+                </button>
+                <div class="kana-focus-title">
+                  <strong class="kana-focus-name">Kanji Practice</strong>
+                  <span id="kanjiPracticePill" class="kana-focus-pill">Meaning</span>
+                </div>
+                <div class="practice-focus-meta">
+                  <div class="practice-carry-slot" data-practice-carry-slot="practice"></div>
+                  <span id="kanjiPracticeScore" class="practice-live-score" aria-label="0 of 0 correct">0/0</span>
+                  <span class="practice-timer"><span class="sr-only">Time studied </span><span id="kanjiPracticeTime">00:00</span></span>
+                  <span class="kana-focus-count"><span id="kanjiPracticeProgress">Question 1</span></span>
+                </div>
+              </div>
+              <div id="kanjiPracticeTrack" class="kana-focus-segments" aria-hidden="true"></div>
+            </header>
+            <div class="practice-stage kana-stage">
+              <div class="kana-card">
+                <div class="kana-card-head sr-only">
+                  <p id="kanjiPracticeAsk" class="practice-prompt-label">What does this mean?</p>
+                </div>
+                <div class="kana-card-panel">
+                  <div id="kanjiPracticeCardTop" class="kana-card-top">
+                    <div id="kanjiPracticePrompt" class="practice-prompt kana-prompt" lang="ja">日</div>
+                  </div>
+                  <div class="kana-card-bottom">
+                    <form id="kanjiPracticeForm" class="practice-answer" autocomplete="off">
+                      <label for="kanjiPracticeInput" id="kanjiPracticeInputLabel" class="sr-only">Type the meaning in English</label>
+                      <input id="kanjiPracticeInput" type="text" spellcheck="false" autocapitalize="off" />
+                    </form>
+                    <p id="kanjiPracticeHint" class="practice-hint">Type the meaning in English. Correct answers move on by themselves.</p>
+                  </div>
+                </div>
+                <div id="kanjiPracticeFeedback" class="kana-feedback" hidden>
+                  <span class="kana-feedback-icon" aria-hidden="true">
+                    <svg class="study-icon kana-feedback-check" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    <svg class="study-icon kana-feedback-cross" viewBox="0 0 24 24" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                  </span>
+                  <div class="kana-feedback-body">
+                    <strong id="kanjiPracticeFeedbackTitle" class="kana-feedback-title">Not quite</strong>
+                    <p id="kanjiPracticeReveal" class="practice-reveal" hidden></p>
+                  </div>
+                  <button id="kanjiPracticeNext" class="button button-primary kana-feedback-next" type="button" hidden>
+                    Next <span class="kana-key-hint" aria-hidden="true">Enter</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="kanjiPracticeLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-practice-live></div>
+          </div>
+
+          <div id="kanjiPracticeResults" class="practice-summary kana-results" data-practice-state="summary" hidden>
+            <article class="practice-summary-card kana-results-card" aria-labelledby="kanjiPracticeResultsTitle">
+              <div class="kana-results-hero">
+                <div class="kana-results-copy">
+                  <div class="kana-results-meta">
+                    <span class="kana-results-pill">Session complete</span>
+                    <span id="kanjiPracticeResultsMeta"></span>
+                  </div>
+                  <h2 id="kanjiPracticeResultsTitle">Kanji round finished</h2>
+                  <p id="kanjiPracticeResultsRate" class="practice-summary-rate"></p>
+                </div>
+                <div class="kana-results-score">
+                  <strong id="kanjiPracticeResultsScore">0 / 0</strong>
+                  <span class="kana-results-score-label">correct</span>
+                </div>
+              </div>
+              <div class="practice-summary-stats kana-results-stats">
+                <div><span>Accuracy</span><strong id="kanjiPracticeResultsAccuracy">0%</strong></div>
+                <div><span>Time</span><strong id="kanjiPracticeResultsTime">00:00</strong></div>
+                <div><span>Avg. answer</span><strong id="kanjiPracticeResultsResponse">0.0s</strong></div>
+              </div>
+              <section class="practice-summary-missed kana-results-missed" aria-labelledby="kanjiPracticeMissedTitle">
+                <h3 id="kanjiPracticeMissedTitle">Missed kanji</h3>
+                <p id="kanjiPracticeNoMisses" hidden>No misses this round.</p>
+                <ul id="kanjiPracticeMissed" class="practice-missed-list"></ul>
+              </section>
+              <div class="practice-summary-actions">
+                <button id="kanjiPracticeDone" class="button button-primary" type="button">Done</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="kanjiLibraryPage" class="kanji-scroll-page kanji-home-page" role="tabpanel" aria-labelledby="kanjiLibraryTab" hidden>
+          <div id="kanjiLibraryScroll" class="kanji-scroll-body">
+            <div id="kanjiDictionaryMount" class="kanji-home-mount"></div>
+          </div>
+          <div id="kanjiLibraryScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanjiLibraryScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+        </section>
+      </section>
+
+      <section id="readingView" class="view-panel study-theme reading-view" aria-label="Reading" hidden>
+        <div id="readingShelf" class="reading-shelf">
+          <header class="topbar page-header grammar-page-header reading-shelf-header">
+            <div class="page-heading">
+              <span class="eyebrow">Practice</span>
+              <h1 id="readingTitle">Reading</h1>
+              <p class="reading-source">
+                Books from <button id="readingSource" class="text-button" type="button">NPO Tadoku Supporters</button>, Storybooks Japan, Aozora Bunko and Skoura Books
+              </p>
+            </div>
+            <div id="readingShelfActions" class="topbar-actions" hidden>
+              <div id="readingFilters" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Reading progress">
+                <button class="section-tab" type="button" data-filter="all" aria-pressed="true" aria-controls="readingBooks">All</button>
+                <button class="section-tab" type="button" data-filter="in-progress" aria-pressed="false" aria-controls="readingBooks">In progress</button>
+                <button class="section-tab" type="button" data-filter="finished" aria-pressed="false" aria-controls="readingBooks">Finished</button>
+              </div>
+            </div>
+          </header>
+          <div class="anki-page-scroll-frame">
+            <div id="readingShelfScroll" class="anki-page-scroll reading-shelf-scroll" role="region" aria-label="Bookshelf" tabindex="0">
+              <div id="readingShelfTools" class="reading-shelf-tools" hidden>
+                <div class="grammar-library-search-row">
+                  <label class="grammar-search">
+                    <span class="sr-only">Search book titles</span>
+                    <input id="readingBookSearch" type="search" placeholder="Search titles" autocomplete="off" aria-controls="readingBooks" />
+                  </label>
+                  <p class="grammar-library-total reading-shelf-total" role="status" aria-atomic="true"><strong id="readingShelfCount"></strong> <span id="readingShelfCountLabel"></span></p>
+                </div>
+                <div class="reading-shelf-tools-row">
+                  <div id="readingLevels" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Book level">
+                    <button class="section-tab" type="button" data-level="all" aria-pressed="true" aria-controls="readingBooks">All levels</button>
+                    <button class="section-tab" type="button" data-level="S" aria-pressed="false" aria-controls="readingBooks">Level S</button>
+                    <button class="section-tab" type="button" data-level="0" aria-pressed="false" aria-controls="readingBooks">Level 0</button>
+                    <button class="section-tab" type="button" data-level="1" aria-pressed="false" aria-controls="readingBooks">Level 1</button>
+                    <button class="section-tab" type="button" data-level="other" aria-pressed="false" aria-controls="readingBooks" aria-label="Other readers, beginner and ungraded">Other readers</button>
+                  </div>
+                  <div class="reading-shelf-view-options">
+                    <label>
+                      <span class="sr-only">Sort books</span>
+                      <select id="readingBookSort" class="settings-select">
+                        <option value="shelf">Shelf order</option>
+                        <option value="shortest">Shortest first</option>
+                      </select>
+                    </label>
+                    <div id="readingLayouts" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Bookshelf layout">
+                      <button class="section-tab" type="button" data-layout="grid" aria-pressed="true" aria-controls="readingBooks">Grid</button>
+                      <button class="section-tab" type="button" data-layout="list" aria-pressed="false" aria-controls="readingBooks">List</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="readingShelfFeedback" class="kh-dictionary-empty reading-shelf-feedback" data-state="loading">
+                <p id="readingShelfStatus" role="status">Loading your bookshelf…</p>
+                <button id="readingShelfReset" class="button button-secondary button-compact" type="button" hidden>Clear filters</button>
+                <button id="readingShelfRetry" class="button button-secondary button-compact" type="button" hidden>Try again</button>
+              </div>
+              <ul id="readingBooks" class="reading-book-grid" data-layout="grid" aria-label="Japanese books" role="list" hidden></ul>
+            </div>
+            <div id="readingScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
+              <div id="readingScrollbarThumb" class="settings-scrollbar-thumb"></div>
+            </div>
+          </div>
+        </div>
+
+        <section id="readingBook" class="reading-book" aria-labelledby="readingBookTitle" hidden>
+          <header class="topbar page-header grammar-page-header reading-book-header">
+            <div class="page-heading">
+              <h1 id="readingBookTitle" lang="ja" tabindex="-1"></h1>
+              <p id="readingNarrationStatus" class="reading-book-status" role="status" hidden></p>
+              <p id="readingExportStatus" class="reading-book-status" role="status" hidden></p>
+            </div>
+            <div class="topbar-actions reading-header-actions">
+              <button id="readingBack" class="button button-secondary grammar-lesson-end-compact" type="button" aria-keyshortcuts="Escape">Back to bookshelf</button>
+              <button id="readingSaveEpub" class="button button-secondary grammar-lesson-end-compact" type="button" hidden>Save EPUB</button>
+              <div id="readingFitControls" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Page fit">
+                <button class="section-tab" type="button" data-fit="page" aria-pressed="true" aria-controls="readingPageStage">Fit page</button>
+                <button class="section-tab" type="button" data-fit="width" aria-pressed="false" aria-controls="readingPageStage">Fit width</button>
+              </div>
+            </div>
+          </header>
+          <audio id="readingNarrationAudio" preload="none" hidden></audio>
+          <div class="anki-page-scroll-frame reading-page-frame">
+            <div id="readingPageStage" class="anki-page-scroll reading-page-stage" role="region" aria-label="Book page" aria-busy="false" tabindex="0">
+              <img id="readingPageImage" hidden alt="" />
+            </div>
+            <div id="readingPageFeedback" class="reading-page-feedback" hidden>
+              <p id="readingPageStatus" role="status"></p>
+              <button id="readingPageRetry" class="button button-secondary button-compact" type="button" hidden>Try again</button>
+            </div>
+            <div id="readingPageScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
+              <div id="readingPageScrollbarThumb" class="settings-scrollbar-thumb"></div>
+            </div>
+          </div>
+          <footer class="reading-book-footer">
+            <button id="readingPrevious" class="button button-secondary button-compact" type="button" aria-disabled="true" aria-keyshortcuts="ArrowLeft">Previous</button>
+            <span id="readingPageCount" role="status"></span>
+            <button id="readingNext" class="button button-primary button-compact" type="button" aria-disabled="true">Next</button>
+          </footer>
+        </section>
+      </section>
+
+      <section id="grammarView" class="view-panel study-theme grammar-view" hidden>
+        <header class="topbar page-header grammar-page-header">
+          <div class="page-heading">
+            <span class="eyebrow">Practice</span>
+            <h1>Grammar</h1>
+            <p>Learn why the grammar works, look up any N5 point, and keep your own notes.</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="vocab-mode-tabs section-tabs study-section-tabs grammar-section-tabs" role="tablist" aria-label="Grammar section">
+              <button id="grammarLessonsTab" class="vocab-mode-tab section-tab active" type="button" role="tab" aria-selected="true" aria-controls="grammarLessonsPage">Lessons</button>
+              <button id="grammarLogTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="grammarLogPage">My log</button>
+              <button id="grammarLibraryTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="grammarLibraryPage">Dictionary</button>
+              <button id="grammarResourcesTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="grammarResourcesPage">Resources</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="grammarReferenceFrame" class="anki-page-scroll-frame">
+          <div id="grammarScroll" class="anki-page-scroll grammar-scroll">
+            <div id="grammarLessonsPage" class="grammar-lessons-page" role="tabpanel" aria-labelledby="grammarLessonsTab"></div>
+            <div id="grammarResourcesPage" role="tabpanel" aria-labelledby="grammarResourcesTab" hidden>
+              <div id="grammarResources"></div>
+            </div>
+            <div id="grammarLogPage" role="tabpanel" aria-labelledby="grammarLogTab" hidden>
+              <div id="grammarLogContent"></div>
+            </div>
+            <div id="grammarLibraryPage" class="grammar-library-page" role="tabpanel" aria-labelledby="grammarLibraryTab" hidden>
+              <div class="grammar-library-search-row">
+                <label class="grammar-search">
+                  <span class="sr-only">Search the grammar dictionary</span>
+                  <input id="grammarLibrarySearch" type="search" placeholder="Search a pattern, meaning or example: try は or &quot;also&quot;" autocomplete="off" />
+                </label>
+                <p class="grammar-library-total"><strong id="grammarLibraryTotal">0</strong> points learned</p>
+              </div>
+              <p class="grammar-library-note">The JLPT doesn't publish an official grammar list, so Skoura keeps each distinct use as its own point.</p>
+              <nav id="grammarLibraryCategories" class="grammar-library-categories" aria-label="Grammar categories"></nav>
+              <div class="grammar-library-bar">
+                <p id="grammarLibraryDescription" class="grammar-library-legend" role="status" aria-live="polite" aria-atomic="true"></p>
+                <div id="grammarLibraryFilters" class="grammar-segmented" role="group" aria-label="Show"></div>
+              </div>
+              <div id="grammarLibraryPoints" class="grammar-library-points"></div>
+              <button id="grammarLibraryMore" class="button grammar-button-outline grammar-library-more" type="button" hidden>Show more</button>
+            </div>
+          </div>
+          <div id="grammarScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
+            <div id="grammarScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="profileView" class="view-panel study-theme profile-view" aria-labelledby="profileTitle" hidden>
+        <header class="topbar page-header grammar-page-header profile-page-header">
+          <div class="page-heading">
+            <span id="profileLevelName" class="eyebrow">N5 Foundation</span>
+            <h1 id="profileTitle" tabindex="-1">Profile</h1>
+            <p id="profileSummary">Study activity and progress.</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="section-tabs study-section-tabs grammar-section-tabs profile-view-tabs" role="tablist" aria-label="Profile view">
+              <button id="profileOverviewTab" class="section-tab active" type="button" role="tab" aria-selected="true" aria-controls="profileStats" data-profile-tab="overview">Overview</button>
+              <button id="profileStatisticsTab" class="section-tab" type="button" role="tab" aria-selected="false" aria-controls="profileStats" tabindex="-1" data-profile-tab="statistics">Statistics</button>
+            </div>
+            <button id="profileMilestonesBack" class="button kh-button-outline" type="button" hidden>Back to Profile</button>
+            <div id="profileMilestoneFilters" class="kh-segmented profile-milestone-filters" role="group" aria-label="Milestone status" hidden>
+              <button class="kh-segment" type="button" data-profile-option="all" aria-pressed="true" aria-controls="profileStats">All</button>
+              <button class="kh-segment" type="button" data-profile-option="progress" aria-pressed="false" aria-controls="profileStats">To do</button>
+              <button class="kh-segment" type="button" data-profile-option="earned" aria-pressed="false" aria-controls="profileStats">Earned</button>
+            </div>
+          </div>
+        </header>
+        <div class="anki-page-scroll-frame">
+          <div id="profileScroll" class="anki-page-scroll profile-scroll">
+            <div id="profileStats" class="profile-stat-grid" role="tabpanel" aria-labelledby="profileOverviewTab"></div>
+          </div>
+          <div id="profileScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
+            <div id="profileScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="settingsView" class="view-panel settings-view" aria-labelledby="settingsTitle" hidden>
+        <header class="topbar page-header settings-page-header">
+          <div class="page-heading">
+            <h1 id="settingsTitle">Settings</h1>
+            <p>Changes save as you go.</p>
+          </div>
+        </header>
+
+        <div class="anki-page-scroll-frame">
+          <div id="settingsScroll" class="anki-page-scroll settings-scroll">
+            <div class="settings-page">
+              <section class="settings-group" aria-labelledby="settingsRoutineTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsRoutineTitle">Daily routine</h2>
+                    <p>Add recurring study tasks to Today. Your own tasks and past completions stay when you change your routine.</p>
+                  </div>
+                  <span id="routineSettingsState" class="settings-pill" data-state="off">Off</span>
+                </div>
+                <div class="settings-card">
+                  <div id="routineSettingsChooser" class="routine-chooser is-page"></div>
+                </div>
+                <div class="settings-card settings-routine-card">
+                  <div class="settings-card-head">
+                    <h3>Each day on Today</h3>
+                    <span id="routineSettingsTotal" class="settings-card-meta"></span>
+                  </div>
+                  <ul id="routineSettingsPreview" class="settings-routine-list" aria-label="Tasks this routine adds"></ul>
+                  <div class="settings-routine-actions">
+                    <button id="routineSettingsSave" class="button settings-button-primary" type="button">Set up routine</button>
+                    <button id="routineSettingsOff" class="button settings-button" type="button" hidden>Turn off routine</button>
+                    <p id="routineSettingsSummary" class="settings-note"></p>
+                  </div>
+                  <p id="routineSettingsStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true"></p>
+                </div>
+              </section>
+
+              <section class="settings-group" aria-labelledby="settingsAppearanceTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsAppearanceTitle">Appearance &amp; startup</h2>
+                    <p>How Skoura looks, and whether it keeps running after you close the window.</p>
+                  </div>
+                </div>
+                <div class="settings-card">
+                  <h3 class="settings-label" id="settingsColoursLabel">Colours</h3>
+                  <div class="theme-options" role="group" aria-labelledby="settingsColoursLabel">
+                    <button class="theme-option active" data-theme-choice="system" type="button" aria-pressed="true">
+                      <span class="theme-preview system-preview" aria-hidden="true"><i></i><i></i></span>
+                      <strong>Match Windows</strong>
+                      <small>Light or dark, like your PC</small>
+                    </button>
+                    <button class="theme-option" data-theme-choice="light" type="button" aria-pressed="false">
+                      <span class="theme-preview light-preview" aria-hidden="true"><i></i><i></i></span>
+                      <strong>Light</strong>
+                      <small>Always light</small>
+                    </button>
+                    <button class="theme-option" data-theme-choice="dark" type="button" aria-pressed="false">
+                      <span class="theme-preview dark-preview" aria-hidden="true"><i></i><i></i></span>
+                      <strong>Dark</strong>
+                      <small>Always dark</small>
+                    </button>
+                  </div>
+                </div>
+                <div class="settings-card settings-list">
+                  <h3 class="settings-label">Windows behaviour</h3>
+                  <label class="settings-row" for="keepRunningInTray">
+                    <span class="settings-row-copy">
+                      <strong>Keep running in the tray</strong>
+                      <small id="backgroundStatus" role="status">Checking this setting…</small>
+                    </span>
+                    <input id="keepRunningInTray" class="startup-toggle" type="checkbox" role="switch" aria-describedby="backgroundStatus" />
+                  </label>
+                  <label class="settings-row" for="startWithWindows">
+                    <span class="settings-row-copy">
+                      <strong>Start with Windows</strong>
+                      <small id="startupStatus" role="status">Checking Windows startup…</small>
+                    </span>
+                    <input id="startWithWindows" class="startup-toggle" type="checkbox" role="switch" aria-describedby="startupStatus" />
+                  </label>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Quit Skoura completely</strong>
+                      <small>Stops reminders and Anki tracking until you open Skoura again.</small>
+                    </span>
+                    <button id="quitSkoura" class="button settings-button" type="button">Quit now</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-group" aria-labelledby="settingsStudyTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsStudyTitle">Reading &amp; audio</h2>
+                  </div>
+                </div>
+                <div class="settings-card settings-list">
+                  <label class="settings-row" for="hideMasteredFurigana">
+                    <span class="settings-row-copy">
+                      <strong>Hide furigana for kanji I've mastered</strong>
+                      <small id="hideMasteredFuriganaNote">In Grammar lessons, hide a word’s reading once all its kanji reach Known (stage V).</small>
+                    </span>
+                    <input id="hideMasteredFurigana" class="startup-toggle" type="checkbox" role="switch" aria-describedby="hideMasteredFuriganaNote" />
+                  </label>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong id="japaneseVoiceLabel">Japanese voice</strong>
+                      <small id="japaneseVoiceNote">Choose a VOICEVOX voice for spoken Japanese.</small>
+                    </span>
+                    <span class="settings-voice-controls">
+                      <select id="japaneseVoice" class="settings-select" aria-labelledby="japaneseVoiceLabel" aria-describedby="japaneseVoiceNote">
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                      </select>
+                      <button id="japaneseVoiceTest" class="button settings-button" type="button">Listen</button>
+                    </span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-group" aria-labelledby="settingsConnectionsTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsConnectionsTitle">Connections</h2>
+                  </div>
+                </div>
+                <div class="settings-card settings-list">
+                  <div id="notificationHealth" class="settings-connection">
+                    <div class="settings-connection-body">
+                      <div class="settings-connection-title">
+                        <h3>Reminders</h3>
+                        <span id="notificationHealthLabel" class="settings-pill">Checking…</span>
+                      </div>
+                      <p id="notificationHealthDetail"></p>
+                      <div class="settings-connection-actions">
+                        <button id="settingsTestReminder" class="button settings-button" type="button">Send a test reminder</button>
+                      </div>
+                      <p id="settingsTestReminderStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true"></p>
+                    </div>
+                  </div>
+                  <div id="settingsAnkiDesktopHealth" class="settings-connection">
+                    <div class="settings-connection-body">
+                      <div class="settings-connection-title">
+                        <h3>Anki desktop</h3>
+                        <span id="settingsAnkiDesktopLabel" class="settings-pill">Checking…</span>
+                      </div>
+                      <p id="settingsAnkiDesktopDetail"></p>
+                      <p id="ankiPathStatus" class="settings-path" hidden></p>
+                      <div class="settings-connection-actions">
+                        <button id="ankiLocate" class="button settings-button" type="button">Locate Anki…</button>
+                        <button id="openAnkiWebsite" class="button settings-button" type="button" hidden>Get Anki</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div id="settingsAnkiConnectHealth" class="settings-connection">
+                    <div class="settings-connection-body">
+                      <div class="settings-connection-title">
+                        <h3>AnkiConnect add-on</h3>
+                        <span id="settingsAnkiConnectLabel" class="settings-pill">Checking…</span>
+                      </div>
+                      <p id="settingsAnkiConnectDetail"></p>
+                      <div class="settings-connection-actions">
+                        <button id="settingsAnkiConnectCheck" class="button settings-button" type="button">Check again</button>
+                        <button id="settingsAnkiConnectHelp" class="button settings-button" type="button" aria-expanded="false" aria-controls="settingsAnkiConnectSteps">How to set it up</button>
+                      </div>
+                      <ol id="settingsAnkiConnectSteps" class="settings-steps" hidden>
+                        <li>Install Anki desktop, then open it.</li>
+                        <li>In Anki, open <strong>Tools › Add-ons › Get Add-ons</strong> and paste the code <code>2055492159</code>.</li>
+                        <li>Restart Anki, keep it open, then press Check again.</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-group" aria-labelledby="settingsDataTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsDataTitle">Data &amp; backup</h2>
+                    <p>Your study data is stored on this PC.</p>
+                  </div>
+                </div>
+                <div class="settings-card settings-list">
+                  <div class="settings-card-intro">
+                    <h3>Included in a backup</h3>
+                    <ul class="settings-chips" aria-label="A backup includes">
+                      <li>Tasks &amp; reminders</li>
+                      <li>Practice progress</li>
+                      <li>Vocab deck</li>
+                      <li>Reading progress</li>
+                      <li>Milestones</li>
+                      <li>Grammar notes</li>
+                      <li>Anki history</li>
+                    </ul>
+                  </div>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Export a backup</strong>
+                      <small>Saves one file you can keep somewhere safe.</small>
+                    </span>
+                    <button id="exportBackup" class="button settings-button is-accent" type="button">Export…</button>
+                  </div>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Restore a backup</strong>
+                      <small>Replaces what's on this PC with a backup file.</small>
+                    </span>
+                    <button id="importBackup" class="button settings-button" type="button">Restore…</button>
+                  </div>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Open data folder</strong>
+                      <small>See the files Skoura saves.</small>
+                    </span>
+                    <button id="openLocalDataFolder" class="button settings-button" type="button">Open folder</button>
+                  </div>
+                  <p id="backupStatus" class="settings-status-line" role="status" hidden></p>
+                </div>
+                <div class="settings-card settings-danger-card">
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Delete all local data</strong>
+                      <small>Removes every task, note and stat from this PC. Uninstalling Skoura keeps your data, so do this first if you want it gone.</small>
+                    </span>
+                    <button id="deleteAllLocalData" class="button settings-button is-danger" type="button">Delete all data…</button>
+                  </div>
+                </div>
+              </section>
+
+              <section class="settings-group" aria-labelledby="settingsHelpTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsHelpTitle">Help &amp; about</h2>
+                  </div>
+                </div>
+                <div class="settings-card settings-list">
+                  <h3 class="settings-label">Support</h3>
+                  <button id="reportProblem" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Report a problem</strong><small>Opens Skoura's issues on GitHub in your browser</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+                  </button>
+                  <button id="copyDiagnostics" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Copy diagnostics</strong><small>No study content or file paths are included</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                  </button>
+                  <p id="diagnosticsStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </div>
+                <div class="settings-card settings-list">
+                  <h3 class="settings-label">Privacy &amp; licences</h3>
+                  <button id="openPrivacy" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Privacy</strong><small>What's stored on this PC and what Skoura connects to</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                  </button>
+                  <button id="openTerms" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Terms of use</strong><small>The terms you agreed to when Skoura first opened</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                  </button>
+                  <button id="openAppLicense" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Skoura licence</strong><small>MIT licence and copyright notice</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                  </button>
+                  <button id="openLicenses" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Third-party licences</strong><small>Licences and credits for data, fonts, voices and software</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+                  </button>
+                </div>
+                <div class="settings-version">
+                  <div class="settings-row-copy">
+                    <strong id="applicationVersion">Skoura</strong>
+                    <small id="applicationBuild">Checking version…</small>
+                  </div>
+                  <button id="copyVersion" class="button settings-button" type="button">Copy version</button>
+                </div>
+              </section>
+            </div>
+          </div>
+          <div id="settingsScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
+            <div id="settingsScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="vocabView" class="view-panel study-theme vocab-view" hidden>
+        <header class="topbar page-header vocab-page-header">
+          <div class="page-heading">
+            <span class="eyebrow">Practice</span>
+            <h1>Vocab</h1>
+            <p id="vocabPageDescription">Every N5 word in one deck, Skoura N5, with short daily reviews.</p>
+          </div>
+          <div class="topbar-actions vocab-header-actions">
+            <div id="vocabTaskCountdown" class="task-countdown" hidden>
+              <span>Daily task</span>
+              <strong id="vocabTaskCountdownTime">10:00 remaining</strong>
+            </div>
+            <button id="vocabOpenSettings" class="button button-secondary grammar-lesson-end-compact" type="button">Practice settings</button>
+            <button id="vocabFoundationEnd" class="button button-secondary grammar-lesson-end-compact" type="button" hidden>End session</button>
+            <button id="vocabHeaderBack" class="button button-secondary kh-header-back" type="button" hidden>
+              <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
+              <span>Home</span>
+            </button>
+            <div class="vocab-mode-tabs section-tabs vocab-section-tabs" role="tablist" aria-label="Vocabulary section">
+              <button id="vocabReviewTab" class="vocab-mode-tab section-tab active" type="button" role="tab" aria-selected="true" aria-controls="vocabDecksPage">Home</button>
+              <button id="vocabPracticeTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="vocabWordPracticePage">Practice</button>
+              <button id="vocabDictionaryTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="vocabDictionaryPage">Dictionary</button>
+            </div>
+            <div id="vocabHeaderSettings" class="practice-settings kanji-settings vocab-deck-settings">
+              <button id="vocabDeckSettingsButton" class="practice-gear" type="button" aria-label="Deck settings" aria-expanded="false" aria-controls="vocabDeckSettingsPanel">
+                <span class="practice-gear-icon settings-brand-mark" aria-hidden="true">
+                  <img class="settings-app-icon" src="../assets/icons/settings.png" alt="" />
+                </span>
+              </button>
+              <div id="vocabDeckSettingsPanel" class="practice-settings-panel" role="group" aria-label="Deck settings" hidden>
+                <label class="practice-setting">
+                  <span>New words per day</span>
+                  <select id="vocabDeckNewPerDay">
+                    <option value="0">0 (catch up on reviews)</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="15">15</option>
+                    <option value="20">20</option>
+                    <option value="30">30</option>
+                    <option value="50">50</option>
+                  </select>
+                </label>
+                <label class="practice-setting">
+                  <span>Maximum reviews per day</span>
+                  <select id="vocabDeckMaxReviews">
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="500">500</option>
+                    <option value="9999">No limit</option>
+                  </select>
+                </label>
+                <label class="practice-setting">
+                  <span>Desired retention</span>
+                  <select id="vocabDeckRetention">
+                    <option value="0.8">80% (fewer reviews)</option>
+                    <option value="0.85">85%</option>
+                    <option value="0.9">90% (recommended)</option>
+                    <option value="0.95">95% (more reviews)</option>
+                  </select>
+                </label>
+                <label class="practice-setting">
+                  <span>Japanese font <span class="kanji-font-preview vh-font-preview" lang="ja" aria-hidden="true">日本語</span></span>
+                  <select id="vocabDeckCardFont">
+                    <option value="rounded">Rounded (Skoura)</option>
+                    <option value="gothic">Gothic</option>
+                    <option value="ud">UD Gothic (easy to read)</option>
+                    <option value="mincho">Mincho (print)</option>
+                    <option value="textbook">Textbook (handwritten)</option>
+                  </select>
+                </label>
+                <p class="kanji-settings-note">10 to 15 new words a day is a good start; 0 catches you up after a break.</p>
+                <label class="practice-check">
+                  <input id="vocabDeckAutoplay" type="checkbox" />
+                  <span>Say the word aloud when the answer shows</span>
+                </label>
+                <p class="vh-settings-group">Practice</p>
+                <label class="practice-setting">
+                  <span>Round length</span>
+                  <select id="vocabWordPracticeRoundLength">
+                    <option value="endless">Until I end the session</option>
+                    <option value="all">Every selected word once</option>
+                    <option value="10">10 questions</option>
+                    <option value="20">20 questions</option>
+                    <option value="50">50 questions</option>
+                  </select>
+                </label>
+                <label class="practice-check">
+                  <input id="vocabWordPracticePressEnter" type="checkbox" />
+                  <span>Press Enter to continue after each answer</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section id="vocabPracticeControls" class="controls practice-controls drill-header-controls vocab-practice-controls" aria-label="Practice settings" hidden>
+          <div class="drill-primary-controls">
+
+            <div id="vocabPracticeConfiguration" class="practice-options vocab-practice-configuration">
+            <div id="vocabFoundationQuickPicker" class="vocab-quick-picker">
+              <button
+                id="vocabFoundationQuickToggle"
+                class="vocab-quick-toggle"
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="vocabFoundationQuickMenu"
+              >
+                <span id="vocabFoundationQuickMeta">5-word practice</span>
+                <strong id="vocabFoundationQuickSummary">Core beginner</strong>
+                <span class="vocab-quick-chevron" aria-hidden="true"></span>
+              </button>
+              <div id="vocabFoundationQuickMenu" class="vocab-quick-menu" role="dialog" aria-label="Quick practice setup" hidden>
+                <div class="vocab-quick-menu-heading">
+                  <strong>Quick practice setup</strong>
+                  <span>Choose one category and a word target.</span>
+                </div>
+                <label class="vocab-quick-field" for="vocabFoundationQuickSource">
+                  <span>Category</span>
+                  <select id="vocabFoundationQuickSource"></select>
+                </label>
+                <label class="vocab-quick-field" for="vocabFoundationQuickSize">
+                  <span>Words in this session</span>
+                  <select id="vocabFoundationQuickSize">
+                    <option value="5">5 words</option>
+                    <option value="10">10 words</option>
+                    <option value="15">15 words</option>
+                    <option value="20">20 words</option>
+                  </select>
+                </label>
+                <p id="vocabFoundationQuickAvailability" class="vocab-quick-availability"></p>
+                <button id="vocabFoundationQuickAdvanced" class="text-button" type="button">Combine multiple sets</button>
+              </div>
+            </div>
+
+              <button id="vocabFoundationOpenPicker" class="picker-button" type="button" hidden>
+                <span>Practice set</span>
+                <strong id="vocabFoundationSelectionCount">1 category selected</strong>
+              </button>
+            </div>
+          </div>
+
+            <div id="vocabPracticeStopwatch" class="stopwatch">
+              <span class="stopwatch-label">Optional timer</span>
+              <strong id="vocabFoundationTimerDisplay">00:00</strong>
+              <button id="vocabFoundationTimerToggle" class="icon-button" type="button">Start</button>
+              <button id="vocabFoundationTimerReset" class="icon-button" type="button">Reset</button>
+            </div>
+          </section>
+
+        <div id="vocabHomeFrame" class="vocab-home-frame">
+          <div id="vocabHomeScroll" class="vocab-home-scroll">
+            <div id="vocabDecksPage" class="vocab-home-page" role="tabpanel" aria-labelledby="vocabReviewTab"></div>
+            <div id="vocabDictionaryPage" class="vocab-home-page" role="tabpanel" aria-labelledby="vocabDictionaryTab" hidden></div>
+          </div>
+          <div id="vocabHomeScrollbar" class="settings-scrollbar vocab-page-scrollbar" aria-hidden="true" hidden>
+            <div id="vocabHomeScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+
+        <section id="vocabWordPracticePage" class="kanji-practice-page focus-practice kanji-practice vocab-word-practice" role="tabpanel" aria-labelledby="vocabPracticeTab" hidden>
+          <!-- Laid out exactly as Kanji Practice (and so Kana practice): set
+               up (choose words from completed lessons), the round full
+               window, then the results. Kana's and Kanji's styles apply
+               through the kanji-practice class (kana.css, kanji-home.css). -->
+          <div id="vocabWordPracticeSetup" class="practice-setup" data-practice-state="setup">
+            <div class="kana-panel">
+              <div class="kana-filter-bar">
+                <div class="segmented" role="group" aria-label="What to practice">
+                  <button class="script-option active" type="button" data-vocab-practice-kind="word" aria-pressed="true">Words</button>
+                  <button class="script-option" type="button" data-vocab-practice-kind="listening" aria-pressed="false">Listening</button>
+                </div>
+                <div class="segmented" role="group" aria-label="What to answer">
+                  <button class="script-option active" type="button" data-vocab-practice-ask="meaning" aria-pressed="true">Meaning</button>
+                  <button class="script-option" type="button" data-vocab-practice-ask="japanese" aria-pressed="false">Japanese</button>
+                  <button class="script-option" type="button" data-vocab-practice-ask="both" aria-pressed="false">Both</button>
+                </div>
+                <div id="vocabWordPracticeUnits" class="segmented" role="group" aria-label="Unit"></div>
+              </div>
+              <div class="practice-setup-frame">
+                <div id="vocabWordPracticeSetupScroll" class="practice-setup-scroll">
+                  <div id="vocabWordPracticeGroups" class="practice-groups"></div>
+                </div>
+                <div id="vocabWordPracticeSetupScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="vocabWordPracticeSetupScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+              </div>
+              <footer class="practice-setup-footer">
+                <div class="kana-setup-status">
+                  <p id="vocabWordPracticeSummaryLine" class="practice-setup-summary" aria-live="polite">0 words selected</p>
+                  <p id="vocabWordPracticeMode" class="kana-setup-mode"></p>
+                </div>
+                <button id="vocabWordPracticeStart" class="button button-primary practice-start" type="button" data-practice-autofocus>Start</button>
+              </footer>
+            </div>
+          </div>
+
+          <div id="vocabWordPracticeRound" class="practice-focus kana-focus" data-practice-state="practice" hidden>
+            <header class="kana-focus-header">
+              <div class="practice-focus-bar kana-focus-bar">
+                <button id="vocabWordPracticeEnd" class="button button-secondary kana-focus-end" type="button">
+                  <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                  <span>End session</span>
+                </button>
+                <div class="kana-focus-title">
+                  <strong class="kana-focus-name">Vocab Practice</strong>
+                  <span id="vocabWordPracticePill" class="kana-focus-pill">Meaning</span>
+                </div>
+                <div class="practice-focus-meta">
+                  <span id="vocabWordPracticeScore" class="practice-live-score" aria-label="0 of 0 correct">0/0</span>
+                  <span class="practice-timer"><span class="sr-only">Time studied </span><span id="vocabWordPracticeTime">00:00</span></span>
+                  <span class="kana-focus-count"><span id="vocabWordPracticeProgress">Question 1</span></span>
+                </div>
+              </div>
+              <div id="vocabWordPracticeTrack" class="kana-focus-segments" aria-hidden="true"></div>
+            </header>
+            <div class="practice-stage kana-stage">
+              <div class="kana-card">
+                <div class="kana-card-head sr-only">
+                  <p id="vocabWordPracticeAsk" class="practice-prompt-label">What does this word mean?</p>
+                </div>
+                <div class="kana-card-panel">
+                  <div id="vocabWordPracticeCardTop" class="kana-card-top">
+                    <div id="vocabWordPracticePrompt" class="practice-prompt kana-prompt" lang="ja"></div>
+                    <button id="vocabWordPracticePlay" class="button button-secondary practice-audio" type="button" hidden>Play the word again</button>
+                  </div>
+                  <div class="kana-card-bottom">
+                    <form id="vocabWordPracticeForm" class="practice-answer" autocomplete="off">
+                      <label for="vocabWordPracticeInput" id="vocabWordPracticeInputLabel" class="sr-only">Type the meaning in English</label>
+                      <input id="vocabWordPracticeInput" type="text" spellcheck="false" autocapitalize="off" />
+                    </form>
+                    <p id="vocabWordPracticeHint" class="practice-hint">Type the meaning in English. Correct answers move on by themselves.</p>
+                  </div>
+                </div>
+                <div id="vocabWordPracticeFeedback" class="kana-feedback" hidden>
+                  <span class="kana-feedback-icon" aria-hidden="true">
+                    <svg class="study-icon kana-feedback-check" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                    <svg class="study-icon kana-feedback-cross" viewBox="0 0 24 24" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                  </span>
+                  <div class="kana-feedback-body">
+                    <strong id="vocabWordPracticeFeedbackTitle" class="kana-feedback-title">Not quite</strong>
+                    <p id="vocabWordPracticeReveal" class="practice-reveal" hidden></p>
+                  </div>
+                  <button id="vocabWordPracticeNext" class="button button-primary kana-feedback-next" type="button" hidden>
+                    Next <span class="kana-key-hint" aria-hidden="true">Enter</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="vocabWordPracticeLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-practice-live></div>
+          </div>
+
+          <div id="vocabWordPracticeResults" class="practice-summary kana-results" data-practice-state="summary" hidden>
+            <article class="practice-summary-card kana-results-card" aria-labelledby="vocabWordPracticeResultsTitle">
+              <div class="kana-results-hero">
+                <div class="kana-results-copy">
+                  <div class="kana-results-meta">
+                    <span class="kana-results-pill">Session complete</span>
+                    <span id="vocabWordPracticeResultsMeta"></span>
+                  </div>
+                  <h2 id="vocabWordPracticeResultsTitle">Vocab round finished</h2>
+                  <p id="vocabWordPracticeResultsRate" class="practice-summary-rate"></p>
+                </div>
+                <div class="kana-results-score">
+                  <strong id="vocabWordPracticeResultsScore">0 / 0</strong>
+                  <span class="kana-results-score-label">correct</span>
+                </div>
+              </div>
+              <div class="practice-summary-stats kana-results-stats">
+                <div><span>Accuracy</span><strong id="vocabWordPracticeResultsAccuracy">0%</strong></div>
+                <div><span>Time</span><strong id="vocabWordPracticeResultsTime">00:00</strong></div>
+                <div><span>Avg. answer</span><strong id="vocabWordPracticeResultsResponse">0.0s</strong></div>
+              </div>
+              <section class="practice-summary-missed kana-results-missed" aria-labelledby="vocabWordPracticeMissedTitle">
+                <h3 id="vocabWordPracticeMissedTitle">Missed words</h3>
+                <p id="vocabWordPracticeNoMisses" hidden>No misses this round.</p>
+                <ul id="vocabWordPracticeMissed" class="practice-missed-list is-words"></ul>
+              </section>
+              <div class="practice-summary-actions">
+                <button id="vocabWordPracticeDone" class="button button-primary" type="button">Done</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="vocabPracticePage" class="vocab-practice-page" aria-labelledby="vocabPracticeTab" hidden>
+          <section id="vocabFoundationDrill" class="practice-layout">
+            <article id="vocabFoundationIntroduce" class="game-card foundation-introduce" aria-label="Meet a new word" hidden>
+              <p class="eyebrow" id="vocabFoundationIntroduceStep">New word</p>
+              <div id="vocabFoundationIntroduceWord" class="kana-prompt vocab-word-prompt" lang="ja"></div>
+              <dl class="foundation-introduce-facts">
+                <div class="foundation-introduce-fact">
+                  <dt>Reading</dt>
+                  <dd id="vocabFoundationIntroduceReading"></dd>
+                </div>
+                <div class="foundation-introduce-fact">
+                  <dt>Meaning</dt>
+                  <dd id="vocabFoundationIntroduceMeaning"></dd>
+                </div>
+              </dl>
+              <button id="vocabFoundationIntroduceNext" class="button button-primary foundation-introduce-next" type="button">Got it</button>
+            </article>
+
+            <article id="vocabFoundationCard" class="game-card">
+              <div class="game-toolbar">
+                <div id="vocabFoundationDirectionOptions" class="direction-tabs" role="group" aria-label="Answer direction">
+                  <button class="direction-option" type="button" data-foundation-direction="meaning">Meaning</button>
+                  <button class="direction-option" type="button" data-foundation-direction="reading">Reading</button>
+                  <button class="direction-option" type="button" data-foundation-direction="mixed">Mixed</button>
+                  <button class="direction-option" type="button" data-foundation-direction="flexible">Either</button>
+                </div>
+                <label id="vocabFoundationInstantCheckLabel" class="auto-advance">
+                  <input id="vocabFoundationInstantCheck" type="checkbox" checked />
+                  <span>Instant check</span>
+                </label>
+                <label id="vocabFoundationAutoAdvanceLabel" class="auto-advance">
+                  <input id="vocabFoundationAutoAdvance" type="checkbox" checked />
+                  <span>Auto advance</span>
+                </label>
+              </div>
+
+              <p id="vocabFoundationPromptMode" class="eyebrow">Meaning recall</p>
+              <div id="vocabFoundationPrompt" class="kana-prompt vocab-word-prompt" lang="ja"></div>
+              <form id="vocabFoundationForm" autocomplete="off">
+                <label id="vocabFoundationInputLabel" for="vocabFoundationInput">Type the English meaning</label>
+                <div class="answer-row">
+                  <input id="vocabFoundationInput" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" spellcheck="false" />
+                  <button id="vocabFoundationCheck" class="button button-primary" type="submit">Check</button>
+                </div>
+              </form>
+              <div id="vocabFoundationFeedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Checks itself as you type.</div>
+            </article>
+
+            <aside class="stats-panel" aria-label="Vocabulary session statistics">
+              <div class="stat-grid">
+                <div class="stat">
+                  <span>Correct</span>
+                  <strong id="vocabFoundationCorrect">0</strong>
+                </div>
+                <div class="stat">
+                  <span>Incorrect</span>
+                  <strong id="vocabFoundationIncorrect">0</strong>
+                </div>
+                <div class="stat">
+                  <span>Accuracy</span>
+                  <strong id="vocabFoundationAccuracy">—</strong>
+                </div>
+                <div class="stat">
+                  <span>Avg. response</span>
+                  <strong id="vocabFoundationAverage">—</strong>
+                </div>
+              </div>
+
+              <div class="practice-path" aria-label="Collection path progress">
+                <div class="practice-path-head">
+                  <span class="eyebrow">Collection path</span>
+                  <span id="vocabFoundationPathCount" class="practice-path-count"></span>
+                </div>
+                <div class="practice-path-track" aria-hidden="true">
+                  <span id="vocabFoundationPathKnownBar" class="practice-path-seg is-known"></span>
+                  <span id="vocabFoundationPathLearningBar" class="practice-path-seg is-learning"></span>
+                </div>
+                <div class="practice-path-legend">
+                  <span class="practice-path-tag is-known"><strong id="vocabFoundationPathKnownCount">0</strong> known</span>
+                  <span class="practice-path-tag is-learning"><strong id="vocabFoundationPathLearningCount">0</strong> learning</span>
+                  <span class="practice-path-tag is-new"><strong id="vocabFoundationPathNewCount">0</strong> new</span>
+                </div>
+              </div>
+            </aside>
+          </section>
+        </section>
+
+        <section id="vocabLibraryPage" class="vocab-library-frame" aria-labelledby="vocabLibraryHeading" hidden>
+          <div id="vocabLibraryBody" class="vocab-library-body">
+            <section class="vocab-library-shell">
+              <header class="vocab-library-heading">
+                <div>
+                  <button id="vocabLibraryBack" class="vocab-decks-back" type="button">
+                    <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
+                    <span>My decks</span>
+                  </button>
+                  <span class="eyebrow">N5 Vocabulary</span>
+                  <h2 id="vocabLibraryHeading">Vocabulary categories</h2>
+                  <p>Browse the comprehensive N5 reference, Genki sets, and your own collections. The JLPT does not publish an official vocabulary list.</p>
+                </div>
+                <div class="vocab-library-heading-actions">
+                  <label class="vocab-library-search">
+                    <span class="sr-only">Search vocabulary</span>
+                    <input id="vocabLibrarySearch" type="search" placeholder="Search words" autocomplete="off" />
+                  </label>
+                  <button id="vocabLibraryCreateSet" class="button button-primary" type="button">Create custom set</button>
+                  <div class="vocab-library-total" aria-label="Vocabulary collection size">
+                    <strong id="vocabLibraryTotal">720</strong>
+                    <span>words included</span>
+                  </div>
+                </div>
+              </header>
+
+              <div class="vocab-library-layout">
+                <nav id="vocabLibraryCategories" class="vocab-library-categories" aria-label="Vocabulary categories"></nav>
+
+                <section class="vocab-library-panel">
+                  <header class="vocab-library-panel-heading">
+                    <div>
+                      <span class="eyebrow">Current category</span>
+                      <h3 id="vocabLibraryCategoryTitle" role="status" aria-live="polite" aria-atomic="true">All vocabulary</h3>
+                      <p id="vocabLibraryCategorySummary">Every word currently included in the N5 reference collection.</p>
+                    </div>
+                    <div class="vocab-library-panel-actions">
+                      <button id="vocabLibraryEditSet" class="button button-secondary button-small" type="button" hidden>Edit set</button>
+                      <button id="vocabLibraryDeleteSet" class="button button-danger-soft button-small" type="button" hidden>Delete set</button>
+                      <span id="vocabLibraryCategoryCount" class="vocab-library-count">720 words</span>
+                    </div>
+                  </header>
+                  <div id="vocabLibraryWords" class="vocab-library-words"></div>
+                </section>
+              </div>
+            </section>
+          </div>
+          <div id="vocabLibraryScrollbar" class="settings-scrollbar vocab-page-scrollbar" aria-hidden="true" hidden>
+            <div id="vocabLibraryScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </section>
+
+        <!-- The Anki repair queue in Vocab. -->
+        <div id="vocabReviewPage" class="vocab-review-frame" aria-label="Anki repair" hidden>
+          <div id="vocabBody" class="vocab-body">
+          <div id="vocabIntro" class="vocab-intro">
+            <section class="vocab-decks-lists" aria-labelledby="vocabDecksListsTitle">
+              <div>
+                <h2 id="vocabDecksListsTitle">Word lists and your own sets</h2>
+                <p>Browse the N5 reference, the Genki sets and the sets you made for Practice.</p>
+              </div>
+              <button id="vocabLibraryOpen" class="button button-secondary" type="button">Browse word lists</button>
+            </section>
+            <section id="vocabStatusCard" class="vocab-status-card">
+              <div class="vocab-status-copy">
+                <span id="vocabStatusEyebrow" class="eyebrow">Repair queue</span>
+                <h2 id="vocabStatusTitle" role="status" aria-live="polite" aria-atomic="true">Checking your vocabulary history…</h2>
+                <p id="vocabStatusBody">The app is loading your saved Anki evidence.</p>
+              </div>
+              <button id="vocabStatusAction" class="button button-secondary" type="button" hidden>Check again</button>
+              <div class="vocab-status-metrics" aria-label="Vocabulary repair summary">
+                <div>
+                  <span>Needs repair</span>
+                  <strong id="vocabWeakCount">0</strong>
+                  <small>action now</small>
+                </div>
+                <div>
+                  <span>Practiced</span>
+                  <strong id="vocabPractisedCount">0</strong>
+                  <small>today</small>
+                </div>
+                <div>
+                  <span>Waiting</span>
+                  <strong id="vocabAwaitingCount">0</strong>
+                  <small>for Anki proof</small>
+                </div>
+                <div>
+                  <span>Recovered</span>
+                  <strong id="vocabRecoveredCount">0</strong>
+                  <small>confirmed</small>
+                </div>
+              </div>
+            </section>
+
+            <section id="vocabReadyContent" class="vocab-queue-card" hidden>
+              <div class="vocab-section-heading">
+                <div>
+                  <span class="eyebrow">Today’s focus</span>
+                  <h2>Words that need repair</h2>
+                </div>
+                <div class="vocab-active-filters" aria-label="Active practice settings">
+                  <span id="vocabDirectionSummary">Mixed recall</span>
+                  <span id="vocabSourceSummary">All compatible sources</span>
+                </div>
+              </div>
+              <div id="vocabCardList" class="vocab-card-list"></div>
+              <div class="vocab-queue-actions">
+                <p id="vocabExcludedSummary"></p>
+                <button id="vocabStartDrill" class="button button-primary" type="button">Start repair practice</button>
+              </div>
+            </section>
+
+            <section id="vocabRecoveryCard" class="vocab-recovery-card" hidden>
+              <div class="vocab-section-heading vocab-recovery-heading">
+                <div>
+                  <span class="eyebrow">Recovery tracker</span>
+                  <h2>What happened after practice</h2>
+                  <p id="vocabRecoverySummary">A word is only recovered after later Anki reviews confirm the repair lasted.</p>
+                </div>
+                <div id="vocabRecoveryFilters" class="vocab-recovery-filters" role="group" aria-label="Filter recovery tracker">
+                  <button type="button" class="active" data-vocab-recovery-filter="all">All</button>
+                  <button type="button" data-vocab-recovery-filter="practised-today">Practiced</button>
+                  <button type="button" data-vocab-recovery-filter="awaiting-confirmation">Waiting</button>
+                  <button type="button" data-vocab-recovery-filter="confirmed-recovered">Recovered</button>
+                </div>
+              </div>
+              <div id="vocabRecoveryList" class="vocab-recovery-list"></div>
+            </section>
+
+            <section id="vocabRecentCard" class="vocab-recent-card" hidden>
+              <div class="vocab-section-heading">
+                <div>
+                  <span class="eyebrow">Saved locally</span>
+                  <h2>Recent repair sessions</h2>
+                </div>
+              </div>
+              <div id="vocabRecentList" class="vocab-recent-list"></div>
+            </section>
+          </div>
+
+          <section id="vocabDrill" class="vocab-drill" hidden aria-labelledby="vocabDrillTerm">
+            <div class="vocab-drill-progress">
+              <span id="vocabDrillProgress">Card 1 of 1</span>
+              <button id="vocabDrillEnd" class="text-button" type="button">End practice</button>
+            </div>
+            <section class="vocab-practice-card">
+              <span id="vocabDrillMode" class="eyebrow">Meaning recall</span>
+              <h2 id="vocabDrillTerm" tabindex="-1"></h2>
+              <p id="vocabDrillPrompt"></p>
+              <div class="vocab-drill-evidence">
+                <span id="vocabDrillSource"></span>
+                <span id="vocabDrillReason"></span>
+              </div>
+              <div id="vocabDrillAnswer" class="vocab-answer-panel" hidden role="status" aria-live="polite" aria-atomic="true">
+                <span id="vocabDrillAnswerLabel" class="eyebrow">Answer</span>
+                <h3 id="vocabDrillAnswerText"></h3>
+                <p id="vocabDrillSupporting"></p>
+                <p id="vocabDrillWhy" class="vocab-drill-why"></p>
+                <div id="vocabDrillJudge" class="vocab-button-row vocab-answer-judge" hidden>
+                  <button id="vocabDrillForgot" class="button button-danger-soft" type="button">Forgot</button>
+                  <button id="vocabDrillSlow" class="button button-secondary" type="button">Recalled slowly</button>
+                  <button id="vocabDrillConfident" class="button button-primary" type="button">Recalled confidently</button>
+                </div>
+                <div id="vocabDrillMedia" class="vocab-media-strip" hidden></div>
+                <section class="vocab-prescription">
+                  <span class="eyebrow">Best next step</span>
+                  <h4 id="vocabDrillPrescriptionTitle"></h4>
+                  <p id="vocabDrillPrescriptionSummary"></p>
+                  <details class="vocab-drill-plan-details">
+                    <summary>Show the full repair steps</summary>
+                    <ol id="vocabDrillPrescriptionSteps"></ol>
+                  </details>
+                </section>
+              </div>
+              <div class="vocab-practice-actions">
+                <button id="vocabDrillReveal" class="button button-primary" type="button">Show answer</button>
+              </div>
+            </section>
+            <p class="vocab-keyboard-hint">Space reveals · 1 forgot · 2 recalled slowly · 3 recalled confidently</p>
+          </section>
+
+          <section id="vocabComplete" class="vocab-complete" hidden>
+            <section class="vocab-complete-card" role="status" aria-live="polite" aria-atomic="true">
+              <span class="eyebrow">Practice complete</span>
+              <h2 id="vocabCompleteHeadline" tabindex="-1"></h2>
+              <p id="vocabCompleteSummary"></p>
+              <div class="vocab-complete-stats">
+                <div><span>Practiced</span><strong id="vocabCompleteCount">0</strong></div>
+                <div><span>Confident</span><strong id="vocabCompleteConfident">0</strong></div>
+                <div><span>Slow</span><strong id="vocabCompleteSlow">0</strong></div>
+                <div><span>Forgot</span><strong id="vocabCompleteForgot">0</strong></div>
+              </div>
+              <div class="vocab-button-row">
+                <button id="vocabPracticeAgain" class="button button-secondary" type="button">Practice another queue</button>
+                <button id="vocabBackToList" class="button button-primary" type="button">Back to repair list</button>
+              </div>
+            </section>
+          </section>
+          </div>
+          <div id="vocabScrollbar" class="settings-scrollbar vocab-page-scrollbar" aria-hidden="true" hidden>
+            <div id="vocabScrollbarThumb" class="settings-scrollbar-thumb"></div>
+          </div>
+        </div>
+      </section>
+
+      <dialog id="vocabSettingsDialog" class="settings-dialog vocab-settings-dialog">
+        <div class="settings-shell vocab-settings-shell">
+          <div class="dialog-heading">
+            <div>
+              <span class="eyebrow">Vocab</span>
+              <h2>Practice settings</h2>
+              <p>Choose what counts as vocabulary and how you want to retrieve it.</p>
+            </div>
+            <button id="vocabCloseSettings" class="icon-button" type="button" aria-label="Close">×</button>
+          </div>
+
+          <section class="vocab-settings-section">
+            <div class="settings-copy">
+              <h3>Queue size</h3>
+              <p>A short repair queue is usually more useful than exhausting every weak card.</p>
+            </div>
+            <div id="vocabQueueSizeOptions" class="vocab-option-grid vocab-option-grid-three" role="group" aria-label="Repair queue size">
+              <button class="vocab-setting-option" type="button" data-vocab-queue-size="5"><strong>5 cards</strong><small>Quick repair</small></button>
+              <button class="vocab-setting-option" type="button" data-vocab-queue-size="10"><strong>10 cards</strong><small>Balanced</small></button>
+              <button class="vocab-setting-option" type="button" data-vocab-queue-size="20"><strong>20 cards</strong><small>Deep review</small></button>
+            </div>
+          </section>
+
+          <section class="vocab-settings-section">
+            <div class="settings-copy">
+              <h3>Practice direction</h3>
+              <p>The answer stays hidden until you deliberately reveal it.</p>
+            </div>
+            <div id="vocabDirectionOptions" class="vocab-option-grid" role="group" aria-label="Vocabulary practice direction">
+              <button class="vocab-setting-option" type="button" data-vocab-direction="meaning"><strong>Meaning</strong><small>Japanese → meaning</small></button>
+              <button class="vocab-setting-option" type="button" data-vocab-direction="reading"><strong>Reading</strong><small>Kanji → reading</small></button>
+              <button class="vocab-setting-option" type="button" data-vocab-direction="mixed"><strong>Mixed</strong><small>Meaning and reading</small></button>
+              <button class="vocab-setting-option" type="button" data-vocab-direction="production"><strong>Sentence</strong><small>Use the word in context</small></button>
+            </div>
+          </section>
+
+          <section class="vocab-settings-section">
+            <div class="settings-copy">
+              <h3>Included decks</h3>
+              <p>Leave everything unselected to use every compatible vocabulary deck.</p>
+            </div>
+            <div id="vocabDeckFilters" class="vocab-filter-list"></div>
+          </section>
+
+          <section class="vocab-settings-section">
+            <div class="settings-copy">
+              <h3>Included note types</h3>
+              <p>Grammar, cloze and sentence note types are excluded automatically unless you select them here.</p>
+            </div>
+            <div id="vocabModelFilters" class="vocab-filter-list"></div>
+          </section>
+
+          <section class="vocab-settings-section">
+            <div class="settings-copy">
+              <h3>Tag filters</h3>
+              <p>Optional. Separate tags with commas. Parent tags include their children.</p>
+            </div>
+            <div class="vocab-tag-fields">
+              <label class="field">
+                <span>Include only</span>
+                <input id="vocabIncludeTags" type="text" placeholder="vocab, mining" />
+              </label>
+              <label class="field">
+                <span>Always exclude</span>
+                <input id="vocabExcludeTags" type="text" placeholder="suspend, grammar" />
+              </label>
+            </div>
+          </section>
+
+          <section class="vocab-settings-section">
+            <div class="settings-copy">
+              <h3>Field mapping</h3>
+              <p>Automatic detection works for common decks. Override it only when a note type uses unusual field names.</p>
+            </div>
+            <div id="vocabFieldMappings" class="vocab-field-mappings"></div>
+          </section>
+
+          <div class="vocab-settings-footer">
+            <button id="vocabResetSettings" class="text-button" type="button">Reset defaults</button>
+            <div class="dialog-actions">
+              <button id="vocabCancelSettings" class="button button-secondary" type="button">Cancel</button>
+              <button id="vocabSaveSettings" class="button button-primary" type="button">Save settings</button>
+            </div>
+          </div>
+        </div>
+        <div id="vocabSettingsScrollbar" class="settings-scrollbar" aria-hidden="true" hidden>
+          <div id="vocabSettingsScrollbarThumb" class="settings-scrollbar-thumb"></div>
+        </div>
+      </dialog>
+
+      <dialog id="vocabWordDialog" class="settings-dialog vocab-word-dialog">
+        <div class="settings-shell vocab-word-shell">
+          <div class="dialog-heading vocab-word-heading">
+            <div>
+              <span id="vocabWordState" class="vocab-state-badge">Needs repair</span>
+              <h2 id="vocabWordTerm">Vocabulary word</h2>
+              <p id="vocabWordReading"></p>
+            </div>
+            <button id="vocabCloseWord" class="icon-button" type="button" aria-label="Close">×</button>
+          </div>
+
+          <div class="vocab-word-layout">
+            <div class="vocab-word-main">
+              <section class="vocab-word-section vocab-word-definition">
+                <span class="eyebrow">Meaning</span>
+                <p id="vocabWordMeaning"></p>
+                <p id="vocabWordExample" class="vocab-word-example"></p>
+                <div id="vocabWordMedia" class="vocab-media-strip" hidden></div>
+              </section>
+
+              <section class="vocab-word-section">
+                <span class="eyebrow">Why it is here</span>
+                <h3 id="vocabWordReason"></h3>
+                <div id="vocabWordEvidence" class="vocab-evidence-grid"></div>
+                <div id="vocabWordTimeline" class="vocab-review-timeline"></div>
+              </section>
+
+              <section class="vocab-word-section vocab-word-plan">
+                <span class="eyebrow">Recommended repair</span>
+                <h3 id="vocabWordPlanTitle"></h3>
+                <p id="vocabWordPlanSummary"></p>
+                <ol id="vocabWordPlanSteps"></ol>
+              </section>
+            </div>
+
+            <aside class="vocab-word-aside">
+              <section class="vocab-word-section">
+                <span class="eyebrow">Often confused with</span>
+                <div id="vocabWordConfusions" class="vocab-confusion-list"></div>
+                <label class="field">
+                  <span>Add another word</span>
+                  <select id="vocabWordConfusionSelect"></select>
+                </label>
+                <button id="vocabAddConfusion" class="button button-secondary button-small" type="button">Add confusion</button>
+              </section>
+
+              <section class="vocab-word-section">
+                <span class="eyebrow">Your memory support</span>
+                <label class="field">
+                  <span>Personal mnemonic</span>
+                  <textarea id="vocabWordMnemonic" rows="3" maxlength="600" placeholder="A short personal association that makes this word memorable"></textarea>
+                </label>
+                <label class="field">
+                  <span>Your example sentence</span>
+                  <textarea id="vocabWordSentence" rows="3" maxlength="600" placeholder="Write one short sentence using the word"></textarea>
+                </label>
+                <button id="vocabSaveMemoryAid" class="button button-primary" type="button">Save memory support</button>
+                <p id="vocabMemoryAidStatus" class="vocab-save-status" role="status"></p>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </dialog>
+
+      <section id="kanaView" class="view-panel study-theme focus-practice kana-view" hidden>
+        <div id="kanaSetupPage" class="practice-setup" data-practice-state="setup">
+          <header class="topbar page-header practice-setup-header">
+            <div class="page-heading">
+              <span class="eyebrow">Practice</span>
+              <h1 id="kanaSetupTitle">Kana</h1>
+              <p id="kanaPageDescription">Pick the kana to practice, then press Start.</p>
+            </div>
+            <div class="topbar-actions">
+              <div class="practice-carry-slot" data-practice-carry-slot="setup">
+                <div id="taskCountdown" class="task-countdown" hidden>
+                  <span>Daily task</span>
+                  <strong id="taskCountdownTime">10:00 remaining</strong>
+                </div>
+              </div>
+              <div class="section-tabs kana-section-tabs" role="tablist" aria-label="Kana section">
+                <button id="kanaPracticeTab" class="section-tab active" type="button" role="tab" aria-selected="true" aria-controls="kanaPracticePanel">Practice</button>
+                <button id="kanaMasteryTab" class="section-tab" type="button" role="tab" aria-selected="false" aria-controls="kanaMasteryPanel">Mastery</button>
+                <button id="kanaHistoryTab" class="section-tab" type="button" role="tab" aria-selected="false" aria-controls="kanaHistoryPanel">History</button>
+              </div>
+              <div id="kanaHeaderSettings" class="practice-settings kanji-settings kana-settings">
+                <button id="kanaSettingsButton" class="practice-gear" type="button" aria-label="Kana settings" aria-expanded="false" aria-controls="kanaSettingsPanel">
+                  <span class="practice-gear-icon settings-brand-mark" aria-hidden="true">
+                    <img class="settings-app-icon" src="../assets/icons/settings.png" alt="" />
+                  </span>
+                </button>
+                <div id="kanaSettingsPanel" class="practice-settings-panel" role="group" aria-label="Kana settings" hidden>
+                  <fieldset class="practice-setting">
+                    <legend>Direction</legend>
+                    <div class="direction-tabs" role="group" aria-label="Practice direction">
+                      <button class="direction-option active" type="button" data-direction="kana-romaji" aria-pressed="true">Kana to romaji (type)</button>
+                      <button class="direction-option" type="button" data-direction="romaji-kana" aria-pressed="false">Romaji to kana (choose)</button>
+                      <button class="direction-option" type="button" data-direction="audio-kana" aria-pressed="false">Listen to kana (choose)</button>
+                    </div>
+                  </fieldset>
+                  <label class="practice-setting">
+                    <span>Round length</span>
+                    <select id="kanaRoundLength">
+                      <option value="endless">Until I end the session</option>
+                      <option value="all">Every selected kana once</option>
+                      <option value="10">10 questions</option>
+                      <option value="20">20 questions</option>
+                      <option value="50">50 questions</option>
+                    </select>
+                  </label>
+                  <label class="practice-setting">
+                    <span>Japanese font <span class="kana-font-preview" lang="ja" aria-hidden="true">あア</span></span>
+                    <select id="kanaFont">
+                      <option value="rounded">Rounded (Skoura)</option>
+                      <option value="gothic">Gothic</option>
+                      <option value="ud">UD Gothic (easy to read)</option>
+                      <option value="mincho">Mincho (print)</option>
+                      <option value="textbook">Textbook (handwritten)</option>
+                    </select>
+                  </label>
+                  <label class="practice-check">
+                    <input id="kanaBlackInk" type="checkbox" />
+                    <span>Show kana in black instead of row colours</span>
+                  </label>
+                  <label class="practice-check">
+                    <input id="kanaPressEnter" type="checkbox" />
+                    <span>Press Enter to continue after each typed answer</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <div id="kanaPracticePanel" class="kana-panel" role="tabpanel" aria-labelledby="kanaPracticeTab">
+            <div class="kana-filter-bar">
+              <div class="segmented" role="group" aria-label="Kana script">
+                <button class="script-option active" type="button" data-script="hiragana" aria-pressed="true">Hiragana</button>
+                <button class="script-option" type="button" data-script="katakana" aria-pressed="false">Katakana</button>
+                <button class="script-option" type="button" data-script="both" aria-pressed="false">Both</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Kana group">
+                <button class="kana-group-option active" type="button" data-kana-group="basic" aria-pressed="true">Main</button>
+                <button class="kana-group-option" type="button" data-kana-group="dakuten" aria-pressed="false">Dakuten</button>
+                <button class="kana-group-option" type="button" data-kana-group="combinations" aria-pressed="false">Combinations</button>
+              </div>
+            </div>
+
+            <p id="kanaTaskNote" class="practice-task-note" hidden></p>
+
+            <div class="practice-setup-frame">
+              <div id="kanaSetupScroll" class="practice-setup-scroll">
+                <div id="kanaTables" class="practice-groups"></div>
+              </div>
+              <div id="kanaSetupScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanaSetupScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+            </div>
+
+            <footer class="practice-setup-footer">
+              <div class="kana-setup-status">
+                <p id="kanaSetupSummary" class="practice-setup-summary" aria-live="polite">46 kana selected</p>
+                <p id="kanaSetupMode" class="kana-setup-mode"></p>
+              </div>
+              <button id="kanaStart" class="button button-primary practice-start" type="button" data-practice-autofocus>
+                Start
+              </button>
+            </footer>
+          </div>
+
+          <div id="kanaMasteryPanel" class="kana-panel" role="tabpanel" aria-labelledby="kanaMasteryTab" hidden>
+            <div class="practice-setup-frame">
+            <div id="kanaMasteryScroll" class="kana-panel-scroll">
+              <section id="profileKanaMastery" class="kana-mastery-card" aria-labelledby="kanaMasteryTitle">
+                <header class="kana-mastery-head">
+                  <h2 id="kanaMasteryTitle">Kana mastery</h2>
+                  <p>Every kana coloured by the evidence from your answers. A kana is mastered after 20 or more answers at 90% accuracy, 9 of your last 10 right, under two seconds on average, and correct on four different days spread over at least a week.</p>
+                </header>
+                <div class="kana-mastery-toolbar">
+                  <div class="segmented compact" role="group" aria-label="Mastery map script">
+                    <button class="mastery-script active" type="button" data-mastery-script="hiragana" aria-pressed="true">Hiragana</button>
+                    <button class="mastery-script" type="button" data-mastery-script="katakana" aria-pressed="false">Katakana</button>
+                  </div>
+                  <div class="segmented compact" role="group" aria-label="Mastery map group">
+                    <button class="mastery-category active" type="button" data-mastery-category="basic" aria-pressed="true">Main</button>
+                    <button class="mastery-category" type="button" data-mastery-category="dakuten" aria-pressed="false">Dakuten</button>
+                    <button class="mastery-category" type="button" data-mastery-category="combinations" aria-pressed="false">Combinations</button>
+                  </div>
+                  <p id="kanaMasterySummary">0 of 104 hiragana mastered</p>
+                </div>
+                <div id="kanaMasteryGrid" class="kana-mastery-grid" role="list" aria-label="Kana mastery map"></div>
+                <div class="kana-mastery-legend" aria-label="Mastery key">
+                  <span data-state="mastered"><i></i>Mastered</span>
+                  <span data-state="developing"><i></i>Developing</span>
+                  <span data-state="focus"><i></i>Needs focus</span>
+                  <span data-state="building"><i></i>Building evidence</span>
+                  <span data-state="unseen"><i></i>Not practiced</span>
+                </div>
+              </section>
+            </div>
+              <div id="kanaMasteryScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanaMasteryScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+            </div>
+          </div>
+
+          <div id="kanaHistoryPanel" class="kana-panel" role="tabpanel" aria-labelledby="kanaHistoryTab" hidden>
+            <div class="practice-setup-frame">
+              <div id="kanaHistoryScroll" class="kana-panel-scroll">
+                <div id="kanaHistoryStats" class="kana-history-stats"></div>
+                <section class="kana-history-card" aria-labelledby="kanaHistoryTitle">
+                  <h2 id="kanaHistoryTitle">Past rounds</h2>
+                  <p id="kanaHistoryEmpty" class="kana-history-empty" hidden>No rounds yet. Finish a round and it shows up here.</p>
+                  <ol id="kanaHistoryList" class="kana-history-list"></ol>
+                  <p id="kanaHistoryMore" class="kana-history-more" hidden></p>
+                </section>
+              </div>
+              <div id="kanaHistoryScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanaHistoryScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="kanaPracticePage" class="practice-focus kana-focus" data-practice-state="practice" hidden>
+          <header class="kana-focus-header">
+            <div class="practice-focus-bar kana-focus-bar">
+              <button id="kanaEndSession" class="button button-secondary kana-focus-end" type="button">
+                <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                <span>End session</span>
+              </button>
+              <div class="kana-focus-title">
+                <strong class="kana-focus-name">Kana Practice</strong>
+                <span id="kanaFocusPill" class="kana-focus-pill">Hiragana</span>
+              </div>
+              <div class="practice-focus-meta">
+                <div class="practice-carry-slot" data-practice-carry-slot="practice"></div>
+                <span id="kanaLiveCorrect" class="practice-live-score" aria-label="0 of 0 correct">0/0</span>
+                <span class="practice-timer"><span class="sr-only">Time studied </span><span id="timerDisplay">00:00</span></span>
+                <span class="kana-focus-count"><span id="kanaProgressText">Question 1 of 46</span></span>
+              </div>
+            </div>
+            <div id="kanaProgressTrack" class="kana-focus-segments" aria-hidden="true"></div>
+          </header>
+
+          <div class="practice-stage kana-stage">
+            <div class="kana-card">
+              <!-- The question stays for screen readers; on screen the kana and
+                   the answer box say enough. -->
+              <div class="kana-card-head sr-only">
+                <p id="kanaPromptRow" class="kana-card-eyebrow"></p>
+                <p id="promptLabel" class="practice-prompt-label">What sound is this?</p>
+              </div>
+              <div class="kana-card-panel">
+                <div id="kanaCardTop" class="kana-card-top">
+                  <div id="kanaPrompt" class="practice-prompt kana-prompt" lang="ja">あ</div>
+                  <!-- The app's speaker button (primitives.css .vl-listen), large where the kana would be. -->
+                  <button id="playAudio" class="vl-listen practice-audio" type="button" aria-label="Play the sound again" title="Play the sound again" hidden>
+                    <svg class="grammar-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 10a1 1 0 0 1 1-1h2.5l4-3.5v13L8.5 15H6a1 1 0 0 1-1-1zM16.5 9a4 4 0 0 1 0 6"></path></svg>
+                  </button>
+                </div>
+                <div class="kana-card-bottom">
+                  <form id="answerForm" class="practice-answer" autocomplete="off">
+                    <label for="answerInput" class="sr-only">Type the romaji</label>
+                    <input id="answerInput" type="text" inputmode="latin" spellcheck="false" autocapitalize="off" />
+                  </form>
+                  <div id="choiceGrid" class="practice-choices" role="group" aria-label="Kana answers" hidden></div>
+                  <p id="feedback" class="practice-hint">Type the romaji. Correct answers move on by themselves.</p>
+                </div>
+              </div>
+              <div id="kanaFeedback" class="kana-feedback" hidden>
+                <span class="kana-feedback-icon" aria-hidden="true">
+                  <svg class="study-icon kana-feedback-check" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                  <svg class="study-icon kana-feedback-cross" viewBox="0 0 24 24" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                </span>
+                <div class="kana-feedback-body">
+                  <strong id="kanaFeedbackTitle" class="kana-feedback-title">Not quite</strong>
+                  <p id="kanaReveal" class="practice-reveal" hidden></p>
+                </div>
+                <button id="kanaNext" class="button button-primary kana-feedback-next" type="button" hidden>
+                  Next <span class="kana-key-hint" aria-hidden="true">Enter</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="kanaLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-practice-live></div>
+        </div>
+
+        <div id="kanaSummaryPage" class="practice-summary kana-results" data-practice-state="summary" hidden>
+          <article class="practice-summary-card kana-results-card" aria-labelledby="kanaSummaryTitle">
+            <div class="kana-results-hero">
+              <div class="kana-results-copy">
+                <div class="kana-results-meta">
+                  <span class="kana-results-pill">Session complete</span>
+                  <span id="kanaSummaryMeta"></span>
+                </div>
+                <h2 id="kanaSummaryTitle">Kana round finished</h2>
+                <p id="kanaSummaryRate" class="practice-summary-rate"></p>
+              </div>
+              <div class="kana-results-score">
+                <strong id="kanaSummaryScore">0 / 0</strong>
+                <span class="kana-results-score-label">correct</span>
+              </div>
+            </div>
+            <div class="practice-summary-stats kana-results-stats">
+              <div><span>Accuracy</span><strong id="kanaSummaryAccuracy">0%</strong></div>
+              <div><span>Time</span><strong id="kanaSummaryTime">00:00</strong></div>
+              <div><span>Avg. answer</span><strong id="kanaSummaryResponse">0.0s</strong></div>
+            </div>
+            <section class="practice-summary-missed kana-results-missed" aria-labelledby="kanaSummaryMissedTitle">
+              <h3 id="kanaSummaryMissedTitle">Missed kana</h3>
+              <p id="kanaSummaryNoMisses" hidden>No misses this round.</p>
+              <ul id="kanaSummaryMissed" class="practice-missed-list"></ul>
+            </section>
+            <div class="practice-summary-actions">
+              <button id="kanaSummaryDone" class="button button-primary" type="button">Done</button>
+            </div>
+          </article>
+        </div>
+      </section>
+      </main>
+
+      <div id="taskHandoff" class="task-handoff" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <div class="task-handoff-body">
+          <span id="taskHandoffDone" class="task-handoff-done"></span>
+          <strong id="taskHandoffNext" class="task-handoff-next"></strong>
+        </div>
+        <div class="task-handoff-actions">
+          <button id="taskHandoffUndo" class="button button-secondary button-compact" type="button">Undo</button>
+          <button id="taskHandoffStart" class="button button-primary button-compact" type="button">Start</button>
+          <button id="taskHandoffDismiss" class="button button-secondary button-compact" type="button">Not now</button>
+        </div>
+      </div>
+
+      <div id="saveFailureNotice" class="save-failure-notice" role="status" aria-live="polite" aria-atomic="true" hidden>
+        <strong>Progress not saved to disk yet</strong>
+        <span>Skoura will keep trying in the background. If this note stays, check that the drive has free space.</span>
+      </div>
+    </div>
+
+
+    <dialog id="restoreBackupDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="restoreBackupTitle">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="restoreBackupTitle">Restore this backup?</h2>
+          <p>It replaces everything saved on this PC.</p>
+        </div>
+      </div>
+      <p id="restoreBackupDescription" class="settings-sheet-text"></p>
+      <div class="settings-sheet-actions">
+        <button id="cancelRestoreBackup" class="button settings-button" type="button">Cancel</button>
+        <button id="confirmRestoreBackup" class="button settings-button is-danger-fill" type="button">Restore and replace</button>
+      </div>
+    </dialog>
+
+    <dialog id="deleteAllDataDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="deleteAllDataTitle">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="deleteAllDataTitle">Delete all local data?</h2>
+          <p>This can't be undone.</p>
+        </div>
+      </div>
+      <p class="settings-sheet-text">This removes your tasks, notes, reminders, practice progress, grammar log, saved sessions, Anki stats and settings from this PC. Starting with Windows is turned off too. Export a backup first if you might want any of it back.</p>
+      <div class="delete-data-check">
+        <label for="deleteAllDataAcknowledgement">Type <strong>DELETE</strong> to confirm</label>
+        <input id="deleteAllDataAcknowledgement" type="text" autocomplete="off" spellcheck="false" />
+      </div>
+      <p id="deleteAllDataStatus" class="settings-status-line" role="status" hidden></p>
+      <div class="settings-sheet-actions">
+        <button id="cancelDeleteAllData" class="button settings-button" type="button">Keep my data</button>
+        <button id="confirmDeleteAllData" class="button settings-button is-danger-fill" type="button" disabled>Delete everything</button>
+      </div>
+    </dialog>
+
+    <dialog id="legalDialog" class="settings-dialog settings-sheet legal-dialog" aria-labelledby="legalDialogTitle">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="legalDialogTitle">Privacy</h2>
+          <p id="legalDialogIntro"></p>
+        </div>
+        <button id="closeLegalDialog" class="dialog-close settings-sheet-close" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="settings-sheet-body">
+        <section id="legalDialogSummary" class="settings-sheet-summary" aria-labelledby="legalDialogSummaryTitle" hidden>
+          <h3 id="legalDialogSummaryTitle">In short</h3>
+          <ul id="legalDialogSummaryList"></ul>
+        </section>
+        <div id="legalDialogContent" class="settings-doc"></div>
+      </div>
+      <div class="settings-sheet-actions settings-legal-actions" id="legalDialogActions" hidden>
+        <p id="legalDialogStatus" class="settings-status-line" role="status"></p>
+        <button id="copyLegalText" class="button settings-button" type="button" disabled>Copy full text</button>
+      </div>
+    </dialog>
+
+    <dialog id="calendarDialog" class="calendar-dialog">
+      <div class="calendar-header">
+        <div>
+          <span class="eyebrow">Choose a date</span>
+          <h2 id="calendarMonthLabel"></h2>
+        </div>
+        <button id="closeCalendar" class="dialog-close" type="button" aria-label="Close calendar">&times;</button>
+      </div>
+      <div class="calendar-month-navigation">
+        <button id="previousCalendarMonth" class="calendar-month-arrow" type="button" aria-label="Previous month">&lsaquo;</button>
+        <button id="calendarToday" class="text-button" type="button">Today</button>
+        <button id="nextCalendarMonth" class="calendar-month-arrow" type="button" aria-label="Next month">&rsaquo;</button>
+      </div>
+      <div class="calendar-weekdays" aria-hidden="true">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div id="calendarGrid" class="calendar-grid" role="grid" aria-labelledby="calendarMonthLabel" aria-describedby="calendarKeyboardHint"></div>
+      <p id="calendarKeyboardHint" class="sr-only">Use arrow keys to move by day or week. Use Page Up and Page Down to change months. Press Enter to choose a date.</p>
+    </dialog>
+
+    <dialog id="routineSetupDialog" class="settings-dialog study-theme routine-setup-dialog welcome-dialog" aria-labelledby="welcomeIntroTitle">
+      <div class="routine-setup-body">
+        <!-- First launch: what Skoura is, the terms, a short guide, then level and routine. -->
+        <ol id="welcomeProgress" class="welcome-progress" aria-label="Welcome steps">
+          <li data-progress="intro"><span>Welcome</span></li>
+          <li data-progress="terms"><span>Terms</span></li>
+          <li data-progress="guide"><span>Guide</span></li>
+          <li data-progress="level"><span>Level</span></li>
+        </ol>
+        <div id="welcomeIntro" class="routine-welcome welcome-step">
+          <div class="routine-setup-content">
+            <header class="welcome-head welcome-hero">
+              <span class="welcome-hero-icon"><img src="../assets/icons/dashboard.png" alt="" /></span>
+              <span>
+                <h2 id="welcomeIntroTitle" tabindex="-1" autofocus>Welcome to Skoura Alpha v0.1</h2>
+                <p class="welcome-lead">Skoura is a free Japanese study desk for your PC. It brings a daily study plan and a full JLPT N5 course together, and keeps everything you study on this computer.</p>
+              </span>
+            </header>
+            <h3 class="welcome-label">Ready in this alpha</h3>
+            <ul class="welcome-features">
+              <li class="welcome-feature">
+                <img src="../assets/icons/dashboard.png" alt="" />
+                <strong>Today</strong>
+                <small>Daily tasks and reminders</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/kana-blitz.png" alt="" />
+                <strong>Kana</strong>
+                <small>Hiragana and katakana drills</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/vocab.png" alt="" />
+                <strong>Vocab</strong>
+                <small>1,261 N5 words with audio</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/kanji.png" alt="" />
+                <strong>Kanji</strong>
+                <small>N5 kanji lessons and reviews</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/grammar.png" alt="" />
+                <strong>Grammar</strong>
+                <small>Lessons, quizzes and tests</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/reading.png" alt="" />
+                <strong>Reading</strong>
+                <small>Free graded readers</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/profile.png" alt="" />
+                <strong>Profile</strong>
+                <small>Statistics and milestones</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/anki.png" alt="" />
+                <strong>Anki Stats</strong>
+                <small>Your Anki reviews</small>
+              </li>
+            </ul>
+            <aside class="welcome-notice" aria-labelledby="welcomeNoticeTitle">
+              <svg class="welcome-notice-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+              <span class="welcome-notice-copy">
+                <strong id="welcomeNoticeTitle">This is an early alpha</strong>
+                <small>You may find mistakes in the grammar, vocabulary, readings or the app itself. If you spot a mistake or a bug, please report it to the Skoura team on GitHub straight away.</small>
+              </span>
+              <button id="welcomeReportBug" class="button settings-button welcome-notice-button" type="button">Report on GitHub</button>
+            </aside>
+          </div>
+          <div class="routine-setup-actions">
+            <button id="welcomeIntroNext" class="button settings-button-primary" type="button">Next</button>
+          </div>
+        </div>
+        <div id="welcomeTerms" class="routine-welcome welcome-step" hidden>
+          <div class="routine-setup-content">
+            <header class="welcome-head">
+              <h2 id="welcomeTermsTitle" tabindex="-1">Terms and privacy</h2>
+              <p class="welcome-lead">Please read the terms of use and the privacy policy. You need to agree to them to use Skoura.</p>
+            </header>
+            <section class="settings-card settings-list welcome-card" aria-label="Documents to read">
+              <button id="welcomeOpenTerms" class="settings-link-row" type="button">
+                <span class="settings-row-copy"><strong>Terms of use</strong><small>A free early alpha for your own study, with no warranty</small></span>
+                <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+              <button id="welcomeOpenPrivacy" class="settings-link-row" type="button">
+                <span class="settings-row-copy"><strong>Privacy policy</strong><small>Everything stays on this PC. No accounts, ads or tracking.</small></span>
+                <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </section>
+            <label class="welcome-agree" for="welcomeAgree">
+              <input id="welcomeAgree" type="checkbox" />
+              <span>I have read and agree to the Skoura terms of use and privacy policy.</span>
+            </label>
+            <p id="welcomeTermsHelp" class="welcome-note">If you don’t agree, quit Skoura. It can’t be used without agreeing.</p>
+          </div>
+          <div class="routine-setup-actions">
+            <button id="welcomeTermsBack" class="button settings-button welcome-back" type="button">Back</button>
+            <button id="welcomeQuit" class="button settings-button" type="button">Quit Skoura</button>
+            <button id="welcomeAgreeContinue" class="button settings-button-primary" type="button" aria-describedby="welcomeTermsHelp" disabled>Agree and continue</button>
+          </div>
+        </div>
+        <div id="welcomeGuide" class="routine-welcome welcome-step" hidden>
+          <div class="routine-setup-content">
+            <header class="welcome-head">
+              <h2 id="welcomeGuideTitle" tabindex="-1">How Skoura works</h2>
+              <p class="welcome-lead">Five things to know before you start.</p>
+            </header>
+            <ol class="settings-card welcome-card welcome-guide">
+              <li class="welcome-guide-row">
+                <span class="welcome-guide-number" aria-hidden="true">1</span>
+                <span class="welcome-guide-copy"><strong>Daily tasks for your level</strong><small>Skoura gives you a daily routine for the level you choose, or you can make your own tasks. They’re waiting on Today.</small></span>
+              </li>
+              <li class="welcome-guide-row">
+                <span class="welcome-guide-number" aria-hidden="true">2</span>
+                <span class="welcome-guide-copy"><strong>Open a task to study</strong><small>Each task takes you to the right section, and many tick themselves off when you finish.</small></span>
+              </li>
+              <li class="welcome-guide-row">
+                <span class="welcome-guide-number" aria-hidden="true">3</span>
+                <span class="welcome-guide-copy"><strong>A little every day</strong><small>Vocab and Kanji bring each word back just before you’d forget it, so short daily sessions go a long way.</small></span>
+              </li>
+              <li class="welcome-guide-row">
+                <span class="welcome-guide-number" aria-hidden="true">4</span>
+                <span class="welcome-guide-copy"><strong>Follow your progress</strong><small>Profile shows your statistics, study calendar and milestones.</small></span>
+              </li>
+              <li class="welcome-guide-row">
+                <span class="welcome-guide-number" aria-hidden="true">5</span>
+                <span class="welcome-guide-copy"><strong>Your data stays on this PC</strong><small>Nothing is sent online. Change your routine, theme and reminders, or export a backup, in Settings.</small></span>
+              </li>
+            </ol>
+          </div>
+          <div class="routine-setup-actions">
+            <button id="welcomeGuideBack" class="button settings-button welcome-back" type="button">Back</button>
+            <button id="welcomeGuideNext" class="button settings-button-primary" type="button">Next</button>
+          </div>
+        </div>
+        <div id="routineSetupIntro" class="routine-welcome welcome-step" hidden>
+          <div class="routine-setup-content">
+            <header class="welcome-head">
+              <h2 id="routineSetupIntroTitle" tabindex="-1">Choose your level</h2>
+              <p class="welcome-lead">N5 is the level ready in this alpha. Then choose how to fill Today.</p>
+            </header>
+            <div id="routineSetupLevels" class="routine-chooser is-page"></div>
+            <p id="routineSetupRetiredNote" class="routine-setup-note" hidden>The 30-day challenge is no longer part of Skoura. Your completed tasks and logged study time stay in your history.</p>
+            <section class="settings-card settings-list routine-welcome-options welcome-card" aria-label="Routine setup">
+              <div class="settings-row">
+                <span id="routineSetupPlanHelp" class="settings-row-copy">
+                  <strong>Follow a daily study plan</strong>
+                  <small>Preview the tasks before adding them to Today.</small>
+                </span>
+                <button id="routineSetupAccept" class="button settings-button-primary" type="button" aria-describedby="routineSetupPlanHelp">Create an N5 routine</button>
+              </div>
+              <div class="settings-row">
+                <span id="routineSetupManualHelp" class="settings-row-copy">
+                  <strong>Choose your own study tasks</strong>
+                  <small>Start on Today and build your routine as you go.</small>
+                </span>
+                <button id="routineSetupDecline" class="button settings-button" type="button" aria-describedby="routineSetupManualHelp">Set up my own routine</button>
+              </div>
+            </section>
+          </div>
+          <div class="routine-setup-actions">
+            <button id="welcomeLevelBack" class="button settings-button welcome-back" type="button">Back</button>
+          </div>
+        </div>
+        <div id="routineSetupChoices" hidden>
+          <div class="routine-setup-content">
+            <div class="routine-setup-plan-head">
+              <div>
+                <h2 id="routineSetupChoicesTitle" tabindex="-1">Choose your routine</h2>
+                <p>Choose what fits your day. You can change it later in Settings.</p>
+              </div>
+              <p class="routine-setup-level"><img src="../assets/icons/japanese-level.png" alt="" /><span id="routineSetupLevelName">N5 Foundation</span></p>
+            </div>
+            <div class="routine-setup-plan">
+              <div class="settings-card">
+                <div id="routineSetupChooser" class="routine-chooser is-page"></div>
+              </div>
+              <section class="settings-card settings-routine-card" aria-labelledby="routineSetupTasksTitle">
+                <div class="settings-card-head">
+                  <h3 id="routineSetupTasksTitle">Each day on Today</h3>
+                  <span id="routineSetupTotal" class="settings-card-meta"></span>
+                </div>
+                <ul id="routineSetupPreview" class="settings-routine-list" aria-label="Tasks this routine adds"></ul>
+              </section>
+            </div>
+          </div>
+          <div class="routine-setup-actions">
+            <button id="routineSetupBack" class="button settings-button" type="button">Back</button>
+            <button id="routineSetupConfirm" class="button settings-button-primary" type="button">Add routine to Today</button>
+          </div>
+        </div>
+        <p id="routineSetupStatus" class="settings-status-line is-error" role="status"></p>
+      </div>
+    </dialog>
+
+    <dialog id="routineConfirmDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="routineConfirmTitle" aria-describedby="routineConfirmDescription">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="routineConfirmTitle">Change today’s routine tasks?</h2>
+          <p>What you finished today stays in your history.</p>
+        </div>
+      </div>
+      <p id="routineConfirmDescription" class="settings-sheet-text"></p>
+      <div class="settings-sheet-actions">
+        <button id="routineConfirmCancel" class="button settings-button" type="button">Keep current routine</button>
+        <button id="routineConfirmAccept" class="button settings-button-primary" type="button">Change routine</button>
+      </div>
+    </dialog>
+
+    <dialog id="logDialog" class="settings-dialog log-dialog">
+      <form id="logForm" class="log-form" method="dialog">
+        <span class="eyebrow">Log progress</span>
+        <h2 id="logDialogTitle">Log progress</h2>
+        <p id="logDialogHint"></p>
+        <label class="log-field">
+          <span id="logAmountLabel">Amount</span>
+          <input id="logAmount" type="number" min="0" step="1" inputmode="numeric" />
+        </label>
+        <div class="log-form-actions">
+          <button type="button" id="logCancel" class="button button-secondary">Cancel</button>
+          <button type="submit" id="logSave" class="button button-primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="grammarEntryDialog" class="settings-dialog study-theme grammar-dialog grammar-entry-dialog" aria-labelledby="grammarEntryTitle">
+      <form id="grammarEntryForm" class="grammar-entry-form" method="dialog" novalidate>
+        <div class="grammar-entry-main">
+          <span class="grammar-dialog-eyebrow">My log</span>
+          <h2 id="grammarEntryTitle">Add a grammar point</h2>
+          <p class="grammar-entry-intro">Your own words. Nothing here is graded.</p>
+          <label class="grammar-field">
+            <span>Pattern</span>
+            <input id="grammarEntryPattern" type="text" maxlength="120" placeholder="e.g. 〜ている" required autocomplete="off" />
+          </label>
+          <p id="grammarEntryPatternError" class="grammar-entry-error" role="alert" hidden>Add the pattern first.</p>
+          <p id="grammarEntryMatch" class="grammar-entry-match" hidden></p>
+          <label class="grammar-field">
+            <span>Your example sentence</span>
+            <textarea id="grammarEntryExample" rows="2" maxlength="500" placeholder="Write a sentence that uses it"></textarea>
+          </label>
+          <label class="grammar-field">
+            <span>Note <small>(optional)</small></span>
+            <textarea id="grammarEntryNote" rows="2" maxlength="1000" placeholder="What it means, when to use it, anything to remember" aria-describedby="grammarEntryNoteCount"></textarea>
+            <span id="grammarEntryNoteCount" class="grammar-entry-count">0 / 1000</span>
+          </label>
+          <div class="grammar-field">
+            <span id="grammarEntrySourceLabel">Where from</span>
+            <input id="grammarEntrySource" type="hidden" value="skoura-lesson" />
+            <div id="grammarEntrySources" class="grammar-chip-group" role="radiogroup" aria-labelledby="grammarEntrySourceLabel"></div>
+          </div>
+          <div class="grammar-field">
+            <span id="grammarEntryFeelLabel">How does it feel?</span>
+            <div class="grammar-confidence-toggle" role="group" aria-labelledby="grammarEntryFeelLabel">
+              <button type="button" id="grammarEntryFuzzy" class="grammar-confidence-option" data-confidence="fuzzy"><strong>Still fuzzy</strong><span>Show it in Review fuzzy ones</span></button>
+              <button type="button" id="grammarEntrySolid" class="grammar-confidence-option" data-confidence="solid"><strong>Feels solid</strong><span>I can use it without thinking</span></button>
+            </div>
+          </div>
+        </div>
+        <aside class="grammar-entry-preview" aria-label="Preview">
+          <span class="grammar-dialog-eyebrow is-muted">Preview</span>
+          <div id="grammarEntryPreview" class="grammar-log-card is-preview"></div>
+          <p class="grammar-entry-preview-note">The pattern in your sentence is picked out automatically, so you can spot it at a glance in your log.</p>
+        </aside>
+        <div class="grammar-entry-actions">
+          <button type="button" id="grammarEntryDelete" class="button button-secondary grammar-entry-delete" hidden>Delete</button>
+          <div class="grammar-entry-actions-main">
+            <button type="button" id="grammarEntryCancel" class="button button-secondary">Cancel</button>
+            <button type="submit" id="grammarEntrySave" class="button grammar-button-primary">Save to my log</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="grammarDetailDialog" class="settings-dialog study-theme grammar-dialog grammar-detail-dialog" aria-labelledby="grammarDetailPattern">
+      <div class="grammar-detail-shell">
+        <aside class="grammar-detail-side">
+          <div class="grammar-detail-side-head">
+            <span id="grammarDetailCategory">N5 Grammar Foundation</span>
+            <span id="grammarDetailNumber"></span>
+          </div>
+          <h2 id="grammarDetailPattern" class="grammar-detail-pattern" lang="ja">～ている</h2>
+          <p id="grammarDetailMeaning" class="grammar-detail-meaning">Action in progress</p>
+          <div class="grammar-detail-side-foot">
+            <p id="grammarDetailLogState" class="grammar-detail-log-state" hidden></p>
+            <button id="grammarDetailSave" class="button grammar-button-primary" type="button">Save to my log</button>
+          </div>
+        </aside>
+        <div class="grammar-detail-main">
+          <button id="grammarDetailClose" class="icon-button dialog-close grammar-detail-close" type="button" aria-label="Close">×</button>
+          <div class="grammar-detail-columns">
+            <div class="grammar-detail-column">
+              <section class="grammar-detail-section">
+                <h3 class="grammar-dialog-eyebrow is-muted">How it attaches</h3>
+                <div id="grammarDetailFormation" class="grammar-detail-formation"></div>
+                <p id="grammarDetailNote" class="grammar-detail-note"></p>
+              </section>
+              <section class="grammar-detail-section grammar-detail-example">
+                <h3 class="grammar-dialog-eyebrow is-muted">Examples</h3>
+                <div class="grammar-detail-example-row">
+                  <p id="grammarDetailJapanese" lang="ja"></p>
+                  <p id="grammarDetailEnglish"></p>
+                </div>
+                <div id="grammarDetailMoreExamples" class="grammar-detail-more-examples"></div>
+              </section>
+            </div>
+            <div class="grammar-detail-column">
+              <section id="grammarDetailLessons" class="grammar-detail-section" hidden>
+                <h3 class="grammar-dialog-eyebrow is-muted">Learn it in a lesson</h3>
+                <div id="grammarDetailLessonList" class="grammar-detail-links"></div>
+              </section>
+              <section id="grammarDetailKanji" class="grammar-detail-section" hidden>
+                <h3 class="grammar-dialog-eyebrow is-muted">Kanji first written here</h3>
+                <div id="grammarDetailKanjiList" class="grammar-detail-formation grammar-detail-kanji"></div>
+              </section>
+              <section id="grammarDetailRelated" class="grammar-detail-section" hidden>
+                <h3 class="grammar-dialog-eyebrow is-muted">Related</h3>
+                <div id="grammarDetailRelatedList" class="grammar-detail-links"></div>
+              </section>
+              <section class="grammar-detail-section">
+                <h3 class="grammar-dialog-eyebrow is-muted">Explained elsewhere</h3>
+                <div id="grammarDetailGuides" class="grammar-detail-guides"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="grammarKeyboardDialog" class="settings-dialog study-theme grammar-dialog grammar-keyboard-dialog" aria-labelledby="grammarKeyboardTitle">
+      <div class="grammar-keyboard-shell">
+        <span class="grammar-dialog-eyebrow">Handy tools</span>
+        <h2 id="grammarKeyboardTitle">Set up a Japanese keyboard</h2>
+        <p>Windows has a Japanese keyboard built in. Add it once, then switch to it whenever you write your own examples.</p>
+        <ol class="grammar-keyboard-steps">
+          <li>Open <strong>Settings</strong>, then <strong>Time &amp; language</strong>, then <strong>Language &amp; region</strong>.</li>
+          <li>Choose <strong>Add a language</strong>, pick <strong>Japanese</strong>, and install it.</li>
+          <li>Press <kbd>Windows</kbd> + <kbd>Space</kbd> to switch to the Japanese keyboard.</li>
+          <li>Press <kbd>Alt</kbd> + <kbd>&#96;</kbd> to turn Japanese input on or off, then type in romaji: watashi becomes <span lang="ja">わたし</span>.</li>
+        </ol>
+        <div class="grammar-keyboard-actions">
+          <button id="grammarKeyboardHelp" class="button button-secondary" type="button">Microsoft's guide</button>
+          <button id="grammarKeyboardClose" class="button grammar-button-primary" type="button">Done</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="taskDialog" class="task-dialog" aria-labelledby="taskDialogTitle" aria-describedby="taskDialogIntro">
+      <form id="taskForm" class="task-form" method="dialog" novalidate>
+        <div class="task-dialog-head">
+          <div>
+            <h2 id="taskDialogTitle">Add a task</h2>
+            <p id="taskDialogIntro">Pick what to study, then when.</p>
+          </div>
+          <button id="closeTaskDialog" class="dialog-close" type="button" aria-label="Close">×</button>
+        </div>
+
+        <div class="task-section">
+          <div class="task-section-label">
+            <span id="taskTypeLabel">What</span>
+            <span class="info-tip">
+              <button class="info-tip-button" type="button" aria-label="How this task gets ticked off" aria-describedby="taskCompletionRule" aria-controls="taskCompletionRule" aria-expanded="false">i</button>
+              <span id="taskCompletionRule" class="info-tip-panel" role="tooltip" hidden></span>
+            </span>
+          </div>
+          <div id="taskTypeTiles" class="task-type-tiles" role="radiogroup" aria-labelledby="taskTypeLabel"></div>
+          <select id="taskType" hidden>
+            <option value="kana">Kana drill</option>
+            <option value="anki">Anki cards</option>
+            <option value="vocab">Vocab</option>
+            <option value="grammar">Grammar</option>
+            <option value="kanji">Kanji</option>
+            <option value="general">Other</option>
+          </select>
+        </div>
+
+        <div class="task-form-row">
+          <label class="task-field task-name-field">
+            <span>Name</span>
+            <input id="taskName" type="text" maxlength="60" required autofocus placeholder="e.g. Practice kana" />
+            <small id="taskNameError" class="field-error" role="alert" hidden>Please enter a task name.</small>
+          </label>
+          <div class="task-field task-goal-field">
+            <span id="taskGoalLabel">Goal</span>
+            <div id="taskAnkiModeField" class="task-chips" role="radiogroup" aria-labelledby="taskGoalLabel" hidden>
+              <button class="task-chip" type="button" role="radio" data-anki-mode="open">Until I finish</button>
+              <button class="task-chip" type="button" role="radio" data-anki-mode="limit">Time limit</button>
+              <button class="task-chip" type="button" role="radio" data-anki-mode="cards">Card goal</button>
+              <button class="task-chip" type="button" role="radio" data-anki-mode="new-words">New words</button>
+            </div>
+            <div id="taskKanjiModeField" class="task-chips" role="radiogroup" aria-labelledby="taskGoalLabel" hidden>
+              <button class="task-chip" type="button" role="radio" data-kanji-mode="daily">Reviews and lessons</button>
+              <button class="task-chip" type="button" role="radio" data-kanji-mode="practice">Timed Practice</button>
+            </div>
+            <select id="taskKanjiMode" hidden>
+              <option value="daily">Reviews and lessons</option>
+              <option value="practice">Timed Practice</option>
+            </select>
+            <select id="taskAnkiMode" hidden>
+              <option value="open">Until I finish</option>
+              <option value="limit">Time limit</option>
+              <option value="cards">Card goal</option>
+              <option value="new-words">New words</option>
+            </select>
+            <div id="taskDurationField" class="task-chips" role="radiogroup" aria-labelledby="taskDurationLabel">
+              <span id="taskDurationLabel" class="sr-only">Practice goal</span>
+              <button class="task-chip" type="button" role="radio" data-minutes="5">5 min</button>
+              <button class="task-chip" type="button" role="radio" data-minutes="10">10 min</button>
+              <button class="task-chip" type="button" role="radio" data-minutes="15">15 min</button>
+              <button class="task-chip" type="button" role="radio" data-minutes="30">30 min</button>
+              <button id="taskDurationOtherChip" class="task-chip" type="button" role="radio" data-minutes="other">Other</button>
+              <span id="taskDurationOther" class="task-chip-input" hidden>
+                <input id="taskDuration" type="number" min="1" max="240" value="10" aria-label="Minutes" />
+                <span>min</span>
+              </span>
+            </div>
+            <div id="taskCardGoalField" class="task-chip-input task-card-goal" hidden>
+              <input id="taskCardGoal" type="number" min="1" max="9999" value="20" aria-labelledby="taskCardGoalUnit" />
+              <span id="taskCardGoalUnit">unique cards</span>
+              <span class="info-tip">
+                <button id="taskCardGoalInfo" class="info-tip-button" type="button" aria-label="About counting cards" aria-describedby="taskCardGoalNote" aria-controls="taskCardGoalNote" aria-expanded="false">i</button>
+                <span id="taskCardGoalNote" class="info-tip-panel" role="tooltip" hidden></span>
+              </span>
+            </div>
+            <p id="taskGoalNote" class="task-goal-note" hidden></p>
+          </div>
+        </div>
+
+        <div class="task-section">
+          <span id="taskWhenLabel" class="task-section-label">When</span>
+          <div class="task-when-row">
+            <label class="task-date-chip">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z" /></svg>
+              <span id="taskDateLead">Starting</span>
+              <input id="taskDate" type="date" required aria-describedby="taskDateError" />
+            </label>
+            <span class="task-when-divider" aria-hidden="true"></span>
+            <div id="taskRepeatChips" class="task-chips" role="radiogroup" aria-labelledby="taskWhenLabel">
+              <button class="task-chip" type="button" role="radio" data-repeat="none">Just once</button>
+              <button class="task-chip" type="button" role="radio" data-repeat="daily">Every day</button>
+              <button class="task-chip" type="button" role="radio" data-repeat="weekdays">Weekdays</button>
+              <button class="task-chip" type="button" role="radio" data-repeat="weekends">Weekends</button>
+              <button class="task-chip" type="button" role="radio" data-repeat="weekly" hidden>Every week</button>
+            </div>
+            <select id="taskRepeat" hidden>
+              <option value="none">Just once</option>
+              <option value="daily">Every day</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="weekends">Weekends</option>
+              <option value="weekly">Every week</option>
+            </select>
+          </div>
+          <small id="taskDateError" class="field-error" role="alert" hidden>Please choose a date.</small>
+        </div>
+
+        <div class="task-reminder">
+          <label class="task-switch">
+            <input id="taskNotificationEnabled" type="checkbox" role="switch" aria-describedby="taskReminderHint" />
+            <span class="task-switch-track" aria-hidden="true"></span>
+            <span class="task-reminder-copy">
+              <strong>Remind me</strong>
+              <span id="taskReminderHint">If it’s not done yet</span>
+            </span>
+          </label>
+          <span class="info-tip">
+            <button class="info-tip-button" type="button" aria-label="About reminders" aria-describedby="taskReminderRule" aria-controls="taskReminderRule" aria-expanded="false">i</button>
+            <span id="taskReminderRule" class="info-tip-panel" role="tooltip" hidden>Reminders can appear after the window closes because Skoura stays in the system tray. Fully quitting Skoura stops reminders.</span>
+          </span>
+          <label class="task-reminder-time">
+            <span>at</span>
+            <input id="taskNotificationTime" type="time" value="18:00" step="60" aria-label="Reminder time, any hour and minute" disabled />
+          </label>
+          <div class="task-test-reminder">
+            <button id="taskTestReminder" class="task-link-button" type="button">Send a test reminder</button>
+            <span id="taskTestReminderStatus" class="task-field-note" role="status" aria-live="polite" aria-atomic="true"></span>
+          </div>
+        </div>
+
+        <button id="taskNotesToggle" class="task-link-button task-notes-add" type="button" aria-expanded="false" aria-controls="taskNotesField">
+          <span aria-hidden="true">+</span> Add step-by-step notes
+        </button>
+        <div id="taskNotesField" class="task-field task-notes-field" hidden>
+          <label for="taskNotes">Step-by-step notes</label>
+          <textarea id="taskNotes" rows="5" maxlength="600" placeholder="What to do, one step per line. They show in the task's menu."></textarea>
+        </div>
+
+        <div class="task-form-footer">
+          <button id="deleteTask" class="button button-danger" type="button" hidden>Delete task</button>
+          <div>
+            <button id="cancelTask" class="button button-secondary" type="button">Cancel</button>
+            <button id="saveTask" class="button button-primary" type="submit">Add to today</button>
+          </div>
+        </div>
+      </form>
+      <div id="taskScrollbar" class="settings-scrollbar" aria-hidden="true" hidden>
+        <div id="taskScrollbarThumb" class="settings-scrollbar-thumb"></div>
+      </div>
+    </dialog>
+
+    <dialog id="deleteTaskDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="deleteTaskTitle">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="deleteTaskTitle">Delete this task?</h2>
+          <p>This can't be undone.</p>
+        </div>
+      </div>
+      <p class="settings-sheet-text">“<strong id="deleteTaskName"></strong>” and its completion history will be removed from this PC.</p>
+      <div class="settings-sheet-actions">
+        <button id="cancelDeleteTask" class="button settings-button" type="button">Keep task</button>
+        <button id="confirmDeleteTask" class="button settings-button is-danger-fill" type="button">Delete task</button>
+      </div>
+    </dialog>
+
+    <dialog id="ankiPromptDialog">
+      <div class="dialog-content">
+        <span class="dialog-mark anki-dialog-mark anki-brand-mark">
+          <img class="anki-app-icon" src="../assets/icons/anki.png" alt="" />
+        </span>
+        <h2 id="ankiPromptTitle">Anki isn’t on this computer</h2>
+        <p id="ankiPromptBody">
+          Open Anki on your phone or another device, then start the timer here.
+          This task will tick itself off when the session finishes.
+        </p>
+        <div class="dialog-actions">
+          <button id="ankiPromptStart" class="button button-primary" type="button">Start timer anyway</button>
+          <button id="ankiPromptLocate" class="button button-secondary" type="button">Locate Anki…</button>
+          <button id="ankiPromptCancel" class="button button-secondary" type="button">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+
+
+    <dialog id="vocabFoundationPickerDialog" class="foundation-picker-dialog">
+      <div class="foundation-picker-shell">
+        <div class="picker-header">
+          <div>
+            <span class="eyebrow">Practice set</span>
+            <h2>Choose today’s vocabulary</h2>
+            <p>The set size controls new words, not how long you can practice.</p>
+          </div>
+          <button id="vocabFoundationClosePicker" class="dialog-close" type="button" aria-label="Close">×</button>
+        </div>
+
+        <div id="vocabFoundationPickerBody" class="foundation-picker-body">
+          <section class="foundation-picker-section">
+            <div class="settings-copy">
+              <h3>New words today</h3>
+              <p>After covering the set, you can continue practicing for as long as you want.</p>
+            </div>
+            <div id="vocabFoundationSizeOptions" class="foundation-size-options" role="group" aria-label="New words today">
+              <button class="foundation-size-option" type="button" data-foundation-size="5">
+                <strong>5 words</strong>
+                <small>Gentle start</small>
+              </button>
+              <button class="foundation-size-option" type="button" data-foundation-size="10">
+                <strong>10 words</strong>
+                <small>Balanced</small>
+              </button>
+              <button class="foundation-size-option" type="button" data-foundation-size="15">
+                <strong>15 words</strong>
+                <small>Focused</small>
+              </button>
+              <button class="foundation-size-option" type="button" data-foundation-size="20">
+                <strong>20 words</strong>
+                <small>Deep practice</small>
+              </button>
+            </div>
+          </section>
+
+          <section class="foundation-picker-section">
+            <div class="foundation-source-heading">
+              <div class="settings-copy">
+                <h3>Vocabulary categories</h3>
+                <p>Select one or more categories. Overlapping words are only included once.</p>
+              </div>
+              <div class="foundation-source-actions">
+                <button id="vocabFoundationSelectAllTopics" class="text-button" type="button">Select all</button>
+                <button id="vocabFoundationClearSources" class="text-button" type="button">Clear</button>
+              </div>
+            </div>
+            <div id="vocabFoundationTopicOptions" class="foundation-source-grid" role="group" aria-label="Vocabulary categories"></div>
+          </section>
+
+          <section class="foundation-picker-section">
+            <div class="settings-copy">
+              <h3>Genki I lesson sets</h3>
+              <p>Practice the N5 words associated with a specific Genki lesson.</p>
+            </div>
+            <div id="vocabFoundationGenkiOptions" class="foundation-source-grid foundation-source-grid-compact" role="group" aria-label="Genki lesson sets"></div>
+          </section>
+
+          <section class="foundation-picker-section">
+            <div class="foundation-source-heading">
+              <div class="settings-copy">
+                <h3>Your custom sets</h3>
+                <p>Build personal sets from any word in the N5 library.</p>
+              </div>
+              <button id="vocabFoundationCreateSet" class="button button-secondary button-small" type="button">Create set</button>
+            </div>
+            <div id="vocabFoundationCustomOptions" class="foundation-source-grid" role="group" aria-label="Custom vocabulary sets"></div>
+          </section>
+        </div>
+
+        <div class="foundation-picker-footer">
+          <p id="vocabFoundationSetNote"></p>
+          <button id="vocabFoundationStart" class="button button-primary" type="button">Start practice</button>
+        </div>
+        <div id="vocabFoundationPickerScrollbar" class="settings-scrollbar foundation-picker-scrollbar" aria-hidden="true" hidden>
+          <div id="vocabFoundationPickerScrollbarThumb" class="settings-scrollbar-thumb"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="vocabCustomSetDialog" class="vocab-custom-set-dialog">
+      <div class="vocab-custom-set-shell">
+        <div class="picker-header">
+          <div>
+            <span class="eyebrow">Custom vocabulary</span>
+            <h2 id="vocabCustomSetTitle">Create a custom set</h2>
+            <p>Choose from the words already included in the app.</p>
+          </div>
+          <button id="vocabCustomSetClose" class="dialog-close" type="button" aria-label="Close">×</button>
+        </div>
+
+        <label class="field vocab-custom-set-name">
+          <span>Set name</span>
+          <input id="vocabCustomSetName" type="text" maxlength="60" placeholder="For example: Food I keep forgetting" autocomplete="off" />
+        </label>
+
+        <div class="vocab-custom-set-tools">
+          <label class="field">
+            <span>Browse category</span>
+            <select id="vocabCustomSetSourceFilter"></select>
+          </label>
+          <label class="field">
+            <span>Search vocabulary</span>
+            <input id="vocabCustomSetSearch" type="search" placeholder="Japanese, kana, romaji, or meaning" autocomplete="off" />
+          </label>
+          <div class="vocab-custom-set-selection-actions">
+            <button id="vocabCustomSetSelectShown" class="text-button" type="button">Select shown</button>
+            <button id="vocabCustomSetClear" class="text-button" type="button">Clear selection</button>
+          </div>
+        </div>
+
+        <div id="vocabCustomSetWordScroll" class="vocab-custom-set-word-scroll">
+          <div id="vocabCustomSetWords" class="vocab-custom-set-words"></div>
+        </div>
+
+        <div class="vocab-custom-set-footer">
+          <p><strong id="vocabCustomSetCount">0</strong> words selected</p>
+          <div class="dialog-actions">
+            <button id="vocabCustomSetCancel" class="button button-secondary" type="button">Cancel</button>
+            <button id="vocabCustomSetSave" class="button button-primary" type="button">Save custom set</button>
+          </div>
+        </div>
+        <div id="vocabCustomSetScrollbar" class="settings-scrollbar vocab-custom-set-scrollbar" aria-hidden="true" hidden>
+          <div id="vocabCustomSetScrollbarThumb" class="settings-scrollbar-thumb"></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="vocabDeleteCustomSetDialog" class="confirm-dialog">
+      <div class="confirm-dialog-content">
+        <span class="eyebrow">Custom vocabulary</span>
+        <h2>Delete this custom set?</h2>
+        <p id="vocabDeleteCustomSetCopy">The included N5 words and your practice progress will not be deleted.</p>
+        <div class="dialog-actions">
+          <button id="vocabDeleteCustomSetCancel" class="button button-secondary" type="button">Keep set</button>
+          <button id="vocabDeleteCustomSetConfirm" class="button button-danger" type="button">Delete set</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="vocabFoundationSummaryDialog">
+      <div class="dialog-content">
+        <h2>Session complete</h2>
+        <p>Your long-term vocabulary progress has been saved on this computer.</p>
+        <div class="summary-stats">
+          <div><span>Answers</span><strong id="vocabFoundationCompleteAnswers">0</strong></div>
+          <div><span>Accuracy</span><strong id="vocabFoundationCompleteAccuracy">—</strong></div>
+          <div><span>Avg. response</span><strong id="vocabFoundationCompleteAverage">—</strong></div>
+          <div><span>Stopwatch</span><strong id="vocabFoundationCompleteTime">00:00</strong></div>
+        </div>
+        <div class="dialog-actions">
+          <button id="vocabFoundationBackToToday" class="button button-secondary" type="button">Go back to Today</button>
+          <button id="vocabFoundationStartAgain" class="button button-primary" type="button">Start another session</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div id="screenReaderStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="shared/kana-data.js"></script>
+    <script src="shared/kana-mastery.js"></script>
+    <script src="shared/task-engine.js"></script>
+    <script src="shared/routine-presets.js"></script>
+    <script src="shared/study-timer.js"></script>
+    <script src="shared/accountability-store.js"></script>
+    <script src="shared/active-session-store.js"></script>
+    <script src="shared/anki-stats-store.js"></script>
+    <script src="shared/vocab-data-store.js"></script>
+    <script src="shared/logbook.js"></script>
+    <script src="shared/session-history.js"></script>
+    <script src="shared/jlpt-level.js"></script>
+    <script src="shared/study-snapshot.js"></script>
+    <script src="shared/study-rollup.js"></script>
+    <!-- The Vocab deck scheduler, at start-up so Profile counts deck study before Vocab opens. -->
+    <script src="shared/vocab-srs.js"></script>
+    <script src="shared/n5-journey.js"></script>
+    <script src="shared/milestone-ledger.js"></script>
+    <script src="shared/milestone-evidence.js"></script>
+    <script src="shared/profile-insights.js"></script>
+    <script src="shared/profile-calendar.js"></script>
+    <script src="shared/profile-stats.js"></script>
+    <script src="shared/milestone-catalogue.js"></script>
+    <script src="shared/achievements.js"></script>
+    <script src="shared/n5-grammar-data.js"></script>
+    <script src="shared/grammar-practice-engine.js"></script>
+    <script src="shared/grammar-log.js"></script>
+    <script src="shared/notification-health.js"></script>
+    <script src="shared/anki-timeline.js"></script>
+    <script src="shared/anki-analysis.js"></script>
+    <script src="shared/kanji-radicals-data.js"></script>
+    <script src="shared/kanji-strokes-data.js"></script>
+    <script src="shared/illustrations-data.js"></script>
+    <script src="shared/kanji-mnemonics-data.js"></script>
+    <script src="shared/pictures.js"></script>
+    <script src="shared/kanji-srs.js"></script>
+    <script src="shared/word-progress.js"></script>
+    <script src="renderer/virtual-collection.js"></script>
+    <script src="renderer/dom.js"></script>
+    <script src="renderer/persistence.js"></script>
+    <script src="renderer/state.js"></script>
+    <script src="renderer/answer-log.js"></script>
+    <script src="renderer/anki-runtime.js"></script>
+    <script src="renderer/feature-loader.js"></script>
+    <script src="renderer/anki-capture.js"></script>
+    <script src="shared/legal-links.js"></script>
+    <script src="renderer/settings-controller.js"></script>
+    <script src="renderer/focus-practice.js"></script>
+    <script src="shared/japanese-speech.js"></script>
+    <script src="renderer/japanese-voice.js"></script>
+    <script src="renderer/kana-controller.js"></script>
+    <script src="renderer/today-controller.js"></script>
+    <script src="renderer/routine-controller.js"></script>
+    <script src="renderer/study-snapshot-recorder.js"></script>
+    <script src="renderer/milestone-evidence-recorder.js"></script>
+    <script src="renderer/profile-progress.js"></script>
+    <script src="renderer/profile-overview.js"></script>
+    <script src="renderer/profile-milestones.js"></script>
+    <script src="renderer/profile-controller.js"></script>
+    <script src="renderer/grammar-controller.js"></script>
+    <script src="renderer/reading-controller.js"></script>
+    <script src="renderer/navigation-controller.js"></script>
+    <script src="renderer/accessibility.js"></script>
+    <script src="renderer/scroll-frames.js"></script>
+    <script src="renderer/info-tips.js"></script>
+    <script src="renderer/bootstrap.js"></script>
+  </body>
+</html>

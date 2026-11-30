@@ -1,0 +1,1188 @@
+/* Today task rows, the task dialog, task sessions, routine setup, and
+   progress logging. The palette tokens come from dashboard.css. */
+
+.today-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.today-icon.is-more { stroke-width: 3.2; }
+
+/* ---- Empty day and quick add ---- */
+/* Beats the shared empty-state rule in practice.css, which loads later. */
+.dashboard-view .dashboard-empty {
+  padding: 14px 4px 4px;
+  display: grid;
+  gap: 16px;
+  color: var(--text);
+  text-align: left;
+}
+.dashboard-empty-intro {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.dashboard-empty-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  display: block;
+  object-fit: contain;
+}
+.dashboard-empty-intro strong { color: var(--text); font-size: 18px; font-weight: 700; }
+.dashboard-empty-intro p {
+  max-width: 46ch;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.dashboard-quick-add { display: grid; gap: 4px; }
+.dashboard-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.dashboard-quick-tile {
+  min-width: 0;
+  min-height: 58px;
+  padding: 9px 10px 9px 12px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+}
+.dashboard-quick-tile:hover { border-color: var(--border-strong); background: var(--study-card-top); }
+.dashboard-quick-tile .accountability-icon { width: 32px; height: 32px; flex: 0 0 32px; }
+.dashboard-quick-copy { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.dashboard-quick-copy strong {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dashboard-quick-copy span { color: var(--text-soft); font-size: 12px; }
+.dashboard-quick-plus {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+.dashboard-quick-tile:hover .dashboard-quick-plus { color: var(--accent-contrast); background: var(--accent); }
+.dashboard-quick-tile.is-own { border-style: dashed; border-color: var(--border-strong); background: transparent; }
+.dashboard-quick-chevron { color: var(--text-soft); }
+
+.dashboard-routine-banner {
+  padding: 12px 14px 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-radius: 12px;
+  background: var(--study-sand);
+}
+.dashboard-routine-copy { min-width: 0; display: grid; gap: 2px; }
+.dashboard-routine-copy strong { font-size: 14px; }
+.dashboard-routine-copy span { color: var(--text-soft); font-size: 12.5px; }
+.dashboard-routine-button { flex: 0 0 auto; padding: 8px 14px; font-size: 13px; font-weight: 700; background: var(--surface); }
+
+/* ---- Groups ---- */
+.task-group-column { min-width: 0; display: grid; gap: 6px; }
+.task-group-column + .task-group-column,
+.task-group-column + .dashboard-quick-add { margin-top: 6px; }
+
+.task-group-header {
+  margin: 0;
+  padding: 4px 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.task-group-count::before { content: "·"; margin-right: 6px; }
+
+/* ---- A task row ---- */
+.accountability-task {
+  position: relative;
+  min-height: 60px;
+  padding: 9px 10px 9px 12px;
+  display: grid;
+  grid-template-columns: 22px 30px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.accountability-task.has-open-menu { z-index: 3; }
+.accountability-task.is-complete,
+.accountability-task.is-set-aside {
+  border-color: transparent;
+  background: var(--study-card-top);
+}
+
+.accountability-checkbox {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+}
+.accountability-checkbox input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  opacity: 0;
+}
+.accountability-checkmark {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 7px;
+  color: transparent;
+  background: var(--surface);
+  transition: background .12s, border-color .12s;
+}
+.accountability-checkmark .today-icon { width: 14px; height: 14px; stroke-width: 3; }
+.accountability-checkbox:hover .accountability-checkmark { border-color: var(--accent-strong); }
+.accountability-checkbox input:focus-visible + .accountability-checkmark {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+.accountability-checkbox input:checked + .accountability-checkmark {
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  background: var(--accent);
+}
+
+/* The app's task icons stand alone, with no box behind them. */
+.accountability-icon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.accountability-icon.is-anki,
+.accountability-icon.is-vocab { padding: 2px; }
+.accountability-icon.is-kana-blitz { padding: 1px; }
+.accountability-icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.accountability-copy { min-width: 0; }
+.accountability-copy strong,
+.accountability-copy > span { display: block; }
+.accountability-copy strong {
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.accountability-copy > span {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.is-complete .accountability-copy strong { color: var(--text-soft); font-weight: 600; }
+.is-complete .accountability-copy > span { color: var(--success); font-weight: 600; }
+.is-set-aside .accountability-copy strong { color: var(--text-soft); font-weight: 600; }
+.is-set-aside .accountability-copy > span { color: var(--accent-strong); font-weight: 600; }
+
+.task-up-next-badge,
+.task-suggested-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: 2px;
+}
+.task-suggested-badge { color: var(--text-soft); background: var(--study-sand); }
+
+.accountability-actions {
+  position: relative;
+  min-width: 0;
+  grid-column: -2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.task-start {
+  min-height: 32px;
+  padding: 6px 15px;
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+.task-start:hover:not(:disabled) { border-color: var(--study-primary-hover); background: var(--study-primary-hover); }
+.task-start.is-quiet { border-color: var(--border); color: var(--text); background: var(--surface); }
+.task-start.is-quiet:hover:not(:disabled) { border-color: var(--border-strong); background: var(--study-sand); }
+.task-start:disabled { opacity: .6; cursor: not-allowed; }
+
+.task-more {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: var(--surface);
+}
+.task-more:hover,
+.task-more[aria-expanded="true"] { color: var(--text); border-color: var(--border-strong); background: var(--study-sand); }
+
+/* The task menu drops below its button, or opens upward near the page end. */
+.task-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  min-width: 196px;
+  padding: 5px;
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 14px 34px rgba(28, 31, 46, .14);
+}
+.task-menu[hidden] { display: none; }
+.task-menu.opens-up { top: auto; bottom: calc(100% + 6px); }
+.task-menu [role="menuitem"] {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+.task-menu [role="menuitem"]:hover,
+.task-menu [role="menuitem"]:focus-visible { outline: none; background: var(--study-sand); }
+
+.accountability-notes {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  color: var(--text-soft);
+  background: var(--study-sand);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* Reorderable personal tasks: a grip for dragging. */
+.accountability-task.is-reorderable { grid-template-columns: 12px 22px 30px minmax(0, 1fr) auto; }
+.accountability-task.is-dragging { opacity: .5; }
+.accountability-task.is-drop-target { box-shadow: inset 0 2px 0 var(--accent-strong); }
+.task-reorder { display: inline-flex; align-items: center; margin-left: -4px; }
+.task-reorder-grip { color: var(--border-strong); font-size: 14px; line-height: 1; cursor: grab; }
+.accountability-task:hover .task-reorder-grip { color: var(--text-soft); }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-countdown {
+  min-width: 132px;
+  padding: 8px 11px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-translucent);
+}
+.task-countdown span,
+.task-countdown strong { display: block; }
+.task-countdown span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.task-countdown strong {
+  margin-top: 3px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.task-countdown.complete { border-color: var(--success); }
+.task-countdown.complete strong { color: var(--success); }
+
+/* ---- Add a task ---- */
+.task-dialog {
+  position: relative;
+  width: min(680px, calc(100% - 44px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+/* The form is the scroll frame. When the window is short the footer sticks
+   to the bottom so the save button stays in reach. */
+.task-form {
+  width: 100%;
+  margin: 0;
+  max-height: calc(100vh - 32px);
+  padding: 22px 26px 0;
+  display: grid;
+  gap: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  text-align: left;
+}
+.task-form::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+.task-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.task-dialog-head h2 { font-size: 23px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.task-dialog-head p { margin-top: 3px; color: var(--text-soft); font-size: 13.5px; }
+
+.task-section { min-width: 0; display: grid; gap: 8px; }
+.task-section-label,
+.task-field > span:first-child,
+.task-notes-field > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.task-type-tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+}
+.task-type-tile {
+  min-width: 0;
+  padding: 10px 4px 9px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.task-type-tile .accountability-icon { width: 28px; height: 28px; }
+.task-type-tile > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-type-tile:hover { border-color: var(--border-strong); }
+.task-type-tile.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.task-type-tile:focus-visible,
+.task-chip:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+
+.task-form-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 14px;
+}
+.task-field { min-width: 0; display: grid; align-content: start; gap: 8px; }
+.task-field input:not([type="checkbox"]),
+.task-field textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 13.5px;
+  transition: border-color .15s, box-shadow .15s;
+}
+.task-name-field input { height: 40px; padding: 0 12px; font-weight: 600; }
+.task-field textarea {
+  min-height: 112px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  resize: none;
+}
+.task-field input:not([type="checkbox"]):hover,
+.task-field textarea:hover { border-color: var(--border-strong); }
+.task-form input:focus-visible,
+.task-form textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.task-field textarea::-webkit-scrollbar { width: 8px; }
+.task-field textarea::-webkit-scrollbar-track { margin: 6px 0; background: transparent; }
+.task-field textarea::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--border-strong);
+  background-clip: padding-box;
+}
+
+/* Chips: a sand tray of choices, the chosen one filled light blue. */
+.task-chips {
+  min-height: 40px;
+  padding: 3px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  border-radius: 11px;
+  background: var(--study-sand);
+}
+.task-chips[hidden] { display: none; }
+.task-chip[hidden] { display: none; }
+.task-chip {
+  min-height: 32px;
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text-soft);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.task-chip:hover { color: var(--text); background: var(--study-sand-strong); }
+.task-chip.is-selected { color: var(--accent-contrast); background: var(--accent); font-weight: 700; }
+.task-goal-field .task-chips + .task-chips { margin-top: 2px; }
+.task-chip-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+}
+.task-chip-input[hidden] { display: none; }
+.task-form .task-chip-input input { width: 64px; height: 30px; padding: 0 8px; }
+.task-card-goal { min-height: 34px; }
+.task-goal-note { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.45; }
+.task-goal-note[hidden] { display: none; }
+
+.task-when-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.task-date-chip {
+  height: 40px;
+  padding: 0 4px 0 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.task-date-chip:hover { border-color: var(--border-strong); }
+.task-date-chip:focus-within { border-color: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+.task-date-chip svg { width: 16px; height: 16px; fill: none; stroke: var(--text-soft); stroke-width: 2; stroke-linecap: round; }
+.task-form .task-date-chip input {
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+}
+.task-form .task-date-chip input:focus-visible { box-shadow: none; }
+.task-date-chip input.is-invalid { color: var(--danger); }
+.task-when-divider { width: 1px; height: 22px; background: var(--border); }
+
+/* Remind me: a switch, the time, and a link to send a test. */
+.task-reminder {
+  padding: 10px 12px 10px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 10px;
+  border-radius: 12px;
+  background: var(--study-sand);
+}
+.task-switch {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.task-switch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.task-switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  flex: 0 0 38px;
+  border-radius: 999px;
+  background: var(--study-border-strong);
+  transition: background .15s;
+}
+.task-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--study-card);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .18);
+  transition: transform .15s;
+}
+.task-switch input:checked + .task-switch-track { background: var(--accent); }
+.task-switch input:checked + .task-switch-track::after { transform: translateX(16px); }
+.task-switch input:focus-visible + .task-switch-track { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.task-reminder-copy { min-width: 0; display: grid; gap: 1px; }
+.task-reminder-copy strong { font-size: 14px; }
+.task-reminder-copy span { color: var(--text-soft); font-size: 12.5px; }
+.task-reminder-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.task-form .task-reminder-time input {
+  height: 34px;
+  padding: 0 4px;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+}
+.task-reminder:not(.is-on) .task-reminder-time { opacity: .55; }
+.task-test-reminder {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-left: 50px;
+}
+.task-link-button {
+  padding: 2px 0;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  justify-self: start;
+}
+.task-link-button:hover { text-decoration: underline; }
+.task-link-button[hidden] { display: none; }
+.task-notes-add { display: inline-flex; gap: 6px; font-size: 13.5px; }
+.task-notes-add span { font-size: 16px; line-height: 1; }
+.task-field-note { margin: 0; color: var(--text-soft); font-size: 12.5px; }
+.task-field-note.is-warning { color: var(--danger); }
+.task-notes-field[hidden] { display: none; }
+
+.task-form-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: 14px 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.task-form-footer > div {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.task-form-footer .button { padding: 9px 16px; font-size: 13.5px; font-weight: 700; }
+
+.field-error {
+  display: block;
+  margin: 2px 2px 0;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.field-error[hidden] { display: none; }
+.task-field input.is-invalid,
+.field input.is-invalid {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.button-danger {
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--border));
+  background: transparent;
+}
+
+/* A running Anki review: a white panel with the timer on the right. */
+.anki-session {
+  padding: 12px 14px 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.anki-session[hidden] { display: none; }
+.anki-session-mark {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.anki-session-mark img { width: 100%; height: 100%; object-fit: contain; }
+.anki-session-copy { min-width: 0; flex: 1; }
+.anki-session-copy strong { display: block; font-size: 14.5px; }
+.anki-session-copy span { display: block; margin-top: 2px; color: var(--text-soft); font-size: 12.5px; }
+.anki-session-stats { flex: 0 0 auto; text-align: right; }
+.anki-session-time {
+  display: block;
+  color: var(--accent-strong);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.anki-session-cards {
+  display: block;
+  margin-top: 1px;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.anki-session-actions { flex: 0 0 auto; display: flex; gap: 8px; }
+.anki-session-actions .button { padding: 8px 14px; font-size: 13px; font-weight: 700; }
+
+/* First launch, with the same routine controls and task rows as Settings. */
+.settings-dialog.routine-setup-dialog {
+  width: min(960px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  border-radius: 20px;
+}
+.routine-setup-dialog:focus-visible,
+.routine-setup-plan-head h2:focus-visible { outline: none; }
+.routine-setup-body {
+  --welcome-padding: 32px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  scroll-padding-block-end: 76px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.routine-setup-content { padding: var(--welcome-padding) var(--welcome-padding) 0; }
+.routine-welcome > .routine-setup-content { padding: 22px 24px; }
+.routine-welcome .routine-option:has(input:checked) {
+  border-color: var(--border);
+  box-shadow: none;
+}
+.routine-welcome-options { margin-top: 14px; }
+.routine-setup-plan-head h2 + p {
+  margin-top: 8px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.routine-setup-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-soft);
+  background: var(--surface-soft);
+  font-size: 13px;
+}
+.routine-setup-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 14px var(--welcome-padding);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+#routineSetupBack,
+.routine-setup-actions .welcome-back { margin-inline-end: auto; }
+
+/* Welcome (first launch). Plain and neutral: cards with thin borders and no
+   tints. Only the Welcome card shows, on a plain white or dark page. Every
+   step keeps the same card size, with the step bar on top and the buttons at
+   the bottom, so nothing moves between steps. */
+:root { --welcome-page: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --welcome-page: var(--study-bg); }
+}
+:root[data-theme="dark"] { --welcome-page: var(--study-bg); }
+html:is(.welcome-pending, :has(.welcome-dialog[open])),
+html:is(.welcome-pending, :has(.welcome-dialog[open])) body { background: var(--welcome-page); }
+html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibility: hidden; }
+
+.settings-dialog.welcome-dialog {
+  width: min(880px, calc(100% - 32px));
+  height: min(636px, calc(100vh - 32px));
+  max-height: calc(100vh - 32px);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 24px 64px rgba(20, 24, 40, .10), 0 2px 8px rgba(20, 24, 40, .05);
+}
+.welcome-dialog::backdrop { background: var(--welcome-page); backdrop-filter: none; }
+.welcome-dialog .routine-setup-body {
+  --welcome-padding: 32px;
+  height: 100%;
+  max-height: none;
+  display: flex;
+  flex-direction: column;
+}
+.welcome-dialog .welcome-step:not([hidden]),
+.welcome-dialog #routineSetupChoices:not([hidden]) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.welcome-dialog .routine-setup-content,
+.welcome-dialog .routine-welcome > .routine-setup-content {
+  flex: 1 0 auto;
+  padding: 26px var(--welcome-padding) 28px;
+}
+.welcome-dialog .routine-setup-actions {
+  align-items: center;
+  margin-top: 0;
+  padding: 16px var(--welcome-padding);
+}
+.routine-setup-actions .welcome-back { margin-inline-end: auto; }
+
+/* The step bar */
+.welcome-progress {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 24px var(--welcome-padding) 0;
+  list-style: none;
+  background: var(--surface);
+}
+.welcome-progress[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.welcome-progress li {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.welcome-progress li[hidden] { display: none; }
+.welcome-progress li::before {
+  content: "";
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.welcome-progress li:is(.is-done, .is-current)::before { background: var(--accent); }
+.welcome-progress li:is(.is-done, .is-current) { color: var(--accent-strong); }
+
+/* Step headings */
+.welcome-head h2 { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+.welcome-head h2:focus-visible { outline: none; }
+.welcome-lead {
+  max-width: 640px;
+  margin-top: 8px;
+  color: var(--text-soft);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.welcome-hero { display: flex; align-items: center; gap: 18px; }
+.welcome-hero-icon { flex: 0 0 auto; display: grid; place-items: center; width: 56px; height: 56px; }
+.welcome-hero-icon img { width: 52px; height: 52px; object-fit: contain; }
+.welcome-label {
+  margin: 26px 0 10px;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* What this alpha has: eight cards of one size */
+.welcome-features {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.welcome-feature {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 14px 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.welcome-feature img { width: 28px; height: 28px; margin-bottom: 8px; object-fit: contain; }
+.welcome-feature strong { font-size: 14px; font-weight: 700; }
+.welcome-feature small { color: var(--text-soft); font-size: 12.5px; line-height: 1.4; }
+
+/* The alpha notice */
+.welcome-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 14px;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.welcome-notice-icon {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--text-soft);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.welcome-notice-copy { display: grid; gap: 2px; min-width: 0; }
+.welcome-notice-copy strong { font-size: 14px; font-weight: 700; }
+.welcome-notice-copy small { color: var(--text-soft); font-size: 12.5px; line-height: 1.45; }
+.welcome-notice-button { white-space: nowrap; }
+
+/* Terms, guide and level cards */
+.welcome-card { margin-top: 22px; }
+.welcome-guide { display: grid; padding: 2px 18px; list-style: none; }
+.welcome-guide-row { display: flex; align-items: flex-start; gap: 14px; padding: 11px 0; }
+.welcome-guide-row + .welcome-guide-row { border-top: 1px solid var(--border); }
+.welcome-guide-number {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.welcome-guide-copy { display: grid; gap: 2px; min-width: 0; padding-top: 3px; }
+.welcome-guide-copy strong { font-size: 14px; font-weight: 700; }
+.welcome-guide-copy small { color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.welcome-agree {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.welcome-agree:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.welcome-agree input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--accent-strong); }
+.welcome-note { margin-top: 12px; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.welcome-dialog .welcome-head + .routine-chooser.is-page { margin-top: 22px; }
+.welcome-dialog .routine-welcome-options { margin-top: 16px; }
+.welcome-dialog .routine-chooser.is-page .routine-option:has(input:checked) {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+/* 6. Both ways to start have buttons of one width. */
+.welcome-dialog .routine-welcome-options .button { min-width: 13.5rem; justify-content: center; text-align: center; }
+/* The routine step's heading matches the other steps. */
+.welcome-dialog .routine-setup-plan-head h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
+.welcome-dialog .routine-setup-plan-head h2 + p { margin-top: 8px; font-size: 14.5px; }
+.welcome-dialog .routine-setup-plan { margin-top: 22px; }
+
+@media (max-width: 760px) {
+  .welcome-dialog .routine-setup-body { --welcome-padding: 20px; }
+  .welcome-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .welcome-feature {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    align-content: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+  }
+  .welcome-feature img { grid-row: 1 / span 2; align-self: center; margin: 0; }
+}
+@media (max-width: 560px) {
+  .welcome-notice { grid-template-columns: auto minmax(0, 1fr); }
+  .welcome-notice-button { grid-column: 1 / -1; justify-self: start; }
+}
+.routine-setup-plan-head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; }
+.routine-setup-plan-head h2 { font-size: clamp(25px, 4vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; }
+.routine-setup-level {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 650;
+}
+.routine-setup-level img { width: 26px; height: 26px; object-fit: contain; }
+.routine-setup-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  margin-top: 15px;
+}
+.routine-setup-plan .settings-card-head { align-items: flex-start; flex-wrap: wrap; gap: 4px 10px; }
+.routine-setup-plan .settings-card-meta { white-space: normal; }
+.routine-setup-body > .settings-status-line:not(:empty) { margin: 0; padding: 12px var(--welcome-padding); }
+
+@media (max-width: 760px) {
+  .routine-setup-body { --welcome-padding: 20px; }
+  .routine-setup-plan { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 520px) {
+  .routine-welcome > .routine-setup-content { padding-inline: 18px; }
+  .routine-welcome-options .settings-row { flex-wrap: wrap; gap: 8px; }
+}
+
+.routine-chooser {
+  margin-top: 20px;
+  display: grid;
+  gap: 18px;
+}
+.routine-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  border: 0;
+}
+.routine-field-label {
+  margin-bottom: 9px;
+  padding: 0;
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.routine-level-options,
+.routine-tier-options {
+  display: grid;
+  gap: 10px;
+}
+.routine-level-options,
+.routine-about { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.routine-tier-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.routine-option,
+.routine-check {
+  position: relative;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  cursor: pointer;
+  transition: border-color .12s, background .12s;
+}
+.routine-option {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+.routine-option:hover,
+.routine-check:hover { border-color: var(--accent); }
+.routine-option:has(input:checked),
+.routine-check:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.routine-option:has(input:checked) { box-shadow: inset 0 0 0 1px var(--accent); }
+.routine-option:has(input:focus-visible),
+.routine-check:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.routine-option:has(input:disabled) {
+  border-style: dashed;
+  background: transparent;
+  cursor: not-allowed;
+}
+.routine-option:has(input:disabled):hover { border-color: var(--border); }
+.routine-option input,
+.routine-check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.routine-option strong,
+.routine-check strong { font-size: 15px; }
+.routine-option small,
+.routine-check small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.routine-check {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.routine-check > span:last-child { display: grid; gap: 3px; }
+@media (max-width: 760px) {
+  .routine-tier-options { grid-template-columns: 1fr; }
+}
+@media (min-width: 430px) {
+  .routine-setup-plan .routine-tier-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Amount entry for logging partial progress. */
+.log-dialog { width: min(420px, calc(100% - 40px)); }
+.log-form { padding: 28px 30px 30px; display: grid; gap: 14px; }
+.log-form h2 { font-size: 21px; }
+.log-form #logDialogHint { color: var(--muted); font-size: 13px; line-height: 1.5; }
+.log-field { display: grid; gap: 6px; }
+.log-field span { font-size: 12px; font-weight: 700; color: var(--text-soft); }
+.log-field input {
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text);
+  background: var(--surface-soft);
+  font-size: 16px;
+}
+.log-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.log-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+/* Study session handoff: a floating prompt offering the next planned task when
+   one finishes, without navigating away or stopping the current practice. */
+.task-handoff {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: max-content;
+  max-width: min(560px, calc(100% - 40px));
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 14px 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 18px 48px rgba(28, 31, 46, .18);
+}
+.task-handoff[hidden] { display: none; }
+.task-handoff-body {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.task-handoff-done {
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 700;
+}
+.task-handoff-next {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-handoff-actions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+}
+.task-handoff-actions .button { font-weight: 700; }

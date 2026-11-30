@@ -1,0 +1,43 @@
+node_modules/
+.idea/
+.vscode/
+dist/
+release/
+release-test/
+local-build/
+tmp/
+coverage/
+*.log
+*.tmp
+*.bak
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.sig
+.DS_Store
+Thumbs.db
+
+# Local runtime data and isolated test profiles must never enter source control.
+study-desk-data.json
+anki-history.json
+anki-path.json
+electron-*/
+
+# いらすとや pictures may not be redistributed, so they never enter git. Official
+# builds copy them in from private storage (scripts/pictures.js); without them
+# the app shows placeholders. The tracked manifest lists the expected files.
+assets/illustrations/irasutoya/
+pictures.config.json
+
+# The VOICEVOX engine (about 300 MB) and its download are prepared locally by
+# scripts/voicevox-engine.js and ships in the installer, never in git.
+vendor/voicevox*/
+
+# Personal reading books (local only) and the local launcher shortcut.
+reading-library/
+*.lnk

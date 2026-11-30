@@ -1,0 +1,305 @@
+@media (max-width: 1200px) {
+  .app-shell { padding: 18px 22px; }
+  .game-card { padding: 24px; }
+  .stats-panel { width: 270px; }
+  .controls { grid-template-columns: minmax(0, 1fr) 270px; }
+  .stopwatch-label { display: none; }
+  .vocab-quick-toggle { width: 156px; }
+  .picker-button { min-width: 110px; }
+}
+
+@media (max-width: 900px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) 190px;
+  }
+
+  .game-toolbar {
+    gap: 6px;
+  }
+  .direction-option {
+    padding-right: 7px;
+    padding-left: 7px;
+    font-size: 10px;
+  }
+  .stats-panel {
+    flex-basis: 190px;
+    width: 190px;
+    padding: 14px;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .stat {
+    min-width: 0;
+    padding: 8px 6px;
+  }
+  .stat span {
+    overflow-wrap: anywhere;
+    font-size: 10px;
+    letter-spacing: .04em;
+  }
+  .stat strong {
+    margin-top: 2px;
+    font-size: 18px;
+  }
+  .practice-path-legend { gap: 3px; }
+  .practice-path-tag { gap: 2px; }
+  .practice-path-tag::before {
+    width: 7px;
+    height: 7px;
+    flex-basis: 7px;
+  }
+  .vocab-library-heading {
+    align-items: flex-start;
+  }
+  .vocab-library-heading-actions {
+    flex-wrap: wrap;
+  }
+  .vocab-library-search input {
+    width: 210px;
+  }
+  .vocab-library-layout {
+    grid-template-columns: 1fr;
+  }
+  .vocab-library-categories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vocab-status-card {
+    grid-template-columns: 1fr;
+  }
+  .vocab-status-card > .button {
+    justify-self: start;
+  }
+  .vocab-section-heading,
+  .vocab-queue-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .vocab-active-filters {
+    justify-content: flex-start;
+  }
+  .vocab-recovery-filters {
+    justify-content: flex-start;
+  }
+  .vocab-recovery-row {
+    grid-template-columns: minmax(150px, 1fr) auto;
+  }
+  .vocab-recovery-note {
+    grid-column: 1 / -1;
+  }
+  .vocab-word-layout {
+    grid-template-columns: 1fr;
+  }
+  .vocab-filter-list,
+  .vocab-tag-fields,
+  .vocab-mapping-grid {
+    grid-template-columns: 1fr;
+  }
+  .vocab-custom-set-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .vocab-custom-set-selection-actions {
+    grid-column: 1 / -1;
+  }
+  .vocab-custom-set-words {
+    grid-template-columns: 1fr;
+  }
+  /* Large text: Today and the task editor give each choice more room. */
+  .dashboard-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .task-type-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .task-form-row { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-routine-banner { flex-wrap: wrap; }
+}
+
+@media (max-width: 650px) {
+  .vocab-mode-tabs {
+    width: 100%;
+  }
+  .vocab-mode-tab {
+    min-width: 0;
+    flex: 1;
+  }
+  .vocab-library-heading,
+  .vocab-library-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .vocab-library-heading-actions,
+  .vocab-library-search,
+  .vocab-library-search input {
+    width: 100%;
+  }
+  .vocab-library-panel-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .vocab-library-total {
+    width: 100%;
+  }
+  .vocab-library-categories {
+    grid-template-columns: 1fr;
+  }
+  .vocab-library-panel {
+    padding: 20px;
+  }
+  .vocab-status-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vocab-status-metrics > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .vocab-card-row {
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .vocab-card-disclosure {
+    grid-column: 2;
+  }
+  .vocab-complete-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vocab-evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vocab-word-shell {
+    padding: 22px 20px 24px;
+  }
+  .foundation-source-heading,
+  .foundation-picker-footer,
+  .vocab-custom-set-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .foundation-source-grid,
+  .foundation-source-grid-compact,
+  .vocab-custom-set-tools {
+    grid-template-columns: 1fr;
+  }
+  .vocab-custom-set-selection-actions {
+    grid-column: auto;
+  }
+  .vocab-custom-set-footer .dialog-actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1050px) {
+  .script-option {
+    min-width: 68px;
+    padding-right: 9px;
+    padding-left: 9px;
+    font-size: 13px;
+  }
+}
+
+/* Laptop heights: the task editor tightens its spacing so every task type
+   still fits without scrolling. */
+@media (max-height: 820px) {
+  .task-form { padding: 18px 24px 0; gap: 13px; }
+  .task-field textarea { min-height: 96px; }
+  .task-form-footer { padding: 12px 0 16px; }
+}
+
+@media (max-height: 700px) {
+  .app-shell { padding-top: 14px; padding-bottom: 14px; gap: 12px; }
+  .view-panel { gap: 12px; }
+  .app-sidebar { padding-top: 18px; }
+  .dashboard-scroll { gap: 10px; }
+  .dashboard-day { padding-top: 5px; padding-bottom: 6px; }
+  .accountability-task { min-height: 54px; padding-top: 7px; padding-bottom: 7px; }
+  .task-type-tile { padding-top: 7px; padding-bottom: 7px; }
+  .kana-prompt { margin: 14px 0 18px; }
+  .game-toolbar { top: 12px; }
+  .direction-option { padding: 5px 7px; }
+  .stat { padding: 10px 13px; }
+  .stat strong { font-size: 20px; }
+  .foundation-picker-shell,
+  .vocab-custom-set-shell {
+    height: calc(100vh - 26px);
+    padding-top: 18px;
+    padding-bottom: 16px;
+  }
+}
+
+/* Shorter windows keep the same sidebar with slightly smaller rows, so every
+   destination stays visible without a scrollbar. */
+@media (max-height: 760px) {
+  .app-sidebar { padding-top: 18px; padding-bottom: 14px; }
+  .sidebar-head { margin-bottom: 6px; }
+  .level-trigger { height: 54px; }
+  .level-mark { width: 34px; height: 34px; flex-basis: 34px; }
+  .sidebar-nav { margin-top: 16px; }
+  .sidebar-label { padding-bottom: 6px; }
+  .sidebar-item + .sidebar-label { margin-top: 12px; }
+  .sidebar-item { height: 48px; gap: 11px; border-radius: 13px; }
+  .sidebar-icon,
+  .sidebar-icon.kana-blitz-mark { width: 34px; height: 34px; flex-basis: 34px; }
+  .sidebar-bottom { padding-top: 10px; }
+  .sidebar-icon.settings-brand-mark::after { width: 9px; height: 9px; }
+  :root[data-sidebar="collapsed"] .level-trigger { padding-right: 9px; padding-left: 9px; }
+  :root[data-sidebar="collapsed"] .sidebar-item { padding-right: 9px; padding-left: 9px; }
+}
+
+/* A 640px-tall Windows window has roughly 578px of usable content after its
+   native title bar. Keep every navigation destination visible at the app's
+   supported minimum instead of letting focus scroll the entire document. */
+@media (max-height: 620px) {
+  .app-sidebar { padding: 12px 12px 10px; }
+  .level-picker-label { padding: 0 8px 4px; font-size: 10px; }
+  .level-trigger { height: 46px; padding-right: 8px; padding-left: 6px; gap: 8px; border-radius: 12px; }
+  .level-mark { width: 30px; height: 30px; flex-basis: 30px; }
+  .sidebar-nav { margin-top: 12px; }
+  .sidebar-label { padding: 0 8px 4px; font-size: 10px; }
+  .sidebar-item + .sidebar-label { margin-top: 7px; }
+  .sidebar-item { height: 42px; padding-right: 8px; padding-left: 8px; gap: 10px; border-radius: 11px; font-size: 14px; }
+  .sidebar-item + .sidebar-item { margin-top: 1px; }
+  .sidebar-icon,
+  .sidebar-icon.kana-blitz-mark { width: 30px; height: 30px; flex-basis: 30px; }
+  .sidebar-bottom { margin-top: auto; padding-top: 7px; }
+  .sidebar-icon.settings-brand-mark::after { width: 8px; height: 8px; }
+  .settings-item { margin-bottom: 0; }
+  .sidebar-head { margin-bottom: 4px; }
+  .sidebar-toggle { flex-basis: 26px; width: 26px; height: 26px; border-radius: 8px; }
+  .sidebar-toggle svg { width: 16px; height: 16px; }
+  :root[data-sidebar="collapsed"] .level-trigger { padding-right: 11px; padding-left: 11px; }
+  :root[data-sidebar="collapsed"] .sidebar-label { margin: 5px 8px 6px; }
+  :root[data-sidebar="collapsed"] .sidebar-item { padding-right: 11px; padding-left: 11px; }
+}
+
+/* Large text reduces the effective CSS viewport. Keep the complete navigation
+   available without introducing a second scrollbar inside the sidebar. */
+@media (max-height: 560px) {
+  .app-sidebar { padding: 5px 10px 4px; }
+  .level-picker-label { padding: 0 7px 1px; font-size: 7px; }
+  .level-trigger { height: 32px; padding-right: 7px; padding-left: 7px; gap: 6px; }
+  .level-mark { width: 23px; height: 23px; flex-basis: 23px; padding: 1px; }
+  .level-trigger-copy strong { font-size: 12px; }
+  .level-trigger-copy small { display: none; }
+  .level-chevron { width: 14px; height: 14px; }
+  .sidebar-nav { margin-top: 4px; }
+  .sidebar-label { padding: 0 7px 1px; font-size: 7px; line-height: 1; }
+  .sidebar-item + .sidebar-label { margin-top: 2px; }
+  .sidebar-item { height: 31px; padding-right: 7px; padding-left: 7px; gap: 6px; border-radius: 7px; }
+  .sidebar-item + .sidebar-item { margin-top: 0; }
+  .sidebar-icon,
+  .sidebar-icon.kana-blitz-mark { width: 23px; height: 23px; flex-basis: 23px; }
+  .sidebar-item span:last-child { font-size: 10px; }
+  .sidebar-bottom { margin-top: auto; padding-top: 3px; }
+  .sidebar-icon.settings-brand-mark::after { width: 6px; height: 6px; }
+  .sidebar-head { margin-bottom: 0; }
+  .sidebar-toggle { flex-basis: 22px; width: 22px; height: 22px; border-radius: 6px; }
+  .sidebar-toggle svg { width: 16px; height: 16px; }
+  :root[data-sidebar="collapsed"] .level-trigger { padding-right: 13px; padding-left: 13px; }
+  :root[data-sidebar="collapsed"] .sidebar-label { margin: 3px 8px; }
+  :root[data-sidebar="collapsed"] .sidebar-item { padding-right: 13px; padding-left: 13px; }
+  .stats-panel { padding: 8px 10px; }
+  .stat-grid { gap: 6px; }
+  .stat { padding: 6px 8px; }
+  .stat span { font-size: 9px; }
+  .stat strong { margin-top: 1px; font-size: 16px; }
+  .practice-path { margin-top: 8px; padding-top: 8px; gap: 6px; }
+  .practice-path-count,
+  .practice-path-tag { font-size: 10px; }
+}

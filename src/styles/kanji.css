@@ -1,0 +1,54 @@
+/* N5 Kanji: the section frame and its scrolling pages. Practice is laid out
+   by Kana's styles (kana.css); the rest is in kanji-home.css. */
+/* The header, then the open page filling the rest, so Practice's footer
+   sits at the bottom of the window as Kana's and Vocab's do. */
+.kanji-view {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.kanji-header p {
+  max-width: 640px;
+}
+
+.kanji-mode-tabs {
+  width: min(560px, 100%);
+}
+
+.kanji-practice-page,
+.kanji-scroll-page {
+  min-height: 0;
+}
+
+/* One page at a time: set up, the round or the results. */
+.kanji-practice-page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+ruby rt {
+  color: var(--muted);
+  font-size: .46em;
+  font-weight: 600;
+}
+
+.kanji-scroll-page {
+  position: relative;
+}
+
+.kanji-scroll-body {
+  height: 100%;
+  min-height: 0;
+  padding-right: 15px;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.kanji-scroll-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}

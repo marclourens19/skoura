@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a reproducible problem in the current Skoura alpha.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing Skoura. Do not attach backups, Anki card content,
+        deck names, study notes, or other personal information.
+  - type: input
+    id: version
+    attributes:
+      label: Skoura version
+      description: Find this in Settings under Application.
+      placeholder: 0.1.0-alpha.1
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Today and tasks
+        - Kana
+        - Vocabulary
+        - Kanji
+        - Grammar
+        - Anki Stats
+        - Profile
+        - Settings, tray, or startup
+        - Installer or update
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List the exact clicks and inputs that cause the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Privacy-safe diagnostics
+      description: Paste the output from Settings > Copy diagnostics after reviewing it.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy confirmation
+      options:
+        - label: I checked that this report contains no backup, notes, Anki card content, deck names, or personal paths.
+          required: true

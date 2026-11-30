@@ -1,0 +1,18 @@
+KRADFILE
+
+Copyright 2001/2007 Michael Raine, James Breen and the Electronic Dictionary
+Research & Development Group (EDRDG).
+
+This file is used in conformance with the EDRDG licence:
+https://www.edrdg.org/edrdg/licence.html
+
+The KRADFILE is made available under the Creative Commons
+Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Source: http://ftp.edrdg.org/pub/Nihongo/kradzip.zip
+
+Changes made for Skoura: `kradfile-n5.txt` keeps only the lines for the kanji
+in Skoura's N5 kanji course and is converted from EUC-JP to UTF-8. The
+component lists in Skoura's kanji radical data are adapted from these lines,
+and that adapted data is shared under the same CC BY-SA 4.0 licence.

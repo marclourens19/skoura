@@ -1,0 +1,91 @@
+(function exposeVocabDeckCardsU11(root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else (root.VocabDeckCardGroups = root.VocabDeckCardGroups || []).push(api);
+})(typeof globalThis !== "undefined" ? globalThis : this, function createVocabDeckCardsU11() {
+  "use strict";
+
+  // Skoura N5 deck, word group u11: Unit 11 Getting around.
+  // Format: vocab-deck-cards.js. Each sentence is written to fit its picture.
+  const card = (wordId, meaning, sentence, english, picture, extra = {}) => ({ wordId, meaning, sentence, english, picture, ...extra });
+
+  return Object.freeze({
+    group: "u11",
+    cards: Object.freeze([
+      card("n5-densha", "train", "{[電車|でんしゃ]}で[会社|かいしゃ]へ[行|い]きます。", "I go to work by train.", "train-blue"),
+      card("n5-kuruma", "car", "[父|ちち]の{[車|くるま]}は[古|ふる]いです。", "My father's car is old.", "deck-car_back1"),
+      card("n5-chikatetsu", "underground, subway", "{[地下鉄|ちかてつ]}は[便利|べんり]です。", "The underground is convenient.", "deck-train_chikatetsu"),
+      card("n5-jidousha", "car, motor vehicle", "{[自動車|じどうしゃ]}の[会社|かいしゃ]で[働|はたら]いています。", "I work for a car company.", "deck-car_green"),
+      card("n5-takushii", "taxi", "[駅|えき]から{タクシー}に[乗|の]りました。", "I took a taxi from the station.", "deck-car_taxi2"),
+      card("n5-hikouki", "aeroplane", "{[飛行機|ひこうき]}で[北海道|ほっかいどう]へ[行|い]きます。", "I'm flying to Hokkaido.", "deck-norimono_character3_hikouki"),
+      card("n5-basu", "bus", "{バス}で[学校|がっこう]へ[行|い]きます。", "I go to school by bus.", "bus"),
+      card("n5-jitensha", "bicycle", "{[自転車|じてんしゃ]}で[公園|こうえん]へ[行|い]きました。", "I cycled to the park.", "bicycle"),
+      card("n5-eki", "station", "{[駅|えき]}の[人|ひと]に[聞|き]きました。", "I asked a station worker.", "deck-job_ekiin_man"),
+      card("vocab-kaisatsu", "ticket gate", "{[改札|かいさつ]}が[開|あ]きません。", "The ticket gate won't open.", "deck-jidou_kaisatsu_close", { say: { "開": "あ" } }),
+      card("vocab-joushaken", "passenger ticket", "{[乗車券|じょうしゃけん]}を[見|み]せてください。", "Please show your ticket.", "deck-kippu"),
+      card("vocab-jiyuuseki", "unreserved seat", "{[自由席|じゆうせき]}に[座|すわ]りました。", "I sat in an unreserved seat.", "deck-train_people"),
+      card("vocab-kyuukou", "express train", "{[急行|きゅうこう]}は[次|つぎ]の[駅|えき]に[止|と]まりません。", "The express doesn't stop at the next station.", "deck-norimono_character5_densya"),
+      card("vocab-tokkyuu", "limited express", "{[特急|とっきゅう]}で[山|やま]へ[行|い]きます。", "We're taking the limited express to the mountains.", "deck-thumbnail_train_e351_azusa"),
+      card("vocab-futsuu", "local train; ordinary", "この[電車|でんしゃ]は{[普通|ふつう]}です。", "This train is a local.", "deck-ekiin_untenshi_woman"),
+      card("vocab-shuuden", "last train", "{[終電|しゅうでん]}に[乗|の]れませんでした。", "I missed the last train.", "deck-syuden_businessman"),
+      card("vocab-hoomu", "platform", "{ホーム}で[電車|でんしゃ]を[待|ま]ちます。", "I wait for the train on the platform.", "deck-bg_eki_home"),
+      card("vocab-baiten", "kiosk", "{[売店|ばいてん]}で[新聞|しんぶん]を[買|か]います。", "I buy a newspaper at the kiosk.", "deck-building_kiosk"),
+      card("vocab-teikiken", "commuter pass", "{[定期券|ていきけん]}を[忘|わす]れました。", "I forgot my commuter pass.", "deck-kippu_teiki"),
+      card("vocab-kaisuuken", "book of tickets", "バスの{[回数券|かいすうけん]}を[買|か]いました。", "I bought a book of bus tickets.", "deck-ticket_kaisuuken"),
+      card("vocab-kinensha", "non-smoking carriage", "{[禁煙車|きんえんしゃ]}はどこですか。", "Where is the non-smoking carriage?", "deck-kinen_mark"),
+      card("vocab-senpatsu", "first departure (train leaving first)", "{[先発|せんぱつ]}の[電車|でんしゃ]に[乗|の]ります。", "I'll take the train that leaves first.", "deck-ekiin_untenshi_man"),
+      card("vocab-jihatsu", "next departure (the one after)", "{[次発|じはつ]}の[電車|でんしゃ]はすいています。", "The train after this one isn't crowded.", "deck-bg_eki_home", { wordSay: "じはつ", say: { "次発": "じはつ" } }),
+      card("vocab-bansen", "platform number ...", "[三|さん]{[番線|ばんせん]}に[電車|でんしゃ]が[来|き]ます。", "A train is arriving at platform three.", "deck-senro"),
+      card("vocab-iki", "bound for ...", "これは[大阪|おおさか]{[行|い]き}の[電車|でんしゃ]です。", "This train is bound for Osaka.", "deck-densya_norikoshi"),
+      card("vocab-houmen", "towards ..., the direction of", "[東京|とうきょう]{[方面|ほうめん]}は[右|みぎ]です。", "Trains towards Tokyo are on the right.", "deck-mark_hougaku"),
+      card("vocab-kippuuriba", "ticket office; ticket sales area", "{[切符売|きっぷう]り[場|ば]}はあそこです。", "The ticket sales area is over there.", "deck-ticket_kenbaiki"),
+      card("n5-noru", "to get on, to ride", "[車|くるま]いすで[電車|でんしゃ]に{[乗|の]ります}。", "I get on the train in my wheelchair.", "deck-kurumaisu_train"),
+      card("n5-oriru", "to get off; to go down", "[階段|かいだん]をゆっくり{[降|お]ります}。", "I go down the stairs slowly.", "deck-kaidan_woman_oriru"),
+      card("n5-tomaru", "to stop", "ここで[一度|いちど]{[止|と]まって}ください。", "Please come to a stop here.", "deck-mark_ichijiteishi_tomare"),
+      card("iku", "to go", "[父|ちち]は[会社|かいしゃ]へ{[行|い]きます}。", "My father goes to work.", "deck-home_gaisyutsu_man"),
+      card("kuru", "to come", "[父|ちち]が[家|いえ]に[帰|かえ]って{[来|き]ました}。", "My father came home.", "deck-kitaku_family"),
+      card("kaeru", "to go home, to return", "[一人|ひとり]で[家|いえ]へ{[帰|かえ]ります}。", "I go home alone.", "deck-kitaku_hitori"),
+      card("n5-hairu", "to go in, to enter", "[猫|ねこ]がこたつに{[入|はい]りました}。", "The cat got into the kotatsu.", "deck-cat_kotatsu_neko"),
+      card("n5-deru", "to go out, to leave", "[部長|ぶちょう]は[会社|かいしゃ]を{[出|で]ました}。", "The manager has left the office.", "deck-text_company_gaisyutsuchu"),
+      card("n5-tsuku", "to arrive", "[空港|くうこう]に{[着|つ]きました}が、かばんがありません。", "I arrived at the airport, but my bag isn't here.", "deck-travel_bag_mitsukaranai"),
+      card("vocab-untensuru", "to drive", "[母|はは]はバスを{[運転|うんてん]します}。", "My mother drives a bus.", "deck-job_bus_driver_woman"),
+      card("vocab-doraibu", "drive (trip by car)", "[週末|しゅうまつ]に[海|うみ]まで{ドライブ}しました。", "I drove to the sea at the weekend.", "deck-driving_red"),
+      card("n5-dou", "how, what about", "この[茶碗|ちゃわん]は{どう}ですか。", "What do you think of this bowl?", "deck-rakugo_hatena_chawan"),
+      card("vocab-douyatte", "how, in what way", "[駅|えき]まで{どうやって}[行|い]きますか。", "How do we get to the station?", "deck-map_family_shinken"),
+      card("n5-aruku", "to walk", "[毎日|まいにち][駅|えき]まで{[歩|ある]きます}。", "I walk to the station every day.", "deck-walking5_woman"),
+      card("vocab-de", "by (means of)", "[自転車|じてんしゃ]{で}[荷物|にもつ]を[運|はこ]びます。", "I deliver parcels by bicycle.", "deck-haitatsu_jitensya"),
+      card("n5-kippu", "ticket", "{[切符|きっぷ]}を[二枚|にまい][買|か]いました。", "I bought two tickets.", "deck-ticket_green"),
+      card("vocab-basutei", "bus stop", "{バス[停|てい]}でバスを[待|ま]ちます。", "I wait for the bus at the bus stop.", "deck-bus_stand"),
+      card("n5-hayai-2", "fast", "このインターネットは{[速|はや]い}です。", "This internet connection is fast.", "deck-thumbnail_wifi_speed_fast"),
+      card("n5-osoi", "slow; late", "[亀|かめ]は[歩|ある]くのが{[遅|おそ]い}です。", "Tortoises walk slowly.", "deck-speed_slow_turtle"),
+      card("n5-abunai", "dangerous", "そこで[写真|しゃしん]を[撮|と]るのは{[危|あぶ]ない}です。", "It's dangerous to take photos there.", "deck-smartphone_sns_jidori_mucha"),
+      card("vocab-shingou", "traffic light", "{[信号|しんごう]}が[赤|あか]です。", "The light is red.", "deck-thumbnail_shingouki"),
+      card("vocab-isogu", "to hurry", "[電車|でんしゃ]に[乗|の]り[遅|おく]れそうなので{[急|いそ]ぎます}。", "I'm hurrying because I might miss the train.", "deck-travel_isogu"),
+      card("n5-ryokou", "trip, travel", "[家族|かぞく]で[山|やま]へ{[旅行|りょこう]}に[行|い]きました。", "We went on a family trip to the mountains.", "deck-odekake_yama"),
+      card("n5-motsu", "to hold, to carry", "[重|おも]い[箱|はこ]を{[持|も]ちます}。", "I carry a heavy box.", "deck-nimotsu_uketoru_woman"),
+      card("n5-sasu", "to put up (an umbrella)", "[暑|あつ]い[日|ひ]は[日傘|ひがさ]を{さします}。", "On hot days I use a parasol.", "deck-higasa_woman"),
+      card("vocab-mottekuru", "to bring (something)", "[友達|ともだち]がお[土産|みやげ]を{[持|も]ってきました}。", "My friend brought a souvenir.", "deck-shopping_omiyage_woman"),
+      card("vocab-motteiku", "to take (something) along", "おばあさんの[荷物|にもつ]を[上|うえ]まで{[持|も]っていきます}。", "I carry the old lady's bag up for her.", "deck-nimotsu_motsu_obaasan"),
+      card("vocab-ryokousuru", "to travel", "[友達|ともだち]と[京都|きょうと]を{[旅行|りょこう]します}。", "I'm travelling around Kyoto with a friend.", "deck-travel_happy_women"),
+      card("n5-kasa", "umbrella", "[雨|あめ]なので{[傘|かさ]}を[持|も]って[行|い]きます。", "It's raining, so I'll take an umbrella.", "umbrella-red"),
+      card("n5-hoteru", "hotel", "[駅|えき]の[近|ちか]くの{ホテル}に[泊|と]まります。", "I'm staying at a hotel near the station.", "deck-building_hotel"),
+      card("n5-nimotsu", "luggage, things to carry", "[旅行|りょこう]の{[荷物|にもつ]}を[箱|はこ]に[入|い]れます。", "I pack my things for the trip into a box.", "deck-nimotsu_tsumeru"),
+      card("n5-chizu", "map", "これは[宝|たから]の{[地図|ちず]}です。", "This is a treasure map.", "deck-map_takara_chizu"),
+      card("vocab-dokoka", "somewhere", "[夏休|なつやす]みは{どこか}へ[行|い]きたいです。", "I want to go somewhere in the summer holidays.", "deck-travel_happy_young_set"),
+      card("vocab-shinkansen", "Shinkansen, bullet train", "{[新幹線|しんかんせん]}はとても[速|はや]いです。", "The bullet train is very fast.", "deck-train_shinkansen"),
+      card("vocab-fune", "boat, ship", "{[船|ふね]}で[島|しま]へ[行|い]きます。", "We go to the island by boat.", "deck-norimono_character2_fune"),
+      card("vocab-tsuaa", "tour", "{ツアー}のガイドさんは[親切|しんせつ]です。", "The tour guide is kind.", "deck-job_guide_tour"),
+      card("vocab-bin", "flight", "[次|つぎ]の{[便|びん]}は[何時|なんじ]ですか。", "What time is the next flight?", "deck-kuukou"),
+      card("vocab-oufuku", "round trip, return", "{[往復|おうふく]}の[航空券|こうくうけん]を[予約|よやく]しました。", "I booked a return plane ticket.", "deck-hikouki_kinai"),
+      card("vocab-katamichi", "one way", "{[片道|かたみち]}の[切符|きっぷ]を[買|か]いました。", "I bought a one-way ticket.", "deck-travel_happy_men"),
+      card("vocab-norikae", "change (of trains)", "[次|つぎ]の[駅|えき]で{[乗|の]り[換|か]え}です。", "We change trains at the next station.", "deck-train_homedoor"),
+      card("vocab-yoyaku", "reservation, booking", "この[席|せき]は{[予約|よやく]}してあります。", "This table is reserved.", "deck-yoyaku_seki"),
+      card("vocab-shiteiseki", "reserved seat", "{[指定席|していせき]}に[座|すわ]ります。", "I sit in my reserved seat.", "deck-travel_nimotsu_zaseki_down"),
+      card("vocab-gakuwari", "student discount", "[学生証|がくせいしょう]を[見|み]せて、{[学割|がくわり]}で[切符|きっぷ]を[買|か]います。", "I show my student card and buy a ticket with the student discount.", "deck-gakuseisyou_girl"),
+      card("vocab-onsen", "hot spring", "[冬|ふゆ]は{[温泉|おんせん]}に[行|い]きたいです。", "In winter I want to go to a hot spring.", "deck-mark_onsen"),
+      card("vocab-tomaru", "to stay (the night)", "[今夜|こんや]は[旅館|りょかん]に{[泊|と]まります}。", "Tonight we're staying at a ryokan.", "deck-building_ryokan"),
+      card("vocab-omiyage", "souvenir", "[家族|かぞく]に{お[土産|みやげ]}を[買|か]います。", "I'm buying souvenirs for my family.", "deck-syugaku_ryokou_omiyage"),
+      card("vocab-tsuretekuru", "to bring (a person or animal)", "[公園|こうえん]に[犬|いぬ]を{[連|つ]れてきました}。", "I brought my dog to the park.", "deck-pet_sanpo_woman")
+    ])
+  });
+});

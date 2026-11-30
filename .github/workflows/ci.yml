@@ -1,0 +1,34 @@
+name: Verify Skoura
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      # Electron 43 bundles Node 24 and the Anki history needs node:sqlite, so
+      # the tests that run under plain Node use the same major version.
+      - name: Use Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Audit dependency advisories
+        run: npm run audit:dependencies
+      # Report test results even when the advisory audit fails, so one failing
+      # check never hides the other.
+      - name: Run the complete test suite
+        if: ${{ !cancelled() }}
+        run: npm test

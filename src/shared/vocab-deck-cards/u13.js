@@ -1,0 +1,93 @@
+(function exposeVocabDeckCardsU13(root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else (root.VocabDeckCardGroups = root.VocabDeckCardGroups || []).push(api);
+})(typeof globalThis !== "undefined" ? globalThis : this, function createVocabDeckCardsU13() {
+  "use strict";
+
+  // Skoura N5 deck, word group u13: Unit 13 Free time and plans.
+  // Format: vocab-deck-cards.js. Each sentence is written to fit its picture.
+  const card = (wordId, meaning, sentence, english, picture, extra = {}) => ({ wordId, meaning, sentence, english, picture, ...extra });
+
+  return Object.freeze({
+    group: "u13",
+    cards: Object.freeze([
+      card("n5-asobu", "to play", "[子供|こども]たちが[砂場|すなば]で{[遊|あそ]んで}います。", "The children are playing in the sandpit.", "deck-sunaba_kodomo"),
+      card("n5-omoshiroi", "funny, interesting", "この[話|はなし]はとても{[面白|おもしろ]い}です。", "This story is really funny.", "deck-oowarai_woman"),
+      card("suki", "to like", "この[子|こ]は[野菜|やさい]が{[好|す]き}です。", "This child likes vegetables.", "deck-vegetable_yasai_suki"),
+      card("n5-kirai", "to dislike", "この[子|こ]は[野菜|やさい]が{[嫌|きら]い}です。", "This child doesn't like vegetables.", "deck-vegetable_yasai_kirai"),
+      card("n5-daisuki", "to love, to like a lot", "[私|わたし]は[猫|ねこ]が{[大好|だいす]き}です。", "I love cats.", "deck-text_daisuki"),
+      card("n5-jouzu", "good at, skilful", "[兄|あに]は[話|はなし]が{[上手|じょうず]}です。", "My older brother is a good talker.", "deck-yowatari_jouzu"),
+      card("n5-heta", "bad at, unskilful", "あの[先生|せんせい]は[教|おし]えるのが{[下手|へた]}です。", "That teacher isn't good at explaining.", "deck-school_class_aseru"),
+      card("vocab-daikirai", "to hate", "[弟|おとうと]はお[風呂|ふろ]が{[大嫌|だいきら]い}です。", "My little brother hates baths.", "deck-ofuro_kirai_boy"),
+      card("vocab-hitoride", "alone, by oneself", "[姉|あね]は{[一人|ひとり]で}[住|す]んでいます。", "My older sister lives alone.", "deck-hitorigurashi_woman"),
+      card("vocab-isshoni", "together", "[二人|ふたり]は{[一緒|いっしょ]に}スマホを[見|み]ています。", "The two of them are looking at a phone together.", "deck-smartphone_couple"),
+      card("n5-issho", "together, the same", "[犬|いぬ]と[猫|ねこ]はいつも{[一緒|いっしょ]}です。", "The dog and the cat are always together.", "deck-dog_cat_nakayoshi"),
+      card("n5-au", "to meet", "[駅|えき]で[友達|ともだち]に{[会|あ]いました}。", "I met a friend at the station.", "deck-akusyu_black_white"),
+      card("n5-saa", "come on, well then", "{さあ}、[始|はじ]めましょう。", "Right, let's get started.", "deck-pose_udemakuri_man"),
+      card("n5-chotto", "a little", "[醤油|しょうゆ]を{ちょっと}[入|い]れます。", "I add a little soy sauce.", "deck-cooking_spoon_syouyu"),
+      card("n5-sanposuru", "to go for a walk", "[毎朝|まいあさ][犬|いぬ]と{[散歩|さんぽ]します}。", "I walk the dog every morning.", "deck-pet_sanpo_man"),
+      card("n5-paatii", "party", "[友達|ともだち]と{パーティー}をしました。", "I had a party with friends.", "deck-party"),
+      card("vocab-sou-shimashou", "let's do that", "[明日|あした][行|い]きましょうか。はい、{そうしましょう}。", "Shall we go tomorrow? Yes, let's do that.", "deck-thumbnail_text_agreement"),
+      card("vocab-youji", "errand, something to do", "{[用事|ようじ]}があるので[早|はや]く[帰|かえ]ります。", "I have something to do, so I'm going home early.", "deck-pose_udemakuri_woman"),
+      card("vocab-yume", "dream", "[昨日|きのう]、[変|へん]な{[夢|ゆめ]}を[見|み]ました。", "I had a strange dream last night.", "deck-yume_man"),
+      card("vocab-yameru", "to stop, to quit", "たばこを{やめました}。", "I quit smoking.", "deck-kinshi"),
+      card("n5-garu", "to show signs of (feeling)", "[猫|ねこ]が[薬|くすり]を[嫌|いや]{がって}います。", "The cat doesn't want its medicine.", "deck-pet_kusuri_iyagaru_cat"),
+      card("vocab-gorogorosuru", "to laze around", "[休|やす]みの[日|ひ]は[家|いえ]で{ごろごろします}。", "On my days off I laze around at home.", "deck-pet_darui_cat"),
+      card("vocab-deeto", "date", "[週末|しゅうまつ]に{デート}をします。", "I'm going on a date at the weekend.", "deck-couple_date"),
+      card("n5-supootsu", "sport", "[父|ちち]と{スポーツ}をします。", "I play sports with my father.", "deck-undou_sports_family_chichi_musuko"),
+      card("vocab-sakkaa", "football", "[弟|おとうと]は{サッカー}が[上手|じょうず]です。", "My little brother is good at football.", "deck-sports_soccer_boy"),
+      card("n5-oyogu", "to swim", "お[風呂|ふろ]で{[泳|およ]いで}はいけません。", "You mustn't swim in the bath.", "deck-ofuro_oyogu_manner"),
+      card("n5-puuru", "swimming pool", "[夏|なつ]は{プール}で[泳|およ]ぎます。", "In summer I swim in the pool.", "deck-pool_kanshiin"),
+      card("n5-hashiru", "to run", "[公園|こうえん]を{[走|はし]ります}。", "I run in the park.", "running"),
+      card("vocab-yakyuu", "baseball", "[日曜日|にちようび]に{[野球|やきゅう]}をします。", "I play baseball on Sundays.", "deck-baseball_ball"),
+      card("n5-noboru", "to climb", "[姉|あね]は[山|やま]に{[登|のぼ]ります}。", "My older sister climbs mountains.", "deck-tozan_fuku_woman"),
+      card("n5-tobu", "to fly", "[海|うみ]の[上|うえ]を[鳥|とり]が{[飛|と]んで}います。", "Birds are flying over the sea.", "deck-bird_kamome"),
+      card("vocab-undousuru", "to exercise, to do sport", "[毎日|まいにち][少|すこ]し{[運動|うんどう]します}。", "I exercise a little every day.", "deck-undoukai_relay"),
+      card("vocab-tenisu", "tennis", "[友達|ともだち]と{テニス}をします。", "I play tennis with a friend.", "deck-sports_tennis"),
+      card("vocab-saafin", "surfing", "[夏|なつ]は[海|うみ]で{サーフィン}をします。", "In summer I go surfing.", "deck-srufing_man"),
+      card("vocab-sukii", "skiing", "[冬|ふゆ]は{スキー}に[行|い]きます。", "In winter I go skiing.", "deck-ski_woman"),
+      card("vocab-kyanpu", "camping", "[友達|ともだち]と{キャンプ}に[行|い]きました。", "I went camping with friends.", "deck-camp_friends"),
+      card("vocab-baabekyuu", "barbecue", "[家族|かぞく]で{バーベキュー}をしました。", "We had a family barbecue.", "deck-family_bbq"),
+      card("vocab-tsuri", "fishing", "[父|ちち]は[海|うみ]で{[釣|つ]り}をします。", "My father goes fishing at sea.", "deck-fishing_boat_man"),
+      card("vocab-saakuru", "(student) club", "[大学|だいがく]でテニスの{サークル}に[入|はい]りました。", "I joined the tennis club at university.", "deck-bukatsu_manager"),
+      card("n5-uta", "song", "[妹|いもうと]は{[歌|うた]}が[上手|じょうず]です。", "My little sister is good at singing.", "deck-gassyou_girl"),
+      card("n5-utau", "to sing", "カラオケで{[歌|うた]います}。", "I sing at karaoke.", "deck-karaoke_woman"),
+      card("n5-ongaku", "music", "{[音楽|おんがく]}を[聞|き]くのが[好|す]きです。", "I like listening to music.", "deck-gassyou_onpu"),
+      card("n5-eiga", "film, movie", "[家族|かぞく]で{[映画|えいが]}を[見|み]ます。", "We watch a film as a family.", "deck-movie_family"),
+      card("miru", "to see, to look at", "[毎朝|まいあさ][鏡|かがみ]を{[見|み]ます}。", "I look in the mirror every morning.", "deck-mirror_woman_smile", { say: { "鏡": "かがみ" } }),
+      card("n5-hiku-2", "to play (piano, guitar)", "[妹|いもうと]はピアノを{[弾|ひ]きます}。", "My little sister plays the piano.", "deck-piano_girl"),
+      card("n5-gitaa", "guitar", "[兄|あに]は{ギター}を[持|も]って[出|で]かけました。", "My older brother went out with his guitar.", "deck-music_guitar_gigbag_man"),
+      card("n5-e", "picture, painting", "[日曜日|にちようび]に{[絵|え]}を[描|か]きます。", "I paint on Sundays.", "deck-enogu_fude", { say: { "描": "か" } }),
+      card("n5-zasshi", "magazine", "[本屋|ほんや]で{[雑誌|ざっし]}を[買|か]いました。", "I bought a magazine at the bookshop.", "deck-book_zasshi_tana"),
+      card("vocab-karaoke", "karaoke", "[週末|しゅうまつ]に{カラオケ}へ[行|い]きます。", "I'm going to karaoke at the weekend.", "deck-karaoke"),
+      card("vocab-geemu", "(video) game", "[弟|おとうと]は{ゲーム}が[大好|だいす]きです。", "My little brother loves video games.", "deck-game_controller"),
+      card("vocab-piano", "piano", "[二人|ふたり]で{ピアノ}を[弾|ひ]きます。", "The two of them play the piano together.", "deck-piano_rendan"),
+      card("vocab-jazu", "jazz", "[父|ちち]は{ジャズ}を[聞|き]きます。", "My father listens to jazz.", "deck-sax_musician"),
+      card("vocab-konsaato", "concert", "[昨日|きのう]、{コンサート}に[行|い]きました。", "I went to a concert yesterday.", "deck-concert_mask_woman"),
+      card("vocab-anime", "anime", "[日本|にほん]の{アニメ}が[好|す]きです。", "I like Japanese anime.", "deck-job_animator", { say: { "日本": "にほん" } }),
+      card("kanji-foundation-dokusho", "reading (books)", "[秋|あき]は{[読書|どくしょ]}をします。", "In autumn I read books.", "deck-dokusyo_aki_woman"),
+      card("vocab-odoru", "to dance", "[音楽|おんがく]を[聞|き]いて{[踊|おど]ります}。", "I dance to music.", "deck-figure_dance"),
+      card("vocab-shiai", "match, game", "テレビでボクシングの{[試合|しあい]}を[見|み]ます。", "I watch a boxing match on TV.", "deck-sports_boxing_fight"),
+      card("vocab-kadou", "flower arranging", "[母|はは]は{[華道|かどう]}を[習|なら]っています。", "My mother takes flower-arranging lessons.", "deck-flower_ikebana_woman"),
+      card("vocab-sadou", "tea ceremony", "{[茶道|さどう]}でお[茶|ちゃ]を[飲|の]みます。", "We drink tea at the tea ceremony.", "deck-sadou_woman"),
+      card("vocab-kendou", "kendo", "[兄|あに]は{[剣道|けんどう]}が[強|つよ]いです。", "My older brother is good at kendo.", "deck-kendo"),
+      card("vocab-sumou", "sumo", "テレビで{[相撲|すもう]}を[見|み]ます。", "I watch sumo on TV.", "deck-sumo_torikumi"),
+      card("vocab-nou", "noh theatre", "{[能|のう]}は[古|ふる]い[日本|にほん]の[芝居|しばい]です。", "Noh is an old form of Japanese theatre.", "deck-noumen", { say: { "日本": "にほん" } }),
+      card("vocab-bunraku", "bunraku (puppet theatre)", "{[文楽|ぶんらく]}は[人形|にんぎょう]の[芝居|しばい]です。", "Bunraku is puppet theatre.", "deck-japan_ningyou_joururi"),
+      card("vocab-kabuki", "kabuki", "[初|はじ]めて{[歌舞伎|かぶき]}を[見|み]ました。", "I saw kabuki for the first time.", "deck-japan_kabuki"),
+      card("vocab-shumi", "hobby", "[私|わたし]の{[趣味|しゅみ]}はたくさんあります。", "I have lots of hobbies.", "deck-tasyumi_kiyoubinbou"),
+      card("vocab-kyoumigaaru", "to be interested in", "みんなこのお[知|し]らせに{[興味|きょうみ]があります}。", "Everyone is interested in this notice.", "deck-keijiban_people"),
+      card("vocab-ninkigaaru", "to be popular", "この[店|みせ]はとても{[人気|にんき]があります}。", "This shop is very popular.", "deck-shop_ninki"),
+      card("n5-kamera", "camera", "{カメラ}で[景色|けしき]を[撮|と]ります。", "I take pictures of the scenery with my camera.", "deck-sankyaku_camera"),
+      card("n5-teepu", "tape", "[字|じ]を[修正|しゅうせい]{テープ}で[消|け]します。", "I cover the writing with correction tape.", "deck-bunbougu_syusei_tape"),
+      card("n5-nyuusu", "news", "[毎晩|まいばん]テレビで{ニュース}を[見|み]ます。", "I watch the news on TV every evening.", "deck-job_news_caster_woman"),
+      card("n5-firumu", "film (roll)", "[古|ふる]い[映画|えいが]の{フィルム}です。", "This is old movie film.", "deck-eiga_film"),
+      card("n5-dekakeru", "to go out", "[日曜日|にちようび]は[家族|かぞく]で{[出|で]かけます}。", "On Sundays we go out as a family.", "deck-family_odekake"),
+      card("n5-shashin", "photo", "[机|つくえ]の[上|うえ]に[家族|かぞく]の{[写真|しゃしん]}があります。", "There's a family photo on the desk.", "deck-syashin_tate"),
+      card("n5-toru-2", "to take (a photo)", "[犬|いぬ]の[写真|しゃしん]を{[撮|と]ります}。", "I take a photo of the dog.", "deck-camera_dog"),
+      card("n5-tanoshii", "fun, enjoyable", "[友達|ともだち]との[食事|しょくじ]は{[楽|たの]しい}です。", "Meals with friends are fun.", "deck-nomikai_happy"),
+      card("n5-hima", "free time, not busy", "[今日|きょう]は{[暇|ひま]}です。", "I'm free today.", "deck-hima_taikutsu", { wordSay: "ひま" })
+    ])
+  });
+});

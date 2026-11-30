@@ -1,0 +1,197 @@
+/* Study palette: the warm look shared by the Grammar and Kana sections. A
+   cream page, white cards with thin grey borders, and one blue for filled
+   buttons, pills and tabs (#78bdfb, #88c2f0 on hover, dark text). Blue text
+   on cream uses the deeper --study-primary-strong so it passes 4.5:1.
+   The tokens sit on :root so the window behind a page can use them; a
+   section opts in with the study-theme class, which maps them onto the app's
+   shared tokens so shared parts (buttons, fields, focus practice) match.
+   English text is DM Sans; Japanese falls through to Zen Maru Gothic (see
+   fonts.css). */
+:root {
+  --study-bg: #fbfaf7;
+  --study-card: #ffffff;
+  --study-card-top: #faf9f5;
+  --study-border: #e6e3da;
+  --study-border-strong: #cfcabc;
+  --study-sand: #f3f1ea;
+  --study-sand-strong: #e8e4d8;
+  --study-sand-text: #4b4436;
+  --study-text: #1c1f2e;
+  --study-text-soft: #4f5468;
+  --study-muted: #5f6478;
+  --study-primary: #78bdfb;
+  --study-primary-hover: #88c2f0;
+  --study-primary-strong: #1f6fa8;
+  --study-primary-soft: #e4f2fd;
+  --study-primary-contrast: #10212d;
+  --study-banner: #78bdfb;
+  --study-banner-tile: #88c2f0;
+  --study-banner-line: rgba(16, 33, 45, .45);
+  --study-banner-text: #10212d;
+  --study-banner-muted: #1d3a52;
+  --study-highlight: #78bdfb;
+  --study-highlight-strong: #88c2f0;
+  --study-highlight-text: #10212d;
+  --study-success: #24704a;
+  --study-success-soft: #e3f2ea;
+  --study-danger: #a2401c;
+  --study-danger-soft: #fcebe2;
+  --study-locked-glyph: #8f8878;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --study-bg: #15171e;
+    --study-card: #1d2029;
+    --study-card-top: #1a1d25;
+    --study-border: #30343f;
+    --study-border-strong: #474b58;
+    --study-sand: #262932;
+    --study-sand-strong: #30333d;
+    --study-sand-text: #ddd6c6;
+    --study-text: #eceef6;
+    --study-text-soft: #c4c8d8;
+    --study-muted: #a3a8bb;
+    --study-primary: #78bdfb;
+    --study-primary-hover: #88c2f0;
+    --study-primary-strong: #88c2f0;
+    --study-primary-soft: #173b52;
+    --study-primary-contrast: #10212d;
+    --study-banner: #78bdfb;
+    --study-banner-tile: #88c2f0;
+    --study-banner-text: #10212d;
+    --study-banner-line: rgba(16, 33, 45, .45);
+    --study-banner-muted: #1d3a52;
+    --study-success: #7fd3a6;
+    --study-success-soft: #1b3328;
+    --study-danger: #f4a283;
+    --study-danger-soft: #3d2620;
+    --study-locked-glyph: #7d786d;
+  }
+}
+
+:root[data-theme="dark"] {
+  --study-bg: #15171e;
+  --study-card: #1d2029;
+  --study-card-top: #1a1d25;
+  --study-border: #30343f;
+  --study-border-strong: #474b58;
+  --study-sand: #262932;
+  --study-sand-strong: #30333d;
+  --study-sand-text: #ddd6c6;
+  --study-text: #eceef6;
+  --study-text-soft: #c4c8d8;
+  --study-muted: #a3a8bb;
+  --study-primary: #78bdfb;
+  --study-primary-hover: #88c2f0;
+  --study-primary-strong: #88c2f0;
+  --study-primary-soft: #173b52;
+  --study-primary-contrast: #10212d;
+  --study-banner: #78bdfb;
+  --study-banner-tile: #88c2f0;
+  --study-banner-text: #10212d;
+  --study-banner-line: rgba(16, 33, 45, .45);
+  --study-banner-muted: #1d3a52;
+  --study-success: #7fd3a6;
+  --study-success-soft: #1b3328;
+  --study-danger: #f4a283;
+  --study-danger-soft: #3d2620;
+  --study-locked-glyph: #7d786d;
+}
+
+
+/* Lesson colours: Grammar gives one to each lesson and Kana one to each row
+   of the gojuon table. An element picks one with data-colour, which sets
+   --lesson (text) and --lesson-tint (its background). */
+:root {
+  --lesson-indigo: #1f6fa8;
+  --lesson-indigo-tint: #e4f2fd;
+  --lesson-terracotta: #a2401c;
+  --lesson-terracotta-tint: #fcebe2;
+  --lesson-green: #24704a;
+  --lesson-green-tint: #e3f2ea;
+  --lesson-plum: #7a3592;
+  --lesson-plum-tint: #f3e9f8;
+  --lesson-teal: #1d6670;
+  --lesson-teal-tint: #e0f1f2;
+  --lesson-amber: #8a5a00;
+  --lesson-amber-tint: #fbf0d9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lesson-indigo: #88c2f0;
+    --lesson-indigo-tint: #173b52;
+    --lesson-terracotta: #f4a283;
+    --lesson-terracotta-tint: #3d2620;
+    --lesson-green: #7fd3a6;
+    --lesson-green-tint: #1b3328;
+    --lesson-plum: #d8a2ec;
+    --lesson-plum-tint: #33243d;
+    --lesson-teal: #7fd0da;
+    --lesson-teal-tint: #1b3336;
+    --lesson-amber: #f0c46a;
+    --lesson-amber-tint: #3a2f17;
+  }
+}
+
+:root[data-theme="dark"] {
+  --lesson-indigo: #88c2f0;
+  --lesson-indigo-tint: #173b52;
+  --lesson-terracotta: #f4a283;
+  --lesson-terracotta-tint: #3d2620;
+  --lesson-green: #7fd3a6;
+  --lesson-green-tint: #1b3328;
+  --lesson-plum: #d8a2ec;
+  --lesson-plum-tint: #33243d;
+  --lesson-teal: #7fd0da;
+  --lesson-teal-tint: #1b3336;
+  --lesson-amber: #f0c46a;
+  --lesson-amber-tint: #3a2f17;
+}
+
+body:has(.view-panel.study-theme:not([hidden])) { background: var(--study-bg); }
+
+.study-theme {
+  --bg: var(--study-bg);
+  --surface: var(--study-card);
+  --surface-translucent: var(--study-card);
+  --surface-soft: var(--study-sand);
+  --surface-muted: var(--study-sand);
+  --text: var(--study-text);
+  --text-soft: var(--study-text-soft);
+  --muted: var(--study-muted);
+  --border: var(--study-border);
+  --border-strong: var(--study-border-strong);
+  --accent: var(--study-primary);
+  --accent-strong: var(--study-primary-strong);
+  --accent-soft: var(--study-primary-soft);
+  --accent-contrast: var(--study-primary-contrast);
+  --success: var(--study-success);
+  --danger: var(--study-danger);
+  color: var(--text);
+  font-family: "DM Sans", "Zen Maru Gothic", "Segoe UI Variable", "Segoe UI", "Yu Gothic UI", sans-serif;
+}
+
+.study-theme [data-colour="indigo"] { --lesson: var(--lesson-indigo); --lesson-tint: var(--lesson-indigo-tint); }
+.study-theme [data-colour="terracotta"] { --lesson: var(--lesson-terracotta); --lesson-tint: var(--lesson-terracotta-tint); }
+.study-theme [data-colour="green"] { --lesson: var(--lesson-green); --lesson-tint: var(--lesson-green-tint); }
+.study-theme [data-colour="plum"] { --lesson: var(--lesson-plum); --lesson-tint: var(--lesson-plum-tint); }
+.study-theme [data-colour="teal"] { --lesson: var(--lesson-teal); --lesson-tint: var(--lesson-teal-tint); }
+.study-theme [data-colour="amber"] { --lesson: var(--lesson-amber); --lesson-tint: var(--lesson-amber-tint); }
+
+/* The shared filled button darkens to --accent-strong on hover, which is a
+   text blue here; the study blue lightens instead and keeps its dark text. */
+.study-theme .button-primary:hover { background: var(--study-primary-hover); }
+
+/* A small line icon drawn with the text colour. */
+.study-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

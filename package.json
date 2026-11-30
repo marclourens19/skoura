@@ -1,0 +1,65 @@
+{
+  "name": "skoura",
+  "productName": "Skoura",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "license": "MIT",
+  "description": "Skoura: a local-first Japanese learning accountability and practice app.",
+  "author": "Skoura",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node tests/syntax-check.js",
+    "test:deck-cards": "node scripts/check-deck-cards.js",
+    "deck:readings": "node scripts/check-card-readings.js",
+    "test:unit": "node tests/unit.js && node tests/grammar-speech-unit.js && node tests/anki-session-review-unit.js && node tests/vocab-srs-unit.js && node tests/study-snapshot-unit.js && node tests/study-rollup-unit.js && node tests/n5-journey-unit.js && node tests/milestone-ledger-unit.js && node tests/milestone-evidence-unit.js && node tests/milestone-rules-unit.js && node tests/profile-calendar-unit.js && node tests/profile-stats-unit.js && node tests/grammar-lessons-unit.js && node tests/grammar-milestone-unit.js && node tests/kanji-srs-unit.js && node tests/kanji-milestone-unit.js && node tests/word-progress-unit.js && node tests/vocab-home-unit.js && node tests/vocab-lesson-unit.js && node tests/vocab-quiz-unit.js && node tests/vocab-milestone-unit.js && node tests/vocab-practice-unit.js && node tests/pictures-unit.js && node tests/voice-unit.js",
+    "test:content": "node tests/content-integrity.js && node scripts/check-grammar-content.js && node scripts/check-scene-lessons.js",
+    "test:source": "node tests/source-audit.js",
+    "test:renderer-logic": "node tests/renderer-logic.js",
+    "test:main": "node tests/main-process.js && node tests/study-log.js",
+    "test:anki-db": "node tests/anki-database.js",
+    "test:anki-worker": "node tests/anki-worker.js",
+    "test:release-config": "node tests/release-config.js",
+    "test:profiles": "node tests/electron-profile.js",
+    "test:profile-overview": "node tests/run-electron-test.js tests/profile-vision-review.js",
+    "test:licenses": "node scripts/audit-licenses.js",
+    "test:e2e": "node tests/run-electron-test.js tests/e2e.js && node tests/run-electron-test.js tests/vocab-practice-e2e.js && node tests/run-electron-test.js tests/kanji-audio-e2e.js && node tests/run-electron-test.js tests/milestone-e2e.js && node tests/run-electron-test.js tests/settings-licences-e2e.js && node tests/run-electron-test.js tests/welcome-e2e.js && node tests/run-electron-test.js tests/anki-stats-baseline-e2e.js && node tests/run-electron-test.js tests/anki-stats-stress-e2e.js && node tests/run-electron-test.js tests/grammar-listen-e2e.js && node tests/run-electron-test.js tests/reading-e2e.js",
+    "test:vocab-quiz": "node tests/vocab-quiz-unit.js",
+    "test:ui": "node tests/run-electron-test.js tests/ui-audit.js",
+    "test:accessibility": "node tests/run-electron-test.js tests/accessibility-audit.js",
+    "test:display-scale": "node tests/display-scale-audit.js",
+    "test:contrast": "node tests/run-electron-test.js tests/contrast-audit.js",
+    "audit:dependencies": "npm audit --audit-level=high",
+    "check:signing": "node scripts/check-signing.js",
+    "pictures:check": "node scripts/pictures.js check",
+    "pictures:sync": "node scripts/pictures.js sync",
+    "pictures:coverage": "node scripts/pictures.js coverage",
+    "voice:fetch": "node scripts/voicevox-engine.js fetch",
+    "voice:prepare": "node scripts/voicevox-engine.js prepare",
+    "voice:check": "node scripts/voicevox-engine.js check",
+    "test": "npm run check && npm run test:source && npm run test:licenses && npm run test:unit && npm run test:deck-cards && npm run test:content && npm run test:renderer-logic && npm run test:main && npm run test:anki-db && npm run test:anki-worker && npm run test:release-config && npm run test:profiles && npm run test:profile-overview && npm run test:e2e && npm run test:ui && npm run test:accessibility && npm run test:display-scale && npm run test:contrast",
+    "package:win:test": "node scripts/build-installer.js --unsigned-test && npm run test:installer",
+    "release:win": "npm run check:signing && npm run audit:dependencies && npm test && node scripts/build-installer.js --signed",
+    "verify:installer": "node scripts/verify-installer.js",
+    "test:installer": "node tests/installed-release.js",
+    "test:vocab": "node tests/vocab-srs-unit.js && node scripts/check-deck-cards.js && node tests/run-electron-test.js tests/vocab-practice-e2e.js && node tests/run-electron-test.js tests/vocab-deck-full-e2e.js"
+  },
+  "devDependencies": {
+    "electron": "44.9.0",
+    "electron-builder": "26.15.3"
+  },
+  "overrides": {
+    "@xmldom/xmldom": "0.8.15",
+    "fast-uri": "3.1.8",
+    "js-yaml": "4.3.2"
+  },
+  "allowScripts": {
+    "electron-winstaller": false
+  },
+  "build": {
+    "extends": "./scripts/electron-builder.config.cjs"
+  }
+}

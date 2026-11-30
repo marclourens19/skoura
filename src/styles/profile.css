@@ -1,0 +1,772 @@
+/* Profile: one page of stat cards for the level being studied, laid out as
+   Anki's Statistics screen lays out its own: a grid of cards, each with a
+   title and a line saying what it shows, its switches beside them, a chart
+   and a row of figures. It wears Skoura's study look (study-theme.css): the
+   cream page, white cards, sand for empty tracks and tabs, and the study
+   blue. Sections keep one colour each everywhere (a validated categorical
+   set built round the study blue); item states and calendar days run from
+   sand through the study blue to deep indigo. */
+:root {
+  --profile-ramp-0: var(--study-sand);
+  --profile-ramp-1: #bfe0fc;
+  --profile-ramp-2: #78bdfb;
+  --profile-ramp-3: #3b8fd6;
+  --profile-ramp-4: #1f6fa8;
+  --profile-kana: #4ea6f0;
+  --profile-vocab: #e8794a;
+  --profile-kanji: #2fae78;
+  --profile-grammar: #dca02a;
+  --profile-single: #78bdfb;
+  --profile-state-0: var(--study-sand-strong);
+  --profile-state-1: #bfe0fc;
+  --profile-state-2: #78bdfb;
+  --profile-state-3: #1f6fa8;
+  --profile-right: #4ea6f0;
+  --profile-wrong: #e8794a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --profile-ramp-1: #2e5878;
+    --profile-ramp-2: #4580ad;
+    --profile-ramp-3: #68abde;
+    --profile-ramp-4: #a6d6f9;
+    --profile-kana: #3987e5;
+    --profile-vocab: #d95926;
+    --profile-kanji: #199e70;
+    --profile-grammar: #c98500;
+    --profile-single: #4f93d6;
+    --profile-state-0: var(--study-sand-strong);
+    --profile-state-1: #2d5480;
+    --profile-state-2: #3f7fd0;
+    --profile-state-3: #8dbcf2;
+    --profile-right: #3987e5;
+    --profile-wrong: #d95926;
+  }
+}
+
+:root[data-theme="dark"] {
+  --profile-ramp-1: #2e5878;
+  --profile-ramp-2: #4580ad;
+  --profile-ramp-3: #68abde;
+  --profile-ramp-4: #a6d6f9;
+  --profile-kana: #3987e5;
+  --profile-vocab: #d95926;
+  --profile-kanji: #199e70;
+  --profile-grammar: #c98500;
+  --profile-single: #4f93d6;
+  --profile-state-0: var(--study-sand-strong);
+  --profile-state-1: #2d5480;
+  --profile-state-2: #3f7fd0;
+  --profile-state-3: #8dbcf2;
+  --profile-right: #3987e5;
+  --profile-wrong: #d95926;
+}
+
+.profile-view { grid-template-rows: auto minmax(0, 1fr); }
+
+.profile-view .profile-page-header .topbar-actions { max-width: 100%; flex-wrap: wrap; }
+.profile-scroll { padding-block: 2px 20px; scroll-padding-block: 4px 12px; }
+.profile-stat-grid.profile-overview-grid { grid-template-columns: minmax(0, 1fr); }
+.profile-view .kh-card { padding: 20px 22px; gap: 12px; border-radius: 18px; }
+.profile-view .kh-card-title { margin: 0; font-size: 18px; }
+/* Study summary: the title and the week's days, then four tiles: today,
+   the streak, this week and the reviews due today. */
+.profile-view .profile-journey { display: grid; gap: 14px; }
+.profile-journey-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.profile-summary-tiles { flex: none; }
+.profile-summary-tiles .profile-today-tile dt { order: -1; }
+/* With large text a value such as "1 h 43 min" may take two lines. */
+.profile-summary-tiles .profile-today-tile dd { white-space: normal; overflow-wrap: anywhere; }
+.profile-today-tile .profile-tile-note { color: var(--text-soft); font-size: 12.5px; font-weight: 500; white-space: normal; }
+.profile-journey .kh-today-copy { gap: 8px; }
+.profile-journey .profile-stat-figures,
+.profile-reading .profile-stat-figures { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; border: 0; }
+:is(.profile-journey, .profile-reading) .profile-stat-figures dd { font-size: 20px; }
+.profile-week .kh-streak-day { width: 23px; }
+.profile-subjects { display: grid; gap: 10px; }
+.profile-subject-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.profile-view .profile-reading { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.profile-reading > .profile-subject-head { margin-inline-end: auto; }
+.profile-subject-head { display: flex; align-items: center; gap: 12px; }
+.profile-subject-head p { margin: 3px 0 0; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.profile-subject-figures { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; }
+.profile-subject-figures strong { font-size: 28px; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.profile-subject-figures span { color: var(--text-soft); font-size: 13px; }
+.profile-view .profile-subject-track > span { background: var(--lesson, var(--accent)); }
+.profile-view .profile-subject { display: flex; flex-direction: column; }
+.profile-subject-foot { margin-top: auto; padding-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.profile-subject-foot > span { color: var(--muted); font-size: 12px; }
+.profile-subject-next { flex: 1 1 200px; min-width: 0; margin: 0; color: var(--text); font-size: 13.5px; font-weight: 600; line-height: 1.45; }
+
+/* A section's stages: one bar in the stage colours (Vocab's are the deck's,
+   as on Vocab Home), then a tile for each stage tinted in its colour. */
+.profile-view [data-tone] { --tone: var(--study-sand); }
+.profile-view [data-tone="blue"] { --tone: var(--vh-stage-new); }
+.profile-view [data-tone="orange"] { --tone: var(--vh-stage-learning); }
+.profile-view [data-tone="teal"] { --tone: var(--vh-stage-young); }
+.profile-view [data-tone="green"] { --tone: var(--vh-stage-mature); }
+.profile-view [data-tone="purple"] { --tone: var(--vh-stage-known); }
+.profile-stage-bar { height: 10px; display: flex; overflow: hidden; border-radius: 999px; background: var(--study-sand); }
+.profile-stage-part { height: 100%; flex: 0 0 auto; background: var(--tone); }
+.profile-stage-part + .profile-stage-part { box-shadow: -2px 0 0 var(--surface); }
+/* Every stage on one row; a narrow card takes two rows. */
+.profile-stage-tiles { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; list-style: none; }
+.profile-stage-tiles[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.profile-stage-tile { min-width: 0; padding: 6px 9px; display: grid; gap: 1px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 30%, var(--surface)); }
+.profile-stage-tile[data-tone="sand"] { background: color-mix(in srgb, var(--tone) 75%, var(--surface)); }
+.profile-stage-tile span { color: var(--text-soft); font-size: 12px; font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }
+.profile-stage-tile strong { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+/* Dark mode: the pastel stage colours blended into a dark card turn grey, so
+   the tile takes a deeper tint and its label the bright colour itself. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .profile-stage-tile:not([data-tone="sand"]) { background: color-mix(in srgb, var(--tone) 17%, var(--surface)); }
+  :root:not([data-theme="light"]) .profile-stage-tile:not([data-tone="sand"]) span { color: var(--tone); }
+}
+:root[data-theme="dark"] .profile-stage-tile:not([data-tone="sand"]) { background: color-mix(in srgb, var(--tone) 17%, var(--surface)); }
+:root[data-theme="dark"] .profile-stage-tile:not([data-tone="sand"]) span { color: var(--tone); }
+.profile-subject-foot > .button { margin-inline-start: auto; }
+/* Milestones: how many are earned, the three closest to being earned as
+   tiles tinted in their section's colour, and the latest one earned. */
+.profile-view .profile-milestones { display: grid; gap: 12px; }
+.profile-milestones-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.profile-milestones-copy { display: grid; gap: 2px; min-width: 0; }
+.profile-milestones-count { margin: 0; color: var(--text-soft); font-size: 14px; }
+.profile-milestones-count strong { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.profile-milestones-label { margin: 4px 0 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.profile-next-milestones { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; }
+.profile-next-milestone { min-width: 0; padding: 12px 14px; display: grid; align-content: start; gap: 6px; border-radius: 12px; background: var(--lesson-tint, var(--surface-muted)); }
+.profile-next-milestone-head { display: flex; justify-content: space-between; gap: 8px; color: var(--lesson, var(--text-soft)); font-size: 12px; font-weight: 700; }
+.profile-next-milestone-count { color: var(--text-soft); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.profile-next-milestone-title { color: var(--text); font-size: 14.5px; line-height: 1.35; }
+.profile-next-milestone .profile-subject-track { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.profile-milestones-latest { margin: 0; color: var(--text-soft); font-size: 13.5px; }
+.profile-milestones-latest strong { color: var(--text); }
+.profile-milestone-group { display: grid; gap: 12px; }
+.profile-milestone-group + .profile-milestone-group { margin-top: 8px; }
+.profile-achievement-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.profile-achievement-group-head p { color: var(--text-soft); font-size: 13px; }
+
+.profile-milestone-catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-milestone-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+/* Earned: the whole tile in its section's light colour, with the day it was earned. */
+.profile-milestone-entry.is-earned { border-color: transparent; background: var(--lesson-tint); }
+.profile-milestone-entry.is-earned .profile-milestone-status.is-done { color: var(--lesson); background: var(--surface); }
+.profile-milestone-earned-on { margin: auto 0 0; color: var(--lesson); font-size: 12.5px; font-weight: 700; }
+.profile-achievement-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+.profile-achievement-head h3 {
+  flex: 1 1 110px;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.profile-achievement-head .profile-milestone-status { max-width: 100%; margin-inline-start: auto; line-height: 1.35; }
+.profile-achievement-head .profile-milestone-status:not(.is-done) { color: var(--text-soft); background: var(--study-sand); }
+.profile-milestone-entry.is-progress .profile-milestone-status:not(.is-done) { color: var(--lesson); background: var(--lesson-tint); }
+.profile-milestone-description { color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.profile-milestone-detail { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.profile-achievement-foot { display: grid; gap: 10px; margin-top: auto; }
+.profile-achievement-progress { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.profile-achievement-progress .profile-milestone-detail { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.profile-achievement-foot > .button { justify-self: start; }
+.profile-unreleased { justify-items: start; }
+.profile-level-seal { font-size: 45px; font-weight: 700; color: var(--study-primary-strong); }
+.profile-unreleased p { color: var(--study-text-soft); max-width: 430px; line-height: 1.6; }
+@container profile (max-width: 620px) {
+  .profile-subject-grid { grid-template-columns: minmax(0, 1fr); }
+  .profile-next-milestones { grid-template-columns: minmax(0, 1fr); }
+}
+/* Each subject card measures itself, so its stage tiles fold into rows of
+   three when the card is narrow, at any window size. */
+.profile-subject { container: profile-subject / inline-size; }
+@container profile-subject (max-width: 400px) {
+  .profile-stage-tiles[data-count="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container profile-subject (max-width: 330px) {
+  .profile-stage-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The page title as Kanji's and Grammar's. */
+.profile-view .profile-page-header h1 {
+  margin-top: 8px;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.profile-view .profile-page-header h1:focus { outline: none; }
+
+.profile-view .profile-page-header p {
+  margin-top: 5px;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* ---- The grid ------------------------------------------------------------------ */
+
+/* Two columns, or one when the page is too narrow for two 340 px cards.
+   Today, the calendar and Retention take a whole row each. */
+.profile-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(340px, calc((100% - 16px) / 2))), 1fr));
+  align-items: start;
+  gap: 16px;
+  container: profile / inline-size;
+}
+
+.profile-stat-card.is-full { grid-column: 1 / -1; }
+
+/* ---- A card -------------------------------------------------------------------- */
+
+.profile-view .profile-stat-card {
+  display: flex;
+  flex-direction: column;
+  container: profile-card / inline-size;
+}
+
+/* Four figures in a narrow card sit two by two rather than three and one. */
+@container profile-card (max-width: 440px) {
+  .profile-stat-card .profile-stat-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The title and its line on the left, the switches on the right; the
+   switches drop under the title when they do not fit beside it. */
+.profile-stat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.profile-stat-heading {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* Under the title, the switches span the card: a choice of what to show
+   stays on the left and the date range (always the last switch) sits on
+   the right edge. */
+.profile-stat-controls {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.profile-stat-controls > :last-child { margin-left: auto; }
+/* Compact switches, so a card with two (Answer speed, Study activity) keeps
+   them on one line beside each other. */
+.profile-stat-controls .kh-segment { padding: 4px 7px; font-size: 13px; }
+
+/* Figures: the name small above, the value below, in a row of cells along
+   the bottom of the card. */
+.profile-stat-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 12px 16px;
+}
+
+.profile-stat-figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+
+.profile-stat-figures dt {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.profile-stat-figures dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Charts -------------------------------------------------------------------- */
+
+.profile-chart {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.profile-chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.profile-chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.profile-chart-grid.is-base {
+  stroke: color-mix(in srgb, var(--text) 22%, transparent);
+  stroke-dasharray: none;
+}
+
+.profile-chart-axis {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-chart-hit { fill: transparent; }
+.profile-chart-hit:hover { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+
+.profile-chart-note {
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.profile-bar.is-kana, .profile-swatch.is-kana { fill: var(--profile-kana); background: var(--profile-kana); }
+.profile-bar.is-vocab, .profile-swatch.is-vocab { fill: var(--profile-vocab); background: var(--profile-vocab); }
+.profile-bar.is-kanji, .profile-swatch.is-kanji { fill: var(--profile-kanji); background: var(--profile-kanji); }
+.profile-bar.is-grammar, .profile-swatch.is-grammar { fill: var(--profile-grammar); background: var(--profile-grammar); }
+.profile-bar.is-single { fill: var(--profile-single); }
+/* The Vocab deck's stages, in their colours on Vocab Home. */
+.profile-bar.is-stage-learning { fill: var(--vh-stage-learning); }
+.profile-bar.is-stage-young { fill: var(--vh-stage-young); }
+.profile-bar.is-stage-mature { fill: var(--vh-stage-mature); }
+.profile-bar.is-stage-known { fill: var(--vh-stage-known); }
+
+.profile-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft, var(--muted));
+  font-size: 12px;
+}
+
+.profile-legend li { display: inline-flex; align-items: center; gap: 6px; }
+
+.profile-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 auto;
+  border-radius: 3px;
+}
+
+.profile-tip {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: 260px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: var(--surface);
+  background: var(--text);
+  font-size: 12px;
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translateX(-50%);
+  overflow-wrap: anywhere;
+}
+
+/* ---- Today ----------------------------------------------------------------------- */
+
+/* Four headline figures on the left, each section studied on the right. */
+.profile-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+
+.profile-today-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  flex: 2 1 420px;
+  gap: 10px;
+  margin: 0;
+}
+
+.profile-today-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+}
+
+.profile-today-tile dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.profile-today-tile dt { color: var(--muted); font-size: 12px; }
+
+.profile-today-sections {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.profile-today-sections {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-today-sections li {
+  display: grid;
+  grid-template-columns: auto 64px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.profile-today-sections span { color: var(--muted); }
+
+/* ---- Item counts ----------------------------------------------------------------- */
+
+.profile-counts {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+
+.profile-state-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-state-row {
+  display: grid;
+  gap: 6px;
+}
+
+.profile-state-row.is-total {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-state-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.profile-state-name { font-weight: 600; }
+
+.profile-state-figure {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-state-track {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--profile-state-0);
+  overflow: hidden;
+}
+
+/* A state with any items always shows, however few. */
+.profile-state-part { min-width: 3px; }
+.profile-state-part.is-known, .profile-swatch.is-known { background: var(--profile-state-3); }
+.profile-state-part.is-developing, .profile-swatch.is-developing { background: var(--profile-state-2); }
+.profile-state-part.is-learning, .profile-swatch.is-learning { background: var(--profile-state-1); }
+.profile-swatch.is-notStarted { background: var(--profile-state-0); }
+
+/* ---- Retention ------------------------------------------------------------------- */
+
+.profile-retention-scroll { min-width: 0; overflow-x: auto; }
+
+.profile-retention {
+  width: 100%;
+  min-width: 440px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-retention th,
+.profile-retention td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.profile-retention thead th { color: var(--muted); font-size: 12px; font-weight: 600; }
+.profile-retention tbody th { font-weight: 600; text-align: left; }
+.profile-retention tbody tr:last-child > * { border-bottom: 0; }
+.profile-retention .is-total { font-weight: 700; }
+
+/* ---- Right and wrong ------------------------------------------------------------- */
+
+.profile-split { display: grid; gap: 14px; }
+
+.profile-split-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name, bar and share right on one line; the counts under the bar. */
+.profile-split-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 44px;
+  grid-template-areas: "name track share" ". figures .";
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+
+.profile-split-row.is-empty { color: var(--muted); }
+.profile-split-name { grid-area: name; font-weight: 600; }
+
+.profile-split-track {
+  grid-area: track;
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.profile-split-share {
+  grid-area: share;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-split-right { background: var(--profile-right); }
+.profile-split-wrong { background: var(--profile-wrong); }
+.profile-swatch.is-right { background: var(--profile-right); }
+.profile-swatch.is-wrong { background: var(--profile-wrong); }
+
+.profile-split-figures {
+  grid-area: figures;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Calendar -------------------------------------------------------------------- */
+
+.profile-calendar {
+  display: grid;
+  justify-items: center;
+}
+
+.profile-heatmap {
+  /* Cells keep a calm, even size: the map is capped instead of growing each
+     day into a large block on a wide window. The renderer sets the weeks. */
+  --profile-weeks: 52;
+  position: relative;
+  width: min(100%, calc(32px + var(--profile-weeks) * 19px));
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.profile-heatmap-months,
+.profile-heatmap-row {
+  display: grid;
+  grid-template-columns: 32px repeat(var(--profile-weeks), minmax(0, 1fr));
+  column-gap: 3px;
+}
+
+.profile-heatmap-months {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.profile-heatmap-months span { white-space: nowrap; }
+.profile-heatmap-months .is-end { justify-self: end; }
+
+.profile-heatmap-grid {
+  display: grid;
+  row-gap: 3px;
+}
+
+.profile-heatmap-weekday {
+  align-self: center;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.profile-heat-cell {
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--profile-ramp-0);
+  cursor: pointer;
+  transition: box-shadow 120ms ease;
+}
+
+.profile-heat-cell.is-future {
+  background: transparent;
+  cursor: default;
+}
+
+.profile-heat-cell[data-level="1"],
+.profile-heat-swatch[data-level="1"] { background: var(--profile-ramp-1); }
+.profile-heat-cell[data-level="2"],
+.profile-heat-swatch[data-level="2"] { background: var(--profile-ramp-2); }
+.profile-heat-cell[data-level="3"],
+.profile-heat-swatch[data-level="3"] { background: var(--profile-ramp-3); }
+.profile-heat-cell[data-level="4"],
+.profile-heat-swatch[data-level="4"] { background: var(--profile-ramp-4); }
+
+.profile-heat-cell:focus { outline: none; }
+/* The chosen day is not outlined; its figures show under the calendar. */
+
+.profile-heat-cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Every day has a hairline edge, so the lightest step still reads as a
+   square on white. */
+.profile-heat-cell:not(.is-future),
+.profile-heat-swatch {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.profile-heat-cell:enabled:hover { box-shadow: inset 0 0 0 1px var(--accent-strong); }
+
+/* The chosen day's figures on the left, the key on the right. */
+.profile-calendar-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 6px;
+  padding-left: 35px;
+}
+
+.profile-heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.profile-heatmap-legend span:first-child { margin-right: 4px; }
+.profile-heatmap-legend span:last-child { margin-left: 4px; }
+
+.profile-heat-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--profile-ramp-0);
+}
+
+.profile-day-detail {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+/* ---- Narrow cards ------------------------------------------------------------------ */
+
+@container profile (max-width: 520px) {
+  .profile-view .profile-week { justify-items: start; }
+  .profile-heatmap-weekday { font-size: 10px; }
+  .profile-calendar-foot { padding-left: 0; }
+  .profile-today-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The note when a milestone is earned: a small card in the corner. */
+.milestone-note {
+  position: fixed;
+  z-index: 60;
+  right: 24px;
+  bottom: 24px;
+  width: min(380px, calc(100vw - 48px));
+  padding: 14px 14px 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px var(--shadow-strong);
+}
+.milestone-note[hidden] { display: none; }
+.milestone-note-copy { min-width: 0; flex: 1 1 auto; display: grid; gap: 2px; }
+.milestone-note-copy strong { color: var(--accent-strong); font-size: 13px; }
+.milestone-note-copy span { color: var(--text); font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+.milestone-note > .button { flex: 0 0 auto; }
+.milestone-note-close { width: 28px; height: 28px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; }
+.milestone-note-close:hover { color: var(--text); background: var(--surface-muted); }
+.milestone-note-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

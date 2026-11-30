@@ -1,0 +1,1838 @@
+/* Grammar lessons: the lessons home, the unit pages, and the lesson page,
+   one calm column of numbered sections that ends with the lesson quiz. Accents use tinted
+   surfaces and full borders, never a coloured bar down one side. */
+
+.grammar-lessons-page { display: grid; align-content: start; gap: 20px; }
+.grammar-lessons-page h2,
+.grammar-lessons-page h3,
+.grammar-lessons-page h4 { margin: 0; }
+.grammar-lessons-page figure { margin: 0; }
+
+/* English sentences quote short Japanese words. Keep each word whole when a
+   line wraps; a word wider than the line can still break. */
+.grammar-lesson-text,
+.grammar-lesson-intro,
+.grammar-lesson-tip p,
+.grammar-lesson-feedback p,
+.grammar-lesson-prompt,
+.grammar-lesson-bullets li {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Lessons home and unit pages ---------------------------------------- */
+
+/* Grid columns follow the page's own width, so they also fit when the
+   sidebar is open or the display is scaled. */
+.grammar-lessons-page { container-type: inline-size; }
+
+/* Lesson colours (see engine.lessonColour) are set in grammar.css. */
+
+.grammar-icon {
+  width: 1.1em;
+  height: 1.1em;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The grammar itself, drawn large. Size shrinks with length. */
+.grammar-glyph,
+.grammar-unit-glyph,
+.grammar-unit-test-chip {
+  font-family: "Zen Maru Gothic", "DM Sans", "Yu Gothic UI", sans-serif;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.grammar-glyph { color: var(--lesson, var(--text)); font-size: 58px; }
+.grammar-glyph[data-length="2"] { font-size: 46px; }
+.grammar-glyph[data-length="3"] { font-size: 38px; }
+.grammar-glyph[data-length="4"] { font-size: 31px; }
+.grammar-glyph rt,
+.grammar-unit-glyph rt,
+.grammar-unit-test-chip rt { font-size: .34em; font-weight: 500; opacity: .85; }
+.grammar-unit-glyph[data-length] rt,
+.grammar-unit-test-chip rt { font-size: .5em; }
+
+.grammar-pill {
+  justify-self: start;
+  width: max-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--study-banner-text);
+  background: var(--study-banner);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.grammar-pill.is-primary { background: var(--accent); color: var(--accent-contrast); }
+
+.grammar-progress {
+  height: 7px;
+  display: block;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--study-sand);
+}
+.grammar-progress > span { height: 100%; display: block; border-radius: inherit; background: var(--accent); }
+.grammar-progress.is-done > span { background: var(--success); }
+
+.grammar-lock-line {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.button.grammar-button-highlight,
+.button.grammar-button-primary,
+.button.grammar-button-outline,
+.button.grammar-button-quiet {
+  min-height: 38px;
+  padding: 8px 18px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.button.grammar-button-highlight { color: var(--study-highlight-text); background: var(--study-highlight); }
+.button.grammar-button-highlight:hover { background: var(--study-highlight-strong); }
+.button.grammar-button-primary { color: var(--accent-contrast); background: var(--accent); }
+.button.grammar-button-primary:hover { background: var(--study-primary-hover); }
+/* A disabled button stays readable: a muted fill instead of faded text. */
+.button.grammar-button-primary:disabled { opacity: 1; color: var(--text-soft); background: var(--study-sand-strong); }
+.button.grammar-button-outline {
+  border: 2px solid var(--accent);
+  color: var(--accent-strong);
+  background: var(--surface);
+}
+.button.grammar-button-outline:hover { background: var(--accent-soft); }
+.button.grammar-button-quiet {
+  border: 1.5px solid var(--study-banner-line);
+  color: var(--study-banner-text);
+  background: transparent;
+}
+.button.grammar-button-quiet:hover { background: var(--study-banner-tile); }
+
+.grammar-text-button {
+  min-height: 32px;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+}
+.grammar-text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.grammar-redo-button {
+  min-height: 32px;
+  padding: 5px 11px 5px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+.grammar-redo-button .grammar-icon { width: 15px; height: 15px; stroke-width: 2; }
+.grammar-redo-button:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+
+.grammar-home,
+.grammar-unit-page { display: grid; align-content: start; gap: 18px; }
+
+
+.grammar-review-card {
+  min-width: 0;
+  margin-top: 4px;
+  padding: 18px 20px 20px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  border-radius: 18px;
+  background: var(--study-sand);
+}
+.grammar-review-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.grammar-review-head > div { min-width: 0; display: grid; gap: 4px; }
+.grammar-review-eyebrow {
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.grammar-review-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.grammar-review-title:focus { outline: none; }
+.grammar-review-head .button { flex: 0 0 auto; }
+.grammar-review-empty { margin: 0; max-width: 52ch; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; }
+.grammar-review-steps {
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+.grammar-review-step {
+  min-width: 0;
+  padding: 11px 13px 12px;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.grammar-review-step-number {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--study-highlight-text);
+  background: var(--study-highlight);
+  font-size: 13px;
+  font-weight: 700;
+}
+.grammar-review-step strong { font-size: 13.5px; font-weight: 700; }
+.grammar-review-step > span:last-child { color: var(--text-soft); font-size: 12.5px; line-height: 1.45; }
+.grammar-review-points { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.grammar-review-more-item { align-self: center; }
+.grammar-review-more { padding: 6px 8px; border: 0; border-radius: 8px; color: var(--text-soft); background: transparent; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.grammar-review-more:hover { color: var(--text); background: var(--surface-soft, rgba(0, 0, 0, 0.04)); }
+.grammar-review-point {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 5px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 12.5px;
+  text-align: left;
+}
+.grammar-review-point strong { color: var(--lesson, var(--accent-strong)); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.grammar-review-point span { min-width: 0; overflow-wrap: anywhere; }
+.grammar-review-point:hover { border-color: var(--lesson, var(--accent-strong)); }
+
+.grammar-home-units-head { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.grammar-home-units-title { font-size: 19px; font-weight: 700; }
+.grammar-home-units-title:focus { outline: none; }
+.grammar-home-units-head p { margin: 0; color: var(--text-soft); font-size: 13px; }
+
+.grammar-unit-grid {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+.grammar-unit-item { min-width: 0; display: grid; }
+.grammar-unit-card {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.grammar-unit-card:not(.is-locked):hover { border-color: var(--accent-strong); }
+.grammar-unit-card:has(.grammar-unit-open:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.grammar-unit-card-top {
+  padding: 12px 14px 16px;
+  display: grid;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--study-card-top);
+}
+.grammar-unit-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; }
+.grammar-unit-badge {
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.grammar-unit-badge.is-done { color: var(--success); background: var(--study-success-soft); }
+.grammar-unit-badge.is-progress { color: var(--accent-contrast); background: var(--accent); }
+.grammar-unit-glyphs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.grammar-unit-glyph {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: var(--lesson, var(--text-soft));
+  background: var(--lesson-tint, var(--study-sand));
+  font-size: 26px;
+}
+.grammar-unit-glyph[data-length="2"] { font-size: 20px; }
+.grammar-unit-glyph[data-length="3"] { font-size: 15px; }
+.grammar-unit-glyph[data-length="4"] { font-size: 12px; }
+.grammar-unit-glyph.is-more { color: var(--study-sand-text); background: var(--study-sand); font-family: inherit; font-size: 15px; font-weight: 600; }
+.grammar-unit-glyph.is-todo { color: var(--study-locked-glyph); background: var(--study-sand); }
+.grammar-unit-glyph.is-current { border: 2px dashed var(--accent); background: var(--surface); }
+.grammar-unit-glyph.is-empty { border: 1.5px dashed var(--border-strong); background: transparent; color: var(--text-soft); font-size: 20px; }
+.grammar-unit-card-body { padding: 15px 18px 16px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 8px; }
+.grammar-unit-card-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.grammar-unit-open {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+.grammar-unit-open:focus-visible { outline: none; }
+/* The open button covers the whole card. */
+.grammar-unit-open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.grammar-unit-card-description { margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
+.grammar-unit-card-body .grammar-progress { align-self: end; margin-top: 4px; height: 5px; }
+.grammar-unit-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 26px; }
+.grammar-unit-count { color: var(--text); font-size: 13.5px; font-weight: 500; }
+.grammar-unit-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+.grammar-unit-cta.is-passed { color: var(--success); }
+.grammar-unit-cta.is-continue { color: var(--accent-strong); font-size: 13.5px; }
+.grammar-unit-card.is-current { border: 2px solid var(--accent); }
+.grammar-unit-card.is-locked { border: 1.5px dashed var(--border-strong); background: var(--study-sand); }
+.grammar-unit-card.is-locked .grammar-unit-card-top { border-bottom: 0; background: transparent; }
+.grammar-unit-card.is-locked .grammar-pill { color: var(--text-soft); background: var(--study-sand-strong); }
+.grammar-unit-card.is-locked .grammar-unit-card-title { color: var(--text-soft); }
+
+/* Unit page */
+.grammar-back-link {
+  justify-self: start;
+  min-height: 30px;
+  padding: 2px 4px 2px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  color: var(--accent-strong);
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+.grammar-back-link:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.grammar-unit-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; }
+.grammar-unit-header-copy { min-width: 0; flex: 1 1 420px; display: grid; gap: 6px; }
+.grammar-unit-header-title { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.grammar-unit-header-title:focus { outline: none; }
+.grammar-unit-header-description { margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+/* Kanji you'll see: one line with each group's label and its small tiles.
+   N5 course tiles are filled; extra kanji are outlined. Each one
+   opens its Kanji entry. */
+.grammar-unit-note { padding: 18px 22px; display: grid; gap: 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.grammar-unit-note-title { margin: 0; color: var(--text); font-size: 18px; font-weight: 700; }
+.grammar-unit-note-text { margin: -4px 0 4px; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+.grammar-unit-kanji-rows { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; }
+.grammar-unit-kanji-row { display: flex; align-items: center; gap: 10px; }
+.grammar-unit-note-label { color: var(--text-soft); font-size: 13px; font-weight: 700; }
+.grammar-unit-note-kanji { margin: 0; padding: 0; display: flex; gap: 6px; list-style: none; }
+.grammar-unit-note-kanji button { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 9px; color: var(--text); background: var(--study-sand); font-family: "Zen Maru Gothic", "DM Sans", sans-serif; font-size: 18px; font-weight: 500; cursor: pointer; }
+.grammar-unit-note-kanji li[data-kanji-course="false"] button { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.grammar-unit-note-kanji li[data-kanji-course] button:hover { background: var(--study-sand-strong); }
+.grammar-unit-note-hint { margin: 2px 0 0; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+@media (max-width: 560px) {
+  .grammar-unit-kanji-row { flex-wrap: wrap; }
+  .grammar-unit-note-kanji { flex-wrap: wrap; }
+}
+.grammar-unit-meter { width: min(200px, 100%); display: grid; justify-items: end; gap: 7px; padding-bottom: 4px; }
+.grammar-unit-meter-label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: 13.5px; font-weight: 700; }
+.grammar-unit-meter.is-done .grammar-unit-meter-label { color: var(--success); }
+.grammar-unit-meter .grammar-progress { width: 100%; height: 6px; }
+
+.grammar-lesson-tiles {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+.grammar-lesson-tile-item { min-width: 0; display: grid; }
+.grammar-lesson-tile {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.grammar-lesson-tile-top {
+  min-height: 116px;
+  padding: 10px 13px 12px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  background: var(--lesson-tint);
+}
+.grammar-lesson-tile-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.grammar-lesson-tile-number,
+.grammar-lesson-tile-minutes { color: var(--lesson); font-size: 12.5px; font-weight: 700; }
+.grammar-lesson-tile-minutes { font-weight: 500; }
+.grammar-lesson-tile-top .grammar-glyph { align-self: center; }
+.grammar-lesson-tile-body { padding: 13px 15px 13px; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; }
+.grammar-lesson-tile-title { font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.grammar-lesson-tile-description { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.grammar-lesson-tile-foot { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.grammar-lesson-tile-status { color: var(--text-soft); font-size: 13px; font-weight: 500; }
+.grammar-lesson-tile-status.is-done { color: var(--success); font-weight: 700; }
+.button.grammar-lesson-tile-start { width: 100%; }
+.grammar-lesson-tile.is-next { border: 2px solid var(--accent); }
+.grammar-lesson-tile.is-locked { border: 1.5px dashed var(--border-strong); background: var(--study-sand); }
+.grammar-lesson-tile.is-locked .grammar-lesson-tile-top { border-bottom: 1.5px dashed var(--border-strong); background: transparent; }
+.grammar-lesson-tile.is-locked .grammar-lesson-tile-number { color: var(--text-soft); }
+.grammar-lesson-tile.is-locked .grammar-glyph { color: var(--study-locked-glyph); }
+.grammar-lesson-tile.is-locked .grammar-lesson-tile-title { color: var(--text-soft); }
+
+/* The unit test, dark like the next step. */
+.grammar-unit-test {
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 18px;
+  color: var(--study-banner-text);
+  background: var(--study-banner);
+}
+.grammar-unit-test { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.grammar-unit-test-copy { min-width: 0; flex: 1 1 360px; display: grid; align-content: start; gap: 6px; }
+.grammar-unit-test-chips { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; margin-bottom: 4px; }
+.grammar-unit-test-chip {
+  min-width: 38px;
+  padding: 3px 10px 5px;
+  border-radius: 9px;
+  color: var(--study-banner-text);
+  background: var(--study-banner-tile);
+  font-size: 16px;
+  text-align: center;
+}
+/* Furigana sit above the line box (the chip has a tight line height), so a chip
+   with them needs this much room on top to keep them inside the chip. */
+.grammar-unit-test-chip:has(ruby) { padding-top: 13px; }
+.grammar-unit-test-title { color: var(--study-banner-text); font-size: 18px; font-weight: 700; line-height: 1.3; }
+.grammar-unit-test-line { margin: 0; color: var(--study-banner-muted); font-size: 13.5px; line-height: 1.5; }
+.grammar-unit-test .grammar-lock-line { color: var(--study-banner-muted); }
+.grammar-unit-test .button { flex: 0 0 auto; min-width: 150px; }
+
+
+.grammar-lessons-empty { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+@container (max-width: 900px) {
+  .grammar-lesson-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (max-width: 760px) {
+}
+@container (max-width: 640px) {
+  .grammar-review-steps { grid-template-columns: minmax(0, 1fr); }
+  .grammar-unit-grid { grid-template-columns: minmax(0, 1fr); }
+  .grammar-unit-header-title { font-size: 23px; }
+}
+@container (max-width: 440px) {
+  .grammar-lesson-tiles { grid-template-columns: minmax(0, 1fr); }
+}
+/* A narrow unit card keeps its five tiles on one row. */
+.grammar-unit-glyphs { container-type: inline-size; }
+@container (max-width: 320px) {
+  .grammar-unit-glyphs .grammar-unit-glyph { width: 46px; height: 46px; border-radius: 11px; font-size: 22px; }
+  .grammar-unit-glyphs .grammar-unit-glyph[data-length="2"] { font-size: 17px; }
+  .grammar-unit-glyphs .grammar-unit-glyph[data-length="3"] { font-size: 13px; }
+  .grammar-unit-glyphs .grammar-unit-glyph[data-length="4"] { font-size: 10.5px; }
+  .grammar-unit-glyphs .grammar-unit-glyph.is-more { font-size: 13px; }
+}
+
+/* ---- Lesson page ------------------------------------------------------- */
+
+.grammar-lesson-page {
+  width: min(100%, 960px);
+  margin: 0 auto;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+/* Back to the unit on the left, End lesson on the right. */
+.grammar-lesson-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.grammar-lesson-crumb { min-width: 0; gap: 8px; }
+.grammar-lesson-crumb .grammar-pill { flex: 0 0 auto; }
+.grammar-lesson-crumb-name { min-width: 0; color: var(--text-soft); font-weight: 500; text-align: left; }
+/* The compact End lesson and All units in the page header. The tabs fold to
+   a smaller size beside them. */
+.grammar-lesson-end-compact { min-height: 34px; padding: 6px 13px; font-size: 13px; }
+.button.grammar-lesson-end,
+.button.grammar-lesson-end-compact { border: 1.5px solid var(--border-strong); color: var(--text); background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
+.button.grammar-lesson-end:hover,
+.button.grammar-lesson-end-compact:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.grammar-header-back { display: inline-flex; align-items: center; gap: 5px; padding-left: 9px; color: var(--accent-strong); }
+.grammar-lesson-end-compact[hidden],
+.grammar-view:has(#grammarLessonsPage[hidden]) .grammar-lesson-end-compact { display: none; }
+.grammar-page-header .topbar-actions { display: flex; align-items: center; gap: 10px; }
+.grammar-view:not(:has(#grammarLessonsPage[hidden])) .grammar-page-header.is-lesson-scrolled .grammar-section-tabs .section-tab { min-height: 34px; padding: 5px 11px; font-size: 13px; }
+.grammar-lesson-end { flex: 0 0 auto; min-height: 36px; padding: 7px 15px; font-size: 13px; }
+
+/* Hero: the lesson's glyph in its colour, and what the lesson is. */
+.grammar-lesson-hero {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(170px, .36fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.grammar-lesson-hero-art {
+  min-height: 190px;
+  padding: 12px 14px 16px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  background: var(--lesson-tint);
+}
+.grammar-lesson-hero-art .grammar-glyph { align-self: center; }
+.grammar-lesson-hero-romaji { color: var(--lesson); font-size: 15px; font-weight: 700; }
+.grammar-lesson-hero-copy { min-width: 0; padding: 20px 24px 20px; display: grid; align-content: start; gap: 8px; }
+.grammar-lesson-hero-eyebrow { color: var(--accent-strong); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.grammar-lesson-hero-title { font-size: 25px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.grammar-lesson-hero-title:focus { outline: none; }
+.grammar-lesson-intro { margin: 0; color: var(--text-soft); font-size: 14.5px; line-height: 1.65; }
+.grammar-lesson-lead { margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+.grammar-lesson-lead .grammar-lesson-card-item {
+  min-height: 32px;
+  padding: 4px 12px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--study-sand);
+}
+.grammar-lesson-lead .grammar-lesson-card-eyebrow { font-size: 10.5px; }
+.grammar-lesson-lead .grammar-lesson-card-main { color: var(--text); font-size: 14px; font-weight: 700; line-height: 1.3; }
+.grammar-lesson-lead .grammar-lesson-card-sub { color: var(--text-soft); font-size: 12.5px; font-weight: 500; }
+.grammar-lesson-overview { display: grid; gap: 10px; padding: 0 4px; }
+
+/* Step tracker: a bordered bar at the top of the lesson that stays there
+   while the lesson scrolls. */
+.grammar-lesson-steps {
+  position: sticky;
+  top: 4px;
+  z-index: 3;
+  padding: 10px 14px 11px;
+  display: grid;
+  gap: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  /* The first shadow covers the page that scrolls by above the bar. */
+  box-shadow: 0 -10px 0 0 var(--bg), 0 8px 18px -16px var(--shadow-strong);
+}
+/* Back to the unit: shown only once the page header has
+   scrolled away and the bar has taken its place. */
+.grammar-lesson-steps-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.button.grammar-lesson-steps-back { display: none; }
+.grammar-view.is-lesson-pinned:not(:has(#grammarLessonsPage[hidden])) .button.grammar-lesson-steps-back { display: inline-flex; }
+.grammar-view.is-lesson-pinned:not(:has(#grammarLessonsPage[hidden])) .grammar-page-header { display: none; }
+.button.grammar-lesson-steps-back { flex: 0 0 auto; align-items: center; gap: 5px; min-height: 30px; padding: 4px 12px 4px 9px; }
+.grammar-lesson-steps-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 600; }
+.grammar-lesson-steps-label { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.grammar-lesson-steps-status { flex: 0 0 auto; color: var(--text-soft); }
+.grammar-lesson-steps-status.is-passed { color: var(--success); }
+.grammar-lesson-steps-bar { display: flex; gap: 4px; }
+.grammar-lesson-steps-bar span { height: 4px; flex: 1 1 0; border-radius: 99px; background: var(--study-sand-strong); }
+.grammar-lesson-steps-bar .is-done { background: var(--accent); }
+.grammar-lesson-steps-bar .is-current { background: color-mix(in srgb, var(--accent) 45%, var(--study-sand-strong)); }
+.grammar-lesson-steps-list { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
+.grammar-lesson-step {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.grammar-lesson-step .grammar-icon { display: none; width: 12px; height: 12px; color: var(--success); }
+.grammar-lesson-step.is-done .grammar-icon { display: block; }
+.grammar-lesson-step.is-current { border-color: var(--accent-strong); color: var(--accent-contrast); background: var(--accent); }
+.grammar-lesson-step:hover:not(.is-current) { border-color: var(--accent-strong); color: var(--accent-strong); }
+
+.grammar-lesson-page ruby { ruby-position: over; }
+.grammar-lesson-page rt,
+.grammar-detail-more-examples rt {
+  color: var(--muted);
+  font-size: .48em;
+  font-weight: 500;
+}
+.grammar-lesson-key { color: var(--accent-strong); font-weight: 700; }
+.grammar-lesson-line { display: block; }
+
+.grammar-lesson-section {
+  min-width: 0;
+  padding: 20px 22px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  scroll-margin-top: 92px;
+}
+.grammar-lesson-section-title { font-size: 17px; font-weight: 700; line-height: 1.4; }
+.grammar-lesson-section-title:focus { outline: none; }
+.grammar-lesson-section-number { color: var(--accent-strong); }
+.grammar-lesson-text { margin: 0; color: var(--text-soft); font-size: 14.5px; line-height: 1.7; }
+
+.grammar-lesson-sounds {
+  margin: 0;
+  padding: 18px 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.grammar-lesson-sound { min-width: 0; display: grid; justify-items: center; gap: 3px; text-align: center; }
+.grammar-lesson-sound-kana { color: var(--text); font-size: 30px; line-height: 1.2; }
+.grammar-lesson-sound-romaji { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+.grammar-lesson-sound-meaning { color: var(--text-soft); font-size: 14px; overflow-wrap: anywhere; }
+
+.grammar-lesson-distance {
+  padding: 26px 18px 22px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.grammar-lesson-distance-node {
+  --node-colour: var(--accent);
+  min-width: 0;
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.grammar-lesson-distance-node[data-step="1"] { --node-colour: var(--success); }
+.grammar-lesson-distance-node[data-step="2"],
+.grammar-lesson-distance-node[data-step="3"] { --node-colour: var(--warning); }
+.grammar-lesson-distance-symbol {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--node-colour);
+  border-radius: 50%;
+  color: var(--text);
+  background: color-mix(in srgb, var(--node-colour) 16%, var(--surface));
+  font-size: 30px;
+  line-height: 1.1;
+}
+.grammar-lesson-distance-label { color: var(--text); font-size: 16px; font-weight: 650; white-space: nowrap; }
+.grammar-lesson-distance-line {
+  --line-colour: var(--accent);
+  min-width: 24px;
+  max-width: 140px;
+  flex: 1 1 100px;
+  margin-top: 36px;
+  border-top: 3px dashed var(--line-colour);
+}
+.grammar-lesson-distance-line[data-step="2"],
+.grammar-lesson-distance-line[data-step="3"] { --line-colour: var(--warning); }
+
+.grammar-lesson-table-frame {
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.grammar-lesson-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 15px; }
+.grammar-lesson-table caption {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+  text-align: left;
+}
+.grammar-lesson-table th,
+.grammar-lesson-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+  line-height: 1.8;
+}
+.grammar-lesson-table tbody tr:last-child th,
+.grammar-lesson-table tbody tr:last-child td { border-bottom: 0; }
+.grammar-lesson-table thead th {
+  color: var(--muted);
+  background: var(--surface-soft);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+.grammar-lesson-table tbody th { color: var(--text-soft); font-size: 13px; font-weight: 750; }
+.grammar-lesson-table tbody td { color: var(--text); }
+
+.grammar-lesson-group { display: grid; gap: 8px; }
+.grammar-lesson-group-title { margin: 0; color: var(--text); font-size: 14px; font-weight: 750; }
+.grammar-lesson-bullets {
+  margin: 0;
+  padding-left: 22px;
+  display: grid;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.grammar-lesson-examples { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.grammar-lesson-example {
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+.grammar-lesson-example-ja { color: var(--text); font-size: 18px; line-height: 1.9; overflow-wrap: anywhere; }
+
+/* Listen buttons: the app's round speaker at the
+   right of each sentence, so the text keeps its place. */
+.grammar-listen-slot:empty { display: none; }
+/* a Grammar listen button has no fill of its
+   own. Its inner circle is always the colour of whatever it sits on (the
+   sand of an example, the white of a card), at rest and on hover; only the
+   blue playing state fills it. */
+.vl-listen.grammar-listen,
+.vl-listen.grammar-listen:hover { background: transparent; }
+.grammar-lesson-example:has(.grammar-listen),
+.grammar-lesson-card-example:has(.grammar-listen) { position: relative; padding-right: 52px; }
+/* A breakdown sentence is centred, so it keeps room on both sides. */
+.grammar-lesson-breakdown-sentence:has(.grammar-listen) { position: relative; padding-inline: 52px; }
+.grammar-lesson-example > .grammar-listen-slot { position: absolute; top: 10px; right: 12px; }
+.grammar-lesson-card-example > .grammar-listen-slot { position: absolute; top: 12px; right: 0; }
+.grammar-lesson-breakdown-sentence > .grammar-listen-slot { position: absolute; top: 16px; right: 0; }
+.grammar-lesson-table td.has-listen { white-space: normal; }
+.grammar-lesson-table td.has-listen .grammar-listen-slot { display: inline-flex; margin-left: 8px; vertical-align: middle; }
+.grammar-lesson-table .vl-listen { width: 28px; height: 28px; }
+.grammar-lesson-table .vl-listen .grammar-icon { width: 15px; height: 15px; }
+.grammar-lesson-sound .grammar-listen-slot { margin-top: 6px; }
+/* After an answer, under the feedback. */
+.grammar-lesson-feedback .grammar-listen-slot { display: flex; margin-top: 8px; }
+.grammar-lesson-feedback-answer .grammar-listen-slot { display: inline-flex; margin: 0 0 0 8px; vertical-align: middle; }
+/* Exam review items and Dictionary examples: at the right of the line. */
+.grammar-exam-review-item.has-listen:has(.grammar-listen),
+.grammar-detail-example-row.has-listen:has(.grammar-listen) { position: relative; padding-right: 52px; }
+.grammar-exam-review-item > .grammar-listen-slot { position: absolute; top: 12px; right: 12px; }
+.grammar-detail-example-row > .grammar-listen-slot { position: absolute; top: 6px; right: 6px; }
+.grammar-lesson-card-item.has-listen:has(.grammar-listen) { position: relative; padding-inline: 48px; }
+.grammar-lesson-card-item > .grammar-listen-slot { position: absolute; top: 10px; right: 10px; }
+.grammar-lesson-example-en { color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+
+/* ---- Your turn, Practice and the lesson quiz (end of a lesson page) ---- */
+
+/* Your turn: one gap from the lesson's exercises, answered on the page. */
+.grammar-lesson-turn {
+  min-width: 0;
+  padding: 18px 22px 20px;
+  display: grid;
+  gap: 10px;
+  border-radius: 18px;
+  background: var(--study-danger-soft);
+}
+.grammar-lesson-turn-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.grammar-lesson-turn-title { color: var(--study-danger); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.grammar-lesson-turn-count { color: var(--text-soft); font-size: 12.5px; font-weight: 600; }
+.grammar-lesson-turn-prompt { margin: 0; color: var(--text); font-size: 14.5px; font-weight: 600; }
+.grammar-lesson-turn-sentence {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 13px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 21px;
+  line-height: 1.9;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.grammar-lesson-turn-gap {
+  min-width: 1.9em;
+  margin: 0 3px;
+  padding: 0 8px;
+  display: inline-block;
+  border: 2px dashed var(--accent);
+  border-radius: 9px;
+  color: var(--accent-strong);
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+.grammar-lesson-turn-gap.is-correct { border-style: solid; border-color: var(--success); color: var(--success); background: var(--study-success-soft); }
+.grammar-lesson-turn-gap.is-wrong { border-style: solid; border-color: var(--danger); color: var(--danger); background: var(--study-danger-soft); text-decoration: line-through; }
+.grammar-lesson-turn-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.grammar-lesson-turn-tile {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 17px;
+  font-weight: 700;
+}
+.grammar-lesson-turn-tile[lang="en"] { font-size: 13px; }
+.grammar-lesson-turn-tile:hover:not(:disabled) { border-color: var(--accent-strong); color: var(--accent-strong); }
+.grammar-lesson-turn-tile:disabled { opacity: 1; color: var(--text-soft); }
+.grammar-lesson-turn-tile.is-correct { border-color: var(--success); color: var(--success); background: var(--study-success-soft); }
+.grammar-lesson-turn-tile.is-wrong { border-color: var(--danger); color: var(--danger); }
+.grammar-lesson-turn-feedback:empty { display: none; }
+.grammar-lesson-turn-feedback { padding: 10px 14px; display: grid; gap: 4px; border-radius: 12px; background: var(--surface); font-size: 14px; line-height: 1.55; }
+.grammar-lesson-turn-feedback p { margin: 0; color: var(--text-soft); }
+.grammar-lesson-turn-feedback strong { display: inline-flex; align-items: center; gap: 5px; }
+.grammar-lesson-turn-feedback.is-correct strong { color: var(--success); }
+.grammar-lesson-turn-feedback.is-wrong strong { color: var(--danger); }
+.grammar-lesson-turn-answer { color: var(--text) !important; }
+.button.grammar-lesson-turn-next { justify-self: end; min-height: 34px; padding: 6px 14px; font-size: 13px; }
+
+/* Practice: the particles as tiles on the left, what to do on the right. */
+.grammar-lesson-section.grammar-lesson-practise {
+  padding: 0;
+  grid-template-columns: minmax(150px, .3fr) minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+}
+.grammar-lesson-practice-art {
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--study-sand);
+}
+.grammar-lesson-practice-tile {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  font-family: "Zen Maru Gothic", "DM Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+.grammar-lesson-practice-tile.is-blank { border: 2px dashed var(--accent); color: var(--accent-strong); background: transparent; font-family: inherit; }
+.grammar-lesson-practice-body { min-width: 0; padding: 18px 22px; display: grid; gap: 6px; }
+.grammar-lesson-practice-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.grammar-pill.is-soft { color: var(--text-soft); background: var(--study-sand); }
+
+.grammar-lesson-quiz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.grammar-lesson-practice-copy { min-width: 0; flex: 1 1 300px; display: grid; gap: 4px; }
+.grammar-lesson-quiz-goal { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+.grammar-lesson-quiz-detail { margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; }
+.grammar-lesson-quiz-record { margin: 0; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.grammar-lesson-quiz-record.is-passed { color: var(--success); }
+.grammar-lesson-quiz-start { flex: 0 0 auto; min-width: 140px; }
+
+/* The lesson quiz, dark like the unit test. */
+.grammar-lesson-section.grammar-lesson-practice {
+  gap: 10px;
+  border: 0;
+  color: var(--study-banner-text);
+  background: var(--study-banner);
+}
+.grammar-lesson-quiz-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.grammar-lesson-quiz-glyph {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: var(--study-banner-text);
+  background: var(--study-banner-tile);
+  font-family: "Zen Maru Gothic", "DM Sans", sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.grammar-lesson-quiz-glyph rt { font-size: .5em; }
+.grammar-lesson-practice .grammar-lesson-section-title { color: var(--study-banner-text); font-size: 13.5px; }
+.grammar-lesson-practice .grammar-lesson-section-number { color: var(--study-banner-text); }
+.grammar-lesson-quiz-status { color: var(--study-banner-muted); font-size: 13.5px; font-weight: 600; }
+.grammar-lesson-quiz-status::before { content: "· "; }
+.grammar-lesson-practice .grammar-lesson-quiz-goal { color: var(--study-banner-text); }
+.grammar-lesson-practice .grammar-lesson-quiz-detail { color: var(--study-banner-muted); }
+
+/* The rule in one line, at the top of a section. */
+.grammar-lesson-rule {
+  margin: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--accent-soft);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+/* A quick check inside a section. */
+.grammar-lesson-check { padding: 14px 16px; display: grid; gap: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.grammar-lesson-check-label { margin: 0; color: var(--accent-strong); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.grammar-lesson-check-prompt { margin: 0; color: var(--text); font-size: 15px; font-weight: 600; line-height: 1.5; }
+.grammar-lesson-check-sentence { margin: 0; color: var(--text); font-size: 19px; line-height: 1.9; }
+.grammar-lesson-check-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.grammar-lesson-check-choice {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.grammar-lesson-check-choice:hover { border-color: var(--accent-strong); }
+.grammar-lesson-check-choice.is-right { border-color: var(--success); color: var(--success); }
+.grammar-lesson-check-choice.is-wrong { border-color: var(--danger); color: var(--danger); }
+.grammar-lesson-check-feedback { margin: 0; min-height: 0; color: var(--text-soft); font-size: 14px; line-height: 1.55; }
+.grammar-lesson-check-feedback:empty { display: none; }
+.grammar-lesson-check-feedback.is-right strong { color: var(--success); }
+.grammar-lesson-check-feedback.is-wrong strong { color: var(--danger); }
+/* Spot the mistake. */
+.grammar-lesson-spot { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.grammar-lesson-spot-row { padding: 10px 14px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.grammar-lesson-spot-head { min-width: 0; display: grid; gap: 2px; }
+.grammar-lesson-spot-wrong { color: var(--text); font-size: 18px; line-height: 1.8; overflow-wrap: anywhere; }
+.grammar-lesson-spot-meaning { color: var(--text-soft); font-size: 13px; }
+.grammar-lesson-spot-reveal { min-height: 32px; padding: 4px 12px; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--accent-strong); background: var(--surface); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.grammar-lesson-spot-reveal:hover { border-color: var(--accent-strong); }
+.grammar-lesson-spot-answer { grid-column: 1 / -1; padding-top: 6px; display: grid; gap: 2px; border-top: 1px solid var(--border); }
+.grammar-lesson-spot-answer[hidden] { display: none; }
+.grammar-lesson-spot-fix { color: var(--success); font-size: 18px; line-height: 1.8; }
+.grammar-lesson-spot-why { color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+.grammar-lesson-tip {
+  padding: 14px 18px;
+  display: grid;
+  gap: 4px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.grammar-lesson-tip strong {
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.grammar-lesson-tip p { margin: 0; color: var(--text); font-size: 14.5px; line-height: 1.65; }
+
+.grammar-lesson-dictionary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.grammar-lesson-dictionary-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.grammar-lesson-dictionary-links { display: flex; flex-wrap: wrap; gap: 7px; }
+/* Learn more: the same pill as the dictionary links, with an arrow that says it leaves Skoura. */
+.grammar-lesson-learn-link { color: var(--accent-strong); font-weight: 650; cursor: pointer; }
+.grammar-lesson-learn-link .grammar-icon { width: 15px; height: 15px; }
+.grammar-lesson-point-link,
+.grammar-lesson-learn-link,
+.grammar-detail-link {
+  min-height: 34px;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 12.5px;
+  text-align: left;
+}
+.grammar-lesson-point-link strong,
+.grammar-detail-link strong { color: var(--accent-strong); font-size: 14px; }
+.grammar-lesson-point-link span,
+.grammar-detail-link span { min-width: 0; overflow-wrap: anywhere; }
+/* A lesson title wraps between words, never inside one (た / い). */
+.grammar-detail-link strong, .grammar-detail-link strong span { word-break: keep-all; overflow-wrap: normal; }
+.grammar-lesson-point-link:hover,
+.grammar-detail-link:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--accent-soft); }
+.grammar-detail-link:disabled { opacity: .7; }
+
+@container (max-width: 620px) {
+  .grammar-lesson-hero,
+  .grammar-lesson-section.grammar-lesson-practise { grid-template-columns: minmax(0, 1fr); }
+  .grammar-lesson-hero-art { min-height: 140px; }
+}
+
+/* ---- Quiz page (focus mode) -------------------------------------------- */
+
+/* While a quiz runs, it replaces the Grammar header and pages. */
+.grammar-view.is-quiz { grid-template-rows: minmax(0, 1fr); }
+.grammar-view.is-quiz > :not(.grammar-quiz) { display: none; }
+.grammar-quiz[hidden] { display: none; }
+.grammar-quiz { min-height: 0; display: grid; }
+.grammar-quiz-page { min-height: 0; }
+
+/* The bar: End on the left, what runs in the middle, time and count right. */
+.grammar-quiz-header { display: grid; gap: 10px; }
+.grammar-quiz-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; min-height: 40px; }
+.grammar-quiz-end { justify-self: start; min-height: 36px; padding: 6px 14px 6px 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.grammar-quiz-end .grammar-icon { width: 15px; height: 15px; }
+.grammar-quiz-title { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.grammar-quiz-title-chip {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--lesson, var(--accent-strong));
+  background: var(--lesson-tint, var(--accent-soft));
+  font-family: "Zen Maru Gothic", "DM Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.grammar-quiz-title-chip:empty { display: none; }
+.grammar-quiz-title-chip rt { font-size: .5em; }
+.grammar-quiz-title-chip .grammar-icon { width: 16px; height: 16px; }
+.grammar-quiz-title-name { color: var(--text); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.grammar-quiz-title-pill { padding: 3px 10px; border-radius: 999px; color: var(--text-soft); background: var(--study-sand); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.grammar-quiz-bar .practice-focus-meta { justify-self: end; gap: 12px; }
+.grammar-quiz-bar .practice-timer { min-width: 58px; padding: 5px 11px; background: var(--study-sand); font-size: 13px; }
+.grammar-quiz-bar .practice-timer[hidden] { display: none; }
+.grammar-quiz-count { color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.grammar-quiz-segments { display: flex; gap: 4px; }
+.grammar-quiz-segments span { height: 5px; flex: 1 1 0; border-radius: 99px; background: var(--study-sand-strong); }
+.grammar-quiz-segments.is-dense { gap: 2px; }
+.grammar-quiz-segments .is-done { background: var(--accent); }
+.grammar-quiz-segments .is-current { background: color-mix(in srgb, var(--accent) 45%, var(--study-sand-strong)); }
+
+/* The question sits in the middle of the page. */
+.grammar-quiz-stage {
+  min-height: 0;
+  padding: 2vh 4px 6vh;
+  display: grid;
+  justify-items: center;
+  align-content: safe center;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.grammar-quiz-stage::-webkit-scrollbar { display: none; }
+.grammar-quiz-card { width: min(820px, 100%); display: grid; gap: 12px; }
+.grammar-lesson-format {
+  justify-self: start;
+  color: var(--accent-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.grammar-lesson-prompt { margin: 0; color: var(--text); font-size: 20px; font-weight: 700; line-height: 1.4; }
+.grammar-quiz-card .grammar-lesson-prompt:focus { outline: none; }
+
+/* The panel: the sentence on a tint of the lesson's colour, answers below. */
+.grammar-quiz-panel { overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.grammar-quiz-panel-top {
+  padding: 22px 24px 18px;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  background: var(--lesson-tint, var(--accent-soft));
+}
+.grammar-quiz-panel-bottom { padding: 16px 20px 14px; display: grid; gap: 10px; }
+.grammar-lesson-sentence {
+  margin: 0;
+  color: var(--text);
+  font-size: 28px;
+  line-height: 1.9;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.grammar-lesson-sentence.has-lines { text-align: left; font-size: 22px; }
+.grammar-lesson-translation { margin: 0; color: var(--text-soft); font-size: 14.5px; text-align: center; }
+.grammar-lesson-keys { margin: 0; color: var(--text-soft); font-size: 12.5px; text-align: center; }
+
+.grammar-lesson-choices { display: grid; gap: 8px; }
+.grammar-lesson-choice {
+  min-width: 0;
+  min-height: 50px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.65;
+  text-align: left;
+}
+.grammar-lesson-choice:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--accent-soft); }
+.grammar-lesson-choice:disabled { cursor: default; color: var(--text-soft); opacity: 1; }
+.grammar-lesson-choice-key {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.grammar-lesson-choice-text { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.grammar-lesson-choice-mark { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.grammar-lesson-choice.is-correct { border: 2px solid var(--success); color: var(--success); background: var(--study-success-soft); }
+.grammar-lesson-choice.is-wrong { border: 2px dashed var(--danger); color: var(--danger); background: var(--study-danger-soft); }
+.grammar-lesson-choice.is-correct .grammar-lesson-choice-key,
+.grammar-lesson-choice.is-wrong .grammar-lesson-choice-key { border-color: currentColor; color: inherit; }
+
+/* Feedback: a tinted panel with an icon, the why, and Next. */
+.grammar-lesson-feedback {
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  border-radius: 18px;
+}
+.grammar-lesson-feedback.is-correct { background: var(--study-success-soft); }
+.grammar-lesson-feedback.is-wrong { background: var(--study-danger-soft); }
+.grammar-lesson-feedback-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--surface);
+  font-size: 20px;
+}
+.grammar-lesson-feedback.is-correct .grammar-lesson-feedback-icon { background: var(--success); }
+.grammar-lesson-feedback.is-wrong .grammar-lesson-feedback-icon { background: var(--danger); }
+.grammar-lesson-feedback-icon .grammar-icon { stroke-width: 2.6; }
+.grammar-lesson-feedback-body { min-width: 0; display: grid; gap: 3px; }
+.grammar-lesson-feedback-title { font-size: 17px; font-weight: 700; }
+.grammar-lesson-feedback.is-correct .grammar-lesson-feedback-title { color: var(--success); }
+.grammar-lesson-feedback.is-wrong .grammar-lesson-feedback-title { color: var(--danger); }
+.grammar-lesson-feedback p { margin: 0; color: var(--text); font-size: 14px; line-height: 1.6; }
+.grammar-lesson-feedback-answer,
+.grammar-lesson-feedback-rule strong { color: var(--text) !important; }
+.button.grammar-quiz-next,
+.button.grammar-quiz-check { display: inline-flex; align-items: center; gap: 8px; }
+.grammar-key-hint { font-size: 11.5px; font-weight: 600; opacity: .8; }
+
+.grammar-lesson-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.grammar-quiz-note { color: var(--text-soft); font-size: 13px; }
+
+/* ---- Results ------------------------------------------------------------ */
+
+.grammar-quiz-results { padding: 3vh 4px; place-items: start center; }
+/* A slim scrollbar with no arrow buttons, like the Settings documents.
+   scrollbar-width would bring back the native arrows, so only the webkit
+   parts are set. */
+.grammar-quiz-results::-webkit-scrollbar { width: 5px; }
+.grammar-quiz-results::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.grammar-quiz-results::-webkit-scrollbar-track { background: transparent; }
+.grammar-quiz-results::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--border-strong); }
+.grammar-quiz-results::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+.grammar-quiz-results .grammar-quiz-summary {
+  width: min(860px, 100%);
+  padding: 0;
+  display: grid;
+  gap: 16px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+.grammar-quiz-results .grammar-results-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.grammar-quiz-results .grammar-results-stats > div { padding: 9px 12px; border: 1px solid var(--border); background: var(--surface); text-align: center; }
+.grammar-quiz-results .grammar-results-stats span { font-size: 11px; }
+.grammar-quiz-results .grammar-results-stats strong { font-size: 18px; }
+.grammar-results-hero {
+  padding: 24px 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  border-radius: 22px;
+  color: var(--study-banner-text);
+  background: var(--study-banner);
+}
+.grammar-results-copy { min-width: 0; display: grid; gap: 8px; }
+.grammar-results-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--study-banner-muted); font-size: 13px; font-weight: 600; }
+.grammar-results-pill { padding: 3px 11px; border-radius: 999px; color: var(--study-banner-text); background: var(--study-banner-tile); font-size: 12.5px; font-weight: 700; }
+.grammar-results-pill.is-passed { color: var(--study-highlight-text); background: var(--study-highlight); }
+.grammar-quiz-results .grammar-results-title { margin: 0; color: var(--study-banner-text); font-size: 26px; font-weight: 700; line-height: 1.2; }
+.grammar-results-title:focus { outline: none; }
+.grammar-results-hero .grammar-quiz-summary-message { margin: 0; color: var(--study-banner-muted); font-size: 14.5px; line-height: 1.55; }
+.grammar-results-score {
+  width: 132px;
+  height: 132px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border-radius: 50%;
+  background: var(--study-banner-tile);
+  text-align: center;
+}
+.grammar-results-score strong { display: grid; justify-items: center; line-height: 1; }
+.grammar-results-score-value { font-size: 40px; font-weight: 700; }
+.grammar-results-score-of { margin-top: 4px; color: var(--study-banner-muted); font-size: 14px; font-weight: 600; }
+.grammar-results-score-label { max-width: 110px; margin-top: 6px; color: var(--study-banner-muted); font-size: 11.5px; line-height: 1.3; }
+.grammar-quiz-summary .grammar-results-stats { margin: 0; }
+
+.grammar-results-lessons { display: grid; gap: 10px; }
+.grammar-results-lessons h3 { font-size: 16px; }
+.grammar-results-lesson-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+.grammar-results-lesson { overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.grammar-results-lesson.is-weakest { border: 2px solid var(--lesson); }
+.grammar-results-lesson-glyph {
+  min-height: 74px;
+  display: grid;
+  place-items: center;
+  color: var(--lesson);
+  background: var(--lesson-tint);
+  font-family: "Zen Maru Gothic", "DM Sans", sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+}
+.grammar-results-lesson-glyph[data-length="3"],
+.grammar-results-lesson-glyph[data-length="4"] { font-size: 24px; }
+.grammar-results-lesson-glyph rt { font-size: .45em; }
+.grammar-results-lesson-foot { padding: 8px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.grammar-results-lesson-name { min-width: 0; color: var(--text-soft); font-size: 13px; overflow-wrap: anywhere; }
+.grammar-results-lesson-foot strong { flex: 0 0 auto; font-size: 15px; }
+.grammar-results-note { margin: 0; color: var(--text-soft); font-size: 13.5px; }
+
+.grammar-quiz-review { padding: 18px 20px; display: grid; gap: 10px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); text-align: left; }
+.grammar-quiz-review-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.grammar-quiz-review h3 { font-size: 16px; }
+.grammar-quiz-review-list { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.grammar-quiz-review-item { padding: 12px 16px; display: grid; gap: 3px; border-radius: 13px; background: var(--study-card-top); }
+.grammar-quiz-review-item[hidden] { display: none; }
+.grammar-quiz-review-item p { margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.6; }
+.grammar-quiz-review-item .grammar-quiz-review-prompt { color: var(--text); font-weight: 600; }
+.grammar-quiz-review-item .grammar-quiz-review-sentence { color: var(--text); font-size: 19px; line-height: 1.8; }
+.grammar-quiz-review-sentence .grammar-lesson-key { color: var(--success); text-decoration: underline; text-underline-offset: 5px; }
+/* The struck answer keeps its gap after "You chose", even when it starts with ruby. */
+.grammar-quiz-review-given s { margin-inline-start: .3em; color: var(--danger); text-decoration-thickness: 1.5px; }
+.grammar-quiz-review-answer span { color: var(--success); font-weight: 600; }
+.grammar-quiz-review-rule strong,
+.grammar-quiz-review-answer strong { color: var(--text); }
+.grammar-quiz-summary .practice-summary-actions { justify-content: flex-end; flex-wrap: wrap; gap: 10px; }
+.grammar-quiz-summary .grammar-lesson-dictionary { padding: 0 2px; }
+
+.grammar-lesson-unlocked {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 11px;
+  color: var(--success);
+  background: var(--study-success-soft);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 800px) {
+  .grammar-results-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .grammar-quiz-bar { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .grammar-quiz-title-pill { display: none; }
+}
+
+/* ---- Dictionary entry additions ---------------------------------------- */
+
+/* Each example sits on one line, Japanese then English, so a full entry fits
+   without scrolling. */
+.grammar-detail-example-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+.grammar-detail-more-examples { display: grid; gap: 10px; }
+.grammar-detail-more-examples:empty { display: none; }
+.grammar-detail-more-examples .grammar-detail-example-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.grammar-detail-links { display: flex; flex-wrap: wrap; gap: 7px; }
+
+@media (max-width: 820px) {
+  .grammar-lesson-section { padding: 18px; }
+  .grammar-lesson-distance-symbol { width: 60px; height: 60px; font-size: 25px; }
+}
+
+@media (max-height: 700px) {
+  .grammar-lesson-page { gap: 12px; }
+  .grammar-lesson-section { padding-block: 18px; gap: 12px; }
+  .grammar-lesson-sentence { padding-block: 10px; }
+}
+
+/* ---- Overview cards and sentence breakdowns ------------------------------
+   A tone colours a card or a sentence part by its role: the topic, a
+   particle, the information, or the polite ending. */
+
+[data-tone] { --tone: var(--text); }
+[data-tone="topic"] { --tone: var(--accent-strong); }
+[data-tone="particle"] { --tone: var(--warning); }
+[data-tone="info"],
+[data-tone="polite"] { --tone: var(--success); }
+
+.grammar-lesson-eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.grammar-lesson-cards-block { display: grid; gap: 10px; }
+.grammar-lesson-cards {
+  --card-columns: 2;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--card-columns), minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+.grammar-lesson-card-item {
+  min-width: 0;
+  padding: 16px 14px;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-soft);
+  text-align: center;
+}
+.grammar-lesson-card-item[data-tone] {
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--border));
+  background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+}
+.grammar-lesson-card-eyebrow { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.grammar-lesson-card-main { color: var(--text); font-size: 26px; line-height: 1.3; overflow-wrap: anywhere; }
+.grammar-lesson-card-item[data-tone] .grammar-lesson-card-main { color: var(--tone); }
+.grammar-lesson-card-sub { color: var(--text-soft); font-size: 14px; font-weight: 650; }
+.grammar-lesson-card-note { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.grammar-lesson-card-example {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 10px;
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--border);
+}
+
+.grammar-lesson-sentence-ja { margin: 0; color: var(--text); font-size: 18px; font-weight: 650; line-height: 1.9; overflow-wrap: anywhere; }
+.grammar-lesson-romaji { margin: 0; color: var(--muted); font-size: 13px; font-style: italic; line-height: 1.5; }
+.grammar-lesson-sentence-en { margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+
+.grammar-lesson-breakdown {
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+.grammar-lesson-parts {
+  --part-columns: 3;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--part-columns), minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+}
+.grammar-lesson-part {
+  min-width: 0;
+  padding: 12px 10px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  text-align: center;
+}
+.grammar-lesson-part[data-tone] {
+  border-color: color-mix(in srgb, var(--tone) 30%, var(--border));
+  background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+}
+.grammar-lesson-part-ja { color: var(--text); font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+.grammar-lesson-part[data-tone] .grammar-lesson-part-ja { color: var(--tone); }
+.grammar-lesson-part-romaji { color: var(--text-soft); font-size: 13px; }
+.grammar-lesson-part-label { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.grammar-lesson-breakdown-sentence {
+  padding-top: 12px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.grammar-lesson-breakdown-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+.grammar-lesson-example.is-detailed { display: grid; gap: 2px; }
+.grammar-lesson-example-label { color: var(--accent-strong); font-size: 12px; font-weight: 750; }
+.grammar-lesson-example-note { color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+@media (max-width: 820px) {
+  .grammar-lesson-cards,
+  .grammar-lesson-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+
+/* ---- Practice exercises (focus mode) ----------------------------------- */
+
+.grammar-practice-meaning { margin: 0; color: var(--text); font-size: 16px; font-weight: 600; text-align: center; }
+.grammar-practice-sentence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 4px;
+}
+/* A gap in the sentence: empty, the next to fill, filled, or marked after
+   checking. A wrong gap shows the answer, with the choice struck above it. */
+.grammar-practice-slot {
+  position: relative;
+  min-width: 56px;
+  min-height: 54px;
+  padding: 2px 12px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 13px;
+  color: var(--accent-strong);
+  background: var(--surface);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.grammar-practice-slot.is-current { border-color: var(--accent-strong); }
+.grammar-practice-slot.is-filled { border: 2px solid var(--accent); color: var(--accent-contrast); background: var(--accent); }
+.grammar-practice-slot:disabled { cursor: default; opacity: 1; }
+.grammar-practice-slot.is-correct { border: 2px solid var(--success); color: var(--surface); background: var(--success); }
+.grammar-practice-slot.is-wrong { border: 2px solid var(--success); color: var(--surface); background: var(--success); }
+.grammar-practice-slot-given {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  color: var(--danger);
+  font-size: 15px;
+  line-height: 1.2;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  transform: translateX(-50%);
+}
+
+.grammar-practice-tiles,
+.grammar-practice-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.grammar-practice-tile {
+  position: relative;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+/* The number key for each particle, in its top-left corner. */
+.grammar-practice-tiles .grammar-practice-tile[data-choice-index]::before {
+  content: attr(data-choice-index);
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  color: var(--text-soft);
+  font-family: "DM Sans", sans-serif;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+.grammar-practice-tile:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--accent-soft); }
+.grammar-practice-tile:disabled { cursor: default; opacity: 1; color: var(--text-soft); }
+.grammar-practice-tile.is-none { font-size: 14px; }
+.grammar-practice-tile.is-selected { border: 2px solid var(--accent); color: var(--accent-strong); background: var(--accent-soft); }
+.grammar-practice-tile.is-answer { border: 2px solid var(--success); color: var(--success); background: var(--study-success-soft); }
+.grammar-practice-tile.is-picked-wrong { border: 2px dashed var(--danger); color: var(--danger); background: var(--study-danger-soft); }
+.grammar-practice-tile.is-placed { border-color: var(--accent-strong); }
+
+/* The sentence being built from the pieces. */
+.grammar-practice-line {
+  width: 100%;
+  min-height: 66px;
+  padding: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.grammar-practice-line.is-correct { border-style: solid; border-color: var(--success); }
+.grammar-practice-line.is-wrong { border-style: solid; border-color: var(--danger); }
+.grammar-practice-line .grammar-practice-tile:disabled { opacity: 1; }
+.grammar-practice-placeholder { color: var(--text-soft); font-size: 14px; }
+
+/* Find and fix: each part of the sentence is a button. */
+.grammar-practice-part {
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text);
+  background: transparent;
+  font-size: 26px;
+  line-height: 1.8;
+}
+.grammar-practice-part:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--surface); }
+.grammar-practice-part:disabled { cursor: default; opacity: 1; }
+.grammar-practice-part.is-picked { border-color: var(--border-strong); background: var(--surface); }
+.grammar-practice-part.is-mistake { border: 2px dashed var(--danger); color: var(--danger); background: var(--study-danger-soft); }
+.grammar-practice-step { margin: 0; color: var(--text-soft); font-size: 14.5px; text-align: center; }
+.grammar-practice-step.is-wrong { color: var(--danger); }
+
+/* Big panels (the unit test, the lesson quiz, results, the My log and study
+   banners) are white inside with a thin border; small pills stay blue. */
+.grammar-unit-test,
+.grammar-lesson-section.grammar-lesson-practice,
+.grammar-results-hero,
+.kana-results-hero,
+.grammar-log-banner,
+.grammar-study-banner {
+  --study-banner: var(--surface);
+  --study-banner-tile: var(--accent-soft);
+  --study-banner-text: var(--text);
+  --study-banner-muted: var(--text-soft);
+  --study-banner-line: var(--border-strong);
+  border: 1px solid var(--border);
+}
+.grammar-lesson-section.grammar-lesson-practice { border: 1px solid var(--border); }
+.grammar-study-banner .grammar-study-eyebrow { color: var(--accent-strong); }
+
+/* ---- Exam Practice ------------------------------------------------------
+   A card after the units opens the Exam Practice page: a card per paper.
+   A paper runs in focus mode like a unit test, sized to fit the window. */
+
+/* The home card's tiles take their colours from data-colour, like a unit's. */
+.grammar-exams-glyph { font-weight: 700; }
+
+/* Groups of papers, each with a short heading. */
+.grammar-exam-group { display: grid; gap: 12px; }
+.grammar-exam-group + .grammar-exam-group { margin-top: 10px; }
+.grammar-exam-group-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.grammar-exam-group-title { font-size: 17px; font-weight: 700; }
+.grammar-exam-group-note { margin: 0; color: var(--text-soft); font-size: 13.5px; }
+
+.grammar-exam-grid {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+.grammar-exam-item { min-width: 0; display: grid; }
+
+/* A paper's card: neutral, with its colour only on the number tile, and a
+   plain button to take it. */
+.grammar-exam-card {
+  position: relative;
+  min-width: 0;
+  padding: 16px 18px;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.grammar-exam-card.is-random { background: var(--study-sand); }
+.grammar-exam-card-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.grammar-exam-card-tile {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 13px;
+  color: var(--lesson, var(--study-sand-text));
+  background: var(--lesson-tint, var(--surface));
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.grammar-exam-card-heading { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.grammar-exam-card-title { font-size: 17px; font-weight: 700; line-height: 1.3; }
+.grammar-exam-card-line { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.grammar-exam-card-meter { align-self: end; height: 6px; }
+.grammar-exam-card-meter > span { background: var(--lesson, var(--text-soft)); }
+.grammar-exam-card-meter.is-done > span { background: var(--success); }
+.grammar-exam-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.grammar-exam-card-status { color: var(--text); font-size: 13.5px; font-weight: 600; }
+
+/* The clock turns to a warning in the last two minutes. */
+.grammar-quiz-bar .grammar-exam-timer { font-variant-numeric: tabular-nums; }
+.grammar-quiz-bar .grammar-exam-timer.is-low { color: var(--text); background: var(--warning-soft); box-shadow: inset 0 0 0 1px var(--warning-border); }
+
+/* The cover, centred like a quiz question. */
+.grammar-exam-cover {
+  width: min(680px, 100%);
+  padding: 26px 28px;
+  display: grid;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.grammar-exam-cover-title { font-size: 24px; font-weight: 700; }
+.grammar-exam-cover-title:focus { outline: none; }
+.grammar-exam-cover-facts { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: var(--text-soft); font-size: 14.5px; line-height: 1.55; }
+.grammar-exam-cover .button { justify-self: start; min-width: 180px; }
+
+/* The paper: questions by number, the part's instructions, the question. */
+/* The cover and the paper sit in the middle of the window, like a quiz. */
+.grammar-quiz-stage.grammar-exam-stage { padding-block: 1vh 2vh; }
+.grammar-exam-sheet { width: min(1040px, 100%); display: grid; gap: 12px; }
+.grammar-exam-nav {
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  border-radius: 16px;
+  background: var(--study-sand);
+}
+.grammar-exam-nav-group { display: flex; align-items: center; gap: 8px; }
+.grammar-exam-nav-label { color: var(--lesson, var(--text-soft)); font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.grammar-exam-nav-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.grammar-exam-nav-button {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.grammar-exam-nav-button:hover { border-color: var(--text-soft); }
+/* An answered question takes its part's colour. */
+.grammar-exam-nav-button.is-answered { border-color: transparent; color: var(--lesson, var(--text)); background: var(--lesson-tint, var(--study-sand-strong)); }
+.grammar-exam-nav-button.is-flagged::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--study-sand);
+  border-radius: 50%;
+  background: var(--warning);
+}
+.grammar-exam-nav-button.is-current { outline: 2px solid var(--text); outline-offset: 2px; }
+.button.grammar-exam-hand-in { margin-left: auto; min-height: 34px; padding-block: 5px; }
+
+.grammar-exam-section { padding: 10px 16px; display: grid; gap: 2px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+.grammar-exam-section-title { color: var(--lesson, var(--text-soft)); font-size: 12.5px; font-weight: 700; letter-spacing: .04em; }
+.grammar-exam-instruction { margin: 0; color: var(--text); font-size: 15px; line-height: 1.9; }
+
+.grammar-exam-body { display: grid; gap: 14px; }
+.grammar-exam-body.has-passage { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+.grammar-exam-work { min-width: 0; display: grid; gap: 12px; }
+.grammar-exam-passage {
+  max-height: min(56vh, 520px);
+  padding: 16px 20px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.grammar-exam-passage-intro { margin: 0; color: var(--text-soft); font-size: 14px; line-height: 1.8; }
+.grammar-exam-passage-text { color: var(--text); font-size: 17px; line-height: 2.1; }
+.grammar-quiz-panel-top.grammar-exam-prompt { display: flex; align-items: center; justify-items: start; gap: 14px; padding: 18px 22px; }
+.grammar-exam-number {
+  min-width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  color: var(--surface);
+  background: var(--lesson, var(--text-soft));
+  font-size: 16px;
+  font-weight: 700;
+}
+.grammar-exam-number:focus,
+.grammar-exam-number:focus-visible { outline: none; }
+.grammar-exam-sentence { min-width: 0; margin: 0; color: var(--text); font-size: 22px; line-height: 2.1; overflow-wrap: anywhere; }
+.grammar-exam-gap-label { margin: 0; color: var(--text); font-size: 17px; font-weight: 600; }
+/* Every blank is the same box on the same baseline, empty or marked. */
+.grammar-exam-blank {
+  min-width: 2.8em;
+  margin: 0 .25em;
+  display: inline-block;
+  border-bottom: 2px solid var(--text);
+  color: var(--lesson, var(--text));
+  font-size: .8em;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: baseline;
+}
+.grammar-exam-blank.is-star { color: var(--lesson, var(--warning)); }
+.grammar-exam-passage-text .grammar-exam-blank { min-width: 2.4em; border: 1.5px solid var(--border-strong); border-radius: 7px; }
+.grammar-exam-passage-text .grammar-exam-blank.is-current { border-color: var(--lesson, var(--text)); color: var(--surface); background: var(--lesson, var(--text)); }
+.grammar-quiz-panel-bottom.grammar-exam-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grammar-exam-body.has-passage .grammar-exam-choices { grid-template-columns: minmax(0, 1fr); }
+.grammar-exam-body.has-passage .grammar-lesson-choice { min-height: 44px; padding-block: 5px; }
+/* The chosen answer takes its part's colour. */
+.grammar-exam .grammar-lesson-choice.is-selected { border: 2px solid var(--lesson, var(--accent-strong)); background: var(--lesson-tint, var(--accent-soft)); }
+.grammar-exam .grammar-lesson-choice.is-selected .grammar-lesson-choice-key { border-color: var(--lesson, var(--accent-strong)); color: var(--surface); background: var(--lesson, var(--accent-strong)); }
+.grammar-exam-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.grammar-exam-steps { display: flex; gap: 8px; }
+.grammar-exam-actions .button { display: inline-flex; align-items: center; gap: 6px; }
+.grammar-exam-actions .grammar-icon { width: 16px; height: 16px; }
+.button.grammar-exam-flag.is-flagged { border-color: var(--warning); color: var(--warning); }
+
+/* Handing in early asks first, over the paper, so nothing on it moves. */
+.grammar-exam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--text) 30%, transparent);
+}
+.grammar-exam-confirm {
+  width: min(440px, 100%);
+  padding: 22px 24px;
+  display: grid;
+  gap: 16px;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--text) 25%, transparent);
+}
+.grammar-exam-confirm p { margin: 0; color: var(--text); font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+.grammar-exam-confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* Results by question type, with how ready each looks. */
+.grammar-exam-kinds { display: grid; gap: 10px; }
+/* Exam results stay neutral: a sand score circle and pill, turning green
+   once the paper is passed, instead of the quiz results' blue. */
+.grammar-exam .grammar-results-pill { color: var(--text); background: var(--study-sand); }
+.grammar-exam .grammar-results-pill.is-passed { color: var(--success); background: var(--study-success-soft); }
+.grammar-exam .grammar-results-score { color: var(--text); background: var(--study-sand); }
+.grammar-exam .grammar-results-score-of,
+.grammar-exam .grammar-results-score-label { color: var(--text-soft); }
+.grammar-exam .grammar-results-hero.is-passed .grammar-results-score { color: var(--success); background: var(--study-success-soft); }
+.grammar-exam-kinds h3 { font-size: 16px; }
+.grammar-exam-kind-list { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; }
+.grammar-exam-kind {
+  padding: 12px 14px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.grammar-exam-kind-section { color: var(--lesson, var(--text-soft)); font-size: 11.5px; font-weight: 700; }
+.grammar-exam-kind-name { font-size: 14px; }
+.grammar-exam-kind-score { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grammar-exam-kind-level { justify-self: start; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.grammar-exam-kind[data-level="comfortable"] .grammar-exam-kind-level { color: var(--success); background: var(--study-success-soft); }
+.grammar-exam-kind[data-level="borderline"] .grammar-exam-kind-level { color: var(--study-highlight-text); background: var(--study-highlight); }
+.grammar-exam-kind[data-level="not-yet"] .grammar-exam-kind-level { color: var(--danger); background: var(--study-danger-soft); }
+
+@media (max-width: 900px) {
+  .grammar-exam-body.has-passage { grid-template-columns: minmax(0, 1fr); }
+  .grammar-exam-passage { max-height: 32vh; }
+}
+@media (max-width: 760px) {
+  .grammar-exam-grid,
+  .grammar-quiz-panel-bottom.grammar-exam-choices,
+  .grammar-exam-kind-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Headings that only take focus so screen readers start there show no ring,
+   as on the unit pages. */
+.grammar-exam .grammar-results-title:focus,
+.grammar-exams-page .grammar-unit-header-title:focus-visible { outline: none; }

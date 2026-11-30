@@ -1,0 +1,835 @@
+/* Pictures and icons are never dragged: */
+img, svg, picture, canvas, video { -webkit-user-drag: none; user-select: none; }
+a { -webkit-user-drag: none; }
+
+:root {
+  font-family: "Segoe UI Variable", "Segoe UI", "Yu Gothic UI", "Meiryo UI", system-ui, sans-serif;
+  color-scheme: light dark;
+  --bg: #f7fbfe;
+  --surface: #ffffff;
+  --surface-translucent: rgba(255, 255, 255, 0.82);
+  --surface-soft: #eef6fb;
+  --surface-muted: #e6f1f8;
+  --text: #182530;
+  --text-soft: #344d5f;
+  --muted: #566b7a;
+  --border: #d4e3ed;
+  --border-strong: #b9cfdd;
+  --accent: #2779b4;
+  --accent-strong: #1f6fa8;
+  --accent-soft: #e1f2fd;
+  --accent-contrast: #ffffff;
+  --success: #2b744f;
+  --danger: #aa4843;
+  --warning: #96620e;
+  --warning-border: #d9a441;
+  --warning-soft: rgba(217, 164, 65, 0.13);
+  --shadow: rgba(20, 27, 32, 0.10);
+  --shadow-strong: rgba(15, 20, 24, 0.26);
+  --backdrop: rgba(14, 29, 40, 0.48);
+  --control-height: 49px;
+  --radius-control: 11px;
+  --radius-card: 18px;
+  --radius-practice: 22px;
+  --space-card: clamp(18px, 2.8vh, 24px);
+  --page-gap: clamp(14px, 2.2vh, 22px);
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12171c;
+    --surface: #1a2127;
+    --surface-translucent: rgba(27, 35, 42, 0.92);
+    --surface-soft: #202b34;
+    --surface-muted: #25333d;
+    --text: #e8f1f8;
+    --text-soft: #c0d0dc;
+    --muted: #91a5b4;
+    --border: #30424f;
+    --border-strong: #456072;
+    --accent: #82c4f4;
+    --accent-strong: #a4d5f8;
+    --accent-soft: #173b52;
+    --accent-contrast: #10212d;
+    --success: #6dcc98;
+    --danger: #f08a80;
+    --warning: #e4b451;
+    --warning-border: #806b3c;
+    --warning-soft: rgba(217, 164, 65, 0.12);
+    --shadow: rgba(0, 0, 0, 0.28);
+    --shadow-strong: rgba(0, 0, 0, 0.52);
+    --backdrop: rgba(0, 0, 0, 0.68);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7fbfe;
+  --surface: #ffffff;
+  --surface-translucent: rgba(255, 255, 255, 0.82);
+  --surface-soft: #eef6fb;
+  --surface-muted: #e6f1f8;
+  --text: #182530;
+  --text-soft: #344d5f;
+  --muted: #566b7a;
+  --border: #d4e3ed;
+  --border-strong: #b9cfdd;
+  --accent: #2779b4;
+  --accent-strong: #1f6fa8;
+  --accent-soft: #e1f2fd;
+  --accent-contrast: #ffffff;
+  --success: #2b744f;
+  --danger: #aa4843;
+  --warning: #96620e;
+  --warning-border: #d9a441;
+  --warning-soft: rgba(217, 164, 65, 0.13);
+  --shadow: rgba(20, 27, 32, 0.10);
+  --shadow-strong: rgba(15, 20, 24, 0.26);
+  --backdrop: rgba(14, 29, 40, 0.48);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12171c;
+  --surface: #1a2127;
+  --surface-translucent: rgba(27, 35, 42, 0.92);
+  --surface-soft: #202b34;
+  --surface-muted: #25333d;
+  --text: #e8f1f8;
+  --text-soft: #c0d0dc;
+  --muted: #91a5b4;
+  --border: #30424f;
+  --border-strong: #456072;
+  --accent: #82c4f4;
+  --accent-strong: #a4d5f8;
+  --accent-soft: #173b52;
+  --accent-contrast: #10212d;
+  --success: #6dcc98;
+  --danger: #f08a80;
+  --warning: #e4b451;
+  --warning-border: #806b3c;
+  --warning-soft: rgba(217, 164, 65, 0.12);
+  --shadow: rgba(0, 0, 0, 0.28);
+  --shadow-strong: rgba(0, 0, 0, 0.52);
+  --backdrop: rgba(0, 0, 0, 0.68);
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled {
+  cursor: default;
+  opacity: .62;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.desktop-shell {
+  position: fixed;
+  inset: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 100vh);
+  transition: grid-template-columns .18s ease;
+}
+
+.app-sidebar {
+  position: relative;
+  z-index: 20;
+  min-height: 0;
+  padding: 26px 12px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.level-picker {
+  position: relative;
+  z-index: 30;
+}
+
+.level-picker-label {
+  display: block;
+  padding: 0 10px 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+
+/* The level label shares its row with the button that folds the sidebar. */
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sidebar-head .level-picker-label {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-toggle {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: var(--surface);
+}
+.sidebar-toggle:hover {
+  color: var(--accent-strong);
+  background: var(--surface-soft);
+}
+
+.sidebar-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Sidebar tooltips. The toggle always has one; the level picker and the
+   destinations show theirs only in the folded rail, where their names are
+   hidden. "/ ''" keeps the tooltip text out of the accessible name. */
+.sidebar-toggle,
+.level-trigger,
+.sidebar-item {
+  position: relative;
+}
+
+.sidebar-toggle::after,
+:root[data-sidebar="collapsed"] .level-trigger::after,
+:root[data-sidebar="collapsed"] .sidebar-item::after {
+  content: attr(data-tooltip) / "";
+  position: absolute;
+  z-index: 50;
+  top: 50%;
+  left: calc(100% + 10px);
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: var(--bg);
+  background: var(--text);
+  box-shadow: 0 6px 18px var(--shadow-strong);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
+  transition: opacity .12s ease, visibility 0s linear .12s;
+}
+
+.sidebar-toggle:hover::after,
+.sidebar-toggle:focus-visible::after,
+:root[data-sidebar="collapsed"] .level-trigger:hover::after,
+:root[data-sidebar="collapsed"] .level-trigger:focus-visible::after,
+:root[data-sidebar="collapsed"] .sidebar-item:hover::after,
+:root[data-sidebar="collapsed"] .sidebar-item:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .12s ease .35s, visibility 0s linear .35s;
+}
+
+/* An open level menu covers the tooltip position, so the tooltip waits. */
+.level-trigger[aria-expanded="true"]::after {
+  display: none;
+}
+
+/* The level picker is one soft card: the level mark, the level name over its
+   hint, and a chevron. */
+.level-trigger {
+  width: 100%;
+  height: 60px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  text-align: left;
+  transition: background-color .12s ease;
+}
+.level-trigger:hover,
+.level-trigger[aria-expanded="true"] {
+  background: var(--surface-muted);
+}
+
+.level-mark {
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  background: transparent;
+}
+
+.level-mark-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.level-trigger-copy {
+  flex: 1;
+  min-width: 0;
+}
+.level-trigger-copy strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.level-trigger-copy small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.level-chevron {
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: var(--text-soft);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease;
+}
+.level-trigger[aria-expanded="true"] .level-chevron {
+  transform: rotate(180deg);
+}
+
+.level-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 252px;
+  max-width: calc(100vw - 32px);
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px var(--shadow-strong);
+  overflow: hidden;
+}
+
+.level-options {
+  display: grid;
+  gap: 2px;
+}
+
+.level-option {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  text-align: left;
+}
+.level-option:hover:not(.is-locked) {
+  background: var(--accent-soft);
+}
+.level-option.is-current {
+  background: var(--accent-soft);
+}
+.level-option.is-locked {
+  cursor: default;
+  opacity: 1;
+}
+
+.level-option-id {
+  flex: 0 0 30px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 750;
+}
+.level-option.is-locked .level-option-id {
+  color: var(--muted);
+}
+.level-option.is-current .level-option-id {
+  color: var(--accent-strong);
+}
+
+.level-option-name {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.level-option.is-locked .level-option-name {
+  color: var(--muted);
+}
+
+.level-option-state {
+  flex: 0 0 auto;
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .04em;
+}
+.level-option.is-locked .level-option-state {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.level-menu-note {
+  margin: 6px 3px 1px;
+  padding: 9px 7px 2px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.sidebar-nav {
+  margin-top: 22px;
+}
+
+.sidebar-label {
+  display: block;
+  padding: 0 10px 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.sidebar-item + .sidebar-label {
+  margin-top: 16px;
+}
+
+/* Each destination is a full-width rounded row with its icon standing on its
+   own beside the label. The current row is tinted with the accent; nothing
+   marks its edge. */
+.sidebar-item {
+  width: 100%;
+  height: 52px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+  font-size: 14.5px;
+  font-weight: 600;
+  transition: background-color .12s ease, color .12s ease;
+}
+.sidebar-item + .sidebar-item {
+  margin-top: 2px;
+}
+.sidebar-item:hover {
+  background: var(--surface-soft);
+}
+
+.sidebar-item.active {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.sidebar-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  color: var(--accent-strong);
+  background: transparent;
+  font-size: 16px;
+}
+
+.anki-brand-mark {
+  background: transparent;
+}
+
+.anki-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.sidebar-icon.anki-brand-mark {
+  padding: 2px;
+}
+
+.dashboard-brand-mark {
+  padding: 3px;
+  background: transparent;
+}
+
+.dashboard-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.settings-brand-mark {
+  position: relative;
+  padding: 4px;
+  background: transparent;
+}
+
+.settings-brand-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* The approved PNG has a white centre. Its visible opening renders at just
+     under 10px inside the shared 36px navigation box, so cover the complete
+     fill while leaving the black circular outline untouched. */
+  width: 10px;
+  height: 10px;
+  display: none;
+  border-radius: 50%;
+  background: var(--surface);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .settings-brand-mark::after {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .settings-brand-mark::after {
+  display: block;
+}
+
+/* In the sidebar the icon has no tile, so the cover takes the colour of the
+   row behind it as the row is hovered or current. */
+.sidebar-item:hover .settings-brand-mark::after {
+  background: var(--surface-soft);
+}
+.sidebar-item.active .settings-brand-mark::after {
+  background: var(--accent-soft);
+}
+
+.settings-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.kana-blitz-mark {
+  background: transparent;
+}
+
+.kana-blitz-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.sidebar-icon.kana-blitz-mark {
+  padding: 5px;
+}
+
+.vocab-brand-mark {
+  padding: 1px;
+  background: transparent;
+}
+
+.vocab-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.kanji-brand-mark {
+  padding: 0;
+  background: transparent;
+}
+
+.kanji-app-icon,
+.reading-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.grammar-brand-mark {
+  padding: 0;
+  background: transparent;
+}
+
+.grammar-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.profile-brand-mark {
+  padding: 0;
+  background: transparent;
+}
+
+.profile-app-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Every source asset has different transparent padding. These nav-only scales
+   normalise the visible artwork to roughly 80% of the shared icon box, so the
+   approved drawings read as one family without altering their source files. */
+.sidebar-icon.dashboard-brand-mark,
+.sidebar-icon.anki-brand-mark,
+.sidebar-icon.kana-blitz-mark,
+.sidebar-icon.vocab-brand-mark,
+.sidebar-icon.grammar-brand-mark,
+.sidebar-icon.kanji-brand-mark,
+.sidebar-icon.profile-brand-mark,
+.sidebar-icon.settings-brand-mark {
+  padding: 0;
+  background: transparent;
+}
+
+.sidebar-icon .dashboard-app-icon { transform: scale(.91); }
+.sidebar-icon .anki-app-icon { transform: scale(.85); }
+.sidebar-icon .kana-blitz-icon,
+.sidebar-icon .vocab-app-icon,
+.sidebar-icon .grammar-app-icon,
+.sidebar-icon .kanji-app-icon,
+.sidebar-icon .reading-app-icon { transform: scale(.81); }
+.sidebar-icon .profile-app-icon { transform: scale(1.11); }
+.sidebar-icon .settings-app-icon { transform: scale(.90); }
+
+.sidebar-icon img {
+  transform-origin: center;
+}
+
+/* Account stays at the bottom, under a thin divider. */
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-item {
+  margin-bottom: 2px;
+}
+
+.sidebar-item > span:not(.sidebar-icon) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Folded sidebar: a 72px icon rail. Icons, the level mark and the toggle keep
+   their size; names become screen-reader text plus a tooltip, and the section
+   labels become thin dividers. Focus practice still removes the sidebar
+   completely (practice.css), so these rules step aside while it runs. */
+:root[data-sidebar="collapsed"] .desktop-shell:not(.is-focus-practice) {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+
+.desktop-shell.is-focus-practice {
+  transition: none;
+}
+
+/* While the width animates, nothing may spill past the rail. */
+.app-sidebar.is-folding {
+  overflow: hidden;
+}
+
+:root[data-sidebar="collapsed"] .app-sidebar {
+  padding-right: 10px;
+  padding-left: 10px;
+}
+
+:root[data-sidebar="collapsed"] .sidebar-head {
+  justify-content: center;
+}
+
+:root[data-sidebar="collapsed"] .sidebar-head .level-picker-label,
+:root[data-sidebar="collapsed"] .level-trigger-copy,
+:root[data-sidebar="collapsed"] .sidebar-item > span:not(.sidebar-icon) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-sidebar="collapsed"] .level-chevron {
+  display: none;
+}
+
+:root[data-sidebar="collapsed"] .sidebar-label {
+  height: 1px;
+  margin: 9px 8px 10px;
+  padding: 0;
+  overflow: hidden;
+  color: transparent;
+  background: var(--border);
+}
+
+:root[data-sidebar="collapsed"] .sidebar-item {
+  padding-right: 8px;
+  padding-left: 8px;
+  gap: 0;
+}
+
+:root[data-sidebar="collapsed"] .level-trigger {
+  padding-right: 8px;
+  padding-left: 8px;
+}
+
+:root[data-sidebar="collapsed"] .sidebar-bottom {
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-shell {
+    transition: none;
+  }
+}
+
+/* Shown only after repeated failed saves to the data file. It never blocks
+   study and clears itself once a save works. */
+.save-failure-notice {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 45;
+  max-width: min(340px, calc(100% - 44px));
+  display: grid;
+  gap: 3px;
+  padding: 12px 16px;
+  border: 1px solid var(--warning-border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px var(--shadow-strong);
+  color: var(--text-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.save-failure-notice strong {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, 100%);
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 3vh, 30px) 44px;
+}
+
+.view-panel {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: var(--page-gap);
+}
+
+.vocab-view {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.kanji-view {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.grammar-view {
+  grid-template-rows: auto minmax(0, 1fr);
+}

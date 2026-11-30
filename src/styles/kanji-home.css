@@ -1,0 +1,1266 @@
+/* Kanji Home: the levels dashboard, lessons, quizzes and reviews. Same look
+   as Grammar and Kana: white cards with thin grey borders on cream, one blue
+   for filled parts, tinted surfaces instead of side stripes. Japanese text
+   uses Zen Maru Gothic. */
+
+.kanji-home-page { container-type: inline-size; }
+.kanji-home-mount { min-width: 0; padding-bottom: 8px; }
+.kanji-home-page h2,
+.kanji-home-page h3,
+.kanji-home-page p { margin: 0; }
+
+/* ---- Header: tabs top right, as in Grammar, and the settings gear ------------ */
+
+/* With the tabs in the header, the practice set button keeps to the card's
+   right edge on its own, as Vocab's does beside its tabs. */
+
+.kanji-header { align-items: flex-end; }
+.button.kh-header-back {
+  min-height: 34px;
+  padding: 6px 13px 6px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1.5px solid var(--border-strong);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow);
+  font-size: 13px;
+}
+/* Black text, blue only on hover: Kanji (Home and Advanced) and Vocab. */
+.button.kh-header-back:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.button.kh-header-back[hidden] { display: none; }
+.kanji-header .page-heading { min-width: 0; flex: 1 1 300px; }
+.kanji-header .eyebrow { display: block; }
+.kanji-view .kanji-header h1 { margin-top: 8px; font-size: 27px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.kanji-view .kanji-header .page-heading p { margin-top: 5px; color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
+/* As Grammar's header: when the title and the controls don't fit side by
+   side, the controls (Home, the tabs and the gear) move to their own row,
+   right-aligned, and stay together. */
+.kanji-header { flex-wrap: wrap; gap: 12px 16px; }
+.kanji-header .kanji-header-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
+.kanji-view .section-tabs.kanji-mode-tabs { width: max-content; padding: 4px; border-radius: 13px; background: var(--study-sand); }
+.kanji-mode-tabs .section-tab {
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 500;
+}
+.kanji-mode-tabs .section-tab:hover { color: var(--text); background: var(--surface); }
+.kanji-mode-tabs .section-tab.active,
+.kanji-mode-tabs .section-tab[aria-selected="true"] { color: var(--text); background: var(--surface); border-color: var(--border); font-weight: 600; }
+
+/* The kanji font, chosen from the gear. Rounded is the bundled Grammar font;
+   the others are Windows fonts with fallbacks. */
+:root { --kanji-font: "Zen Maru Gothic", "DM Sans", "Yu Gothic UI", sans-serif; }
+:root[data-kanji-font="gothic"] { --kanji-font: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; }
+:root[data-kanji-font="ud"] { --kanji-font: "BIZ UDPGothic", "BIZ UDGothic", "Meiryo", sans-serif; }
+:root[data-kanji-font="mincho"] { --kanji-font: "Yu Mincho", "MS Mincho", serif; }
+:root[data-kanji-font="textbook"] { --kanji-font: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "Yu Mincho", serif; }
+.kanji-font-preview { font-family: var(--kanji-font); font-size: 20px; font-weight: 700; color: var(--text); }
+.kanji-view [lang="ja"] { font-family: var(--kanji-font); }
+
+/* ---- Shared parts ------------------------------------------------------------ */
+
+.kh-card {
+  min-width: 0;
+  padding: 16px 18px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.kh-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.kh-card-title { color: var(--text); font-size: 15px; font-weight: 700; line-height: 1.3; }
+.kh-card-title:focus { outline: none; }
+.kh-card-note { color: var(--text-soft); font-size: 13px; line-height: 1.5; }
+.kh-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 2px; }
+
+.button.kh-button-primary,
+.button.kh-button-outline {
+  min-height: 36px;
+  padding: 7px 16px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.button.kh-button-primary { color: var(--accent-contrast); background: var(--accent); }
+.button.kh-button-primary:hover { background: var(--study-primary-hover); }
+.button.kh-button-primary:disabled { opacity: 1; color: var(--text-soft); background: var(--study-sand-strong); }
+.button.kh-button-outline { border: 1.5px solid var(--border-strong); color: var(--text); background: var(--surface); }
+.button.kh-button-outline:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.button.kh-button-outline:disabled { opacity: 1; color: var(--muted); background: var(--study-sand); border-color: var(--border); }
+
+.kh-text-button {
+  min-height: 30px;
+  padding: 4px 2px;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kh-text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Item types ------------------------------------------------------------------ */
+/* Radicals are blue, kanji pink and vocabulary purple, as in WaniKani. Each
+   type has a fill (dark text on it), a strong colour for text and outlines
+   on cards, and a soft tint. */
+
+:root {
+  --kh-radical: #78bdfb;
+  --kh-radical-text: #10212d;
+  --kh-radical-strong: #1f6fa8;
+  --kh-radical-soft: #e4f2fd;
+  --kh-kanji: #f4a6cf;
+  --kh-kanji-text: #3a0d26;
+  --kh-kanji-strong: #a3246a;
+  --kh-kanji-soft: #fce9f3;
+  --kh-word: #c7a7f2;
+  --kh-word-text: #22103d;
+  --kh-word-strong: #6c3fb0;
+  --kh-word-soft: #f1eafb;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --kh-radical-strong: #88c2f0;
+    --kh-radical-soft: #173b52;
+    --kh-kanji-strong: #f4a6cf;
+    --kh-kanji-soft: #3d1f31;
+    --kh-word-strong: #c7a7f2;
+    --kh-word-soft: #2d2342;
+  }
+}
+
+:root[data-theme="dark"] {
+  --kh-radical-strong: #88c2f0;
+  --kh-radical-soft: #173b52;
+  --kh-kanji-strong: #f4a6cf;
+  --kh-kanji-soft: #3d1f31;
+  --kh-word-strong: #c7a7f2;
+  --kh-word-soft: #2d2342;
+}
+
+.kanji-home-page .is-radical,
+.kh-detail-dialog .is-radical { --type: var(--kh-radical); --type-text: var(--kh-radical-text); --type-strong: var(--kh-radical-strong); --type-soft: var(--kh-radical-soft); }
+.kanji-home-page .is-kanji,
+.kh-detail-dialog .is-kanji { --type: var(--kh-kanji); --type-text: var(--kh-kanji-text); --type-strong: var(--kh-kanji-strong); --type-soft: var(--kh-kanji-soft); }
+.kanji-home-page .is-word,
+.kh-detail-dialog .is-word { --type: var(--kh-word); --type-text: var(--kh-word-text); --type-strong: var(--kh-word-strong); --type-soft: var(--kh-word-soft); }
+
+.kh-item-tile {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--type-text);
+  background: var(--type);
+  font-size: 19px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.kh-item-tile.is-word { font-size: 15px; }
+
+/* ---- Dashboard ------------------------------------------------------------------ */
+/* One grid. Wide: lessons, reviews and forecast; level progress and the
+   spread; mistakes and accuracy. Medium: two columns. Narrow: one. */
+
+.kh-dashboard {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.kh-dashboard > .kh-lessons-card,
+.kh-dashboard > .kh-reviews-card,
+.kh-dashboard > .kh-forecast-card { grid-column: span 4; }
+.kh-dashboard > .kh-level-card,
+.kh-dashboard > .kh-mistakes-card { grid-column: span 7; }
+.kh-dashboard > .kh-spread-card,
+.kh-dashboard > .kh-accuracy-card { grid-column: span 5; }
+@container (max-width: 1040px) {
+  .kh-dashboard > .kh-lessons-card,
+  .kh-dashboard > .kh-reviews-card,
+  .kh-dashboard > .kh-forecast-card,
+  .kh-dashboard > .kh-accuracy-card { grid-column: span 6; }
+  .kh-dashboard > .kh-level-card,
+  .kh-dashboard > .kh-spread-card,
+  .kh-dashboard > .kh-mistakes-card { grid-column: 1 / -1; }
+  /* Forecast and accuracy share a row instead of each leaving a gap. */
+  .kh-dashboard > .kh-accuracy-card { order: 1; }
+  .kh-dashboard > .kh-level-card,
+  .kh-dashboard > .kh-spread-card,
+  .kh-dashboard > .kh-mistakes-card { order: 2; }
+}
+@container (max-width: 620px) {
+  .kh-dashboard > .kh-card { grid-column: 1 / -1; }
+}
+
+.kh-dashboard .kh-card { padding: 20px 22px; gap: 12px; border-radius: 18px; }
+.kh-dashboard .kh-card-title { font-size: 18px; }
+
+/* Lessons and Reviews: a big title with a count pill, a note, a few of the
+   items as tiles, and wide buttons with an arrow at the bottom. */
+.kh-door-card { grid-template-rows: auto auto 1fr auto; }
+/* Buttons keep their own height at the foot of the card, never stretching
+   into the space the preview tiles would take. */
+.kh-door-actions,
+.kh-door-card > .kh-locked-bar { align-self: end; }
+.kh-headline { display: grid; }
+.kh-headline-kicker { color: var(--text-soft); font-size: 14px; line-height: 1.2; }
+.kh-headline-line { display: flex; align-items: center; gap: 10px; }
+.kh-headline-title { color: var(--text); font-size: 26px; font-weight: 700; line-height: 1.2; }
+.kh-headline-count {
+  min-width: 32px;
+  padding: 1px 10px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.kh-door-card .kh-card-note { font-size: 14px; }
+.kh-preview { margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: start; gap: 6px; list-style: none; }
+.kh-preview-more { align-self: center; color: var(--muted); font-size: 13px; font-weight: 700; }
+.kh-door-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.button.kh-arrow-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 11px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.kh-arrow { width: 18px; height: 18px; }
+
+.kh-forecast-card { grid-template-rows: auto 1fr; }
+.kh-forecast-message { color: var(--text-soft); font-size: 14px; line-height: 1.6; align-self: center; }
+.kh-forecast { margin: 0; padding: 0; display: grid; align-content: start; gap: 6px; list-style: none; }
+.kh-forecast-row { display: grid; grid-template-columns: minmax(64px, auto) minmax(0, 1fr) 30px 26px; align-items: center; gap: 8px; font-size: 13px; }
+.kh-forecast-row.is-empty { color: var(--muted); }
+.kh-forecast-day { color: var(--text-soft); font-weight: 600; white-space: nowrap; }
+.kh-forecast-bar { height: 8px; overflow: hidden; border-radius: 999px; background: var(--study-sand); }
+.kh-forecast-fill { height: 100%; display: block; border-radius: inherit; background: var(--accent); }
+.kh-forecast-count { text-align: right; font-variant-numeric: tabular-nums; }
+.kh-forecast-total { color: var(--muted); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* A card foot sits on a thin rule across the bottom of the card. */
+.kh-card-foot { margin: 2px -22px -20px; padding: 12px 22px 14px; border-top: 1px solid var(--border); }
+.kh-empty-foot { padding: 16px 22px 18px; border-radius: 0 0 18px 18px; color: var(--text-soft); background: var(--study-sand); font-size: 14px; text-align: center; }
+
+.kh-mistakes-card { grid-template-rows: auto auto auto 1fr; }
+.kh-mistakes-card .kh-card-note { font-size: 14px; }
+.kh-mistake-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.button.kh-redo-button { min-height: 44px; padding: 8px 18px; border-radius: 11px; font-size: 15px; }
+.kh-mistakes { margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-content: start; gap: 8px; list-style: none; }
+.kh-mistake {
+  max-width: 100%;
+  padding: 4px 10px 4px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-soft);
+  font-size: 12.5px;
+}
+.kh-mistake-meaning { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.kh-accuracy-card { grid-template-rows: auto 1fr auto; }
+.kh-accuracy-body { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.kh-gauge { position: relative; width: 140px; flex: 0 0 auto; display: grid; justify-items: center; }
+.kh-gauge-svg { width: 140px; height: auto; overflow: visible; }
+.kh-gauge-value { margin-top: -30px; color: var(--text); font-size: 24px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.kh-gauge.is-empty .kh-gauge-value { color: var(--muted); font-size: 14px; }
+/* Unfilled ticks are all one colour. Once there are reviews, the learning
+   zone (75 to 90%) is a faint green so the target shows without a second grey. */
+.kh-gauge-tick { stroke: var(--study-sand-strong); stroke-width: 6; stroke-linecap: round; }
+.kh-gauge-tick.is-filled,
+.kh-gauge:not(.is-empty) .kh-gauge-tick.is-filled { stroke: var(--accent); }
+.kh-gauge.is-low .kh-gauge-tick.is-filled { stroke: var(--study-danger); }
+.kh-gauge.is-zone .kh-gauge-tick.is-filled { stroke: var(--study-success); }
+.kh-accuracy-copy { min-width: 140px; flex: 1 1 140px; display: grid; justify-items: start; gap: 6px; }
+.kh-gauge-label {
+  padding: 3px 12px;
+  border-radius: 999px;
+  color: var(--study-sand-text);
+  background: var(--study-sand-strong);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.kh-stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.kh-stat-row div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.kh-stat-row dt { color: var(--text-soft); font-size: 13.5px; }
+.kh-stat-row dd { margin: 0; color: var(--text); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.kh-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kh-link-button {
+  min-height: 30px;
+  padding: 4px 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.kh-link-button:hover { color: var(--accent-strong); }
+.kh-type-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.button.kh-type-box {
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  text-align: left;
+}
+.button.kh-type-box:hover { border-color: var(--type-strong); background: var(--type-soft); }
+.kh-type-box-top { min-width: 0; padding: 10px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 4px solid var(--type); }
+.kh-type-mark { width: 26px; height: 26px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 6px; color: var(--type-text); background: var(--type); font-size: 16px; }
+.kh-type-name { min-width: 0; overflow: hidden; font-size: 15px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+.kh-type-box-bottom { min-width: 0; padding: 8px 10px 8px 12px; display: flex; align-items: center; gap: 6px; }
+.kh-type-box-bottom strong { flex: 1 1 auto; font-size: 18px; font-variant-numeric: tabular-nums; }
+.kh-type-box-bottom strong span { color: var(--muted); font-size: 14px; font-weight: 600; }
+.kh-type-see { color: var(--text-soft); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.kh-level-next { color: var(--text); font-size: 14px; }
+.kh-level-bar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.kh-level-bar span { height: 8px; border-radius: 999px; background: var(--study-sand-strong); }
+.kh-level-bar span.is-filled { background: var(--kh-kanji); }
+
+.kh-spread {
+  height: 180px;
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+/* Each label sits at its value's height, centred on its grid line. */
+.kh-spread-axis { position: relative; color: var(--muted); font-size: 11.5px; text-align: right; }
+.kh-spread-axis span { position: absolute; right: 0; line-height: 1; transform: translateY(-50%); }
+.kh-spread-plot {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+  border-bottom: 1px solid var(--border-strong);
+  background-image: linear-gradient(var(--border) 1px, transparent 1px);
+  background-size: 100% 25%;
+}
+.kh-spread-column { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.kh-spread-stack { height: 100%; display: flex; flex-direction: column-reverse; }
+.kh-spread-part { display: block; min-height: 3px; background: var(--type); }
+.kh-spread-part:last-child { border-radius: 4px 4px 0 0; }
+.kh-spread-labels,
+.kh-spread-groups { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.kh-spread-labels span { color: var(--text-soft); font-size: 12.5px; text-align: center; }
+.kh-spread-group {
+  padding: 2px 0;
+  border-radius: 999px;
+  color: var(--study-sand-text);
+  background: var(--study-sand);
+  font-size: 10.5px;
+  font-weight: 650;
+  text-align: center;
+  white-space: nowrap;
+}
+.kh-legend { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; color: var(--text-soft); font-size: 13px; }
+.kh-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.kh-legend-swatch { width: 12px; height: 12px; border-radius: 4px; background: var(--type); }
+
+/* ---- A level's items --------------------------------------------------------------- */
+/* Like a Grammar unit page: a header with the level's progress, then tiles
+   with a tinted band, the glyph, what it means and where it stands. Locked
+   tiles are grey and dashed, with a lock line saying what opens them. */
+
+.kh-level-page { display: grid; gap: 16px; }
+.kh-level-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 28px; }
+.kh-level-header-copy { min-width: 0; flex: 1 1 420px; display: grid; justify-items: start; gap: 6px; }
+.kh-level-header-title { color: var(--text); font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.kh-level-header-title:focus { outline: none; }
+.kh-level-header-description { color: var(--text-soft); font-size: 14px; line-height: 1.5; }
+.kh-level-meter { width: min(200px, 100%); display: grid; justify-items: end; gap: 7px; padding-bottom: 4px; }
+.kh-level-meter-label { color: var(--text-soft); font-size: 13.5px; font-weight: 700; }
+.kh-level-meter.is-done .kh-level-meter-label { color: var(--study-success); }
+.kh-level-meter-bar { width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: var(--study-sand); }
+.kh-level-meter-bar span { height: 100%; display: block; border-radius: inherit; background: var(--accent); }
+.kh-level-meter.is-done .kh-level-meter-bar span { background: var(--study-success); }
+.kh-level-switches { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.kh-segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 13px; background: var(--study-sand); }
+.kh-segment {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.kh-segment:hover { color: var(--text); background: var(--surface); }
+.kh-segment[aria-pressed="true"] { color: var(--text); background: var(--surface); border-color: var(--border); font-weight: 600; }
+.kh-segment.is-radical[aria-pressed="true"],
+.kh-segment.is-kanji[aria-pressed="true"],
+.kh-segment.is-word[aria-pressed="true"] { color: var(--type-text); background: var(--type); border-color: transparent; }
+
+.kh-tiles { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; list-style: none; }
+.kh-tiles.is-word { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.kh-tile-item { min-width: 0; display: grid; }
+.kh-tile {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.kh-tile-top {
+  min-height: 116px;
+  padding: 10px 13px 12px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  background: var(--type-soft);
+}
+.kh-tile-meta { width: 100%; min-height: 22px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kh-tile-number { color: var(--type-strong); font-size: 12.5px; font-weight: 700; }
+.kh-tile-stage { color: var(--type-strong); font-size: 12.5px; font-weight: 500; }
+.kh-tile-pill { padding: 3px 10px; border-radius: 999px; color: var(--type-text); background: var(--type); font-size: 12px; font-weight: 600; line-height: 1.35; }
+.kh-tile-glyph { align-self: center; color: var(--type-strong); font-size: 58px; line-height: 1.1; }
+.kh-tile-glyph[data-length="2"] { font-size: 46px; }
+.kh-tile-glyph[data-length="3"] { font-size: 38px; }
+.kh-tile-glyph[data-length="4"],
+.kh-tile-glyph[data-length="5"] { font-size: 31px; }
+.kh-tile-body { padding: 13px 15px; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; }
+.kh-tile-title { color: var(--text); font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.kh-tile-title::first-letter { text-transform: uppercase; }
+.kh-tile-description { color: var(--text-soft); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.kh-tile-foot { margin-top: 4px; min-height: 34px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.kh-tile-status { color: var(--text-soft); font-size: 13px; font-weight: 500; }
+.kh-tile-status.is-known,
+.kh-tile-status.is-finished { color: var(--study-success); font-weight: 700; }
+.kh-tile-learn { display: inline-flex; align-items: center; gap: 4px; }
+.kh-tile.is-lesson { border: 2px solid var(--type); }
+.kh-tile.is-locked { border: 1.5px dashed var(--border-strong); background: var(--study-sand); }
+.kh-tile.is-locked .kh-tile-top { border-bottom: 1.5px dashed var(--border-strong); background: transparent; }
+.kh-tile.is-locked .kh-tile-number { color: var(--text-soft); }
+.kh-tile.is-locked .kh-tile-glyph { color: var(--study-locked-glyph); }
+.kh-tile.is-locked .kh-tile-title { color: var(--text-soft); }
+.kh-lock-line { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.kh-lock { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* ---- The Lesson Picker --------------------------------------------------------------- */
+
+.kh-picker { width: min(1040px, 100%); }
+/* Choosing lessons: a head like Home's cards (kicker, bold title, note),
+   then a card per level with a group per type. */
+.kh-picker-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.kh-picker-title:focus { outline: none; }
+.kh-picker .kh-link-button { color: var(--accent-strong); font-size: 14px; }
+.kh-picker-level { gap: 14px; }
+.kh-picker-level-title { color: var(--text); font-size: 18px; font-weight: 700; }
+.kh-picker-group { padding-left: 18px; display: grid; gap: 10px; }
+.kh-picker-group-head { padding-bottom: 6px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+.kh-picker-group-title { color: var(--text); font-size: 15px; font-weight: 600; }
+.kh-picker-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.kh-picker-option {
+  min-width: 54px;
+  height: 54px;
+  padding: 0 10px;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  color: var(--type-strong);
+  background: var(--type-soft);
+  font-size: 26px;
+  cursor: pointer;
+}
+.kh-picker-option[data-length="2"] { font-size: 21px; }
+.kh-picker-option[data-length="3"],
+.kh-picker-option[data-length="4"] { font-size: 18px; }
+.kh-picker-option:hover { border-color: var(--type-strong); }
+.kh-picker-option[aria-pressed="true"] { color: var(--type-text); background: var(--type); border-color: var(--type-strong); }
+.kh-picker-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  background: var(--study-sand);
+}
+.kh-picker-footer > .kh-batch-button { width: auto; min-width: 220px; }
+.kanji-home-page .kh-check { justify-self: start; justify-content: flex-start; display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; }
+.kh-check input { width: 18px; height: 18px; accent-color: var(--accent-strong); }
+
+/* ---- Lessons, choosing, quizzes and summaries ---------------------------------- */
+
+.kh-session { width: min(1000px, 100%); margin: 0 auto; display: grid; gap: 14px; }
+
+/* The bar above a lesson or quiz, as in Grammar lessons. */
+.kh-session-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.kh-icon-button {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  color: var(--accent-strong);
+  background: transparent;
+  cursor: pointer;
+}
+.kh-icon-button:hover { background: var(--accent-soft); }
+.kh-icon-button .study-icon { width: 20px; height: 20px; }
+.kh-session-title { min-width: 0; display: flex; align-items: center; gap: 10px; flex: 1 1 auto; }
+.kh-session-title strong { color: var(--text-soft); font-size: 16px; font-weight: 500; }
+.kh-level-pill { padding: 3px 12px; border-radius: 999px; color: var(--study-banner-text); background: var(--study-banner); font-size: 13.5px; font-weight: 700; }
+.button.kh-end-button { min-height: 40px; padding: 7px 18px; border-radius: 11px; font-size: 14px; }
+
+/* Progress: Grammar's step bar. A bordered bar that stays at the top while
+   the lesson scrolls; once the page header has gone, it takes the header's
+   place at the top of the page, with Back to Home at its right. The first
+   shadow covers the page scrolling by above it. */
+.kh-lesson-progress {
+  position: sticky;
+  top: 4px;
+  z-index: 3;
+  padding: 10px 14px 11px;
+  display: grid;
+  gap: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 -10px 0 0 var(--bg), 0 8px 18px -16px var(--shadow-strong);
+}
+.kh-lesson-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 600; }
+.kh-lesson-progress-where { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.kh-lesson-progress-note { flex: 0 0 auto; color: var(--text-soft); }
+.kh-lesson-progress-bar { display: flex; gap: 4px; }
+.kh-lesson-progress-bar span { height: 4px; flex: 1 1 0; border-radius: 99px; background: var(--study-sand-strong); }
+.kh-lesson-progress-bar span.is-filled { background: var(--accent); }
+.kh-lesson-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.button.kh-pinned-back {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 12px 4px 9px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow);
+  font-size: 13px;
+  font-weight: 700;
+}
+.button.kh-pinned-back:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.button.kh-pinned-back .study-icon { width: 15px; height: 15px; }
+/* Pinned: the header goes and the lesson's scroll area fills the page, so
+   the bar sits where the header was. */
+.kanji-view.is-lesson-pinned:not(:has(#kanjiHomePage[hidden])) { grid-template-rows: minmax(0, 1fr); }
+.kanji-view.is-lesson-pinned:not(:has(#kanjiHomePage[hidden])) .kanji-header { display: none; }
+.kanji-view.is-lesson-pinned:not(:has(#kanjiHomePage[hidden])) .button.kh-pinned-back { display: inline-flex; }
+.kh-lesson-steps { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
+.kh-lesson-step {
+  min-width: 30px;
+  min-height: 28px;
+  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kh-lesson-step:hover:not(.is-current) { border-color: var(--type-strong, var(--accent-strong)); color: var(--type-strong, var(--accent-strong)); }
+.kh-lesson-step.is-seen { color: var(--type-strong); background: var(--type-soft); border-color: transparent; }
+.kh-lesson-step.is-current { color: var(--type-text); background: var(--type); border-color: var(--type-strong); }
+.button.kh-lesson-step.is-quiz { min-height: 28px; padding: 3px 10px; border-radius: 999px; color: var(--text-soft); font-size: 12.5px; font-weight: 600; }
+
+/* The item: its colour panel with the glyph and reading, and its title. */
+.kh-lesson-hero {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.kh-lesson-hero.has-picture { grid-template-columns: 220px minmax(0, 1fr) 170px; }
+.kh-lesson-hero-picture { width: 100%; max-height: 150px; align-self: center; padding: 14px 20px 14px 0; object-fit: contain; }
+@container (max-width: 760px) {
+  .kh-lesson-hero.has-picture { grid-template-columns: 200px minmax(0, 1fr); }
+  .kh-lesson-hero-picture { display: none; }
+}
+@container (max-width: 640px) { .kh-lesson-hero,
+  .kh-lesson-hero.has-picture { grid-template-columns: minmax(0, 1fr); } }
+.kh-lesson-hero-glyph {
+  min-height: 190px;
+  padding: 22px 16px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--type-text);
+  background: var(--type);
+}
+.kh-lesson-hero-text { font-size: 96px; font-weight: 700; line-height: 1; }
+.kh-lesson-hero-text[data-length="2"] { font-size: 64px; }
+.kh-lesson-hero-text[data-length="3"] { font-size: 48px; }
+.kh-lesson-hero-text[data-length="4"],
+.kh-lesson-hero-text[data-length="5"] { font-size: 38px; }
+.kh-lesson-hero-reading { font-size: 18px; font-weight: 700; }
+.kh-lesson-hero-copy { min-width: 0; padding: 26px 28px; display: grid; align-content: center; gap: 8px; }
+.kh-lesson-kicker { color: var(--type-strong); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.kh-lesson-title { color: var(--text); font-size: 30px; font-weight: 700; line-height: 1.2; }
+.kh-lesson-title::first-letter { text-transform: uppercase; }
+.kh-lesson-title:focus { outline: none; }
+.kh-lesson-intro { color: var(--text-soft); font-size: 15px; line-height: 1.6; }
+
+/* WaniKani's tabs, then one section of what the item is. */
+.kh-lesson-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 13px; background: var(--study-sand); justify-self: center; }
+.kh-lesson-tab {
+  min-height: 36px;
+  padding: 7px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.kh-lesson-tab:hover { color: var(--text); background: var(--surface); }
+.kh-lesson-tab.is-active { color: var(--text); background: var(--surface); border-color: var(--border); font-weight: 600; }
+.kh-lesson-panel,
+.kh-item-card { display: grid; gap: 14px; }
+.kh-lesson-section {
+  padding: 20px 24px 22px;
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+.kh-lesson-section[hidden], .kh-detail-dialog .grammar-detail-section[hidden] { display: none; }
+.kh-lesson-section-title { padding-bottom: 10px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 19px; font-weight: 600; }
+.kh-lesson-text { color: var(--text); font-size: 15px; line-height: 1.65; }
+.kh-highlight { padding: 1px 6px; border-radius: 6px; color: var(--type-strong); background: var(--type-soft); font-weight: 600; }
+.kh-highlight.is-reading { color: var(--study-sand-text); background: var(--study-sand-strong); }
+.kh-mnemonic { font-size: 16px; line-height: 1.8; }
+.kh-meaning-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.kh-meaning { padding: 4px 12px; border-radius: 10px; color: var(--type-text); background: var(--type); font-size: 16px; font-weight: 700; }
+.kh-meaning.is-alt { color: var(--text); background: var(--study-sand); font-weight: 600; }
+.kh-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.kh-sum-sign { color: var(--muted); font-size: 18px; font-weight: 700; }
+.kh-lesson-nav { display: flex; justify-content: space-between; gap: 8px; }
+.kh-lesson-nav .button { min-width: 110px; }
+
+.kh-readings { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.kh-reading-group { display: grid; gap: 6px; }
+.kh-reading-label { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.kh-reading-values { display: flex; flex-wrap: wrap; gap: 6px; }
+.kh-reading {
+  padding: 3px 12px;
+  border-radius: 9px;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  font-size: 18px;
+  font-weight: 700;
+}
+.kh-reading-none { color: var(--text-soft); font-size: 13.5px; }
+.kh-word-list,
+.kh-part-list,
+.kh-grammar-list { margin: 0; padding: 0; display: grid; gap: 6px; list-style: none; }
+.kh-word-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.kh-word {
+  padding: 8px 12px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.kh-word-text { font-size: 19px; font-weight: 700; }
+.kh-word-text rt { font-size: .5em; font-weight: 500; color: var(--text-soft); }
+.kh-word-meaning { color: var(--text-soft); font-size: 12.5px; }
+.kh-part-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.kh-part { padding: 5px 12px 5px 6px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 12px; color: var(--text-soft); font-size: 13.5px; }
+.kh-part .kh-item-tile { min-width: 32px; height: 32px; font-size: 18px; }
+.kh-grammar-links { display: grid; gap: 8px; }
+.kh-item-hint { color: var(--muted); font-size: 13px; }
+.kh-grammar-link {
+  width: 100%;
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.kh-grammar-link:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.kh-grammar-link:disabled { cursor: default; color: var(--text-soft); background: var(--study-sand); }
+.kh-grammar-link strong { min-width: 0; font-weight: 650; overflow-wrap: anywhere; }
+.kh-grammar-link strong rt { font-size: .6em; font-weight: 500; }
+.kh-grammar-link-unit,
+.kh-grammar-link-state { color: var(--muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.kh-grammar-more { color: var(--muted); font-size: 12.5px; padding-left: 4px; }
+.kh-quiz-ask-type { padding: 0 10px; border-radius: 999px; }
+.kh-quiz-ask-type.is-meaning { color: var(--study-sand-text); background: var(--study-sand-strong); }
+.kh-quiz-ask-type.is-reading { color: var(--study-banner-text); background: var(--accent); }
+.kh-quiz-form { padding: 16px 20px 18px; display: grid; gap: 10px; }
+.kh-quiz-input {
+  min-height: 46px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 19px;
+  text-align: center;
+}
+.kh-quiz-input[lang="ja"] { font-family: "Zen Maru Gothic", "DM Sans", sans-serif; }
+.kh-quiz-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.kh-quiz-input.is-correct { border-color: var(--study-success); background: var(--study-success-soft); }
+.kh-quiz-input.is-wrong { border-color: var(--danger); background: var(--study-danger-soft); }
+.kh-quiz-submit { min-height: 46px; }
+.kh-quiz-feedback { display: grid; gap: 6px; font-size: 13.5px; }
+.kh-quiz-feedback:empty { display: none; }
+.kh-quiz-feedback.is-correct .kh-quiz-feedback-text { color: var(--study-success); font-weight: 650; }
+.kh-quiz-feedback.is-wrong .kh-quiz-feedback-text { color: var(--danger); font-weight: 650; }
+.kh-quiz-feedback.is-nudge .kh-quiz-feedback-text { color: var(--text-soft); font-weight: 600; }
+.kh-quiz-feedback-actions { display: flex; align-items: center; gap: 14px; }
+.kh-quiz-hint { color: var(--muted); font-size: 12.5px; }
+.kh-quiz-stage { width: max-content; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+.kh-quiz-stage.is-up { color: var(--study-success); background: var(--study-success-soft); }
+.kh-quiz-stage.is-down { color: var(--danger); background: var(--study-danger-soft); }
+.kh-quiz-details { padding: 0 20px 20px; display: grid; gap: 14px; }
+
+.kh-summary { gap: 12px; }
+.kh-summary-title { font-size: 20px; font-weight: 700; }
+.kh-summary-title:focus { outline: none; }
+.kh-summary-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); gap: 8px; }
+.kh-summary-list { margin: 0; padding: 0; display: grid; gap: 6px; list-style: none; }
+.kh-summary-item {
+  padding: 6px 12px 6px 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.kh-summary-meaning { color: var(--text-soft); overflow-wrap: anywhere; }
+.kh-summary-state { color: var(--study-success); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.kh-summary-state.is-down { color: var(--danger); }
+
+/* ---- The Dictionary tab ------------------------------------------------------------- */
+/* Like Grammar's dictionary: search, a category per item type, a filter, and
+   cards with the glyph on a tinted side. */
+
+.kh-dictionary { display: grid; gap: 16px; }
+.kh-dictionary-search-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.kh-search { position: relative; min-width: 0; flex: 1 1 260px; display: block; }
+.kh-search::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--text-soft);
+  border-radius: 50%;
+  transform: translateY(-62%);
+  pointer-events: none;
+}
+.kh-search::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 29px;
+  width: 7px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--text-soft);
+  transform: translateY(5px) rotate(45deg);
+  pointer-events: none;
+}
+.kh-search input {
+  width: 100%;
+  min-height: 50px;
+  padding: 9px 14px 9px 44px;
+  border: 2px solid var(--accent);
+  border-radius: 13px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  font-size: 15px;
+}
+.kh-search input:focus-visible { border-color: var(--accent-strong); outline: 2px solid var(--accent); outline-offset: 0; }
+.kh-search input::placeholder { color: var(--muted); }
+.kh-dictionary-total { color: var(--text-soft); font-size: 14px; font-weight: 600; }
+.kh-dictionary-total strong { color: var(--text); font-size: 22px; }
+.kh-dictionary-note { margin-top: -8px; color: var(--text-soft); font-size: 13px; }
+.kh-dictionary-categories { display: flex; flex-wrap: wrap; gap: 6px; }
+.kh-category {
+  min-height: 36px;
+  padding: 5px 9px 5px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kh-category:hover { border-color: var(--accent-strong); }
+.kh-category-count { min-width: 26px; padding: 1px 7px; border-radius: 999px; color: var(--text-soft); background: var(--study-sand); font-size: 12px; text-align: center; }
+.kh-category[aria-pressed="true"] { border-color: var(--accent-strong); color: var(--accent-contrast); background: var(--accent); }
+.kh-category.is-radical[aria-pressed="true"],
+.kh-category.is-kanji[aria-pressed="true"],
+.kh-category.is-word[aria-pressed="true"] { border-color: var(--type-strong); color: var(--type-text); background: var(--type); }
+.kh-category[aria-pressed="true"] .kh-category-count { color: inherit; background: rgba(255, 255, 255, .45); }
+.kh-dictionary-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.kh-dictionary-legend { color: var(--text-soft); font-size: 13.5px; }
+/* Two columns of cards, as in Grammar's dictionary. */
+.kh-dictionary-grid { margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; list-style: none; }
+/* One column (narrow window or large text): each card is as tall as its
+   content, with a narrower glyph column. */
+@container (max-width: 640px) {
+  .kh-dictionary-grid { grid-template-columns: minmax(0, 1fr); }
+  .kh-dictionary-grid .kh-dictionary-card { min-height: 0; grid-template-columns: 84px minmax(0, 1fr); }
+}
+.kh-dictionary-grid > li { min-width: 0; display: grid; }
+.kh-dictionary-card {
+  min-width: 0;
+  min-height: 138px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+  background: var(--surface);
+  font: inherit;
+  text-align: left;
+}
+button.kh-dictionary-card { cursor: pointer; }
+button.kh-dictionary-card:hover { border-color: var(--type-strong); }
+.kh-dictionary-glyph { display: grid; place-items: center; padding: 6px; color: var(--type-strong); background: var(--type-soft); font-size: 44px; font-weight: 700; line-height: 1.1; text-align: center; }
+.kh-dictionary-glyph[data-length="2"] { font-size: 28px; }
+.kh-dictionary-glyph[data-length="3"] { font-size: 21px; }
+.kh-dictionary-glyph[data-length="4"],
+.kh-dictionary-glyph[data-length="5"] { font-size: 16px; }
+.kh-dictionary-copy { min-width: 0; padding: 14px 16px; display: grid; align-content: start; gap: 8px; }
+.kh-dictionary-meaning { font-size: 16px; font-weight: 700; line-height: 1.35; }
+.kh-dictionary-meaning::first-letter { text-transform: uppercase; }
+.kh-dictionary-chip { justify-self: start; max-width: 100%; padding: 2px 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 12.5px; overflow-wrap: anywhere; }
+.kh-dictionary-stage { color: var(--type-strong); font-size: 12px; font-weight: 600; }
+.kh-dictionary-empty { padding: 22px; display: grid; justify-items: center; gap: 6px; border: 1px dashed var(--border-strong); border-radius: 16px; text-align: center; }
+.kh-dictionary-empty h3 { color: var(--text); font-size: 15px; font-weight: 700; }
+.kh-dictionary-empty p { color: var(--text-soft); font-size: 13.5px; }
+.kh-dictionary-empty .button { margin-top: 6px; }
+.kh-dictionary-none { padding: 18px; border-radius: 14px; color: var(--text-soft); background: var(--study-sand); font-size: 13.5px; text-align: center; }
+.kh-text-button.is-danger { color: var(--danger); }
+
+/* Deeper lesson sections: which reading each word uses, and example
+   sentences from the Grammar lessons. */
+.kh-uses { margin: 0; padding: 0; display: grid; gap: 6px; list-style: none; }
+.kh-use {
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: minmax(90px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.kh-use-tag { padding: 2px 10px; border-radius: 999px; color: var(--study-sand-text); background: var(--study-sand); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.kh-use-tag.is-on { color: var(--accent-strong); background: var(--accent-soft); }
+.kh-sentences { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.kh-sentence { padding: 12px 16px; display: grid; gap: 4px; border-radius: 14px; background: var(--study-sand); }
+.kh-sentence-ja { color: var(--text); font-size: 18px; line-height: 1.9; }
+.kh-sentence-ja rt { font-size: .5em; color: var(--text-soft); }
+.kh-sentence-en { color: var(--text-soft); font-size: 14px; }
+.kh-sentence-from { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+/* The lesson preview switch's banner. */
+.kh-preview-banner {
+  grid-column: 1 / -1;
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  border-radius: 14px;
+  color: var(--study-sand-text);
+  background: var(--study-sand-strong);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---- Full-window quiz --------------------------------------------------------- */
+/* As in Kana practice and Grammar quizzes: the sidebar, the Kanji header and
+   the tabs step aside; a bar runs across the top with End on the left, what
+   is running in the middle and the score and time on the right; one segment
+   per item below it; then the item, large, with the answer box underneath. */
+
+.kanji-view.is-quiz { grid-template-rows: minmax(0, 1fr); }
+.kanji-view.is-quiz > :not(#kanjiHomePage) { display: none; }
+.kanji-view.is-quiz #kanjiHomePage { display: grid; }
+/* Fills the window below the page padding, so the item sits in the middle. */
+.kh-focus { min-height: calc(100vh - 120px); display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; }
+.kh-focus-bar { min-height: 40px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.button.kh-focus-end { justify-self: start; min-height: 36px; padding: 6px 14px 6px 11px; display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
+.kh-focus-end .study-icon { width: 15px; height: 15px; }
+.kh-focus-title { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.kh-focus-title strong { color: var(--text); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.kh-focus-pill { padding: 3px 10px; border-radius: 999px; color: var(--text-soft); background: var(--study-sand); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.kh-focus-meta { justify-self: end; display: flex; align-items: center; gap: 12px; }
+.kh-focus-score { color: var(--study-success); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.kh-focus-time { min-width: 58px; padding: 5px 11px; border-radius: 999px; color: var(--text-soft); background: var(--study-sand); font-size: 13px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.kh-focus-segments { display: flex; gap: 4px; }
+.kh-focus-segments > span { height: 5px; flex: 1 1 0; border-radius: 99px; background: var(--study-sand-strong); }
+.kh-focus-segments > .is-done { background: var(--accent); }
+.kh-focus-segments > .is-current { background: color-mix(in srgb, var(--accent) 45%, var(--study-sand-strong)); }
+.kh-focus-stage {
+  min-height: 0;
+  padding: 1.5vh 4px 3vh;
+  display: grid;
+  justify-items: center;
+  align-content: safe center;
+  gap: 14px;
+  text-align: center;
+}
+.kh-focus-ask { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+.kh-focus-type { padding: 3px 10px; border-radius: 999px; color: var(--type-text); background: var(--type); }
+.kh-focus-glyph { color: var(--type-strong); font-size: clamp(84px, 21vh, 176px); font-weight: 700; line-height: 1.1; }
+.kh-focus-glyph[data-length="2"] { font-size: clamp(72px, 17vh, 140px); }
+.kh-focus-glyph[data-length="3"] { font-size: clamp(60px, 14vh, 112px); }
+.kh-focus-glyph[data-length="4"],
+.kh-focus-glyph[data-length="5"] { font-size: clamp(48px, 11vh, 88px); }
+.kh-focus-context { margin: -6px 0 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+.kh-focus-form { width: min(560px, 100%); display: grid; justify-items: center; gap: 10px; }
+.kh-quiz-input.kh-focus-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: 13px;
+  font-size: 22px;
+  font-weight: 650;
+  text-align: center;
+}
+/* Enter checks and moves on, as in Kana; a form with one field submits on
+   Enter without a button. */
+.button.kh-focus-submit { display: none; }
+.kh-focus-hint { min-height: 20px; color: var(--muted); font-size: 13px; }
+.kh-focus-hint[hidden] { display: none; }
+/* Meaning and reading questions look different at a glance, as WaniKani's
+   light and dark answer bands do: a reading question answers on dark ink. */
+.kh-focus .kh-quiz-ask-type { padding: 4px 14px; font-size: 15px; font-weight: 700; }
+.kh-focus .kh-quiz-ask-type.is-meaning { color: var(--text); background: var(--surface); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.kh-focus .kh-quiz-ask-type.is-reading { color: var(--surface); background: var(--text); }
+.kh-focus-form.is-reading .kh-focus-input:not(.is-correct):not(.is-wrong) { border-color: var(--text); color: var(--surface); background: var(--text); }
+.kh-focus-form.is-reading .kh-focus-input::placeholder { color: var(--surface); opacity: .55; }
+.kh-focus-input::placeholder { color: var(--muted); font-weight: 500; }
+/* The learner's own synonyms and notes. */
+.kh-user-notes { display: grid; gap: 10px; }
+.kh-user-row { display: grid; gap: 6px; justify-items: start; }
+.kh-user-label { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.kh-user-notes.is-compact .kh-user-label { font-size: 11px; }
+.kh-user-chips, .kh-user-adds, .kh-user-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.kh-user-chip { max-width: 100%; min-width: 0; display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 12px; border-radius: 999px; color: var(--text); background: var(--surface-muted, var(--bg)); box-shadow: inset 0 0 0 1px var(--border); font-size: 14px; font-weight: 600; }
+.kh-user-remove { width: 24px; height: 24px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font-size: 16px; line-height: 1; cursor: pointer; }
+.kh-user-remove:hover, .kh-user-remove:focus-visible { color: var(--text); background: var(--border); }
+/* A note is cut to a few lines with "…", never a scroll bar; the full note
+   shows on hover and in Edit. */
+.kh-user-note { margin: 0; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; color: var(--text); font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; cursor: default; }
+.kh-user-input, .kh-user-textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 10px; color: var(--text); background: var(--surface); font: inherit; font-size: 15px; }
+.kh-user-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kh-user-remove { flex: 0 0 auto; }
+/* The note box grows with the note: no resize handle, and no scroll bar
+   until it is very long (and even then the bar stays hidden). */
+.kh-user-textarea { min-height: 72px; max-height: 12em; resize: none; overflow-y: auto; scrollbar-width: none; }
+.kh-user-textarea::-webkit-scrollbar { display: none; }
+.button.kh-user-save { min-height: 34px; padding: 4px 16px; }
+.kh-quiz-feedback .kh-user-notes { width: min(420px, 100%); margin: 8px auto 0; text-align: left; }
+/* In a dictionary entry they sit on the tinted side panel, under the meaning. */
+.kh-detail-notes { width: 100%; justify-items: center; text-align: center; }
+.kh-detail-notes .kh-user-row, .kh-detail-notes .kh-user-chips, .kh-detail-notes .kh-user-adds, .kh-detail-notes .kh-user-actions { justify-items: center; justify-content: center; }
+.kh-detail-notes .kh-user-note { -webkit-line-clamp: 3; font-size: 13.5px; }
+/* A nudge shakes the answer box, unless motion is reduced. */
+@keyframes kh-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.kh-focus-input.is-shaking { animation: kh-shake .32s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .kh-focus-input.is-shaking { animation: none; } }
+.kh-focus-form .kh-quiz-feedback { justify-items: center; text-align: center; }
+.kh-focus-stage .kh-quiz-details { width: min(880px, 100%); padding: 0; text-align: left; }
+
+/* ---- Practice tab, full window while a round runs ------------------------------ */
+/* As in Kana: the Kanji header and tabs step aside and the round fills the
+   window (the round's own layout is Kana's, from kana.css). */
+
+.kanji-view.is-practice-focus { grid-template-rows: minmax(0, 1fr); }
+.kanji-view.is-practice-focus > :not(#kanjiPracticePage) { display: none; }
+
+/* A dictionary entry: Grammar's entry dialog, tinted by the item's type. */
+.kh-detail-side.is-radical { --lesson-tint: var(--kh-radical-soft); --lesson: var(--kh-radical-strong); }
+.kh-detail-side.is-kanji { --lesson-tint: var(--kh-kanji-soft); --lesson: var(--kh-kanji-strong); }
+.kh-detail-side.is-word { --lesson-tint: var(--kh-word-soft); --lesson: var(--kh-word-strong); }
+.kh-detail-dialog [lang="ja"] { font-family: var(--kanji-font); }
+.kh-detail-dialog .grammar-detail-pattern { font-size: 96px; }
+.kh-detail-dialog .grammar-detail-pattern[data-length="2"] { font-size: 64px; }
+.kh-detail-dialog .grammar-detail-pattern[data-length="3"] { font-size: 48px; }
+.kh-detail-dialog .grammar-detail-pattern[data-length="4"] { font-size: 38px; }
+.kh-detail-dialog .grammar-detail-meaning::first-letter { text-transform: uppercase; }
+.kh-detail-part strong { color: var(--type-strong); }
+.kh-detail-dialog .kh-mnemonic { margin: 0; font-size: 14.5px; line-height: 1.7; }
+.kh-detail-dialog .kh-lesson-section { padding: 0; border: 0; background: transparent; }
+.kh-detail-dialog .kh-lesson-section-title { padding: 0; border: 0; color: var(--text-soft); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.kh-detail-dialog .kh-sentence { padding: 10px 14px; background: var(--study-card-top); }
+.kh-detail-dialog .kh-sentence-ja { font-size: 17px; }
+/* Words sit two to a row, each a short line, so the entry fits the window. */
+.kh-detail-dialog .grammar-detail-more-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.kh-detail-dialog .grammar-detail-more-examples .grammar-detail-example-row { margin: 0; padding: 8px 12px; display: grid; gap: 0; }
+/* A long entry scrolls on the right while the side panel, with its glyph,
+   meaning and Redo lesson, stays in view. */
+.kh-detail-dialog .grammar-detail-shell { overflow: hidden; }
+.kh-detail-dialog .grammar-detail-main { max-height: min(720px, calc(100vh - 32px)); overflow-y: auto; scrollbar-width: none; }
+.kh-detail-dialog .grammar-detail-main::-webkit-scrollbar { display: none; }
+
+/* Practice ----------------------------------------------------------------------
+   Laid out by Kana's styles (kana.css, through .kanji-practice). Kanji use
+   the kanji font from the gear, and each level is a grid of learned kanji
+   rather than a gojuon table. */
+.kanji-practice { --kana-font: var(--kanji-font); }
+/* The answer under a miss is a sentence, in the page font. */
+.kanji-practice .kana-feedback .practice-reveal { font-family: inherit; }
+.kanji-settings[hidden] { display: none; }
+.kanji-settings.is-placeholder { visibility: hidden; }
+.kanji-practice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+.kanji-practice-grid .kana-cell { min-height: 60px; }
+.kanji-practice-grid .kana-cell-glyph { font-size: 24px; }
+.kanji-practice-grid .kana-cell small { max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; }
+/* Words take wider tiles, and a longer word gets a smaller prompt. */
+.kanji-practice-grid.is-words { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.kanji-practice-grid.is-words .kana-cell-glyph { font-size: 20px; white-space: nowrap; }
+.kanji-practice .kana-prompt[data-length="2"] { font-size: clamp(72px, min(11vw, 15vh), 128px); }
+.kanji-practice .kana-prompt[data-length="3"] { font-size: clamp(58px, min(8.5vw, 12vh), 100px); }
+.kanji-practice .kana-prompt:is([data-length="4"], [data-length="5"]) { font-size: clamp(46px, min(6.5vw, 10vh), 80px); white-space: nowrap; }
+.kanji-practice .practice-group-header h2 small { margin-left: 8px; color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+/* Shorter windows: the entry tightens, as Grammar's does, so it still fits
+   whole. */
+@media (max-height: 720px) {
+  .kh-detail-dialog .kh-mnemonic { line-height: 1.5; }
+  .kh-detail-dialog .kh-sentence { padding: 6px 12px; }
+  .kh-detail-dialog .kh-sentence-ja { font-size: 15px; }
+  .kh-detail-dialog .grammar-detail-more-examples .grammar-detail-example-row { padding: 6px 12px; }
+  .kh-detail-dialog .kh-grammar-link { padding-block: 6px; }
+}
+
+/* ---- Today, the welcome, level-ups and the finish line ------------------------ */
+/* Full-width cards above Lessons and Reviews. Today: the next step in one
+   line, the days in a row, and one button. */
+
+.kh-dashboard > .kh-today-card,
+.kh-dashboard > .kh-levelup-card,
+.kh-dashboard > .kh-finish-card { grid-column: 1 / -1; }
+
+.kh-dashboard .kh-today-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px 28px;
+}
+.kh-today-copy { min-width: 0; display: grid; gap: 4px; }
+.kh-today-title { color: var(--text); font-size: 22px; font-weight: 700; line-height: 1.25; }
+.kh-today-title:focus { outline: none; }
+.kh-dashboard .kh-today-card .kh-card-note { font-size: 14px; }
+
+.kh-streak { display: grid; justify-items: center; gap: 8px; }
+.kh-streak-label { color: var(--text-soft); font-size: 13px; white-space: nowrap; }
+.kh-streak-label strong { color: var(--text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.kh-streak-days { margin: 0; padding: 0; display: flex; gap: 6px; list-style: none; }
+.kh-streak-day { width: 22px; display: grid; justify-items: center; gap: 4px; }
+.kh-streak-dot { width: 14px; height: 14px; border-radius: 999px; background: var(--study-sand-strong); }
+.kh-streak-day.is-active .kh-streak-dot { background: var(--accent); }
+.kh-streak-day.is-today .kh-streak-dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--border-strong); }
+.kh-streak-name { color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1; }
+.kh-streak-day.is-today .kh-streak-name { color: var(--text); }
+
+@container (max-width: 480px) {
+  .kh-dashboard .kh-today-card { grid-template-columns: minmax(0, 1fr); }
+  .kh-streak { justify-items: start; }
+}
+
+/* A level-up, on the kanji tint until it's dismissed. */
+.kh-dashboard .kh-levelup-card { border-color: color-mix(in srgb, var(--kh-kanji) 55%, var(--border)); background: var(--kh-kanji-soft); }
+.kh-levelup-card .kh-headline-kicker { color: var(--kh-kanji-strong); font-weight: 700; }
+
+/* The finish line: every item Known, then every item Finished. */
+.kh-dashboard .kh-finish-card { border-color: color-mix(in srgb, var(--study-success) 40%, var(--border)); background: var(--study-success-soft); }
+.kh-finish-card .kh-headline-kicker { color: var(--study-success); font-weight: 700; }
+.kh-finish-progress { color: var(--text-soft); font-size: 14px; }
+.kh-finish-progress strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.kh-finish-bar { height: 10px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--study-success) 14%, var(--surface)); }
+.kh-finish-bar span { height: 100%; display: block; border-radius: inherit; background: var(--study-success); }
+.kh-finish-stats { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.kh-finish-stats div { min-width: 110px; padding: 10px 14px; display: grid; gap: 2px; border-radius: 12px; background: var(--surface); }
+.kh-finish-stats dt { color: var(--text-soft); font-size: 12.5px; }
+.kh-finish-stats dd { margin: 0; color: var(--text); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Start Lessons keeps to one line beside Advanced in a narrow card. */
+.kh-lessons-card .kh-door-actions { grid-auto-flow: row; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.kh-arrow-button > span { white-space: nowrap; }
+@container (max-width: 800px) {
+  .kh-lessons-card .kh-door-actions { grid-template-columns: minmax(0, 1fr) auto; }
+  .kh-lessons-card .button.kh-arrow-button { padding: 8px 12px 8px 14px; gap: 6px; }
+}
+
+/* Lessons and Reviews once the course is through them: locked, kept as a record. */
+.button.kh-locked-bar:disabled { opacity: 1; color: var(--text-soft); background: var(--study-sand); border: 1px dashed var(--border-strong); cursor: default; }
+.kh-locked-bar .kh-lock { width: 18px; height: 18px; }
+.kh-door-card.is-locked .kh-headline-count { color: var(--muted); border-color: var(--border); }
+.kh-summary-levelup { padding: 10px 14px; border: 1px solid color-mix(in srgb, var(--kh-kanji) 55%, var(--border)); border-radius: 12px; color: var(--text); background: var(--kh-kanji-soft); font-size: 14px; }
+.kh-summary-levelup strong { color: var(--kh-kanji-strong); }
+
+/* A summary's numbers, on sand tiles like the finish line's. */
+.kh-level-count { padding: 10px 14px; display: grid; gap: 2px; border-radius: 12px; background: var(--study-sand); }
+.kh-level-count-label { color: var(--text-soft); font-size: 12.5px; }
+.kh-level-count strong { color: var(--text); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* A dictionary entry: the side panel's top line stacks, so a kanji's facts
+   and its level never wrap mid-phrase; the reading lessons teach stands out. */
+.kh-detail-side .grammar-detail-side-head { flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.kh-detail-dialog .grammar-formation-chip.is-taught { border-color: var(--kh-kanji-strong); color: var(--kh-kanji-strong); background: var(--kh-kanji-soft); }
+@media (max-width: 900px) {
+  .kh-detail-side .grammar-detail-side-head { align-items: flex-start; text-align: left; }
+  .kh-detail-side .kh-detail-notes { justify-items: start; text-align: left; }
+  .kh-detail-notes :is(.kh-user-row, .kh-user-chips, .kh-user-adds, .kh-user-actions) { justify-items: start; justify-content: flex-start; }
+}
+
+/* Titles focused by script when a screen opens (so screen readers start
+   there) are not controls: no focus box on them. */
+.kanji-view [tabindex="-1"]:focus-visible { outline: none; }
+
+/* Synonyms and notes stay inside the entry's side panel: its column never
+   grows to fit a long synonym, which ends in "…" instead. */
+@media (min-width: 901px) {
+  .kh-detail-side { grid-template-columns: minmax(0, 1fr); }
+}
+.kh-user-notes, .kh-user-row, .kh-user-chips { min-width: 0; max-width: 100%; }
+
+/* The finish-line card's Minimize sits at its top right; minimized, the card
+   is one line with Show at the end. */
+.kh-dashboard .kh-finish-card { position: relative; }
+.kh-finish-card > .kh-finish-toggle { position: absolute; top: 14px; right: 18px; color: var(--study-success); font-size: 13.5px; }
+.kh-dashboard .kh-finish-card.is-minimized { padding-block: 12px; padding-right: 96px; }
+.kh-finish-line { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.kh-finish-line-title { color: var(--text); font-size: 16px; font-weight: 700; }
+.kh-finish-line-note { color: var(--text-soft); font-size: 13.5px; }
+.kh-finish-card.is-minimized > .kh-finish-toggle { top: 50%; transform: translateY(-50%); }
+
+/* The gear's note under the lesson settings. */
+.kanji-settings-note { margin: -2px 0 2px; color: var(--text-soft); font-size: 12.5px; line-height: 1.45; }
+
+/* Listening: the app's round speaker button (primitives.css .vl-listen) at
+   a word row's right edge, under the hero's reading, beside each reading of
+   a word, and in a quiz answer's actions. */
+.kh-word.has-listen { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.kh-word.has-listen > :not(.kh-listen) { grid-column: 1; }
+.kh-word.has-listen > .kh-listen { grid-column: 2; grid-row: 1 / span 2; }
+.kh-use.has-listen { grid-template-columns: minmax(90px, auto) minmax(0, 1fr) auto auto; }
+.kh-sentence.has-listen { grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.kh-sentence.has-listen > :not(.kh-listen) { grid-column: 1; }
+.kh-sentence.has-listen > .kh-listen { grid-column: 2; grid-row: 1 / span 3; }
+.kh-listen { width: 30px; height: 30px; }
+.kh-listen .grammar-icon { width: 16px; height: 16px; }
+.kh-reading-values { align-items: center; }
+.kh-lesson-title-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.kh-listen.is-hero { width: 36px; height: 36px; }
+.kh-listen.is-hero .grammar-icon { width: 19px; height: 19px; }
+.kh-listen.is-quiz { width: 32px; height: 32px; }
+@container (max-width: 520px) {
+  .kh-use.has-listen { grid-template-columns: minmax(0, 1fr) auto; }
+  .kh-use.has-listen > :not(.kh-listen) { grid-column: 1; }
+  .kh-use.has-listen > .kh-listen { grid-column: 2; grid-row: 1 / span 3; }
+}
+.kh-detail-dialog .grammar-detail-example-row.has-listen { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+.kh-detail-dialog .grammar-detail-example-row.has-listen > :not(.kh-listen) { grid-column: 1; }
+.kh-detail-dialog .grammar-detail-example-row.has-listen > .kh-listen { grid-column: 2; grid-row: 1 / span 2; }
+.kh-detail-dialog .grammar-detail-formation { align-items: center; }
+
+/* Stroke order: KanjiVG's strokes on a practice-paper box, centred. The
+   large diagram numbers each stroke and Play draws them in order; the strip
+   under it adds one stroke per box, the new one in the item's colour with a
+   dot where it starts. */
+.kh-stroke-head { display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+.kh-stroke-kanji { font-size: 22px; font-weight: 700; }
+.kh-stroke-count { color: var(--text-soft); font-size: 13.5px; }
+.kh-stroke-order { display: grid; justify-items: center; gap: 18px; }
+.kh-stroke-main { display: grid; justify-items: center; gap: 10px; }
+.kh-stroke-svg { width: 190px; height: 190px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.kh-stroke-guide { stroke: var(--border); stroke-width: .6; stroke-dasharray: 2 2; }
+.kh-stroke-path { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1.2; stroke-dashoffset: 0; }
+.kh-stroke-step-svg .kh-stroke-path { stroke-dasharray: none; stroke-width: 3.6; }
+.kh-stroke-path.is-done { stroke: var(--text-soft); }
+.kh-stroke-path.is-current { stroke: var(--type-strong, var(--accent-strong)); stroke-width: 4.2; }
+.kh-stroke-start { fill: var(--type-strong, var(--accent-strong)); }
+.kh-stroke-number { fill: var(--muted); font-size: 8px; font-family: inherit; }
+.kh-stroke-play { min-width: 96px; }
+.kh-stroke-steps { max-width: 100%; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; }
+.kh-stroke-step { width: 84px; display: grid; justify-items: center; gap: 2px; }
+.kh-stroke-step-svg { width: 84px; aspect-ratio: 1; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.kh-stroke-step-number { color: var(--muted); font-size: 12px; font-weight: 600; }
+.kh-stroke-credit { margin-top: 4px; color: var(--muted); font-size: 12.5px; text-align: center; }
+@container (max-width: 520px) {
+  .kh-stroke-step, .kh-stroke-step-svg { width: 64px; }
+}

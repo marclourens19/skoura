@@ -1,0 +1,857 @@
+/* The kana font, chosen in the practice settings. The rounded font is
+   bundled; the others are Windows fonts, each with a fallback. */
+.kana-view { --kana-font: "Zen Maru Gothic", "DM Sans", sans-serif; }
+.kana-view[data-kana-font="gothic"] { --kana-font: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; }
+.kana-view[data-kana-font="ud"] { --kana-font: "BIZ UDPGothic", "BIZ UDGothic", "Meiryo", sans-serif; }
+.kana-view[data-kana-font="mincho"] { --kana-font: "Yu Mincho", "MS Mincho", serif; }
+.kana-view[data-kana-font="textbook"] { --kana-font: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "Yu Mincho", serif; }
+/* Kana in black: the row colours stay on tints and pills, but every kana
+   is drawn in the plain text colour. */
+.kana-view[data-kana-ink="black"] .kana-cell[aria-pressed="true"],
+.kana-view[data-kana-ink="black"] .kana-cell[aria-pressed="true"] small,
+.kana-view[data-kana-ink="black"] .kana-card .practice-prompt,
+.kana-view[data-kana-ink="black"] .kana-results-missed .practice-missed-list li,
+.kana-view[data-kana-ink="black"] .kana-results-missed .practice-missed-list small { color: var(--text); }
+.kana-font-preview { font-family: var(--kana-font); font-size: 20px; font-weight: 700; color: var(--text); }
+
+/* Kana-specific prompts, selection grid, mastery map, and session summary.
+   Shared practice geometry lives in practice.css. */
+.picker-button {
+  height: 49px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-translucent);
+}
+.picker-button {
+  min-width: 132px;
+  padding: 7px 13px;
+  text-align: left;
+}
+.picker-button span {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.picker-button strong { display: block; margin-top: 3px; color: var(--text-soft); font-size: 13px; }
+
+.stopwatch {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stopwatch-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
+.icon-button {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-soft);
+  background: var(--surface-translucent);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.practice-layout { align-items: stretch; gap: 22px; min-height: 0; }
+.game-card, .stats-panel {
+  border: 1px solid var(--border);
+  background: var(--surface-translucent);
+}
+.game-card {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(22px, 4vh, 38px) 52px;
+  border-radius: 22px;
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.game-toolbar {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.direction-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.direction-option {
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 750;
+}
+.direction-option.active {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+.auto-advance {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.auto-advance input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.kana-prompt {
+  margin: clamp(20px, 5vh, 42px) 0 clamp(20px, 4vh, 34px);
+  font-size: clamp(86px, min(14vw, 19vh), 158px);
+  line-height: 1;
+  color: var(--text);
+}
+
+#vocabFoundationForm,
+#kanjiAnswerForm {
+  width: min(440px, 100%);
+  margin: 0 auto;
+  text-align: left;
+}
+#vocabFoundationForm > label,
+#kanjiAnswerForm > label {
+  display: block;
+  margin: 0 0 9px 3px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+.answer-row { gap: 10px; }
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  outline: none;
+  background: var(--surface);
+  font-size: 18px;
+}
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input.input-wrong,
+input.input-wrong:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
+}
+.feedback {
+  min-height: 25px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.feedback.correct { color: var(--success); }
+.feedback.incorrect { color: var(--danger); }
+
+.stats-panel {
+  width: 330px;
+  align-self: flex-start;
+  padding: clamp(18px, 2.8vh, 24px);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stat {
+  padding: 15px;
+  border-radius: 13px;
+  background: var(--surface-soft);
+}
+.stat span, .summary-stats span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.stat strong { display: block; margin-top: 5px; font-size: 24px; }
+.picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker-header h2 { margin-top: 4px; font-size: 24px; }
+.picker-header p { margin-top: 5px; color: var(--muted); font-size: 13px; }
+.dialog-close {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+}
+/* The row letters are uniform, so they read as one control rather than ten
+   loose pills. */
+/* Data-driven presets sit visually apart from the fixed ones. */
+.text-button {
+  padding: 5px 8px;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* The kana mastery card on Profile uses the Kana section's controls: a tab
+   bar for the script (white selected tab with a thin border) and a segmented
+   filter for the group, with cells tinted from the study palette. */
+.kana-mastery-toolbar .segmented { padding: 4px; gap: 2px; border-radius: 12px; background: var(--study-sand); }
+.segmented.compact .mastery-script {
+  min-width: 0;
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.segmented.compact .mastery-script:hover { color: var(--text); background: var(--surface); }
+.segmented.compact .mastery-script.active {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+  font-weight: 650;
+}
+.mastery-category {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mastery-category:hover { color: var(--text); }
+.mastery-category.active {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+.kana-mastery-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+.kana-mastery-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.kana-mastery-legend i {
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface-soft);
+}
+.kana-mastery-legend [data-state="mastered"] i {
+  border-color: var(--study-success);
+  background: var(--study-success);
+}
+.kana-mastery-legend [data-state="developing"] i {
+  border-color: var(--study-primary);
+  background: var(--study-primary);
+}
+.kana-mastery-legend [data-state="focus"] i {
+  border-color: var(--study-danger);
+  background: var(--study-danger);
+}
+.kana-mastery-legend [data-state="building"] i {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+.kana-mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+.kana-mastery-cell {
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 2px 4px;
+  gap: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--surface);
+}
+.kana-mastery-cell strong {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.kana-mastery-cell small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kana-mastery-cell[data-state="mastered"] {
+  border-color: color-mix(in srgb, var(--study-success) 55%, var(--border));
+  background: var(--study-success-soft);
+}
+.kana-mastery-cell[data-state="developing"] {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+.kana-mastery-cell[data-state="focus"] {
+  border-color: color-mix(in srgb, var(--study-danger) 55%, var(--border));
+  background: var(--study-danger-soft);
+}
+.kana-mastery-cell[data-state="building"] {
+  border-style: dashed;
+  border-color: var(--border-strong);
+}
+.kana-mastery-cell[data-state="unseen"] {
+  color: var(--muted);
+  background: var(--surface-soft);
+}
+
+dialog {
+  width: min(490px, calc(100% - 40px));
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 30px 100px var(--shadow-strong);
+}
+dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
+.dialog-content { padding: 38px; text-align: center; }
+.dialog-mark { color: var(--accent);font-size: 18px; }
+.anki-dialog-mark {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto;
+  display: block;
+}
+.dialog-content h2 { margin-top: 8px; font-size: 28px; }
+.dialog-content > p { margin-top: 9px; color: var(--muted); font-size: 14px; }
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 28px 0;
+}
+.summary-stats div { padding: 14px 8px; border-radius: 12px; background: var(--surface-soft); }
+.summary-stats strong { display: block; margin-top: 5px; font-size: 20px; }
+.dialog-actions { justify-content: center; gap: 10px; }
+
+.kana-mastery-grid[data-category="combinations"] {
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+}
+.kana-mastery-cell strong {
+  white-space: nowrap;
+}
+.kana-mastery-grid[data-category="combinations"] .kana-mastery-cell strong {
+  font-size: 18px;
+}
+/* The kana mastery card on Profile (Progress). */
+/* The kana mastery card on Kana's Mastery tab. */
+.kana-mastery-card {
+  display: grid;
+  gap: 18px;
+  padding: var(--space-card) clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.kana-mastery-head { display: grid; gap: 4px; }
+.kana-mastery-head h2 { font-size: 18px; }
+.kana-mastery-head p { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+.kana-mastery-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.kana-mastery-toolbar p {
+  margin-left: auto;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 650;
+}
+/* ==========================================================================
+   Kana section in the study palette (study-theme.css), drawn like Grammar:
+   sand tab bars with a white selected tab, white panels with thin borders,
+   the Grammar quiz bar and card in a round, and its results card at the end.
+   Selectors start at .kana-view (and .kanji-practice, the Kanji Practice tab
+   built the same way) so they win over practice.css, which loads
+   later.
+   ========================================================================== */
+
+/* Set up ------------------------------------------------------------------ */
+:is(.kana-view, .kanji-practice) .practice-setup-header { align-items: flex-end; }
+:is(.kana-view, .kanji-practice) .practice-setup-header .eyebrow { display: block; }
+:is(.kana-view, .kanji-practice) .practice-setup-header h1 { margin-top: 8px; font-size: 27px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+:is(.kana-view, .kanji-practice) .practice-setup-header .page-heading p { margin-top: 5px; color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
+
+/* Section tabs, as Grammar's: sand bar, white selected tab with a border. */
+:is(.kana-view, .kanji-practice) .kana-section-tabs { padding: 4px; gap: 2px; border-radius: 13px; background: var(--study-sand); }
+:is(.kana-view, .kanji-practice) .kana-section-tabs .section-tab {
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+}
+:is(.kana-view, .kanji-practice) .kana-section-tabs .section-tab:hover { color: var(--text); background: var(--surface); }
+:is(.kana-view, .kanji-practice) .kana-section-tabs .section-tab.active {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+/* Each tab's panel takes the space under the header. */
+.practice-setup > .kana-panel { min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; }
+.practice-setup > .kana-panel[hidden] { display: none; }
+.kana-panel > * { flex: 0 0 auto; }
+.kana-panel > .practice-setup-frame { position: relative; min-height: 0; flex: 1 1 auto; }
+/* Mastery and History scroll inside a frame with the app's thin bar
+   (scroll-frames.js); the browser's own bar is hidden. */
+.kana-panel-scroll {
+  height: 100%;
+  min-height: 0;
+  padding: 2px 16px 6px 2px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.kana-panel-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.kana-history-more { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.kana-history-more[hidden] { display: none; }
+
+/* Script and group filters; the settings gear is in the header, by the tabs. */
+.kana-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+:is(.kana-view, .kanji-practice) .segmented { padding: 4px; gap: 2px; border-radius: 13px; background: var(--study-sand); }
+:is(.kana-view, .kanji-practice) .script-option,
+:is(.kana-view, .kanji-practice) .kana-group-option {
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+}
+:is(.kana-view, .kanji-practice) .script-option:hover,
+:is(.kana-view, .kanji-practice) .kana-group-option:hover { color: var(--text); }
+:is(.kana-view, .kanji-practice) .script-option.active,
+:is(.kana-view, .kanji-practice) .kana-group-option.active { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
+
+/* The gear's direction choice is a Grammar segmented filter. */
+:is(.kana-view, .kanji-practice) .direction-tabs { padding: 4px; gap: 2px; border-radius: 12px; background: var(--study-sand); }
+:is(.kana-view, .kanji-practice) .direction-option {
+  min-height: 32px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+}
+:is(.kana-view, .kanji-practice) .direction-option:hover { color: var(--text); }
+:is(.kana-view, .kanji-practice) .direction-option.active { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
+
+/* The gojuon table: a white card per script. Each column is a gojuon row in
+   a lesson colour; a selected kana fills with that colour's tint. */
+.kana-table-section {
+  padding: 14px 16px 12px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+:is(.kana-view, .kanji-practice) .practice-group-header h2 { font-size: 17px; font-weight: 700; }
+.kana-table-actions { display: flex; gap: 14px; }
+/* A very narrow window scrolls the table sideways instead of squeezing kana. */
+.kana-table-frame { overflow-x: auto; }
+.kana-table {
+  width: 100%;
+  min-width: 520px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+.kana-table th { padding: 0; font-weight: inherit; }
+.kana-column-toggle {
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--study-sand);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.kana-column-toggle:hover { color: var(--text); background: var(--study-sand-strong); }
+.kana-column-toggle[aria-pressed="true"] { color: var(--study-primary-contrast); background: var(--study-primary); }
+.kana-column-toggle[aria-pressed="true"]:hover { background: var(--study-primary-hover); }
+.kana-column-toggle[aria-pressed="mixed"] { color: var(--accent-strong); background: var(--accent-soft); }
+.kana-cell {
+  width: 100%;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 0 4px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface);
+}
+.kana-cell:hover { border-color: var(--border-strong); }
+.kana-cell[aria-pressed="true"] { border-color: transparent; color: var(--lesson); background: var(--lesson-tint); }
+.kana-cell[aria-pressed="true"]:hover { border-color: var(--lesson); }
+.kana-cell-glyph {
+  font-family: var(--kana-font);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.kana-table[data-table="combinations"] .kana-cell-glyph { font-size: 19px; }
+.kana-cell small { color: var(--muted); font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.kana-cell[aria-pressed="true"] small { color: var(--lesson); }
+
+/* Footer: the count and how the round runs, then Start. */
+:is(.kana-view, .kanji-practice) .practice-setup-footer { border-radius: 18px; }
+.kana-setup-status { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+:is(.kana-view, .kanji-practice) .practice-setup-summary { color: var(--text); font-size: 14px; font-weight: 700; }
+.kana-setup-mode { color: var(--text-soft); font-size: 13.5px; }
+.kana-setup-mode::before { content: "· "; }
+/* In a narrow window or at large text the mode takes its own line, without
+   a stray dot at the start of it. */
+@media (max-width: 900px) {
+  .kana-setup-mode { flex-basis: 100%; }
+  .kana-setup-mode::before { content: none; }
+}
+:is(.kana-view, .kanji-practice) .practice-start { min-width: 170px; min-height: 44px; font-size: 15px; }
+
+/* History: totals, then one row per round, newest first. */
+.kana-history-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.kana-history-stats > div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); text-align: center; }
+.kana-history-stats span { display: block; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.kana-history-stats strong { display: block; margin-top: 3px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.kana-history-card { padding: 16px 18px; display: grid; gap: 8px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+.kana-history-card h2 { font-size: 17px; font-weight: 700; }
+.kana-history-empty { color: var(--text-soft); font-size: 13.5px; }
+.kana-history-list { margin: 0; padding: 0; display: grid; list-style: none; }
+.kana-history-list[hidden] { display: none; }
+.kana-history-row {
+  padding: 9px 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 96px minmax(0, .8fr) minmax(0, .6fr) minmax(0, .7fr);
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13.5px;
+}
+.kana-history-row:first-child { border-top: 0; }
+.kana-history-date { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
+.kana-history-script { justify-self: start; padding: 2px 10px; border-radius: 999px; color: var(--text-soft); background: var(--study-sand); font-size: 12.5px; font-weight: 600; }
+.kana-history-score { font-variant-numeric: tabular-nums; }
+.kana-history-accuracy,
+.kana-history-speed { color: var(--text-soft); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Practice: the focus bar -------------------------------------------------- */
+/* End on the left, what is running in the middle, the score, timer and count
+   on the right, and one segment per question below (a single bar for a long
+   round, nothing for an endless one). */
+.kana-focus-header { display: grid; gap: 10px; }
+:is(.kana-view, .kanji-practice) .kana-focus-bar {
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+:is(.kana-view, .kanji-practice) .kana-focus-end {
+  justify-self: start;
+  min-height: 36px;
+  padding: 6px 14px 6px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.kana-focus-end .study-icon { width: 15px; height: 15px; }
+.kana-focus-title { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.kana-focus-name { color: var(--text); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.kana-focus-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--study-sand);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:is(.kana-view, .kanji-practice) .kana-focus-bar .practice-focus-meta { justify-self: end; gap: 12px; flex-wrap: nowrap; }
+:is(.kana-view, .kanji-practice) .kana-focus-bar .practice-timer { min-width: 58px; padding: 5px 11px; background: var(--study-sand); font-size: 13px; }
+.kana-focus-count { color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kana-focus-segments { display: flex; gap: 4px; }
+.kana-focus-segments[hidden] { display: none; }
+.kana-focus-segments.is-dense { gap: 2px; }
+.kana-focus-segments > span { height: 5px; flex: 1 1 0; border-radius: 99px; background: var(--study-sand-strong); }
+.kana-focus-segments > .is-done { background: var(--accent); }
+.kana-focus-segments > .is-current { background: color-mix(in srgb, var(--accent) 45%, var(--study-sand-strong)); }
+.kana-focus-segments.is-continuous { overflow: hidden; border-radius: 99px; background: var(--study-sand-strong); }
+.kana-focus-segments > .kana-focus-fill { flex: none; background: var(--accent); transition: width .2s ease; }
+
+/* Practice: the card ------------------------------------------------------- */
+/* The prompt sits on a blue tint, the answer below on white; feedback is a
+   tinted panel under the card. */
+:is(.kana-view, .kanji-practice) .kana-stage {
+  padding: 1.5vh 4px 3vh;
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  justify-items: center;
+  align-content: safe center;
+  gap: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+:is(.kana-view, .kanji-practice) .kana-stage::-webkit-scrollbar { display: none; }
+.kana-card { width: min(680px, 100%); display: grid; gap: 12px; }
+/* Above the card, as in a Grammar quiz: the row in blue capitals, then the
+   question. */
+.kana-card-head { display: grid; gap: 4px; text-align: left; }
+.kana-card-eyebrow { color: var(--accent-strong); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+/* No box around the card: just the kana and the answer below it. */
+.kana-card-panel { overflow: hidden; }
+.kana-card-top { padding: 14px 24px 4px; display: grid; justify-items: center; gap: 4px; }
+.kana-card-bottom { padding: 16px 20px 14px; display: grid; justify-items: center; gap: 10px; }
+:is(.kana-view, .kanji-practice) .kana-card-head .practice-prompt-label {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+}
+:is(.kana-view, .kanji-practice) .kana-card .practice-prompt {
+  margin: 0;
+  color: var(--lesson, var(--text));
+  font-family: var(--kana-font);
+  font-size: clamp(84px, 21vh, 176px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+:is(.kana-view, .kanji-practice) .kana-card .practice-prompt.is-text-prompt { font-family: inherit; font-size: clamp(52px, 12vh, 96px); }
+/* Listen rounds: the app's round speaker button, large in the kana's place. */
+:is(.kana-view, .kanji-practice) .vl-listen.practice-audio { width: 72px; height: 72px; margin: 10px 0; }
+:is(.kana-view, .kanji-practice) .vl-listen.practice-audio .grammar-icon { width: 34px; height: 34px; }
+:is(.kana-view, .kanji-practice) .practice-answer input { min-height: 54px; border-width: 2px; border-radius: 13px; font-size: 22px; }
+:is(.kana-view, .kanji-practice) .practice-hint { min-height: 20px; font-size: 13px; }
+
+:is(.kana-view, .kanji-practice) .practice-choices { width: 100%; gap: 8px; }
+:is(.kana-view, .kanji-practice) .practice-choice {
+  font-family: var(--kana-font);
+  min-height: 84px;
+  padding: 16px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  font-size: 38px;
+}
+:is(.kana-view, .kanji-practice) .practice-choice:hover:not(:disabled) { border-color: var(--accent-strong); background: var(--accent-soft); }
+:is(.kana-view, .kanji-practice) .practice-choice-key {
+  top: 7px;
+  left: 8px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  color: var(--text-soft);
+  /* The number is UI, not Japanese: it keeps the app font whatever kana font
+     is chosen (Mincho would give it serifs). */
+  font-family: "DM Sans", "Segoe UI Variable", "Segoe UI", sans-serif;
+  font-size: 11.5px;
+  line-height: 1;
+}
+:is(.kana-view, .kanji-practice) .practice-choice.is-correct { border: 2px solid var(--success); color: var(--success); background: var(--study-success-soft); box-shadow: none; }
+:is(.kana-view, .kanji-practice) .practice-choice.is-wrong { border: 2px dashed var(--danger); color: var(--danger); background: var(--study-danger-soft); box-shadow: none; }
+:is(.kana-view, .kanji-practice) .practice-choice.is-correct .practice-choice-key,
+:is(.kana-view, .kanji-practice) .practice-choice.is-wrong .practice-choice-key { border-color: currentColor; color: inherit; }
+
+.kana-feedback {
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+  border-radius: 18px;
+  text-align: left;
+}
+.kana-feedback[hidden] { display: none; }
+.kana-feedback.is-correct { background: var(--study-success-soft); }
+.kana-feedback.is-wrong { background: var(--study-danger-soft); }
+.kana-feedback-icon {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--surface);
+  font-size: 18px;
+}
+.kana-feedback.is-correct .kana-feedback-icon { background: var(--success); }
+.kana-feedback.is-wrong .kana-feedback-icon { background: var(--danger); }
+.kana-feedback-icon .study-icon { stroke-width: 2.6; }
+.kana-feedback.is-correct .kana-feedback-cross,
+.kana-feedback.is-wrong .kana-feedback-check { display: none; }
+.kana-feedback-body { min-width: 0; display: grid; gap: 2px; }
+.kana-feedback-title { font-size: 16px; font-weight: 700; }
+.kana-feedback.is-correct .kana-feedback-title { color: var(--success); }
+.kana-feedback.is-wrong .kana-feedback-title { color: var(--danger); }
+:is(.kana-view, .kanji-practice) .kana-feedback .practice-reveal { color: var(--text); font-size: 15px; font-weight: 600; }
+:is(.kana-view, .kanji-practice) .kana-feedback-next { min-height: 40px; padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px; }
+:is(.kana-view, .kanji-practice) .kana-feedback-next[hidden] { display: none; }
+.kana-key-hint { font-size: 11.5px; font-weight: 600; opacity: .8; }
+
+/* Summary: the Grammar results card ---------------------------------------- */
+:is(.kana-view, .kanji-practice) .kana-results { padding: 3vh 4px; place-items: start center; }
+:is(.kana-view, .kanji-practice) .kana-results-card {
+  width: min(760px, 100%);
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.kana-results-hero {
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  border-radius: 22px;
+  color: var(--study-banner-text);
+  background: var(--study-banner);
+}
+.kana-results-copy { min-width: 0; display: grid; gap: 8px; }
+.kana-results-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--study-banner-muted); font-size: 13px; font-weight: 600; }
+.kana-results-pill { padding: 3px 11px; border-radius: 999px; color: var(--study-banner-text); background: var(--study-banner-tile); font-size: 12.5px; font-weight: 700; }
+:is(.kana-view, .kanji-practice) .kana-results-hero h2 { margin: 0; color: var(--study-banner-text); font-size: 24px; font-weight: 700; line-height: 1.2; }
+:is(.kana-view, .kanji-practice) .kana-results-hero .practice-summary-rate { margin: 0; color: var(--study-banner-muted); font-size: 14px; font-weight: 500; line-height: 1.55; }
+.kana-results-score {
+  width: 112px;
+  height: 112px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  border-radius: 50%;
+  background: var(--study-banner-tile);
+  text-align: center;
+}
+.kana-results-score strong { display: flex; align-items: baseline; color: var(--study-banner-text); line-height: 1; font-variant-numeric: tabular-nums; }
+.kana-results-score-value { font-size: 34px; font-weight: 700; }
+.kana-results-score-of { color: var(--study-banner-muted); font-size: 15px; font-weight: 600; white-space: pre; }
+.kana-results-score-label { color: var(--study-banner-muted); font-size: 12px; font-weight: 600; }
+:is(.kana-view, .kanji-practice) .kana-results-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+:is(.kana-view, .kanji-practice) .kana-results-stats > div { padding: 9px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); text-align: center; }
+:is(.kana-view, .kanji-practice) .kana-results-stats span { font-size: 11px; }
+:is(.kana-view, .kanji-practice) .kana-results-stats strong { font-size: 18px; }
+:is(.kana-view, .kanji-practice) .kana-results-missed { padding: 16px 18px; gap: 10px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
+:is(.kana-view, .kanji-practice) .kana-results-missed h3 { margin: 0; font-size: 15px; }
+:is(.kana-view, .kanji-practice) .kana-results-missed .practice-missed-list li {
+  min-width: 58px;
+  padding: 7px 12px;
+  border-color: transparent;
+  color: var(--lesson, var(--text));
+  background: var(--lesson-tint, var(--study-sand));
+}
+:is(.kana-view, .kanji-practice) .kana-results-missed .practice-missed-list strong { font-family: var(--kana-font); font-weight: 700; }
+:is(.kana-view, .kanji-practice) .kana-results-missed .practice-missed-list small { color: var(--lesson, var(--muted)); }
+:is(.kana-view, .kanji-practice) .kana-results-card .practice-summary-actions { justify-content: flex-end; }
+:is(.kana-view, .kanji-practice) .kana-results-card .practice-summary-actions .button { min-width: 120px; min-height: 42px; }
+
+@media (max-width: 600px) {
+  .kana-results-hero { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .kana-focus-pill { display: none; }
+}
+@media (max-height: 700px) {
+  :is(.kana-view, .kanji-practice) .practice-choice { min-height: 72px; font-size: 34px; }
+}
+@media (max-height: 560px) {
+  .kana-card-top { padding: 10px 20px 8px; }
+  .kana-card-bottom { padding: 12px 16px 10px; gap: 8px; }
+  :is(.kana-view, .kanji-practice) .practice-choice { min-height: 62px; padding-top: 12px; font-size: 30px; }
+  .kana-feedback { padding: 10px 14px; }
+}
+
+/* As Kanji's and Vocab's headers: the tabs and the gear stay together, and
+   move to their own row, right-aligned, when the window is narrow. */
+.kana-view .practice-setup-header { flex-wrap: wrap; gap: 12px 16px; }
+.kana-view .practice-setup-header .page-heading { min-width: 0; flex: 1 1 300px; }
+.kana-view .practice-setup-header .topbar-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }

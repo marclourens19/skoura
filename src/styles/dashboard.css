@@ -1,0 +1,460 @@
+/* ---- Today ---------------------------------------------------------------
+   The same warm palette as Grammar and Settings: a cream page, white panels
+   with a thin grey border, light blue for anything filled or chosen, and
+   DM Sans. The task dialogs Today opens share it. */
+body:has(#dashboardView:not([hidden])) { background: var(--study-bg); }
+
+.dashboard-view,
+.task-dialog,
+.calendar-dialog,
+.log-dialog,
+.task-handoff,
+#deleteTaskDialog {
+  --bg: var(--study-bg);
+  --surface: var(--study-card);
+  --surface-translucent: var(--study-card);
+  --surface-soft: var(--study-sand);
+  --surface-muted: var(--study-sand);
+  --text: var(--study-text);
+  --text-soft: var(--study-text-soft);
+  --muted: var(--study-muted);
+  --border: var(--study-border);
+  --border-strong: var(--study-border-strong);
+  --accent: var(--study-primary);
+  --accent-strong: var(--study-primary-strong);
+  --accent-soft: var(--study-primary-soft);
+  --accent-contrast: var(--study-primary-contrast);
+  --success: var(--study-success);
+  --danger: var(--study-danger);
+  color: var(--text);
+  font-family: "DM Sans", "Zen Maru Gothic", "Segoe UI Variable", "Segoe UI", "Yu Gothic UI", sans-serif;
+}
+
+.dashboard-view {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.dashboard-view .button-primary:hover,
+.task-dialog .button-primary:hover,
+.task-handoff .button-primary:hover { background: var(--study-primary-hover); }
+
+/* The header and the column share one centred width. */
+.dashboard-view .dashboard-header {
+  width: 100%;
+  max-width: 895px;
+  justify-self: center;
+  padding-right: 15px;
+  align-items: flex-end;
+  gap: 20px;
+}
+.dashboard-view .dashboard-header h1 { margin-top: 0; font-size: 27px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.dashboard-view .dashboard-header p { margin-top: 5px; color: var(--text-soft); font-size: 13.5px; }
+
+.dashboard-header-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+}
+
+.dashboard-add-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.dashboard-add-task span { font-size: 17px; line-height: 1; }
+
+/* The page scrolls as one column inside a positioned frame, with the same
+   draggable custom scrollbar as Settings, Anki Stats and Vocab. */
+.dashboard-scroll-frame {
+  position: relative;
+  min-height: 0;
+}
+
+.dashboard-scroll {
+  height: 100%;
+  padding: 2px 15px 28px 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.dashboard-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.dashboard-scroll > * { width: 100%; max-width: 880px; }
+
+.settings-scrollbar.dashboard-scrollbar {
+  top: 4px;
+  right: 1px;
+  bottom: 10px;
+}
+
+/* ---- Week strip ---- */
+.dashboard-week {
+  padding: 12px 14px 14px;
+  display: grid;
+  gap: 11px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.dashboard-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.date-navigation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-arrow,
+.date-current {
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+}
+
+.date-arrow {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.date-current {
+  height: 32px;
+  padding: 0 12px;
+  border-color: transparent;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.date-current strong { font-weight: 700; }
+
+.date-arrow:hover,
+.date-current:hover,
+.date-current[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: var(--study-sand);
+}
+
+.dashboard-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* A day cell: sand when idle, white with a thin border when chosen. */
+.dashboard-day {
+  min-width: 0;
+  padding: 7px 4px 8px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--study-sand);
+  font: inherit;
+}
+.dashboard-day:hover { border-color: var(--border-strong); }
+.dashboard-day.is-selected {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(28, 31, 46, .06);
+}
+.dashboard-day-name {
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.dashboard-day.is-today .dashboard-day-name { color: var(--accent-strong); font-weight: 700; }
+.dashboard-day-number { font-size: 16px; font-weight: 700; line-height: 1.15; }
+.dashboard-day.is-future:not(.is-selected) .dashboard-day-number { color: var(--text-soft); }
+
+/* The mark under the date: a filled tick when every task was done, a ring
+   that fills as tasks are done, an empty ring for a missed day, a dashed ring
+   for a planned one, and nothing on a free day. */
+.dashboard-day-mark {
+  --day-progress: 0deg;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.dashboard-day.is-done .dashboard-day-mark { color: var(--accent-contrast); background: var(--accent); }
+.dashboard-day.is-done .today-icon { width: 13px; height: 13px; stroke-width: 3; }
+.dashboard-day.is-partial .dashboard-day-mark {
+  background: conic-gradient(var(--accent) var(--day-progress), var(--study-sand-strong) 0);
+}
+.dashboard-day.is-partial .dashboard-day-mark::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.dashboard-day.is-partial:not(.is-selected) .dashboard-day-mark::after { background: var(--study-sand); }
+.dashboard-day.is-missed .dashboard-day-mark { border: 2px solid var(--border-strong); }
+.dashboard-day.is-planned .dashboard-day-mark { border: 2px dashed var(--border-strong); }
+
+/* ---- Finished day ---- */
+.dashboard-done {
+  padding: 16px 18px 18px;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.dashboard-done-eyebrow {
+  color: var(--accent-strong);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.dashboard-done h2 { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+.dashboard-done h2:focus { outline: none; }
+.dashboard-done p { max-width: 62ch; color: var(--text-soft); font-size: 13.5px; line-height: 1.5; }
+.dashboard-done-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dashboard-done-actions .button { padding: 8px 15px; font-size: 13px; font-weight: 700; }
+
+/* ---- The task card ---- */
+.task-list-card {
+  min-width: 0;
+  padding: 14px 14px 12px;
+  display: grid;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.task-list-header {
+  padding: 2px 4px 6px;
+  display: grid;
+  gap: 10px;
+}
+.task-list-header[hidden] { display: none; }
+
+.task-list-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.task-list-heading h2 { font-size: 18px; font-weight: 700; line-height: 1.25; }
+.task-list-heading h2:focus { outline: none; }
+.task-list-summary { color: var(--text-soft); font-size: 13px; }
+.task-list-summary strong { color: var(--text); font-weight: 700; }
+.task-list-header.is-all-done .dashboard-progress-track { display: none; }
+
+.dashboard-progress-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--study-sand);
+}
+
+.dashboard-progress-track span {
+  width: 0;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width .2s ease;
+}
+
+.dashboard-task-list {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.calendar-dialog {
+  width: min(390px, calc(100% - 40px));
+  padding: 22px;
+}
+
+.calendar-header,
+.calendar-month-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.calendar-header h2 {
+  margin-top: 3px;
+  font-size: 20px;
+}
+
+.calendar-month-navigation {
+  margin-top: 18px;
+}
+
+.calendar-month-arrow {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-soft);
+  background: var(--surface);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.calendar-month-arrow:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.calendar-weekdays {
+  margin-top: 17px;
+}
+
+.calendar-weekdays span {
+  padding: 4px 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.calendar-grid {
+  margin-top: 4px;
+}
+
+.calendar-row {
+  display: contents;
+}
+
+.calendar-day {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--text);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.calendar-day:hover,
+.calendar-day:focus-visible {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.calendar-day.outside-month {
+  color: var(--muted);
+  opacity: .55;
+}
+
+.calendar-day.is-today::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateX(-50%);
+}
+
+.calendar-day.selected {
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.calendar-day.selected::after {
+  background: var(--accent-contrast);
+}
+
+.anki-stats-view {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.anki-page-scroll-frame {
+  position: relative;
+  min-height: 0;
+}
+
+.anki-page-scroll {
+  height: 100%;
+  padding: 0 15px 28px 0;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.anki-page-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.settings-scrollbar.anki-page-scrollbar {
+  top: 4px;
+  right: 1px;
+  bottom: 10px;
+}
+
+/* Slim per-task partial-credit bar under the task copy. */
+.task-log-track {
+  margin-top: 6px;
+  height: 5px;
+  max-width: 220px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--surface-muted);
+}
+
+.task-log-track span {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width .2s ease;
+}

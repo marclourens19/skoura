@@ -1,0 +1,212 @@
+#
+#                           K R A D F I L E
+#
+#	Copyright 2001/2007 Michael Raine, James Breen and the Electronic
+#       Dictionary Research & Development Group 
+#	See: http://www.edrdg.org/edrdg/licence.html
+#       for permissions for use and redistribution.
+# 
+# This is the data file from which the "radkfile" is made, which in turn
+# drives the multi-radical lookup method in XJDIC, WWWJDIC and possibly 
+# other dictionary and related software.
+# 
+# The file is based on work done in 1994/1995 by Michael Raine in which he
+# analyzed all the JIS1/2 kanji and identified the constituent radicals and 
+# other common elements, with the intention of facilitating the selection of
+# kanji within a dictionary program by identifying multiple elements.
+# The file was revised by Jim Breen in September 1995. Further revisions were
+# done in 1998/9 at the suggestion of Wolfgang Conrath, then a revision was
+# carried out in 2001 using suggestions from Yutaka Ohno based on a similar
+# decomposition made by Kobayashi. Further amendments were made in July
+# 2001 after suggestions from Hendrik.
+#
+# The file has been updated on numerous occasions since then.
+# 
+# The file consists of 6,355 lines of text; one for each of the 
+# JIS X 0208-1997 kanji. Each line is a follows:
+# - the kanji itself,
+# - a space followed by a colon (:) followed by a space,
+# - one or more radicals/elements which can be seen in the kanji. These
+#   are drawn from JIS X 0208-1997. Where the element alone is not in
+#   JIS X 0208, a kanji which contains the element is used instead.
+#
+# The decomposition is based on what can be seen in typical kanji
+# glyphs. Elements themselves can be further subdivided. For example,
+# 舌 is an element and so is 口, so the elements in 話 are <口 舌 言>.
+# 
+# The elements used have been drawn from JIS X 0208. As this codeset
+# does not contain the exact elements, characters have been chosen
+# which contain the element. For example, 艾 is used for the kusa-kanmuri
+# element at the top, and 邦 is used for the kozato element on the right.
+#
+# The mappings of the characters used to the characters in the Unicode,
+# mostly in the, "CJK Radicals Supplement" and "KangXi Radicals", are below.
+#
+# 化 U+2E85
+# 个 U+201A2
+# 并 U+4E37
+# 刈 U+2E89
+# 込 U+2ECC
+# 尚 U+2E8C
+# 忙 U+2E96
+# 扎 U+2E98
+# 汁 U+2EA1
+# 犯 U+2EA8
+# 艾 U+2EBE
+# 邦 U+2ECF
+# 阡 U+2ED6
+# 老 U+2EB9
+# 杰 U+2EA3
+# 礼 U+2EAD
+# 疔 U+2F67
+# 禹 U+2F71
+# 初 U+2EC2
+# 買 U+2EB2
+# 滴 U+5547
+# 乞 U+20089
+# 
+# Jim Breen, Tokyo, January 2001
+#            Melbourne, July 2001
+#            Melbourne, Dec  2004
+#            Melbourne, Oct  2013
+#            Melbourne, Mar  2023
+#
+####### CHANGES (some of them) ############################
+# Nov 2004 - 八 replaced by ハ and 并
+# Aug 2005 - added 斉; replaced 薺 with 齊
+# Jan 2006 - added 一 to 今
+# Apr 2006 - changed 坐, 座 and 挫 from 入 to 人
+# Aug 2006 - added 卩 to 危 and 卵, dropped 刈 from 唖
+# Sep 2006 - added 刀 and 氏 to 齊 and derivatives
+# Nov 2006 - added 巛 as an indexer, replacing 川 for many kanji
+# Jan 2007 - revised 春榛奏泰椿俸奉捧棒湊輳 adding 人 and removing ノ
+# Sep 2007 - made sure all the 糸 indices also had 幺 and 小
+# Apr 2008 - added 廾 to all cases of 齊
+# Dec 2008 - added ハ to 詮,粉; 一 and ｜ to 置; ｜ and 丶 to 否
+# Jun 2013 - added 尸 to 岷愍民氓泯眠緡罠
+# Jun 2013 - added 大 to 春規泰椿榛秦規頬麩
+# Jun 2013 - changed 除 to use 示, as with 余
+# Jun 2013 - added 人 to 乞飾傷乾塩復悔腹臨
+# Jun 2013 - added 糸 to 衆, 刀 to 班, 勹 to 詭
+# Oct 2013 - repaired a lot of 風 cases to include 几 and 虫 (Matthew Heyse)
+# Mar 2014 - added 鬯 to 鬱 (Dmitri Gribenko)
+# May 2014 - added 勹 to 捌 and 別 (via Kim Ahlström)
+# Jun 2014 - added to 金 (王 ハ 个 并)
+# Jun 2014 - added 杰 to all of the 馬-containing kanji and two of the 鳥 kanji
+# Aug 2014 - a major set of updates triggered by Ben Bullock's feedback. See
+#            http://www.lemoda.net/japanese/kradfix/index.html
+#            and the discussion on the edict-jmdict@yahoogroups.com list
+# Feb 2015 - adding another shape, as in the top of 乞.
+# Jun 2015 - added 乞 to 179 kanji as suggested by Ben Bullock
+# Aug 2020 - changed 夂 to 攵 for 徽, 務 and 霧
+# Jul 2021 - added 月 to 癇
+# Oct 2021 - removed 邑 from 悒 - wasn't on our list.
+# Apr 2022 - add 凵 to kanji containing 出.
+# May 2022 - 爿 and 片 added to 淵
+# Jun 2022 - made sure the 夫 pattern is indexed by 二 + 人 and 亠 + 大
+# May 2023 - changed 廃 to have 二 instead of 一
+###########################################################
+#
+# Extract: the 101 kanji of the Skoura N5 kanji course, converted
+# from EUC-JP to UTF-8. Lines are unchanged.
+一 : 一
+飲 : 欠 食
+右 : ノ 一 口
+雨 : 雨
+駅 : 馬 尸 杰 丶
+円 : 冂 亠 一 ｜
+下 : ｜ 一 卜
+何 : 化 口 亅 一
+家 : 宀 豕
+火 : 火
+会 : 二 个 厶
+外 : 卜 夕
+学 : 子 尚 冖
+間 : 日 門
+帰 : ヨ 刈 巾 冖
+気 : 气 丶 ノ 乞
+休 : 化 木
+金 : 金 王 ハ 个 并
+九 : 九
+月 : 月
+見 : 見 目 儿
+言 : 言
+五 : 五
+午 : ノ 干 十 乞
+後 : 夂 幺 彳
+語 : 言 口 五
+口 : 囗 口
+校 : 父 木 亠
+行 : 行 彳
+高 : 口 高 亠 冂
+国 : 王 囗 丶
+黒 : 黒 里 杰
+今 : 个 一
+左 : ノ 一 工
+三 : 一 二
+山 : 山
+四 : 儿 囗
+子 : 子
+時 : 寸 土 日
+耳 : 耳
+七 : 乙 匕 ノ
+社 : 土 礼
+車 : 車
+手 : 手
+週 : 口 込 土 冂
+十 : 十
+出 : ｜ 山 凵
+書 : 日 聿
+女 : 女
+小 : 小
+上 : 一 卜
+食 : 食
+人 : 人
+水 : 水
+生 : 生
+西 : 西
+青 : 月 青 土 二 亠
+赤 : 赤 土
+先 : ノ 土 儿
+千 : ノ 十
+川 : 川
+前 : 一 刈 月 并
+足 : 口 足 止
+大 : 大
+男 : 田 力
+中 : ｜ 口
+長 : 長
+天 : 一 大 二
+店 : 口 卜 广
+電 : 雨 田 乙
+土 : 土
+東 : ｜ 一 日 木 田
+道 : 込 自 并 首
+読 : 言 士 儿 冖
+南 : 干 十 并 冂
+二 : 二
+日 : 日
+入 : 入
+年 : ノ 一 干 乞
+買 : 貝 目 ハ 買
+白 : 白
+八 : ハ
+半 : ｜ 二 并 十
+百 : 一 白
+父 : 父
+分 : 刀 ハ
+聞 : 耳 門
+母 : 母 毋
+北 : 匕 爿
+本 : 一 木
+毎 : 母 毋 乞
+万 : ｜ ノ 一
+名 : 口 夕
+木 : 木
+目 : 目
+友 : ノ 一 又
+曜 : ヨ 日 隹
+来 : ｜ 二 米 亠 木
+力 : 力
+六 : ハ 亠
+話 : 言 口 舌

@@ -1,0 +1,145 @@
+"use strict";
+
+const { createHash } = require("crypto");
+const { spawnSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+
+const appDir = path.resolve(__dirname, "..");
+const releaseDir = path.join(appDir, "release");
+const allowUnsignedTest = process.argv.includes("--allow-unsigned-test");
+
+function newest(paths) {
+  return paths.sort((left, right) => fs.statSync(right).mtimeMs - fs.statSync(left).mtimeMs)[0];
+}
+
+function signature(file) {
+  const signatureScript = path.join(__dirname, "inspect-signature.ps1");
+  const powershellEnvironment = { ...process.env };
+  for (const key of Object.keys(powershellEnvironment)) {
+    if (key.toLowerCase() === "psmodulepath") delete powershellEnvironment[key];
+  }
+  const result = spawnSync("powershell.exe", [
+    "-NoProfile",
+    "-NonInteractive",
+    "-ExecutionPolicy", "Bypass",
+    "-File", signatureScript,
+    "-TargetPath", file
+  ], {
+    encoding: "utf8",
+    env: powershellEnvironment,
+    windowsHide: true
+  });
+  if (result.status !== 0) throw new Error(result.stderr || `Could not inspect ${file}`);
+  const output = result.stdout.trim();
+  if (!output) throw new Error(`Windows returned no signature information for ${file}`);
+  return JSON.parse(output);
+}
+
+function sha256(file) {
+  return createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+}
+
+function assertExecutable(file, minimumBytes, label) {
+  const stats = fs.statSync(file);
+  if (stats.size < minimumBytes) {
+    throw new Error(`${label} is unexpectedly small (${stats.size} bytes); the build is probably incomplete.`);
+  }
+  const header = Buffer.alloc(2);
+  const descriptor = fs.openSync(file, "r");
+  try {
+    fs.readSync(descriptor, header, 0, header.length, 0);
+  } finally {
+    fs.closeSync(descriptor);
+  }
+  if (header.toString("ascii") !== "MZ") throw new Error(`${label} is not a Windows executable.`);
+}
+
+if (!fs.existsSync(releaseDir)) throw new Error("No release directory exists.");
+const installers = fs.readdirSync(releaseDir)
+  .filter((name) => /^Skoura-Setup-.*\.exe$/i.test(name))
+  .filter((name) => allowUnsignedTest
+    ? name.includes("UNSIGNED-TEST")
+    : !name.includes("UNSIGNED-TEST"))
+  .map((name) => path.join(releaseDir, name));
+if (!installers.length) throw new Error("No Skoura installer was found.");
+const installer = newest(installers);
+const packagedExe = path.join(releaseDir, "win-unpacked", "Skoura.exe");
+const asar = path.join(releaseDir, "win-unpacked", "resources", "app.asar");
+for (const required of [packagedExe, asar]) {
+  if (!fs.existsSync(required)) throw new Error(`Packaged file is missing: ${required}`);
+}
+assertExecutable(installer, 10 * 1024 * 1024, "Installer");
+assertExecutable(packagedExe, 20 * 1024 * 1024, "Packaged application");
+if (fs.statSync(asar).size < 1024 * 1024) {
+  throw new Error("Packaged app.asar is unexpectedly small; the build is probably incomplete.");
+}
+
+const installerSignature = signature(installer);
+const appSignature = signature(packagedExe);
+if (allowUnsignedTest) {
+  if (installerSignature.Status !== "NotSigned" || appSignature.Status !== "NotSigned") {
+    throw new Error(
+      `The unsigned-test build unexpectedly contains a partial or invalid signature ` +
+      `(installer: ${JSON.stringify(installerSignature)}; application: ${JSON.stringify(appSignature)}).`
+    );
+  }
+  if (!path.basename(installer).includes("UNSIGNED-TEST")) {
+    throw new Error("An unsigned installer must be visibly labelled UNSIGNED-TEST.");
+  }
+} else {
+  for (const [label, inspected] of [["installer", installerSignature], ["application", appSignature]]) {
+    if (inspected.Status !== "Valid" || !inspected.Subject || !inspected.Thumbprint) {
+      throw new Error(`The ${label} does not have a valid Authenticode signature: ${inspected.Status}`);
+    }
+  }
+}
+
+const asarTool = require.resolve("@electron/asar/bin/asar.js");
+const listed = spawnSync(process.execPath, [asarTool, "list", asar], { encoding: "utf8", windowsHide: true });
+if (listed.status !== 0) throw new Error(listed.stderr || "Could not inspect app.asar.");
+for (const forbidden of ["\\tests\\", "\\assets\\source\\", "\\assets\\resources\\", "Start Skoura.bat", "\\scripts\\"]) {
+  if (listed.stdout.includes(forbidden)) throw new Error(`Developer-only content entered app.asar: ${forbidden}`);
+}
+for (const required of [
+  "\\src\\main\\main.js", "\\src\\main\\preload.js", "\\src\\index.html",
+  "\\src\\main\\anki\\database.js", "\\src\\main\\anki\\history-worker.js",
+  "\\src\\shared\\anki-analysis.js", "\\src\\renderer\\bootstrap.js",
+  "\\src\\renderer\\feature-loader.js", "\\src\\renderer\\virtual-collection.js",
+  "\\LICENSE", "\\docs\\SECURITY.md", "\\docs\\PRIVACY.md", "\\docs\\THIRD_PARTY_NOTICES.md", "\\docs\\ASSET_PROVENANCE.md"
+]) {
+  if (!listed.stdout.includes(required)) throw new Error(`Runtime content is missing from app.asar: ${required}`);
+}
+
+// The worker runs from app.asar.unpacked and can only require unpacked files.
+const unpackedRoot = path.join(releaseDir, "win-unpacked", "resources", "app.asar.unpacked");
+for (const workerFile of [
+  ["src", "main", "anki", "history-worker.js"],
+  ["src", "shared", "anki-analysis.js"],
+  ["src", "shared", "anki-timeline.js"]
+]) {
+  if (!fs.existsSync(path.join(unpackedRoot, ...workerFile))) {
+    throw new Error(`The packaged Anki worker is missing ${workerFile.join("/")} from app.asar.unpacked.`);
+  }
+}
+
+// The VOICEVOX engine installs beside the app as resources/voicevox, carrying
+// only the credited voice, with its licence texts inside app.asar. A signed
+// release must have it unless SKOURA_ALLOW_NO_VOICE=1.
+const { inspectEngine, report: voiceReport } = require("./voicevox-engine");
+const packagedVoice = inspectEngine(path.join(releaseDir, "win-unpacked", "resources", "voicevox"));
+if (packagedVoice.problems.length) throw new Error(`The packaged VOICEVOX engine needs attention: ${packagedVoice.problems.join("; ")}`);
+if (!packagedVoice.present && !allowUnsignedTest && process.env.SKOURA_ALLOW_NO_VOICE !== "1") {
+  throw new Error("The signed release is missing the VOICEVOX engine (resources/voicevox).");
+}
+for (const licence of ["LICENSE", "LGPL_LICENSE", "GPL_LICENSE", "ENGINE-TERMS.md", "VOICE-MODEL-TERMS.txt"]) {
+  if (!listed.stdout.includes(`\\assets\\third-party\\voicevox\\${licence}`)) throw new Error(`The VOICEVOX ${licence} is missing from app.asar.`);
+}
+process.stdout.write(`${voiceReport(packagedVoice)}\n`);
+
+const checksumFile = path.join(releaseDir, "SHA256SUMS.txt");
+fs.writeFileSync(checksumFile, `${sha256(installer)}  ${path.basename(installer)}\n`, "utf8");
+process.stdout.write(`${allowUnsignedTest ? "Unsigned test" : "Signed release"} installer verified:\n`);
+process.stdout.write(`  ${installer}\n`);
+process.stdout.write(`  Signature: ${installerSignature.Status}${installerSignature.Subject ? ` (${installerSignature.Subject})` : ""}\n`);
+process.stdout.write(`  SHA-256: ${sha256(installer)}\n`);

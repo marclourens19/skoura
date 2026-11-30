@@ -1,0 +1,1154 @@
+/* Shared visual language for all study modes. Feature styles own their
+   content; this file owns the common page, tab, practice, dialog, library,
+   and empty-state geometry so the same control never drifts by feature. */
+
+.page-header {
+  min-height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.page-header h1 {
+  margin-top: 3px;
+  font-size: 21px;
+  letter-spacing: -.02em;
+}
+
+.page-header p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.topbar-actions,
+.vocab-header-actions,
+.kanji-header-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.section-tabs {
+  width: max-content;
+  max-width: 100%;
+  padding: 4px;
+  display: inline-flex;
+  border-radius: 13px;
+  background: var(--surface-muted);
+}
+
+.section-tabs.kanji-mode-tabs {
+  width: max-content;
+}
+
+.section-tab {
+  min-width: 140px;
+  min-height: 38px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.section-tab:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+}
+
+.section-tab.active,
+.section-tab[aria-selected="true"] {
+  color: var(--text);
+  border-color: var(--border);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.study-section-tabs { background: var(--study-sand); }
+.study-section-tabs .section-tab {
+  color: var(--study-text-soft);
+  font-weight: 500;
+}
+.study-section-tabs .section-tab:hover { color: var(--study-text); background: var(--study-card); }
+.study-section-tabs .section-tab:is(.active, [aria-selected="true"], [aria-pressed="true"]) {
+  color: var(--study-text);
+  border-color: var(--study-border);
+  background: var(--study-card);
+  font-weight: 600;
+}
+
+.script-option.active,
+.segmented.compact .mastery-script.active,
+.grammar-confidence-option.active {
+  box-shadow: none;
+}
+
+.practice-controls {
+  min-height: var(--control-height);
+}
+
+.controls.drill-header-controls {
+  display: grid;
+  column-gap: 22px;
+  row-gap: 0;
+}
+
+.drill-primary-controls {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drill-header-controls .section-tabs {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.drill-header-controls .section-tab {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.drill-header-controls .practice-options {
+  flex: 0 0 auto;
+}
+
+.picker-button,
+.vocab-quick-toggle {
+  height: var(--control-height);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.picker-button:hover {
+  border-color: var(--border-strong);
+}
+
+.icon-button {
+  min-height: 36px;
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.practice-layout {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 22px;
+  overflow: hidden;
+}
+
+.game-card,
+.stats-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-practice);
+  background: var(--surface-translucent);
+  box-shadow: none;
+}
+
+.vocab-practice-page .game-card,
+.vocab-practice-page .stats-panel {
+  box-shadow: none;
+}
+
+.game-card {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(22px, 4vh, 38px) 52px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* Kanji has five direction controls, so its toolbar participates in layout
+   instead of floating over the prompt like the compact Kana toolbar. The
+   active practice body receives the remaining height and centres within it. */
+
+.stats-panel {
+  flex: 0 0 330px;
+  width: 330px;
+  min-width: 0;
+  min-height: 0;
+  /* Keep the shared Kana, Vocabulary, and Kanji rail only as tall as its
+     statistics and progress content. The practice card may use the available
+     height, but the rail should not create a large empty lower panel. */
+  align-self: flex-start;
+  padding: var(--space-card);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  overflow: hidden;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  min-height: 79px;
+  padding: 15px;
+  border-radius: 13px;
+  background: var(--surface-soft);
+}
+
+.stat span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.stat strong {
+  display: block;
+  margin-top: 5px;
+  color: var(--text);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shared long-term progression used by Kana, Vocabulary, and Kanji. */
+.practice-path {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 10px;
+}
+
+.practice-path-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.practice-path-count {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.practice-path-track {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-muted);
+}
+
+.practice-path-seg {
+  height: 100%;
+  transition: width .25s ease;
+}
+
+.practice-path-seg.is-known { background: var(--success); }
+.practice-path-seg.is-learning { background: var(--accent); }
+
+.practice-path-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+.practice-path-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.practice-path-tag::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: 0 0 9px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.practice-path-tag.is-known::before { background: var(--success); }
+.practice-path-tag.is-learning::before { background: var(--accent); }
+.practice-path-tag strong { color: var(--text); }
+
+.kanji-practice-page {
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--page-gap);
+  overflow: hidden;
+}
+
+.kanji-scroll-page {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.direction-tabs {
+  border: 1px solid transparent;
+}
+
+.direction-option.active,
+.direction-option[aria-pressed="true"] {
+  box-shadow: none;
+}
+
+/* Dialog headings and close buttons use one target size and typography. */
+.dialog-heading,
+.picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.dialog-heading > div,
+.picker-header > div {
+  min-width: 0;
+}
+
+.dialog-heading h2,
+.picker-header h2 {
+  margin-top: 4px;
+  font-size: 23px;
+}
+
+.dialog-heading p,
+.picker-header p {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.dialog-close,
+.icon-button.dialog-close,
+.dialog-heading > .icon-button {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.dialog-close:hover,
+.icon-button.dialog-close:hover,
+.dialog-heading > .icon-button:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--surface-soft);
+}
+
+.foundation-picker-dialog {
+  width: min(840px, calc(100% - 44px));
+  height: min(760px, calc(100vh - 32px));
+  max-height: none;
+}
+
+.foundation-picker-shell {
+  position: relative;
+  height: 100%;
+  padding: 26px 28px 24px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  overflow: hidden;
+}
+
+.foundation-picker-body {
+  min-height: 0;
+  margin-top: 4px;
+  padding-right: 15px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.foundation-picker-body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.foundation-picker-section {
+  margin-top: 24px;
+  padding-top: 21px;
+  border-top: 1px solid var(--border);
+}
+
+.foundation-picker-section:first-child {
+  margin-top: 16px;
+}
+
+.foundation-picker-footer {
+  margin-top: 20px;
+  padding-top: 18px;
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.foundation-picker-scrollbar,
+#kanjiPickerScrollbar {
+  top: 104px;
+  right: 8px;
+  bottom: 92px;
+}
+
+/* Vocab and Kanji libraries are parallel collection browsers. */
+.vocab-library-heading,
+.vocab-library-categories,
+.vocab-library-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.vocab-library-search input {
+  width: min(260px, 26vw);
+  min-height: 42px;
+  border-radius: var(--radius-control);
+}
+
+/* Same fixed line boxes as the Vocab library rows, so both stay 48px tall. */
+
+/* Main empty states share spacing and reading width. Feature-specific marks
+   and actions can still sit inside this common shell. */
+.dashboard-empty,
+.anki-stats-empty,
+.grammar-log-empty,
+.vocab-library-empty {
+  color: var(--muted);
+  text-align: center;
+}
+
+.vocab-library-empty {
+  min-height: 180px;
+  padding: 30px;
+  display: grid;
+  place-content: center;
+}
+
+/* Compact lists that scroll inside a larger dialog keep the same slim track
+   as the application's custom scroll frames and never expose native arrows. */
+.vocab-filter-list,
+.vocab-word-shell {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.vocab-filter-list::-webkit-scrollbar,
+.vocab-word-shell::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.vocab-filter-list::-webkit-scrollbar-button,
+.vocab-word-shell::-webkit-scrollbar-button {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.vocab-filter-list::-webkit-scrollbar-track,
+.vocab-word-shell::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.vocab-filter-list::-webkit-scrollbar-thumb,
+.vocab-word-shell::-webkit-scrollbar-thumb {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+}
+
+.vocab-filter-list::-webkit-scrollbar-thumb:hover,
+.vocab-word-shell::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+@media (max-width: 1200px) {
+  .stats-panel {
+    flex-basis: 270px;
+    width: 270px;
+  }
+}
+
+@media (max-width: 1050px) {
+  .drill-primary-controls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .drill-header-controls .section-tabs {
+    width: 100%;
+  }
+
+  .drill-header-controls .practice-options {
+    align-self: flex-end;
+  }
+
+  .drill-header-controls > .stopwatch,
+  .drill-header-controls > .timer {
+    align-self: end;
+  }
+
+}
+
+@media (max-width: 960px) {
+
+  .practice-controls,
+  .controls.drill-header-controls {
+    column-gap: 12px;
+  }
+
+  .practice-layout {
+    gap: 12px;
+  }
+
+  .stats-panel {
+    flex-basis: 240px;
+    width: 240px;
+    display: flex;
+  }
+}
+
+@media (max-width: 760px) {
+  .section-tabs { width: 100%; }
+  .section-tab { flex: 1; min-width: 0; }
+}
+
+@media (max-height: 700px) {
+  .foundation-picker-dialog {
+    height: calc(100vh - 26px);
+  }
+
+  .foundation-picker-shell {
+    padding-top: 18px;
+    padding-bottom: 16px;
+  }
+}
+
+@media (max-height: 620px) {
+  .game-card {
+    padding-top: 44px;
+  }
+}
+
+/* ==========================================================================
+   Focus practice: the shared Set up -> Practise -> Summary structure.
+   Markup contract and behaviour live in renderer/focus-practice.js and
+   docs/ARCHITECTURE.md. Feature files only add their own selection content.
+   ========================================================================== */
+
+/* App-level focus mode: the sidebar leaves the layout completely while a
+   round runs, and comes back when the round ends. */
+.desktop-shell.is-focus-practice {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.desktop-shell.is-focus-practice > .app-sidebar {
+  display: none;
+}
+
+.focus-practice {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.focus-practice > [data-practice-state][hidden] {
+  display: none;
+}
+
+/* Set up ------------------------------------------------------------------ */
+/* A column rather than a grid: the optional task note may be hidden, and the
+   scroll frame must still take exactly the space that is left. */
+.practice-setup {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+}
+
+.practice-setup > * {
+  flex: 0 0 auto;
+}
+
+.practice-setup-header .topbar-actions {
+  flex-wrap: wrap;
+}
+
+.practice-task-note {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-soft);
+  background: var(--surface-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.practice-task-note[hidden] {
+  display: none;
+}
+
+.practice-setup > .practice-setup-frame {
+  position: relative;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.practice-setup-scroll {
+  height: 100%;
+  padding: 2px 16px 6px 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 22px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.practice-setup-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.practice-groups {
+  min-width: 0;
+  display: grid;
+  gap: 22px;
+}
+
+.practice-group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.practice-group-header h2 {
+  font-size: 15px;
+  letter-spacing: -.01em;
+}
+
+.practice-group-header h2 small {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.practice-group-toggle {
+  padding: 4px 2px;
+  border: 0;
+  color: var(--accent-strong);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.practice-setup-footer {
+  min-height: 64px;
+  padding: 8px 8px 8px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.practice-setup-summary {
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.practice-setup-summary.is-warning {
+  color: var(--danger);
+}
+
+.practice-start {
+  min-width: 190px;
+  min-height: 48px;
+  padding: 0 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+/* Gear settings popover. */
+.practice-settings {
+  position: relative;
+}
+
+.practice-gear {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+}
+
+.practice-gear:hover,
+.practice-gear[aria-expanded="true"] {
+  background: var(--surface-muted);
+}
+
+/* The same settings artwork as the sidebar's Settings item. */
+.practice-gear-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: block;
+}
+
+.practice-settings-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(340px, calc(100vw - 48px));
+  max-height: calc(100vh - 140px);
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 40px var(--shadow-strong);
+}
+
+.practice-settings-panel[hidden] {
+  display: none;
+}
+
+.practice-setting {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  border: 0;
+}
+
+.practice-setting > legend,
+.practice-setting > span {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.practice-setting > span {
+  margin-bottom: 0;
+}
+
+.practice-setting select {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface);
+}
+
+.practice-setting .direction-tabs {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.practice-setting .direction-option {
+  text-align: left;
+}
+
+.practice-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.practice-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+/* Practise (focus mode) --------------------------------------------------- */
+.practice-focus {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--page-gap);
+}
+
+.practice-focus-bar {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.practice-focus-meta {
+  min-width: 0;
+  margin-left: auto;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-focus-meta [hidden] {
+  display: none;
+}
+
+.practice-timer {
+  min-width: 64px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: var(--text-soft);
+  background: var(--surface-muted);
+  text-align: center;
+}
+
+.practice-live-score {
+  color: var(--success);
+}
+
+.practice-summary-rate {
+  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.practice-stage {
+  min-height: 0;
+  padding-bottom: 5vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.practice-prompt-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.focus-practice .practice-prompt {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(110px, 30vh, 240px);
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.practice-prompt.is-text-prompt {
+  font-family: inherit;
+  font-size: clamp(64px, 16vh, 128px);
+  font-weight: 650;
+  letter-spacing: -.02em;
+}
+
+.practice-prompt[hidden] {
+  display: none;
+}
+
+.practice-answer {
+  width: min(440px, 100%);
+}
+
+.practice-answer[hidden] {
+  display: none;
+}
+
+.practice-answer input {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 18px;
+  border-width: 2px;
+  border-radius: 14px;
+  font-size: 26px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.practice-answer input.input-wrong,
+.practice-answer input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.practice-answer input.is-correct {
+  border-color: var(--success);
+}
+
+.practice-reveal {
+  color: var(--danger);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.practice-reveal.is-correct {
+  color: var(--success);
+}
+
+.practice-reveal[hidden] {
+  display: none;
+}
+
+.practice-hint {
+  min-height: 21px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.practice-choices {
+  width: min(640px, 100%);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.practice-choices[hidden] {
+  display: none;
+}
+
+.practice-choice {
+  position: relative;
+  min-height: 110px;
+  padding: 18px 8px 10px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 46px;
+  line-height: 1.1;
+}
+
+.practice-choice:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.practice-choice:disabled {
+  opacity: 1;
+}
+
+.practice-choice-key {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.practice-choice.is-correct {
+  border-color: var(--success);
+  box-shadow: inset 0 0 0 1px var(--success);
+}
+
+.practice-choice.is-wrong {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+/* Summary ----------------------------------------------------------------- */
+.practice-summary {
+  min-height: 0;
+  padding: 8px 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+}
+
+.practice-summary-card {
+  width: min(620px, 100%);
+  padding: clamp(22px, 4vh, 34px);
+  display: grid;
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-practice);
+  background: var(--surface);
+  text-align: center;
+}
+
+.practice-summary-card h2 {
+  margin-top: 4px;
+  font-size: 26px;
+}
+
+.practice-summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.practice-summary-stats > div {
+  min-width: 0;
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.practice-summary-stats span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.practice-summary-stats strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-summary-missed {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.practice-summary-missed h3 {
+  font-size: 14px;
+}
+
+.practice-summary-missed > p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.practice-missed-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+
+.practice-missed-list li {
+  min-width: 64px;
+  padding: 8px 12px;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-soft);
+}
+
+.practice-missed-list strong {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.practice-missed-list small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.practice-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.practice-summary-actions .button {
+  min-height: 46px;
+}
+
+@media (max-width: 1000px) {
+  .practice-setup-scroll {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 700px) {
+
+  .practice-choice {
+    min-height: 92px;
+    font-size: 40px;
+  }
+
+  .practice-summary-card {
+    gap: 14px;
+  }
+}

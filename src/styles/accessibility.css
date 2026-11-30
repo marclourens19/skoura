@@ -1,0 +1,46 @@
+/* Accessibility behavior shared by every feature. */
+.sr-only {
+  position: fixed !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+textarea:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+[role="tab"]:focus-visible,
+[role="scrollbar"]:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+[role="scrollbar"]:focus-visible {
+  width: 7px;
+  background: var(--surface-muted);
+}
+
+[role="scrollbar"]:focus-visible .settings-scrollbar-thumb {
+  background: var(--accent-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+    transition-delay: 0ms !important;
+  }
+}
