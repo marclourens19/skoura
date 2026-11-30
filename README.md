@@ -176,8 +176,10 @@ More JLPT levels are planned. You can see the level picker at the top of the sid
 
 If Skoura helps you, [star the repository](https://github.com/marclourens19/skoura) so you hear about new levels and releases.
 
+- **Want to help test the alpha?** Read [how to help test](docs/TESTING.md). It covers what to try in your first 15 minutes and what feedback helps most.
+- **Have feedback or a question?** Post it in [Discussions](https://github.com/marclourens19/skoura/discussions).
 - **Found a bug?** Use **Settings → Help & about → Report a problem**, or open a [GitHub issue](https://github.com/marclourens19/skoura/issues). Include your Skoura version, your Windows version and what you clicked. **Copy diagnostics** on the same page gives you a summary to check before you paste it. It never includes your study content or file paths.
-- **Spotted a Japanese mistake?** Tell us the section and the lesson or card, the exact wording, and what you'd change. A source or an example sentence helps a lot.
+- **Spotted a Japanese mistake?** Open a [Japanese correction](https://github.com/marclourens19/skoura/issues/new?template=japanese_correction.yml). Tell us the section and the lesson or card, the exact wording, and what you'd change. A source or an example sentence helps a lot.
 - **Want to contribute?** Start with the [contribution guide](docs/CONTRIBUTING.md), keep the change focused and run `npm test` before asking for a review.
 - **Found a security issue?** Please report it privately, as the [security policy](docs/SECURITY.md) explains.
 

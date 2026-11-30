@@ -1,0 +1,48 @@
+name: Japanese correction
+description: Report a wrong reading, meaning, sentence, furigana or explanation.
+title: "[Japanese]: "
+labels: [japanese]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make Skoura's Japanese right. Every correction is checked before it goes in.
+  - type: dropdown
+    id: section
+    attributes:
+      label: Section
+      options:
+        - Kana
+        - Grammar
+        - Vocab
+        - Kanji
+        - Reading
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where is it?
+      description: The unit and lesson, the card or kanji, or the book and page.
+      placeholder: Grammar, Unit 2, Lesson 3, quiz question 4
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What Skoura says now
+      description: Copy the exact wording if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source or example (optional)
+      description: A dictionary entry, a textbook reference or an example sentence helps a lot.

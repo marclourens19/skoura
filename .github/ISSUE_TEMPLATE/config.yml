@@ -1,1 +1,8 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Share feedback or ask a question
+    url: https://github.com/marclourens19/skoura/discussions
+    about: Tell us how studying with Skoura feels, suggest ideas, or ask for help.
+  - name: How to help test Skoura
+    url: https://github.com/marclourens19/skoura/blob/main/docs/TESTING.md
+    about: What to try first and what feedback helps most.
