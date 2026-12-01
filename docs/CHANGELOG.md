@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-alpha.2
+
+- **Reading:** the 10 Skoura Books can no longer be saved as an EPUB. Their
+  pictures are by いらすとや, who are happy for Skoura to show them but not
+  for them to be exported or passed on. The other books' EPUBs are unchanged.
+- **Electron 45.5.0:** the newest stable Electron, with Chromium 156 and the
+  latest security fixes. Build tools are updated for newly published
+  advisories too.
+- **Testing:** a [testing guide](TESTING.md), a Japanese correction form for
+  issues, and Discussions for feedback.
+
 ## 0.1.0-alpha.1
 
 The first public alpha of Skoura, a local-first Windows study desk for

@@ -3,6 +3,11 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const READING_LEVELS = new Set(["S", "0", "1", "beginner", "ungraded"]);
+// Skoura Books (ids 300000 to 399999) are illustrated with いらすとや pictures.
+// いらすとや allows them in the app but not exported or passed on, so these
+// books are never offered as an EPUB, whatever the catalogue says.
+const SKOURA_BOOKS = Object.freeze({ from: 300000, to: 399999 });
+const canExport = (id) => !(id >= SKOURA_BOOKS.from && id <= SKOURA_BOOKS.to);
 
 function titleRuby(parts, title) {
   if (!Array.isArray(parts) || !parts.length || !parts.every((part) =>
@@ -35,7 +40,7 @@ function createReadingLibrary(directory) {
       const entry = { id: book.id, title: book.title.trim(), level: book.level, pages: book.pages };
       const annotatedTitle = titleRuby(book.titleRuby, entry.title);
       if (annotatedTitle) entry.titleRuby = annotatedTitle;
-      if (book.epub === true) entry.epub = true;
+      if (book.epub === true && canExport(book.id)) entry.epub = true;
       if (Number.isSafeInteger(book.narrationPages) && book.narrationPages > 0 && book.narrationPages <= book.pages) {
         entry.narrationPages = book.narrationPages;
         entry.narrationCredits = {};
@@ -102,11 +107,11 @@ function createReadingLibrary(directory) {
 
     async epub(id) {
       const book = catalogue?.get(id);
-      if (!book?.epub) return null;
+      if (!book?.epub || !canExport(book.id)) return null;
       const contents = await readBookFile(book.id, "book.epub");
       return contents ? { title: book.title, contents } : null;
     }
   };
 }
 
-module.exports = { createReadingLibrary };
+module.exports = { createReadingLibrary, SKOURA_BOOKS };

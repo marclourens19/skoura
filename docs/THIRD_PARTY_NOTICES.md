@@ -70,7 +70,10 @@ with no ads and no purchases, which the creator treats as non-commercial use.
 Each deck card links to its picture's page on いらすとや (Image source).
 
 The illustrations are not covered by Skoura's licence. They must not be
-extracted from the app or redistributed, alone or as a collection. For that
+extracted from the app or redistributed, alone or as a collection. いらすとや
+confirmed in writing (December 2026) that Skoura's use is fine as long as the
+app has no feature to export or distribute the illustrations, so no part of
+Skoura saves or shares them. For that
 reason they are not in Skoura's source repository: official builds add them
 from private storage, and a build without them shows placeholders. See
 `docs/ASSET_PROVENANCE.md`.
@@ -80,9 +83,10 @@ from private storage, and a build without them shows placeholders. See
 The ten Level S Skoura Books are original Skoura stories. The illustrations
 are © いらすとや (Irasutoya), by Takashi Mifune (みふねたかし), and used
 as part of the illustrated pages. Narration is generated with VOICEVOX and
-recorded ahead of time; the EPUB editions carry the same narration. Each
-book's last page, in the reader and in its EPUB, credits its pictures and
+recorded ahead of time. Each book's last page credits its pictures and
 voices, and the narration button's tooltip names the voices speaking.
+Because the pictures may not be exported or passed on, the Skoura Books are
+read only inside the app and are never offered as an EPUB.
 
 - Voices. VOICEVOX:四国めたん narrates every story. コンビニで あさごはん
   can also be heard in VOICEVOX:玄野武宏. The second speaker is

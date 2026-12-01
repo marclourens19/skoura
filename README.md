@@ -89,7 +89,7 @@ Pick a short book from the shelf and read a page at your own pace. Furigana sits
 
 **Windows 10 or newer.** Skoura is in public alpha, so expect rough edges and back up your progress now and then.
 
-1. Download **Skoura-Setup-0.1.0-alpha.1-x64.exe** from the [latest release](https://github.com/marclourens19/skoura/releases/latest). Everything is included: the pictures, the Japanese voices and all 84 books.
+1. Download the **Skoura-Setup** installer (`.exe`) from the [latest release](https://github.com/marclourens19/skoura/releases/latest). Everything is included: the pictures, the Japanese voices and all 84 books.
    > The alpha isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Choose **More info → Run anyway** to install.
 2. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
 3. Start with **Today**. You can change your routine, theme and reminders at any time in **Settings**.
@@ -185,7 +185,7 @@ If Skoura helps you, [star the repository](https://github.com/marclourens19/skou
 
 ## Changes
 
-This is the first public alpha, **0.1.0-alpha.1**. The [changelog](docs/CHANGELOG.md) lists what's in it, and each later release will add its own entry there.
+Skoura is in public alpha. The [changelog](docs/CHANGELOG.md) lists what changed in each release.
 
 ## Licence and credits
 

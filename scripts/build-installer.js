@@ -101,6 +101,18 @@ try {
   bookCount = JSON.parse(fs.readFileSync(path.join(appDir, "reading-library", "catalogue.json"), "utf8")).length;
 } catch {}
 process.stdout.write(`Books: ${bookCount} will be included.\n`);
+// Skoura Books carry いらすとや pictures, which may not be exported, so none
+// may ship with an EPUB file.
+const { SKOURA_BOOKS } = require("../src/main/reading-library");
+const libraryDir = path.join(appDir, "reading-library");
+const exportable = fs.existsSync(libraryDir) ? fs.readdirSync(libraryDir).filter((name) => {
+  const id = Number(name);
+  return id >= SKOURA_BOOKS.from && id <= SKOURA_BOOKS.to && fs.existsSync(path.join(libraryDir, name, "book.epub"));
+}) : [];
+if (exportable.length) {
+  process.stderr.write(`Skoura Books must not ship an EPUB (いらすとや pictures): remove book.epub from ${exportable.join(", ")}.\n`);
+  process.exit(1);
+}
 if (!bookCount && !unsignedTest && environment.SKOURA_ALLOW_NO_BOOKS !== "1") {
   process.stderr.write("A public release needs the Reading books in reading-library (see docs/RELEASING.md), or set SKOURA_ALLOW_NO_BOOKS=1 to release an empty shelf.\n");
   process.exit(1);

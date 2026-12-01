@@ -688,6 +688,26 @@ assert.ok(firstLaunch.ipcChannels.includes("picture-files-sync"), "The picture l
   watched.emit("close");
   assert.deepEqual(readWindowState(windowFile), { x: 300, y: 200, width: 1250, height: 820, maximized: true }, "closing saves at once, maximized with the normal size");
   await fs.rm(directory, { recursive: true, force: true });
+
+  // Skoura Books carry いらすとや pictures, which may not be exported: no EPUB,
+  // even with the file present and the catalogue asking for one.
+  const { createReadingLibrary } = require("../src/main/reading-library");
+  const shelf = await fs.mkdtemp(path.join(os.tmpdir(), "skoura-shelf-"));
+  await fs.writeFile(path.join(shelf, "catalogue.json"), JSON.stringify([
+    { id: 300001, title: "コンビニで あさごはん", level: "S", pages: 2, epub: true },
+    { id: 100002, title: "動物たちを見てごらん", level: "beginner", pages: 2, epub: true }
+  ]));
+  for (const id of [300001, 100002]) {
+    await fs.mkdir(path.join(shelf, String(id)));
+    await fs.writeFile(path.join(shelf, String(id), "book.epub"), "epub");
+  }
+  const library = createReadingLibrary(shelf);
+  const listed = await library.list();
+  assert.equal(listed.find((book) => book.id === 300001)?.epub, undefined, "a Skoura Book is not offered as an EPUB");
+  assert.equal(listed.find((book) => book.id === 100002)?.epub, true, "other books keep their EPUB");
+  assert.equal(await library.epub(300001), null, "a Skoura Book's EPUB cannot be saved");
+  assert.ok(await library.epub(100002), "another book's EPUB can be saved");
+  await fs.rm(shelf, { recursive: true, force: true });
   process.stdout.write("Main-process integration tests passed (tray preference, startup, notifications, power, persistence, navigation)\n");
 })().catch((error) => {
   process.stderr.write(`${error.stack}\n`);

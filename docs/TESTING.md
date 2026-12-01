@@ -6,7 +6,7 @@ the most useful thing you can do.
 
 ## Install
 
-1. Download **Skoura-Setup-0.1.0-alpha.1-x64.exe** from the
+1. Download the **Skoura-Setup** installer (`.exe`) from the
    [latest release](https://github.com/marclourens19/skoura/releases/latest).
 2. The alpha isn't code-signed yet, so Windows may say *Windows protected your
    PC*. Choose **More info → Run anyway**.
