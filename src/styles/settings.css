@@ -616,3 +616,6 @@ label.settings-row { cursor: pointer; }
   .theme-options { grid-template-columns: 1fr; }
 }
 
+
+/* Delete all local data: the warning when a Skoura certificate is saved. */
+.delete-data-certificate { color: var(--danger); font-weight: 600; }

@@ -1,8 +1,17 @@
 # Skoura privacy
 
 Skoura keeps everything on your computer. Your tasks, notes, practice answers,
-progress, settings, reminders and Anki stats are saved in Skoura's data folder
-on this PC.
+practice test results, progress, settings, reminders and Anki stats are saved
+in Skoura's data folder on this PC.
+
+The N5 practice tests in **Exam** run entirely on this PC. Their questions and
+listening audio come with Skoura, your answers are marked on this PC, and your
+results stay in Skoura's data folder, where **Delete all local data** in
+Settings removes them.
+Nothing about them is sent anywhere.
+
+The one exception is the **certification exam**, and only when you take it
+(see below).
 
 ## What Skoura does not collect
 
@@ -10,7 +19,24 @@ Skoura has no accounts, ads, tracking or analytics, and no cloud sync. It
 never sends your study data to Skoura or to anyone else.
 
 This alpha has no automatic updater, and Skoura does not contact a Skoura
-server when it starts. Dependency checks and code-signing timestamps only
+server when it starts.
+
+## The certification exam
+
+The certification exam is the one part of Skoura that goes online, and only
+when you press Start, Continue or Claim:
+- a check that you're a person (Cloudflare Turnstile);
+- a random ID for this computer;
+- your answers, to be marked. They are never kept.
+
+If you pass and claim a certificate, your name goes with the claim. It is
+stored only for a certificate with a public page, which needs you to be 18 or
+over and to agree.
+
+The full details are in the certification exam's own privacy notice (Settings,
+Legal), including what is kept, for how long, and your rights.
+
+Opening the Exam page, or any other page, sends nothing. Dependency checks and code-signing timestamps only
 happen on a developer's machine while a release is being built.
 
 ## Anki and AnkiConnect

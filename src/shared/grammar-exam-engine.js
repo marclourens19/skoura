@@ -41,7 +41,8 @@
     }),
     passage: Object.freeze({
       title: "もんだい３",
-      instruction: "ぶんしょうを [読|よ]んで、１４から １７に [何|なに]を [入|い]れるか かんがえて ください。１・２・３・４から いちばん いい ものを [一|ひと]つ えらんで ください。",
+      // As on the official N5 sample paper, where the gap numbers are boxed.
+      instruction: "〈14〉 から 〈17〉 に [何|なに]を [入|い]れますか。１・２・３・４から いちばん いい ものを [一|ひと]つ えらんで ください。",
       english: "Read the text, then choose what goes in each numbered gap."
     })
   });

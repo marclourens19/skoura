@@ -461,7 +461,11 @@
     function sectionHead(kind) {
       const info = engine.SECTIONS[kind];
       const head = make("div", "grammar-exam-section");
-      head.append(make("strong", "grammar-exam-section-title", info.title), japanese("p", "grammar-exam-instruction", info.instruction));
+      const instruction = japanese("p", "grammar-exam-instruction", info.instruction);
+      // The passage instruction names its gaps by number, boxed like the
+      // gaps in the text: 〈14〉 から 〈17〉.
+      decorate(instruction, /〈(\d+)〉/, (number) => gapBox(number));
+      head.append(make("strong", "grammar-exam-section-title", info.title), instruction);
       return head;
     }
 

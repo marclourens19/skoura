@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="styles/kanji.css" />
     <link rel="stylesheet" href="styles/kanji-home.css" />
     <link rel="stylesheet" href="styles/reading.css" />
+    <link rel="stylesheet" href="styles/exam.css" />
     <link rel="stylesheet" href="styles/anki-repair.css" />
     <link rel="stylesheet" href="styles/grammar.css" />
     <link rel="stylesheet" href="styles/grammar-lessons.css" />
@@ -110,6 +111,12 @@
               <img class="reading-app-icon" src="../assets/icons/reading.png" alt="" />
             </span>
             <span>Reading</span>
+          </button>
+          <button id="examNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon">
+              <img class="exam-app-icon" src="../assets/icons/exam.png" alt="" />
+            </span>
+            <span>Exam</span>
           </button>
 
         </nav>
@@ -688,6 +695,28 @@
           </div>
           <div id="kanjiLibraryScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanjiLibraryScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
         </section>
+      </section>
+
+      <!-- Exam: the N5 practice and certification exams and the certificate
+          . Only its page header for now. -->
+      <section id="examView" class="view-panel study-theme exam-view" aria-labelledby="examTitle" hidden>
+        <header class="topbar page-header grammar-page-header">
+          <div class="page-heading">
+            <span class="eyebrow">Practice</span>
+            <h1 id="examTitle" tabindex="-1">Exam</h1>
+            <p>Sit the JLPT N5 under real conditions, then earn your Skoura certificate.</p>
+          </div>
+          <div class="topbar-actions">
+            <button id="examHeaderBack" class="button button-secondary kh-header-back" type="button" hidden>
+              <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
+              <span>Home</span>
+            </button>
+            <div class="vocab-mode-tabs section-tabs study-section-tabs exam-section-tabs" role="tablist" aria-label="Exam section">
+              <button id="examHomeTab" class="vocab-mode-tab section-tab active" type="button" role="tab" aria-selected="true" aria-controls="examHome" data-exam-tab="home">Home</button>
+              <button id="examAboutTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="examHome" data-exam-tab="about" tabindex="-1">About</button>
+            </div>
+          </div>
+        </header>
       </section>
 
       <section id="readingView" class="view-panel study-theme reading-view" aria-label="Reading" hidden>
@@ -2174,6 +2203,7 @@
         </div>
       </div>
       <p class="settings-sheet-text">This removes your tasks, notes, reminders, practice progress, grammar log, saved sessions, Anki stats and settings from this PC. Starting with Windows is turned off too. Export a backup first if you might want any of it back.</p>
+      <p id="deleteAllDataCertificate" class="settings-sheet-text delete-data-certificate" hidden></p>
       <div class="delete-data-check">
         <label for="deleteAllDataAcknowledgement">Type <strong>DELETE</strong> to confirm</label>
         <input id="deleteAllDataAcknowledgement" type="text" autocomplete="off" spellcheck="false" />
@@ -2242,7 +2272,7 @@
             <header class="welcome-head welcome-hero">
               <span class="welcome-hero-icon"><img src="../assets/icons/dashboard.png" alt="" /></span>
               <span>
-                <h2 id="welcomeIntroTitle" tabindex="-1" autofocus>Welcome to Skoura Alpha v0.1</h2>
+                <h2 id="welcomeIntroTitle" tabindex="-1" autofocus>Welcome to Skoura Alpha v0.2</h2>
                 <p class="welcome-lead">Skoura is a free Japanese study desk for your PC. It brings a daily study plan and a full JLPT N5 course together, and keeps everything you study on this computer.</p>
               </span>
             </header>

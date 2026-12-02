@@ -1,6 +1,6 @@
 # Skoura terms of use
 
-These terms apply to Skoura Alpha v0.1. By choosing **Agree and continue** when
+These terms apply to Skoura's alpha versions. By choosing **Agree and continue** when
 Skoura first opens, you agree to them and to the Skoura privacy policy. If you
 do not agree, quit Skoura and do not use it.
 
@@ -25,6 +25,22 @@ Skoura is not an official JLPT product and is not linked to the Japan
 Foundation or Japan Educational Exchanges and Services. Using Skoura does not
 promise any result in a test.
 
+## The N5 practice tests
+
+The practice tests in **Exam** follow the published format of the JLPT N5, so
+that you can practise under the same conditions. They are **not the JLPT** and
+are not official JLPT questions: Skoura wrote them. Their scores, pass marks,
+A/B/C grades and CEFR level are worked out the way the JLPT describes, but they
+are only a guide. They are not JLPT scores, they don't predict your result in
+the real test, and they are not a qualification or certificate. The CEFR level
+is approximate and covers reading and listening only.
+
+## The certification exam
+
+The certification exam and its certificates go online and have their own
+**certificate terms** and privacy notice, in **Legal** in Settings. You read
+and agree to them when you claim a certificate.
+
 ## Other people's materials
 
 Skoura includes pictures, fonts, voices, books and other materials made by
@@ -39,7 +55,8 @@ Their own terms and privacy policies apply when you use them.
 
 ## Your data
 
-Everything you study stays on this PC, as the privacy policy explains. You are
+Everything you study stays on this PC, as the privacy policy explains. The
+one exception is the certification exam, when you take it. You are
 responsible for your PC and for any backups you make. **Delete all data** in
 Settings removes Skoura's data from this PC.
 
@@ -53,3 +70,9 @@ comes from using it, including lost study data.
 
 A later version of Skoura may come with new terms. If they change, Skoura will
 ask you to read and agree to them again before you continue.
+
+## Law and contact
+
+These terms are governed by the law of South Africa. Nothing in them takes
+away rights that the law gives you and that can't be signed away. Questions:
+**skoura.project@protonmail.com**.

@@ -733,7 +733,7 @@
 /* Listen buttons: the app's round speaker at the
    right of each sentence, so the text keeps its place. */
 .grammar-listen-slot:empty { display: none; }
-/* a Grammar listen button has no fill of its
+/* Rule (the user's, 29 Nov 2026): a Grammar listen button has no fill of its
    own. Its inner circle is always the colour of whatever it sits on (the
    sand of an example, the white of a card), at rest and on hover; only the
    blue playing state fills it. */
@@ -1758,7 +1758,8 @@
   vertical-align: baseline;
 }
 .grammar-exam-blank.is-star { color: var(--lesson, var(--warning)); }
-.grammar-exam-passage-text .grammar-exam-blank { min-width: 2.4em; border: 1.5px solid var(--border-strong); border-radius: 7px; }
+.grammar-exam-passage-text .grammar-exam-blank,
+.grammar-exam-instruction .grammar-exam-blank { min-width: 2.4em; border: 1.5px solid var(--border-strong); border-radius: 7px; }
 .grammar-exam-passage-text .grammar-exam-blank.is-current { border-color: var(--lesson, var(--text)); color: var(--surface); background: var(--lesson, var(--text)); }
 .grammar-quiz-panel-bottom.grammar-exam-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .grammar-exam-body.has-passage .grammar-exam-choices { grid-template-columns: minmax(0, 1fr); }

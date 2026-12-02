@@ -47,10 +47,12 @@ async function run() {
     };
     document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
 
-    // A 1×1 picture for every cover and page, and a short silent WAV.
+    // A 1×1 picture for every cover and page, and a 3-second silent WAV: long
+    // enough that a busy machine can't play it out between two checks (the
+    // button goes back to "Play narration" when the clip ends).
     const picture = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
     const silence = (() => {
-      const samples = 800;
+      const samples = 24000;
       const bytes = new Uint8Array(44 + samples * 2);
       const view = new DataView(bytes.buffer);
       const text = (offset, value) => [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
@@ -67,11 +69,15 @@ async function run() {
       { id: 3, title: "たまご", level: "0", pages: 2 }
     ];
     const calls = { epub: 0 };
+    let releaseAudio;
+    const audioGate = new Promise((resolve) => { releaseAudio = resolve; });
     window.desktop = {
       listReadingBooks: async () => books.map((book) => ({ ...book, cover: picture })),
       // Book 3 has lost its second page.
       loadReadingPage: async (id, page) => (id === 3 && page === 2 ? null : picture),
-      loadReadingAudio: async () => { await wait(150); return { source: silence, credit: "VOICEVOX:四国めたん" }; },
+      // The clip arrives only when the test lets it (releaseAudio), so the
+      // "still loading" checks never race a slow frame.
+      loadReadingAudio: async () => { await audioGate; return { source: silence, credit: "VOICEVOX:四国めたん" }; },
       saveReadingEpub: async () => { calls.epub += 1; await wait(300); return { canceled: true }; },
       voicePrepare: async () => true
     };
@@ -124,8 +130,15 @@ async function run() {
     await frame();
     result.focusWhileBusy = document.activeElement === narration;
     narration.click();
-    result.secondClickIgnored = narration.getAttribute("aria-label") === "Play narration";
-    await waitFor(() => narration.getAttribute("aria-label") === "Stop narration", "The narration did not start");
+    result.secondClickIgnored = narration.getAttribute("aria-label") === "Play narration"
+      && narration.getAttribute("aria-disabled") === "true";
+    releaseAudio();
+    await waitFor(() => narration.getAttribute("aria-label") === "Stop narration", "The narration did not start")
+      .catch((error) => {
+        const status = document.querySelector("#readingNarrationStatus");
+        throw new Error(error.message + " (status: " + (status && !status.hidden ? status.textContent : "none")
+          + ", busy: " + narration.getAttribute("aria-disabled") + ")");
+      });
     await frame();
     result.focusWhilePlaying = document.activeElement === narration;
     result.narrationFree = !narration.hasAttribute("aria-disabled");

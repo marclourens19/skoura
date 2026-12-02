@@ -1,7 +1,7 @@
 // Grammar mastery: the evidence each N5 point gathers from lesson answers,
 // and the states and weak points built from it (Profile, milestones, the
 // review card). The old practice-challenge bank (n5-grammar-practice-data.js)
-// was retired; saved data keeps its shape, settings included.
+// was retired on 28 Nov 2026; saved data keeps its shape, settings included.
 (function exposeGrammarPracticeEngine(root, factory) {
   const grammar = typeof module === "object" && module.exports
     ? require("./n5-grammar-data.js")

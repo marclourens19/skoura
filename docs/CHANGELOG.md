@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.2.0
+
+- **Skoura certification exam:** finish the Skoura N5 course and the Exam
+  page unlocks a full N5 test, timed and marked by Skoura's server. Pass it
+  and claim a certificate signed by Skoura, in your name: save it as a PDF,
+  print it, or (18 and over, if you agree) give it a public page that anyone
+  with its ID can check, and add it to LinkedIn. It is a Skoura course
+  certificate, not the JLPT and not an accredited qualification. If you don't
+  pass, the next try opens 24 hours later, with a countdown.
+- **Privacy:** Skoura goes online only when you start, continue or claim the
+  certification exam. What is sent, and kept, is in the
+  [privacy notice](PRIVACY.md) and the certification exam's own notice
+  ([CERTIFICATE-PRIVACY.md](CERTIFICATE-PRIVACY.md)). Everyone is asked to
+  agree to the updated terms.
+- **Exam:** three N5 practice tests shaped like the real JLPT N5 paper (the
+  same sections, question types, counts and times), with a cover page, an
+  answer sheet and a Score Report. The listening is recorded with five
+  VOICEVOX voices. The Exam page is laid out like the rest of Skoura: a card
+  for each test, the certification exam, Course Progress, and About.
+- **Kanji:** Practice accepts either reading of a word spelled like another
+  (一日, ～人); the review summary lists only what you reviewed; clearer quiz
+  wording.
+- **Kana:** kana are said with Windows' own Japanese voice where there is
+  one, straight away and clearly.
+- **Skoura reopens where you left it**, at the same size and place.
+- **Fixes** from full bug-hunting passes through Kana, Reading and Grammar.
+
 ## 0.1.0-alpha.2
 
 - **Reading:** the 10 Skoura Books can no longer be saved as an EPUB. Their

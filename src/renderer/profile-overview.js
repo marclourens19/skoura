@@ -368,5 +368,39 @@ function makeProfileOverview(data) {
   if (data.level === "N5") grid.append(makeProfileReading());
   subjects.append(grid);
   const calendar = PROFILE_CARD_BUILDERS.profileCalendarCard(data);
-  return [makeProfileJourney(data), subjects, makeProfileMilestones(data), calendar];
+  const certificate = data.level === "N5" ? makeProfileCertificate() : null;
+  return [...(certificate ? [certificate] : []), makeProfileJourney(data), subjects, makeProfileMilestones(data), calendar];
+}
+
+// The Skoura N5 certificate, once claimed (certification-controller.js keeps
+// it). Opening it shows the certificate on the Exam page, where it can be
+// saved, printed and checked.
+function makeProfileCertificate() {
+  const saved = loadJson(CERTIFICATES_KEY, null);
+  const first = Array.isArray(saved?.certificates) ? saved.certificates[0] : null;
+  let credential = null;
+  try {
+    credential = first ? JSON.parse(first.signed) : null;
+  } catch {
+    credential = null;
+  }
+  if (!credential || credential.type !== "skoura-certificate") return null;
+  const card = profileNode("section", "profile-certificate kh-card");
+  const title = profileNode("h2", "grammar-home-units-title", "Skoura N5 certificate");
+  title.id = "profileCertificateTitle";
+  card.setAttribute("aria-labelledby", title.id);
+  const issued = profileInsights.validDateKey(credential.issued) ? profileDateLabel(credential.issued, { year: true, weekday: "long", month: "long" }) : "";
+  card.append(
+    title,
+    profileNode("p", "kh-card-note", `${credential.name} · ${credential.distinction ? "Passed with distinction" : "Passed"}${issued ? ` · Issued ${issued}` : ""}`),
+    profileNode("p", "kh-card-note", `Certificate ID ${credential.id}`)
+  );
+  const open = profileNode("button", "button kh-button-outline", "View certificate");
+  open.type = "button";
+  open.addEventListener("click", async () => {
+    await showView("exam");
+    rendererControllers.get("certification")?.showCertificate();
+  });
+  card.append(open);
+  return card;
 }

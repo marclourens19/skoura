@@ -1486,7 +1486,7 @@ elements.vocabFoundationDirectionOptions.addEventListener("click", (event) => {
 // drill controller loads. Review-only rendering functions arrive with the
 // companion Anki repair controller, and the My decks and Dictionary pages
 // with the Vocab home controller, before this function is called. (The
-// Lessons and Portfolio tabs were removed.)
+// Lessons and Portfolio tabs were removed on 26 November 2026.)
 // Modes, by tab:
 //   Home         "decks": the Skoura N5 deck, laid out as Kanji's home; Vocab opens here. "review" (the Anki repair
 //                queue, still opened from Anki Stats) and "library" (the word

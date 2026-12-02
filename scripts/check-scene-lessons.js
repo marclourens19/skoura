@@ -1,7 +1,8 @@
 "use strict";
 
-// Checks every scene lesson against the lesson template. The content tests
-// run it.
+// Checks every scene lesson against the lesson template
+//. Each writing session runs
+// it before the tests; the content tests run it too.
 //   node scripts/check-scene-lessons.js
 
 const fs = require("fs");

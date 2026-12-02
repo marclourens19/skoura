@@ -302,6 +302,8 @@ for (const [unitId, questions] of unitTests) {
     }
   }
 })();
+// Example people are invented, never the learner's own details.
+assert.ok(!/joshua|ジョシュア|south africa/i.test(JSON.stringify(grammarLessonsData)), "lessons must use invented names and places");
 
 // A card label is English: a label of bare kana sits above the card like a
 // furigana reading and is easy to misread as one.
@@ -354,7 +356,7 @@ for (const point of grammar.POINTS) {
   assert.ok(exams.papers.length >= 3, "Exam Practice needs at least three papers");
   const text = JSON.stringify(grammarExamData);
   assert.ok(!text.includes(String.fromCharCode(0x2014)), "exam papers must not use em dashes");
-  assert.ok(!/genki/i.test(text), "exam papers must not name a textbook");
+  assert.ok(!/genki|joshua|ジョシュア|south africa/i.test(text), "exam papers must not name a textbook or the learner");
   const taught = new Set(lessons.flatMap((lesson) => lesson.pointIds));
   const gaps = [...exams.papers.flatMap((paper) => paper.gaps), ...exams.bank.gaps];
   const stars = [...exams.papers.flatMap((paper) => paper.stars), ...exams.bank.stars];
@@ -393,6 +395,13 @@ for (const point of grammar.POINTS) {
     passage.questions.forEach((question) => question.choices.forEach((choice, index) => japaneseOnly(`${question.id} choice ${index + 1}`, choice)));
   });
   Object.values(grammarExams.SECTIONS).forEach((section) => japaneseOnly(`${section.title} instruction`, section.instruction));
+  // The instructions use the official JLPT N5 sample paper's wording
+  //; the passage gaps are numbered
+  // 14 to 17, after nine gap and four star questions.
+  assert.equal(grammarLessons.plainText(grammarExams.SECTIONS.gap.instruction), "（　）に 何を 入れますか。１・２・３・４から いちばん いい ものを 一つ えらんで ください。");
+  assert.equal(grammarLessons.plainText(grammarExams.SECTIONS.star.instruction), "★に 入る ものは どれですか。１・２・３・４から いちばん いい ものを 一つ えらんで ください。");
+  assert.equal(grammarLessons.plainText(grammarExams.SECTIONS.passage.instruction), "〈14〉 から 〈17〉 に 何を 入れますか。１・２・３・４から いちばん いい ものを 一つ えらんで ください。");
+  assert.equal(grammarExams.SHAPE.gaps + grammarExams.SHAPE.stars + 1, 14, "the passage's first gap is question 14");
   // The answers are spread over the four choices, as on a real paper.
   for (const paper of exams.papers) {
     const positions = new Set(grammarExams.paperItems(paper).map((item) => item.answer));
@@ -549,7 +558,7 @@ let vocabCourseLessonCount = 0;
   assert.ok(vocabCourse.LESSONS.every((lesson) => lesson.words.length <= 12));
   assert.ok(vocabCourse.CORE_LESSONS.every((lesson) => lesson.words.length >= 6));
 
-  // The word-record fixes stay applied (fixtures/word-record-fixes.json).
+  // The word-record fixes stay applied.
   const fixes = require("./fixtures/word-record-fixes.json");
   Object.entries(fixes).forEach(([id, fix]) => {
     const word = vocabulary.WORDS.find((entry) => entry.id === id);

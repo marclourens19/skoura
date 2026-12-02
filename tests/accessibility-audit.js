@@ -134,6 +134,7 @@ async function run() {
       else if (label === "Kana section") await showView("kana");
       else if (label === "Kanji section") await showView("kanji");
       else if (label === "Profile view") await showView("profile");
+      else if (label === "Exam section") { await showView("exam"); await ensureFeatureForView("exam"); }
       const tabs = [...tablist.querySelectorAll(':scope > [role="tab"]')];
       const selected = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") || tabs[0];
       selected.focus();
@@ -237,7 +238,7 @@ async function run() {
   checks += 1;
 
   // Every button on Vocab's My decks and Dictionary pages has a name. (The
-  // Lessons and Portfolio tabs were removed.)
+  // Lessons and Portfolio tabs were removed on 26 November 2026.)
   const unnamedVocabButtons = await window.webContents.executeJavaScript(`(() => {
     const pages = [];
     setVocabMode("decks");

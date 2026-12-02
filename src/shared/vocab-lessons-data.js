@@ -8,8 +8,9 @@
   // Previously authored content, keyed by the unchanged shared word IDs.
   // Its examples retain the original placement context (version 1). Topic
   // placement version 2 reuses only the unchanged Greetings lesson; other
-  // newly grouped lessons need a later teaching-content pass. 
-  // `node scripts/check-vocab-content.js` checks the format.
+  // newly grouped lessons need a later teaching-content pass. The format
+  // is checked by `node scripts/check-vocab-content.js`
+  // checks it.
   //
   // Japanese markup is Grammar's: [漢字|かんじ] for furigana (every kanji
   // sits in one), {text} for the taught word, and \n between the lines of a

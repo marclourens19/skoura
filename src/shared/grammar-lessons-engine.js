@@ -38,7 +38,8 @@
   const STORAGE_VERSION = 1;
   const FORMATS = Object.freeze(["choice", "expression", "fill", "situation"]);
   // A lesson's Learn more link: one page about its grammar point from an
-  // approved source, in this order of preference. The main process allows these hosts too.
+  // approved source,
+  // in this order of preference. The main process allows these hosts too.
   const LEARN_MORE_SOURCES = Object.freeze({
     tofugu: Object.freeze({ name: "Tofugu", hosts: Object.freeze(["www.tofugu.com", "tofugu.com"]) }),
     "tae-kim": Object.freeze({ name: "Tae Kim's Guide to Japanese", hosts: Object.freeze(["guidetojapanese.org", "www.guidetojapanese.org"]) }),

@@ -41,7 +41,7 @@ app.whenReady().then(async () => {
   await frame();
 
   // ---- No completed lessons: Grammar's empty state (the Lessons tab, and
-  // its Start lesson button, were removed).
+  // its Start lesson button, were removed on 26 November 2026).
   check(await js(`${$("#vocabPracticeTab")}.getAttribute('aria-selected')==='true' && !${$("#vocabWordPracticePage")}.hidden && ${$("#vocabHomeFrame")}.hidden && ${$("#vocabPracticePage")}.hidden`), "the Practice tab opens Vocab Practice");
   check(await js(`${practice}.state()==='setup' && !document.querySelector('#vocabWordPracticeGroups .kana-cell') && ${$("#vocabWordPracticeStart")}.disabled`), "nothing to pick before a lesson is completed");
   check(await js(`Boolean(document.querySelector('#vocabWordPracticeGroups .grammar-log-empty .grammar-log-empty-art')) && !document.querySelector("#vocabWordPracticeStartLesson")`), "Grammar's empty state, with no lesson button");

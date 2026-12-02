@@ -112,6 +112,11 @@ assert.deepEqual(buttonsWithoutType, [], "Every static button needs an explicit 
 assert.ok(!/Study Desk/.test(source), "User-facing branding must say Skoura consistently.");
 assert.ok(!/\.innerHTML\s*=/.test(source), "Renderer code must construct dynamic content with DOM APIs, not innerHTML.");
 assert.ok(!source.includes("assets/resources/"), "Uncleared third-party resource artwork must not be bundled or referenced.");
+// The installed app has no developer tools, so nothing can be run in its
+// pages (such as the test-only hook that swaps the certificate keys).
+const windowSource = read(path.join("src", "main", "main.js"));
+assert.ok(/devTools:\s*!app\.isPackaged/.test(windowSource), "The main window must switch off developer tools in installed builds.");
+assert.ok(!/openDevTools\s*\(/.test(windowSource), "The app must never open developer tools itself.");
 
 // いらすとや pictures may not be redistributed, so none may be tracked in git:
 // not in their git-ignored folder, and no copy of one anywhere else (matched

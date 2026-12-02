@@ -173,7 +173,33 @@ async function ensureGrammarLessonsFeature() {
   return window.GrammarLessonsController;
 }
 
+// The Exam page: the N5 practice test, its papers and the page itself. The
+// furigana markup parser comes from Grammar's lesson engine.
+async function ensureExamFeature() {
+  if (!rendererControllers.has("exam")) {
+    // The certification exam's course check needs the Skoura N5 deck.
+    await ensureVocabFeature();
+    await loadFeatureScripts([
+      "shared/grammar-lessons-engine.js",
+      "shared/n5-exam-engine.js",
+      // もんだい３ shows the Skoura N5 deck's pictures.
+      "shared/deck-pictures-data.js",
+      "shared/n5-exam-data.js",
+      // The listening clips made ahead (scripts/build-exam-audio.js).
+      "shared/n5-exam-audio-data.js",
+      "renderer/exam-controller.js",
+      // The certification exam and the certificate.
+      "shared/certification-eligibility.js",
+      "shared/certificate-keys.js",
+      "shared/qr-code.js",
+      "shared/certificate.js",
+      "renderer/certification-controller.js"
+    ]);
+  }
+  return rendererControllers.get("exam");
+}
 async function ensureFeatureForView(view) {
+  if (view === "exam") return ensureExamFeature();
   if (view === "anki-stats") return ensureAnkiStatsFeature();
   if (view === "vocab") return ensureVocabFeature();
   if (view === "profile") {

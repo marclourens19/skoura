@@ -5,6 +5,7 @@
 //   node scripts/check-vocab-content.js                      checks src/shared/vocab-lessons-data.js
 //   node scripts/check-vocab-content.js draft.js             checks a draft file with the same shape
 //   node scripts/check-vocab-content.js draft.js --partial   lets a draft hold part of a lesson
+//
 
 const path = require("path");
 const course = require("../src/shared/vocab-course");

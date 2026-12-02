@@ -355,12 +355,13 @@
     voice: () => chosen,
     setVoice,
     // Lines that will be said soon without a button (a Kana round's
-    // listening prompts): starts the engine and makes them ahead.
-    prefetch: (lines, { rate = RATE } = {}) => {
+    // listening prompts, the Exam's listening section): starts the engine
+    // and makes them ahead, in the given voice or the chosen one.
+    prefetch: (lines, { rate = RATE, voice: own = "" } = {}) => {
       if (!engineReady()) return;
       prepare();
       audioPlayer();
-      [...(lines || [])].forEach((line) => { if (String(line || "").trim()) makeAhead(line, rate); });
+      [...(lines || [])].forEach((line) => { if (String(line || "").trim()) makeAhead(line, rate, own); });
     },
     // Runs when a Japanese voice turns up (or changes), to draw the buttons.
     onChange: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },

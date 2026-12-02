@@ -36,7 +36,7 @@ Skoura is a free, local-first study desk for Windows. It holds everything you ne
   </tr>
 </table>
 
-## Inside Skoura Alpha V0.1
+## Inside Skoura Alpha V0.2
 
 | Section | What you can do |
 | :---: | --- |
@@ -46,6 +46,7 @@ Skoura is a free, local-first study desk for Windows. It holds everything you ne
 | <img src="./.github/readme/vocab.png" width="26" height="26" alt=""><br>**Vocab** | Study the **Skoura N5 deck**: 1,261 cards with furigana, an example sentence, word and sentence audio and a picture. Answer **Again, Hard, Good or Easy**, and spaced repetition (FSRS) brings each card back just before you'd forget it. |
 | <img src="./.github/readme/kanji.png" width="26" height="26" alt=""><br>**Kanji** | Learn **104 kanji across five levels**, starting from their radicals. Lessons cover mnemonics, readings, useful words and stroke order, and reviews keep them fresh. |
 | <img src="./.github/readme/reading.png" width="26" height="26" alt=""><br>**Reading** | Pick a short illustrated book, read a page at your own pace and carry on where you stopped. **84 books** come with Skoura, from beginner picture books to short stories. Some have narration, and some can be saved as an EPUB. |
+| <img src="./assets/icons/exam.png" width="26" height="26" alt=""><br>**Exam** | Sit **three N5 practice tests** shaped like the real JLPT N5 paper, with timed sections, listening and a Score Report. Finish the course to unlock the **Skoura certification exam**: pass it to earn a signed Skoura certificate you can share and add to LinkedIn. It is a Skoura course certificate, not the JLPT. |
 | <img src="./.github/readme/profile.png" width="26" height="26" alt=""><br>**Profile** | See your study days on a calendar, your statistics for each section, and the milestones you've reached. |
 | <img src="./.github/readme/anki.png" width="26" height="26" alt=""><br>**Anki&nbsp;Stats** | Already use Anki? You can connect Anki Desktop to see your review sessions and the cards you struggle with. Anki still does the scheduling. |
 
@@ -79,7 +80,7 @@ Pick a short book from the shelf and read a page at your own pace. Furigana sits
 
 ## What makes Skoura different
 
-- **It's yours.** Your tasks, notes and progress stay on your PC. There are no accounts, ads, analytics or cloud sync, and nothing is sent online.
+- **It's yours.** Your tasks, notes and progress stay on your PC. There are no accounts, ads, analytics or cloud sync, and nothing is sent online, except when you take the certification exam.
 - **Study comes first.** The daily plan, the lessons and the reviews are built to work together, so you always know what's next.
 - **Japanese you can trust.** Every kanji in a lesson has furigana, and every wrong answer in a quiz is explained. The readings, meanings and example sentences have been checked against JMdict, KANJIDIC and other references.
 - **Calm by design.** Light and dark themes, full keyboard use, screen-reader labels and reduced motion are built in.

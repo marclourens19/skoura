@@ -382,7 +382,7 @@ async function run() {
     }
 
     // Vocab's home-frame tabs: My decks and the Dictionary (the Lessons and
-    // Portfolio tabs were removed). Nothing is clipped or
+    // Portfolio tabs were removed on 26 November 2026). Nothing is clipped or
     // leaves the page, buttons keep their own size with their label on one
     // line, the four tabs keep theirs on one line, and the only scroll box is
     // the page's own, drawn with Skoura's scrollbar.

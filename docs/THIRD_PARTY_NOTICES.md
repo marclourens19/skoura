@@ -191,12 +191,25 @@ open-source libraries. Their licence texts are included in Electron's packaged
 
 ## VOICEVOX
 
-**Voice credits: VOICEVOX:四国めたん, VOICEVOX:玄野武宏**
+**Voice credits: VOICEVOX:四国めたん, VOICEVOX:玄野武宏, VOICEVOX:雨晴はう,
+VOICEVOX:春日部つむぎ, VOICEVOX:青山龍星**
 
 Skoura uses VOICEVOX for spoken Japanese, generated locally on this PC. It
-speaks with two voices: 四国めたん (Shikoku Metan, style ノーマル), the default,
-and 玄野武宏 (Kurono Takehiro, style ノーマル), the voice of every Skoura N5
-deck card and the man's voice a learner can choose in Settings.
+speaks live with two voices: 四国めたん (Shikoku Metan, style ノーマル), the
+default, and 玄野武宏 (Kurono Takehiro, style ノーマル), the voice of every Skoura
+N5 deck card and the man's voice a learner can choose in Settings.
+
+### Exam listening
+
+The listening sections of the N5 practice tests play short clips recorded
+ahead of time with VOICEVOX (`assets/exam-audio`, made by
+`npm run exam-audio`), so the audio plays with no waiting. Five voices speak in
+them: 雨晴はう reads the instructions and questions, and 四国めたん, 玄野武宏,
+春日部つむぎ and 青山龍星 (the teacher) are the people talking. The cover of
+every listening section shows their credits, "VOICEVOX:雨晴はう,
+VOICEVOX:四国めたん, VOICEVOX:玄野武宏, VOICEVOX:春日部つむぎ,
+VOICEVOX:青山龍星", and so does this page. The clips are part of the tests and
+are not offered for download or use on their own.
 
 ### VOICEVOX ENGINE
 
@@ -259,21 +272,23 @@ commercially or non-commercially with the credit "VOICEVOX:玄野武宏"
 in the installed app), which Skoura shows in Settings, under Third-party
 licences, and on every listen button's tooltip while his voice is chosen. His
 full terms are at https://www.virvoxproject.com/voicevoxの利用規約. That page
-was down for maintenance on 17 November 2026 and again on 27 November 2026
-(HTTP 503) when it was checked for Alpha 1; the credit above follows the
-policy file bundled with the engine. Read the page once more when it is back.
+was down for maintenance on 17 November, 27 November and 1 December 2026
+(HTTP 503) when it was checked; the credit above follows the policy file
+bundled with the engine. Read the page once more when it is back.
 
 The voice model files also hold 春日部つむぎ (KASUKABE project), 雨晴はう
-(あめはれくりにっく) and 青山龍星 (VirVox Project), who spoke in the Vocab
-conversations of earlier builds. Skoura no longer speaks with them live; their
-models are still installed, so their terms are kept here. 春日部つむぎ and
-雨晴はう are also the second speaker in some Skoura Books stories, whose
-narration was recorded ahead of time (see Skoura Books above). Each allows commercial or non-commercial use with its credit,
+(あめはれくりにっく) and 青山龍星 (VirVox Project). Skoura doesn't speak with them
+live: they are heard only in audio recorded ahead of time, in the exam
+listening (above) and as the second speaker in some Skoura Books stories (see
+Skoura Books above). Each allows commercial or non-commercial use with its credit,
 "VOICEVOX:春日部つむぎ", "VOICEVOX:雨晴はう" and "VOICEVOX:青山龍星", which Skoura
 shows under Third-party licences, on the tooltip of each listen or narration
-button in their voice and on the last page of each Skoura Books story they
-speak in. Their terms (https://tsumugi-official.studio.site/rule and
-https://amehau.com/?page_id=225; 青山龍星's with 玄野武宏's above) rule out
+button in their voice, on the last page of each Skoura Books story they speak
+in and on the cover of every exam listening section. Their terms
+(https://tsumugi-official.studio.site/rule and
+https://amehau.com/?page_id=225, re-read on 1 December 2026: use by
+individuals or companies, with the VOICEVOX credit; 青山龍星's with 玄野武宏's
+above) rule out
 slander, content that offends or harms others, ties to particular ideologies
 or groups, adult use, misleading medical claims and redistributing their
 materials. 青山龍星's credit covers use by an individual: if a company is ever

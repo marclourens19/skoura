@@ -115,7 +115,7 @@ async function runWorker() {
     "grammar-lesson-negative": lessonOpened("janai"),
     "grammar-lesson-endings": lessonOpened("ne-yo"),
     // Vocab: My decks and the Dictionary. (The Lessons and Portfolio tabs
-    // were removed.)
+    // were removed on 26 November 2026.)
     "vocab-decks": "showView(\"vocab\").then(() => setVocabMode(\"decks\"))",
     "vocab-dictionary": "setVocabMode(\"dictionary\")"
   };

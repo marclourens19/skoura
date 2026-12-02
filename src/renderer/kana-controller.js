@@ -71,7 +71,7 @@ function stopAudio() {
 //
 // Kana are said with Windows' own Japanese voice (Haruka, Ayumi, Ichiro and
 // the like), not VOICEVOX: VOICEVOX says a single sound faintly, while the
-// Windows voices say it clearly and at once.
+// Windows voices say it clearly and at once (the user's choice, 30 Nov 2026).
 // VOICEVOX is used only on a PC without a Japanese Windows voice.
 const KANA_SPEECH_RATE = 0.9;
 const KANA_SPEECH = { rate: KANA_SPEECH_RATE, system: true };

@@ -74,7 +74,7 @@ async function run() {
       const practiceNavigation = [...document.querySelectorAll(".sidebar-nav .sidebar-item")]
         .slice(2);
       result.practiceNavigationNamesAndOrder = practiceNavigation.map((item) => item.textContent.trim()).join("|")
-        === "Kana|Grammar|Vocab|Kanji|Reading";
+        === "Kana|Grammar|Vocab|Kanji|Reading|Exam";
       // The current row is tinted and nothing marks its side. Every icon,
       // including the level mark, stands on its own with no tile or border.
       const activeRow = document.querySelector(".sidebar-item.active");
@@ -1823,7 +1823,7 @@ async function run() {
         && getComputedStyle(entryShell).scrollbarWidth === "none"
         && document.querySelectorAll("#grammarDetailDialog .grammar-detail-column").length === 2;
       document.querySelector("#grammarDetailDialog").close();
-      // Grammar lessons: の is open on a fresh install; the later ones unlock in order.
+      // The first lessons: の is open on a fresh install; the later ones unlock in order.
       result.grammarNoLessonRenders = GrammarLessonsController.openLesson("no-possession")
         && document.querySelectorAll(".grammar-lesson-section-title").length === 10
         && document.querySelector("#grammarLessonQuizStart")?.textContent === "Retake quiz";

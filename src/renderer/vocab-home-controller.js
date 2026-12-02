@@ -1,5 +1,6 @@
 // Vocab home controller: Home (the Skoura N5 deck, laid out as Kanji's home)
-// and the Dictionary.
+// and the Dictionary. The Lessons and Portfolio tabs were removed on 26
+// November 2026.
 // It only draws: the rows come from VocabHome, spellings from VocabSpelling
 // and progress from the shared word record (WordProgressView). Loaded on
 // demand by ensureVocabFeature(); setVocabMode() shows it.

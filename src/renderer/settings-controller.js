@@ -602,7 +602,25 @@ elements.openLocalDataFolder.addEventListener("click", async () => {
   }
 });
 
+// A Skoura certificate kept on this PC goes too: say so before anything is
+// deleted. One with a public page can still be checked online; one kept in
+// the app only can't be got back without a backup.
+function deleteAllDataCertificateWarning() {
+  const saved = loadJson(CERTIFICATES_KEY, null);
+  const list = Array.isArray(saved?.certificates) ? saved.certificates : [];
+  const published = list.map((entry) => {
+    try { return JSON.parse(entry.signed).published === true; } catch { return false; }
+  });
+  if (!list.length) return "";
+  return published.every(Boolean)
+    ? "Your Skoura certificate is deleted from this PC too. It can still be checked online by its certificate ID, but to keep your own copy (and its Score Report), export a backup first."
+    : "Your Skoura certificate is deleted from this PC too, and it has no public page, so it can't be got back. Export a backup first to keep it.";
+}
+
 elements.deleteAllLocalData.addEventListener("click", () => {
+  const warning = deleteAllDataCertificateWarning();
+  elements.deleteAllDataCertificate.textContent = warning;
+  elements.deleteAllDataCertificate.hidden = !warning;
   elements.deleteAllDataAcknowledgement.value = "";
   elements.confirmDeleteAllData.disabled = true;
   elements.deleteAllDataStatus.hidden = true;
@@ -826,7 +844,7 @@ const LEGAL_DOCUMENTS = {
   },
   terms: {
     title: "Skoura terms of use",
-    intro: "The terms for using Skoura Alpha v0.1.",
+    intro: "The terms for using Skoura Alpha v0.2.",
     summary: [
       "Skoura is a free early alpha: things can change, break or lose data, so keep a backup.",
       "Its study content is checked with care but can contain mistakes. It is not an official JLPT product.",
@@ -845,6 +863,25 @@ const LEGAL_DOCUMENTS = {
   licenses: {
     title: "Third-party licences",
     intro: "Open a component to read its licence, credits and sources."
+  },
+  "certificate-terms": {
+    title: "Skoura certificate terms",
+    intro: "The terms for claiming a Skoura certificate.",
+    summary: [
+      "A Skoura certificate is not a qualification and not the JLPT.",
+      "Type your own name: it can never be changed, and it is not checked.",
+      "The exam must be your own work. A certificate gained by cheating can be revoked.",
+      "You can ask for your certificate and its page to be deleted at any time."
+    ]
+  },
+  "certificate-privacy": {
+    title: "Privacy: the certification exam",
+    intro: "What the certification exam sends to Skoura's server, and what is kept.",
+    summary: [
+      "Your answers are marked on the server and never kept; only whether each was right, for 30 days.",
+      "Your name is stored only for a certificate with a public page (18 and over, if you agree).",
+      "No email, account or password, and your IP address is never stored."
+    ]
   }
 };
 
@@ -856,6 +893,20 @@ async function openLegalDocument(name) {
   if (!details) return;
   const request = ++legalDialogRequest;
   const summary = details.summary || [];
+  // Once the certification exam is switched on, the privacy summary names
+  // the one thing that is sent online. The dialog opens at once; the line
+  // changes as soon as the main process answers.
+  if (name === "privacy" && window.desktop?.certification?.local) {
+    window.desktop.certification.local().then((reply) => {
+      if (!reply?.enabled || request !== legalDialogRequest) return;
+      elements.legalDialogSummaryList.querySelectorAll("li").forEach((item) => {
+        item.textContent = item.textContent.replace(
+          "Nothing is sent online.",
+          "Nothing is sent online, except your answers and certificate when you take the certification exam."
+        );
+      });
+    }).catch(() => {});
+  }
   legalDialogText = "";
   elements.legalDialogTitle.textContent = details.title;
   elements.legalDialogIntro.textContent = details.intro;

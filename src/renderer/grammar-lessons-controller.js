@@ -724,8 +724,8 @@
 
   // ---- Listen buttons ------------------------------------------------------------
   // Every example sentence and dialogue, card example, sentence breakdown,
-  // table sentence and starting-sound card can be heard
-  // (src/shared/grammar-speech.js says what is spoken). Click to hear
+  // table sentence and starting-sound card can be heard (src/shared/grammar-speech.js
+  // says what is spoken). Click to hear
   // it, click again to hear it slower. A dialogue is said line by line, A in
   // the voice chosen in Settings and B in the other, so two people sound like
   // two. A slot is drawn with the page and filled once a voice is available.

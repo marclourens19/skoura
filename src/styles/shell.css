@@ -1,4 +1,4 @@
-/* Pictures and icons are never dragged: */
+/* Pictures and icons are never dragged (the user's rule): */
 img, svg, picture, canvas, video { -webkit-user-drag: none; user-select: none; }
 a { -webkit-user-drag: none; }
 
@@ -630,7 +630,8 @@ input:focus-visible {
 }
 
 .kanji-app-icon,
-.reading-app-icon {
+.reading-app-icon,
+.exam-app-icon {
   width: 100%;
   height: 100%;
   display: block;
@@ -682,7 +683,8 @@ input:focus-visible {
 .sidebar-icon .vocab-app-icon,
 .sidebar-icon .grammar-app-icon,
 .sidebar-icon .kanji-app-icon,
-.sidebar-icon .reading-app-icon { transform: scale(.81); }
+.sidebar-icon .reading-app-icon,
+.sidebar-icon .exam-app-icon { transform: scale(.81); }
 .sidebar-icon .profile-app-icon { transform: scale(1.11); }
 .sidebar-icon .settings-app-icon { transform: scale(.90); }
 

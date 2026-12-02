@@ -83,10 +83,10 @@ function check(only) {
 
     // The picture and the links.
     const picture = catalogue.byId(card.picture);
-    if (!picture) fail(card, `picture "${card.picture}" is not in deck-pictures-data.js`);
+    if (!picture) fail(card, `picture "${card.picture}" is not in deck-pictures-data.js (node scripts/deck-pictures.js accept ${card.group})`);
     else {
       if (!picture.post) fail(card, `picture "${card.picture}" has no いらすとや page`);
-      if (havePictures && !fs.existsSync(path.join(pictureDir, picture.file))) fail(card, `picture file ${picture.file} is missing (npm run pictures:sync)`);
+      if (havePictures && !fs.existsSync(path.join(pictureDir, picture.file))) fail(card, `picture file ${picture.file} is missing (node scripts/deck-pictures.js fetch ${card.group})`);
     }
     [["Image source", card.imageSource], ["Learn more", card.learnMore]].forEach(([name, url]) => {
       let host = "";

@@ -74,7 +74,7 @@
     ]));
   }
 
-  // Retired with the old Vocab lessons: kept, without a rule, so
+  // Retired 27 Nov 2026 with the old Vocab lessons: kept, without a rule, so
   // an award already earned still shows in the learner's history.
   function vocabRetentionMilestone(id, threshold, title = `${threshold.toLocaleString("en")} words retained`) {
     return {

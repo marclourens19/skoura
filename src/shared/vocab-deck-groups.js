@@ -7,8 +7,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function createVocabDeckGroups(course) {
   "use strict";
 
-  // The Skoura N5 deck's word groups: the batches its cards are written in.
-  // Each is a unit,
+  // The Skoura N5 deck's word groups: the batches its cards are written in
+  //. Each is a unit,
   // or a run of a big unit's lessons, in course order; together they hold
   // every word once. A group's cards live in vocab-deck-cards/<id>.js.
   const GROUPS = Object.freeze([

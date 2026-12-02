@@ -13,7 +13,7 @@ body:
     attributes:
       label: Skoura version
       description: Find this at the bottom of Settings → Help & about (Copy version).
-      placeholder: 0.1.0-alpha.2
+      placeholder: 0.2.0
     validations:
       required: true
   - type: input

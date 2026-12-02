@@ -125,7 +125,7 @@
     return errors;
   }
 
-  // Lesson content (vocab-lessons-data.js; scripts/check-vocab-content.js checks its format).
+  // Lesson content (vocab-lessons-data.js).
   // Grammar met by a unit: every point taught by its Grammar unit and the
   // ones before it, and the points its own Grammar unit teaches. Kanji met:
   // every kanji the Grammar lessons have written by then.

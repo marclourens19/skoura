@@ -312,7 +312,7 @@ async function run() {
 
   // Rendered Vocab text, with some of Unit 1 learned: My decks, the
   // Dictionary and the Anki repair page's word-list card. (The Lessons and
-  // Portfolio tabs were removed.)
+  // Portfolio tabs were removed on 26 November 2026.)
   await window.webContents.executeJavaScript(`(async () => {
     await ensureVocabFeature();
     const words = {};

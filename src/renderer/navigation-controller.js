@@ -9,6 +9,7 @@ const VIEW_PANELS = {
   vocab: "vocabView",
   kanji: "kanjiView",
   reading: "readingView",
+  exam: "examView",
   grammar: "grammarView",
   profile: "profileView",
   settings: "settingsView"
@@ -20,6 +21,7 @@ const VIEW_NAVS = {
   vocab: "vocabNav",
   kanji: "kanjiNav",
   reading: "readingNav",
+  exam: "examNav",
   grammar: "grammarNav",
   profile: "profileNav",
   settings: "openSettings"
@@ -35,7 +37,7 @@ async function showView(view) {
   if (view !== "kanji" && !elements.kanjiView.hidden && activeKanjiTask) {
     leaveKanjiAccountabilityTask();
   }
-  if (["anki-stats", "vocab", "kanji", "profile"].includes(view)) {
+  if (["anki-stats", "vocab", "kanji", "profile", "exam"].includes(view)) {
     await ensureFeatureForView(view);
     if (call !== showViewCall) return;
   }
@@ -90,6 +92,9 @@ async function showView(view) {
   } else if (view === "reading") {
     suspendPractice();
     void readingShelf.activate();
+  } else if (view === "exam") {
+    suspendPractice();
+    rendererControllers.get("exam").activate();
   } else if (view === "grammar") {
     suspendPractice();
     // Lessons are the primary destination. The dictionary, the learner's
@@ -195,6 +200,13 @@ elements.readingNav.addEventListener("click", () => {
   leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("reading");
+});
+
+elements.examNav.addEventListener("click", () => {
+  leaveKanaSession();
+  leaveVocabAccountabilityTask();
+  leaveKanjiAccountabilityTask();
+  showView("exam");
 });
 
 elements.grammarNav.addEventListener("click", () => {

@@ -226,7 +226,7 @@ elements.routineConfirmDialog.addEventListener("close", () => settleRoutineConfi
 
 // Change this whenever docs/TERMS.md or docs/PRIVACY.md changes in a way the
 // learner has to agree to again.
-const TERMS_VERSION = "alpha-0.1";
+const TERMS_VERSION = "alpha-0.3";
 
 let routineSetupChooser = null;
 let routineSetupSaving = false;

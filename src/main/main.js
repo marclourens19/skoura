@@ -12,8 +12,10 @@ const {
   powerMonitor,
   clipboard,
   session,
-  screen
+  screen,
+  net
 } = require("electron");
+const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs/promises");
 const fsSync = require("fs");
@@ -27,6 +29,7 @@ const pictures = require("../shared/pictures");
 const { hrefFor: legalHrefFor, referencedUrls } = require("../shared/legal-links");
 const { createVoicevoxEngine, engineDirectory } = require("./voicevox");
 const { createReadingLibrary } = require("./reading-library");
+const { createCertificationClient, openChallengeWindow, serviceUrl, enabled: certificationEnabled } = require("./certification");
 const {
   startupIntent,
   isAllowedNavigation,
@@ -105,6 +108,8 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
   "support.microsoft.com",
   // Welcome's Report on GitHub: the Skoura repository's issues.
   "github.com",
+  // A certificate's Add to LinkedIn: LinkedIn's own "add a certification" form.
+  "www.linkedin.com",
   // Grammar lessons' Learn more links (grammar-lessons-engine.js,
   // LEARN_MORE_SOURCES); the other approved sources are listed above.
   "www.tofugu.com",
@@ -127,6 +132,8 @@ let ankiStore = null;
 // The answer log (study-log.js). Optional: Skoura runs without it if the file
 // cannot be opened.
 let studyLog = null;
+// The certification client (certification.js), once created.
+let certificationClient = null;
 let closeNoticeShown = false;
 
 function isTrustedIpcSender(event) {
@@ -158,6 +165,8 @@ const LEGACY_ANKI_HISTORY_FILE = () => path.join(app.getPath("userData"), "anki-
 const APP_PREFERENCES_FILE = () => path.join(app.getPath("userData"), "app-preferences.json");
 // The main window's size and position, so it reopens as the learner left it.
 const WINDOW_STATE_FILE = () => path.join(app.getPath("userData"), "window-state.json");
+// The certification exam's device ID and any sitting or claim in progress.
+const CERTIFICATION_FILE = () => path.join(app.getPath("userData"), "certification.json");
 const ANKI_PATH_FILE = () => path.join(app.getPath("userData"), "anki-path.json");
 const STUDY_LOG_FILE = () => path.join(app.getPath("userData"), "study-history.sqlite3");
 
@@ -383,6 +392,9 @@ function createWindow({ show = true } = {}) {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      // No developer tools in the installed app: nothing can be run in its
+      // pages, such as the test-only hook that swaps the certificate keys.
+      devTools: !app.isPackaged,
     },
   });
 
@@ -566,6 +578,7 @@ async function clearAllLocalData() {
   // neither can recreate the data file after it is removed. Saving stays
   // paused until the page reloads, or resumes at once if deletion fails.
   await dataFileWriter.pause();
+  certificationClient?.forget();
   try {
     if (ankiStore) {
       await ankiStore.request("replace", { history: { sessions: [] } });
@@ -602,6 +615,7 @@ async function clearAllLocalData() {
       removeLocalFile(LEGACY_ANKI_HISTORY_FILE()),
       removeLocalFile(`${LEGACY_ANKI_HISTORY_FILE()}.migrated-backup`),
       removeLocalFile(ANKI_PATH_FILE()),
+      removeLocalFile(CERTIFICATION_FILE()),
       removeLocalFile(APP_PREFERENCES_FILE()),
       removeLocalFile(WINDOW_STATE_FILE())
     ]);
@@ -722,6 +736,64 @@ async function startApplication() {
   });
 
   handleTrusted("anki-history-load", async (_event, options) => requestAnkiStore("list", options));
+  // The certification exam (certification.js): every call to the service is
+  // made here, and its tokens stay here.
+  const certificationFile = CERTIFICATION_FILE();
+  const certificationUrl = serviceUrl(process.env.SKOURA_CERT_URL);
+  const certification = certificationClient = createCertificationClient({
+    baseUrl: certificationUrl,
+    fetch: (url, init) => net.fetch(url, init),
+    randomId: () => crypto.randomBytes(24).toString("base64url"),
+    store: {
+      read: () => {
+        try { return JSON.parse(fsSync.readFileSync(certificationFile, "utf8")); } catch { return null; }
+      },
+      write: (value) => {
+        try { fsSync.writeFileSync(certificationFile, JSON.stringify(value), { mode: 0o600 }); } catch (error) { console.error("The certification state could not be saved.", error); }
+      }
+    },
+    // Tests against a service on this computer stand in for Turnstile.
+    challenge: (action, baseUrl) => (process.env.SKOURA_CERT_TEST_TURNSTILE && baseUrl.startsWith("http://127.0.0.1")
+      ? Promise.resolve(process.env.SKOURA_CERT_TEST_TURNSTILE)
+      : openChallengeWindow({ BrowserWindow, parent: mainWindow, baseUrl, action }))
+  });
+  // Until the exam launches (certification.js, LAUNCHED), nothing here
+  // reaches the network: every call answers "disabled".
+  const certificationOn = certificationEnabled();
+  const whenOn = (call) => (...args) => (certificationOn ? call(...args) : { ok: false, error: "disabled" });
+  handleTrusted("certification-local", () => (certificationOn ? { ...certification.local(), enabled: true } : { ok: true, enabled: false }));
+  handleTrusted("certification-status", whenOn(() => certification.status()));
+  handleTrusted("certification-start", whenOn(() => certification.start()));
+  handleTrusted("certification-state", whenOn(() => certification.state()));
+  handleTrusted("certification-section-start", whenOn((_event, sectionId) => certification.startSection(String(sectionId))));
+  handleTrusted("certification-clips", whenOn((_event, list) => certification.clips(list)));
+  handleTrusted("certification-hand-in", whenOn((_event, sectionId, answers) => certification.handIn(String(sectionId), answers)));
+  handleTrusted("certification-abandon", whenOn(() => certification.abandon()));
+  handleTrusted("certification-claim", whenOn((_event, details) => certification.claim(details)));
+  handleTrusted("certification-public-keys", whenOn(() => certification.publicKeys()));
+  // A certificate as a PDF: the page prints only the certificate (its print
+  // styles hide the rest), A4 landscape, to a file the learner chooses.
+  handleTrusted("certificate-save-pdf", async (event, id) => {
+    const safeId = /^SK-N5-[0-9A-Z-]{19}$/.test(String(id)) ? String(id) : "certificate";
+    try {
+      const parent = BrowserWindow.fromWebContents(event.sender);
+      const result = await dialog.showSaveDialog(parent, {
+        title: "Save certificate",
+        defaultPath: `Skoura certificate ${safeId}.pdf`,
+        filters: [{ name: "PDF", extensions: ["pdf"] }]
+      });
+      if (result.canceled || !result.filePath) return { canceled: true };
+      const pdf = await event.sender.printToPDF({ landscape: true, pageSize: "A4", printBackground: true, margins: { marginType: "none" }, preferCSSPageSize: true });
+      await fs.writeFile(result.filePath, pdf);
+      return { ok: true };
+    } catch {
+      return { ok: false, error: "The PDF couldn’t be saved." };
+    }
+  });
+  handleTrusted("certificate-print", (event) => new Promise((resolve) => {
+    event.sender.print({ landscape: true, printBackground: true }, (success, reason) => resolve(success ? { ok: true } : { ok: false, error: reason === "cancelled" ? "cancelled" : "failed" }));
+  }));
+
   handleTrusted("reading-library-list", () => readingLibrary.list());
   handleTrusted("reading-library-page", (_event, bookId, page) => readingLibrary.page(bookId, page));
   handleTrusted("reading-library-audio", async (_event, bookId, page, preferredVoice) => {
@@ -830,7 +902,9 @@ async function startApplication() {
     ["privacy", path.resolve(__dirname, "../../docs/PRIVACY.md")],
     ["terms", path.resolve(__dirname, "../../docs/TERMS.md")],
     ["license", path.resolve(__dirname, "../../LICENSE")],
-    ["licenses", path.resolve(__dirname, "../../docs/THIRD_PARTY_NOTICES.md")]
+    ["licenses", path.resolve(__dirname, "../../docs/THIRD_PARTY_NOTICES.md")],
+    ["certificate-terms", path.resolve(__dirname, "../../docs/CERTIFICATE-TERMS.md")],
+    ["certificate-privacy", path.resolve(__dirname, "../../docs/CERTIFICATE-PRIVACY.md")]
   ]);
 
   handleTrusted("legal-document", async (_event, name) => {

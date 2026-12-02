@@ -79,6 +79,23 @@ contextBridge.exposeInMainWorld("desktop", {
   analyzeAnkiHistory: () => ipcRenderer.invoke("anki-history-analysis"),
   exportAnkiHistory: () => ipcRenderer.invoke("anki-history-export"),
   saveAnkiHistory: (history) => ipcRenderer.invoke("anki-history-save", history),
+  // The certification exam: the main process talks to the service and keeps
+  // its tokens (main/certification.js). Each call returns { ok, ... } or
+  // { ok: false, error }.
+  certification: Object.freeze({
+    local: () => ipcRenderer.invoke("certification-local"),
+    status: () => ipcRenderer.invoke("certification-status"),
+    start: () => ipcRenderer.invoke("certification-start"),
+    state: () => ipcRenderer.invoke("certification-state"),
+    startSection: (sectionId) => ipcRenderer.invoke("certification-section-start", String(sectionId)),
+    clips: (list) => ipcRenderer.invoke("certification-clips", list),
+    handIn: (sectionId, answers) => ipcRenderer.invoke("certification-hand-in", String(sectionId), answers),
+    abandon: () => ipcRenderer.invoke("certification-abandon"),
+    claim: (details) => ipcRenderer.invoke("certification-claim", details),
+    publicKeys: () => ipcRenderer.invoke("certification-public-keys"),
+    savePdf: (id) => ipcRenderer.invoke("certificate-save-pdf", String(id)),
+    print: () => ipcRenderer.invoke("certificate-print")
+  }),
   activityState: () => ipcRenderer.invoke("activity-state"),
   requestBackgroundClose: () => ipcRenderer.send("request-background-close"),
   quitApp: () => ipcRenderer.invoke("quit-app"),

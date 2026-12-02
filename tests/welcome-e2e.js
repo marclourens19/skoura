@@ -44,7 +44,7 @@ async function run() {
     };
     if (!elements.routineSetupDialog.open) await nextFrame();
     check(elements.routineSetupDialog.open && !elements.welcomeIntro.hidden
-      && elements.welcomeIntroTitle.textContent === "Welcome to Skoura Alpha v0.1", "Fresh launch opens Welcome on Skoura Alpha v0.1");
+      && elements.welcomeIntroTitle.textContent === "Welcome to Skoura Alpha v0.2", "Fresh launch opens Welcome on Skoura Alpha v0.2");
     check(count() === "Step 1 of 4", "Welcome counts four steps");
     const features = [...elements.welcomeIntro.querySelectorAll(".welcome-feature")];
     check(features.length === 8 && sameSize(features), "Welcome lists what this alpha has on eight cards of one size");
@@ -89,7 +89,7 @@ async function run() {
     check(!elements.welcomeAgreeContinue.disabled, "Ticking the box allows Agree and continue");
     elements.welcomeAgreeContinue.click();
     await nextFrame();
-    check(loadJson(TERMS_KEY, null)?.version === "alpha-0.1" && !shell.inert, "Agreeing saves the terms version and unlocks Skoura");
+    check(loadJson(TERMS_KEY, null)?.version === "alpha-0.3" && !shell.inert, "Agreeing saves the terms version and unlocks Skoura");
     check(!elements.welcomeGuide.hidden && count() === "Step 3 of 4" && dialogBox() === firstSize
       && elements.welcomeGuide.querySelectorAll(".welcome-guide li").length === 5, "The guide follows the terms");
     check(elements.welcomeGuide.textContent.includes("Skoura gives you a daily routine for the level you choose, or you can make your own tasks"),

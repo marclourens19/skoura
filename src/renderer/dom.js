@@ -36,6 +36,10 @@ const GRAMMAR_LOG_KEY = "japanese-grammar-log-v1";
 const GRAMMAR_PRACTICE_KEY = "japanese-grammar-practice-v1";
 const GRAMMAR_LESSONS_KEY = "japanese-grammar-lessons-v1";
 const GRAMMAR_EXAMS_KEY = "japanese-grammar-exams-v1";
+// The N5 practice test results (n5-exam-engine.js), on the Exam page.
+const N5_EXAM_KEY = "skoura-n5-exam-v1";
+// Skoura certificates, as signed by the certification service.
+const CERTIFICATES_KEY = "skoura-certificates-v1";
 const READING_PROGRESS_KEY = "skoura-reading-progress-v1";
 // Which version of the terms of use and privacy policy the learner agreed to
 // on first launch (routine-controller.js). Nothing else can be used until then.
@@ -69,6 +73,8 @@ const BACKUP_KEYS = [
   GRAMMAR_PRACTICE_KEY,
   GRAMMAR_LESSONS_KEY,
   GRAMMAR_EXAMS_KEY,
+  N5_EXAM_KEY,
+  CERTIFICATES_KEY,
   READING_PROGRESS_KEY,
   READING_FIT_KEY,
   TERMS_KEY,
@@ -97,6 +103,8 @@ const PERSIST_KEYS = [
   GRAMMAR_PRACTICE_KEY,
   GRAMMAR_LESSONS_KEY,
   GRAMMAR_EXAMS_KEY,
+  N5_EXAM_KEY,
+  CERTIFICATES_KEY,
   READING_PROGRESS_KEY,
   READING_FIT_KEY,
   STUDY_SNAPSHOT_KEY,
@@ -204,6 +212,7 @@ const elements = {
   deleteAllDataDialog: document.querySelector("#deleteAllDataDialog"),
   deleteAllDataAcknowledgement: document.querySelector("#deleteAllDataAcknowledgement"),
   deleteAllDataStatus: document.querySelector("#deleteAllDataStatus"),
+  deleteAllDataCertificate: document.querySelector("#deleteAllDataCertificate"),
   cancelDeleteAllData: document.querySelector("#cancelDeleteAllData"),
   confirmDeleteAllData: document.querySelector("#confirmDeleteAllData"),
   legalDialog: document.querySelector("#legalDialog"),
@@ -222,6 +231,7 @@ const elements = {
   vocabNav: document.querySelector("#vocabNav"),
   kanjiNav: document.querySelector("#kanjiNav"),
   readingNav: document.querySelector("#readingNav"),
+  examNav: document.querySelector("#examNav"),
   grammarNav: document.querySelector("#grammarNav"),
   profileNav: document.querySelector("#profileNav"),
   profileView: document.querySelector("#profileView"),
@@ -303,6 +313,7 @@ const elements = {
   vocabView: document.querySelector("#vocabView"),
   kanjiView: document.querySelector("#kanjiView"),
   readingView: document.querySelector("#readingView"),
+  examView: document.querySelector("#examView"),
   readingShelf: document.querySelector("#readingShelf"),
   readingShelfScroll: document.querySelector("#readingShelfScroll"),
   readingScrollbar: document.querySelector("#readingScrollbar"),
