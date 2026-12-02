@@ -189,6 +189,27 @@ app.whenReady().then(async () => {
   await js(`document.querySelector("#profileNav").click(); return waitFor(() => document.querySelector("#profileCertificateTitle"));`);
   check(await js(`return document.querySelector(".profile-certificate").textContent.includes("SK-N5-7F3A-29C1-K8QZ-M4TD");`), "Profile shows the certificate");
 
+  // A certificate changed on this PC (say, in an edited backup that is
+  // restored) is never drawn, saved or printed: the app can't make a fake.
+  check(await js(`
+    const original = localStorage.getItem(CERTIFICATES_KEY);
+    const saved = JSON.parse(original);
+    const forged = { ...saved.certificates[0], signed: saved.certificates[0].signed.replace("Aiko Tanaka", "Someone Else") };
+    forged.credential = JSON.parse(forged.signed);
+    localStorage.setItem(CERTIFICATES_KEY, JSON.stringify({ version: 1, certificates: [forged] }));
+    const controller = rendererControllers.get("certification");
+    await controller.checkSaved();
+    const noneTrusted = controller.savedCertificate() === null;
+    document.querySelector("#profileNav").click(); await tick(); await tick();
+    const profileHides = !document.querySelector("#profileCertificateTitle") && !document.body.textContent.includes("Someone Else");
+    document.querySelector("#examNav").click(); await tick(); await tick();
+    const cardHides = document.querySelector(".exam-certification-cta")?.textContent !== "View certificate";
+    controller.showCertificate(); await tick(); await tick();
+    const neverDrawn = !document.querySelector(".certificate-print") && !document.querySelector("#certificationPdf") && !document.querySelector("#certificationPrint");
+    localStorage.setItem(CERTIFICATES_KEY, original);
+    return noneTrusted && profileHides && cardHides && neverDrawn;
+  `), "a changed certificate is never shown, saved as a PDF or printed");
+
   assert.deepEqual(errors.filter((message) => !/favicon|Autofill/.test(message)), [], "no console errors");
   console.log(`Certification e2e passed (${checks} checks).`);
   app.exit(0);

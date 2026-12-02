@@ -51,7 +51,35 @@
     const list = Array.isArray(value?.certificates) ? value.certificates : [];
     return list.map(certificate.normaliseRecord).filter(Boolean);
   }
-  const savedCertificate = () => savedCertificates()[0] || null;
+  // Only a certificate whose signature checks out with Skoura's public key
+  // is ever drawn, saved as a PDF or printed. A copy changed on this PC (by
+  // hand, or in an edited backup) is never shown as a certificate, so the
+  // app can't be used to make a convincing fake.
+  const checked = new Map();
+  const checkKey = (record) => `${record.kid}
+${record.signature}
+${record.signed}`;
+  async function checkSaved() {
+    const trusted = publicKeys();
+    let changed = false;
+    for (const record of savedCertificates()) {
+      const key = checkKey(record);
+      if (checked.has(key)) continue;
+      checked.set(key, await certificate.verify(record, trusted));
+      changed = true;
+    }
+    return changed;
+  }
+  const savedCertificate = () => savedCertificates().find((record) => checked.get(checkKey(record)) === true) || null;
+  // Once the saved certificates are checked, the Exam card and Profile
+  // show the ones that passed.
+  function recheckSaved() {
+    void checkSaved().then((changed) => {
+      if (!changed) return;
+      exam.refreshHome();
+      if (typeof renderProfileStats === "function" && document.getElementById("profileView")?.hidden === false) renderProfileStats();
+    }).catch(() => {});
+  }
 
   function saveCertificate(record) {
     const list = savedCertificates().filter((entry) => entry.credential.id !== record.credential.id);
@@ -133,6 +161,7 @@
 
   function examCard() {
     void refreshStatus();
+    recheckSaved();
     const saved = savedCertificate();
     const open = Boolean(status?.enabled);
     const check = courseCheck();
@@ -723,9 +752,20 @@
   }
 
   async function showCertificate(record) {
+    // Checked before anything is drawn: a copy that fails is never shown,
+    // saved or printed.
+    if (!(await certificate.verify(record, publicKeys()))) {
+      exam.showSubpage("Your certificate", [
+        paragraph("This certificate can't be shown. Its signature doesn't match Skoura's, so this copy may have been changed. Skoura only shows, saves and prints certificates whose signature checks out."),
+        actions(backToTab())
+      ]);
+      return;
+    }
+    checked.set(checkKey(record), true);
     const art = make("div", "certification-certificate certificate-print");
     art.replaceChildren(certificateNode(certificate.svg(record.credential, { iconUrl: ICON, verifyBase: keys.VERIFY_BASE })));
-    const checkLine = make("p", "certification-check-line", "Checking the signature…");
+    const checkLine = make("p", "certification-check-line", "Signature checked: this certificate was signed by Skoura and hasn't been changed.");
+    checkLine.dataset.valid = "true";
     checkLine.id = "certificationSignature";
     checkLine.setAttribute("role", "status");
     const message = make("p", "certification-status");
@@ -745,11 +785,6 @@
     const parts = [art, checkLine, where];
     if (record.credential.published) parts.push(linkedInRow(record.credential, message));
     exam.showSubpage("Your certificate", [...parts, message, actions(backToTab(), report, print, pdf)]);
-    const valid = await certificate.verify(record, publicKeys());
-    checkLine.textContent = valid
-      ? "Signature checked: this certificate was signed by Skoura and hasn't been changed."
-      : "The signature doesn't check out. This copy may have been changed.";
-    checkLine.dataset.valid = String(valid);
   }
 
   // The Score Report that goes with the certificate: in the app only.
@@ -772,10 +807,12 @@
 
   exam.setCertificationParts(certificationParts);
 
+  recheckSaved();
   rendererControllers.set("certification", Object.freeze({
     refresh: refreshStatus,
     savedCertificate,
-    setKeysForTests: (list) => { testKeys = Array.isArray(list) ? list : null; },
+    setKeysForTests: (list) => { testKeys = Array.isArray(list) ? list : null; checked.clear(); },
+    checkSaved,
     showCertificate: () => {
       const saved = savedCertificate();
       if (saved) showCertificate(saved);

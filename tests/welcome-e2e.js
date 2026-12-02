@@ -219,6 +219,36 @@ async function run() {
   })()`);
   await open();
   assert.ok(await evaluate("!elements.routineSetupDialog.open && accountability.routine?.tier === 'intensive'"), "The saved routine survives relaunch");
+
+  // Welcome never shows a scroll bar: every step fits, from Skoura's smallest
+  // window to a large screen.
+  win.webContents.setZoomFactor(1);
+  for (const [width, height] of [[1000, 610], [1366, 768], [1920, 1080]]) {
+    await evaluate("localStorage.clear()");
+    win.setContentSize(width, height);
+    await open();
+    await evaluate(`(async () => {
+      const check = (condition, label) => { if (!condition) throw new Error(label); };
+      const frame = () => new Promise(requestAnimationFrame);
+      if (!elements.routineSetupDialog.open) await frame();
+      const body = elements.routineSetupDialog.querySelector(".routine-setup-body");
+      const fits = async (step) => {
+        await frame();
+        check(getComputedStyle(body).scrollbarWidth === "none", "${width}x${height} " + step + ": Welcome has no scroll bar");
+        check(body.scrollHeight <= body.clientHeight + 1 && body.scrollWidth <= body.clientWidth + 1,
+          "${width}x${height} " + step + ": Welcome scrolls by " + (body.scrollHeight - body.clientHeight) + "px");
+      };
+      await fits("welcome");
+      elements.welcomeIntroNext.click(); await fits("terms");
+      elements.welcomeAgree.click(); elements.welcomeAgreeContinue.click(); await fits("guide");
+      elements.welcomeGuideNext.click(); await fits("level");
+      elements.routineSetupAccept.click(); await fits("routine");
+      document.querySelector('input[name="routineSetupTier"][value="intensive"]').click();
+      document.getElementById("routineSetupKnowsKana").click();
+      document.getElementById("routineSetupUsesAnki").click();
+      await fits("intensive routine");
+    })()`);
+  }
   console.log("Welcome setup review passed.");
   win.destroy();
   app.quit();

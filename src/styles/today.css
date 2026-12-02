@@ -797,7 +797,7 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
 
 .settings-dialog.welcome-dialog {
   width: min(880px, calc(100% - 32px));
-  height: min(636px, calc(100vh - 32px));
+  height: min(680px, calc(100vh - 32px));
   max-height: calc(100vh - 32px);
   border: 1px solid var(--border);
   border-radius: 20px;
@@ -810,7 +810,12 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
   max-height: none;
   display: flex;
   flex-direction: column;
+  /* Welcome never shows a scroll bar: every step is laid out to fit, down
+     to the smallest window. In an extreme case it still scrolls by wheel
+     or keyboard, without a bar. */
+  scrollbar-width: none;
 }
+.welcome-dialog .routine-setup-body::-webkit-scrollbar { display: none; }
 .welcome-dialog .welcome-step:not([hidden]),
 .welcome-dialog #routineSetupChoices:not([hidden]) {
   flex: 1 0 auto;
@@ -922,7 +927,7 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
   width: 22px;
   height: 22px;
   fill: none;
-  stroke: var(--text-soft);
+  stroke: var(--accent);
   stroke-width: 1.8;
   stroke-linecap: round;
 }
@@ -930,6 +935,12 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
 .welcome-notice-copy strong { font-size: 14px; font-weight: 700; }
 .welcome-notice-copy small { color: var(--text-soft); font-size: 12.5px; line-height: 1.45; }
 .welcome-notice-button { white-space: nowrap; }
+
+/* The alpha notice sits at the foot of the Welcome step, just above the
+   button bar, however tall the card is. */
+.welcome-dialog #welcomeIntro > .routine-setup-content { display: flex; flex-direction: column; }
+.welcome-dialog #welcomeIntro .welcome-features { margin-bottom: 16px; }
+.welcome-dialog #welcomeIntro .welcome-notice { margin-top: auto; }
 
 /* Terms, guide and level cards */
 .welcome-card { margin-top: 22px; }
@@ -982,6 +993,36 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
 .welcome-dialog .routine-setup-plan-head h2 { font-size: 26px; line-height: 1.15; letter-spacing: -.02em; }
 .welcome-dialog .routine-setup-plan-head h2 + p { margin-top: 8px; font-size: 14.5px; }
 .welcome-dialog .routine-setup-plan { margin-top: 22px; }
+
+/* Short windows: the same layout, only as much tighter as it needs to be
+   to fit. Only Skoura's very smallest windows put the card icons beside
+   their text. */
+@media (max-height: 699px) {
+  .welcome-progress { padding-top: 18px; }
+  .welcome-dialog .routine-setup-content,
+  .welcome-dialog .routine-welcome > .routine-setup-content { padding: 16px var(--welcome-padding) 16px; }
+  .welcome-dialog .routine-setup-actions { padding: 12px var(--welcome-padding); }
+  .welcome-hero-icon { width: 48px; height: 48px; }
+  .welcome-hero-icon img { width: 44px; height: 44px; }
+  .welcome-lead { margin-top: 6px; }
+  .welcome-label { margin: 16px 0 8px; }
+  .welcome-features { gap: 8px; }
+  .welcome-feature { padding: 12px 14px; }
+  .welcome-feature img { margin-bottom: 6px; }
+  .welcome-notice { margin-top: 10px; padding: 10px 14px; }
+  .welcome-card { margin-top: 14px; }
+  .welcome-guide-row { padding: 7px 0; }
+}
+@media (max-height: 659px) {
+  .welcome-feature {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-content: center;
+    column-gap: 10px;
+    padding: 10px 12px;
+  }
+  .welcome-feature img { grid-row: 1 / span 2; align-self: center; width: 26px; height: 26px; margin: 0; }
+}
 
 @media (max-width: 760px) {
   .welcome-dialog .routine-setup-body { --welcome-padding: 20px; }

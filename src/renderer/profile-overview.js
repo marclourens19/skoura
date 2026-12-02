@@ -376,14 +376,9 @@ function makeProfileOverview(data) {
 // it). Opening it shows the certificate on the Exam page, where it can be
 // saved, printed and checked.
 function makeProfileCertificate() {
-  const saved = loadJson(CERTIFICATES_KEY, null);
-  const first = Array.isArray(saved?.certificates) ? saved.certificates[0] : null;
-  let credential = null;
-  try {
-    credential = first ? JSON.parse(first.signed) : null;
-  } catch {
-    credential = null;
-  }
+  // Only a certificate whose signature has checked out (the certification
+  // controller checks them); a changed copy never shows here.
+  const credential = rendererControllers.get("certification")?.savedCertificate?.()?.credential || null;
   if (!credential || credential.type !== "skoura-certificate") return null;
   const card = profileNode("section", "profile-certificate kh-card");
   const title = profileNode("h2", "grammar-home-units-title", "Skoura N5 certificate");

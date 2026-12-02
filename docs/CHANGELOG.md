@@ -26,6 +26,11 @@
   one, straight away and clearly.
 - **Skoura reopens where you left it**, at the same size and place.
 - **Fixes** from full bug-hunting passes through Kana, Reading and Grammar.
+- **Certificates can't be faked in the app:** a certificate is shown, saved
+  as a PDF or printed only if its signature checks out with Skoura's public
+  key, so a copy changed on your PC (or in an edited backup) is never drawn.
+- **Build tools:** node-tar is pinned to 8.0.5 for newly published
+  advisories. It is only used to build the installer, not by Skoura itself.
 
 ## 0.1.0-alpha.2
 
