@@ -3,7 +3,7 @@
     <source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="./.github/readme/skoura-banner-mobile-dark.png">
     <source media="(max-width: 620px) and (prefers-color-scheme: light)" srcset="./.github/readme/skoura-banner-mobile.png">
     <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/skoura-banner-dark.png">
-    <img src="./.github/readme/skoura-banner.png" width="1400" alt="Skoura. Make Japanese part of your day. A study desk for learning Japanese, from the first sound to the first story.">
+    <img src="./.github/readme/skoura-banner.png" width="1400" alt="Skoura, Windows Alpha. Make Japanese part of your day. A study desk for learning Japanese, with Kana, Grammar, Vocab, Kanji, Reading and Exam.">
   </picture>
 </p>
 
@@ -60,23 +60,23 @@ You can skip the routine and add your own tasks, or simply open any section from
 
 ## A look inside
 
-### Practise kana recall and build sentences
+Every screen below is taken from the app itself.
 
-See a kana, type its romaji from memory, and repeat the characters you miss until they come to mind faster. In Grammar, the first lesson shows how the topic particle は works in a real introduction, with furigana and audio for every line.
+<img src="./.github/readme/skoura-today.png" width="1440" alt="Today: open Skoura and know exactly what to study. Start from one of three set routines, change it however you like, or make your own. Here a Steady routine has laid out today's vocab cards and grammar lesson.">
 
-![The opening Grammar lesson, The Topic Particle, alongside a Kana typing round that prompts the learner for romaji](./.github/readme/skoura-practice.png)
+<img src="./.github/readme/skoura-kana.png" width="1440" alt="Kana: read every kana without thinking. The hiragana chart, ready to practise by typing, picking or listening.">
 
-### Build your vocabulary and kanji
+<img src="./.github/readme/skoura-grammar.png" width="1440" alt="Grammar: grammar that finally clicks. Lesson 1, The Topic Particle, from the top: it opens with a real introduction between two people, with furigana, romaji and English.">
 
-Each day's deck mixes new words with the ones due for review, each shown in an example sentence with audio. In Kanji, you start with a few radicals, then learn the kanji built from them and the words that use those kanji, and come back for reviews.
+<img src="./.github/readme/skoura-vocab.png" width="1440" alt="Vocab: words that actually stay. A Skoura N5 card for おはようございます with an example sentence, word and sentence audio, a picture and Again, Hard, Good and Easy buttons.">
 
-![Skoura's Vocab page with its daily deck and free practice, alongside the Kanji page with lessons and a review forecast](./.github/readme/skoura-vocab-kanji.png)
+<img src="./.github/readme/skoura-kanji.png" width="1440" alt="Kanji: one simple piece at a time. A kanji lesson for 日, day, showing the words that use it: 日本, 毎日, 日曜日, 今日, 一日 and 五日.">
 
-### Read your first story
+<img src="./.github/readme/skoura-reading.png" width="1440" alt="Reading: read your first real story. The first page of コンビニで 朝ご飯, an illustrated story with furigana over the kanji.">
 
-Pick a short book from the shelf and read a page at your own pace. Furigana sits above every kanji, and Skoura remembers where you stopped. Skoura's own illustrated stories are narrated, so you can listen as you read.
+<img src="./.github/readme/skoura-exam.png" width="1440" alt="Exam, new: walk into the JLPT N5 ready. Three practice tests laid out like the real paper, plus a full exam on the Skoura server that earns a certificate of completion. Shown: a timed practice test with a bubble answer sheet.">
 
-![Skoura's Reading shelf next to an illustrated page from a Japanese story about a convenience store](./.github/readme/skoura-reading.png)
+<img src="./.github/readme/skoura-profile.png" width="1440" alt="Profile: watch your Japanese grow. The Statistics page set to 3 months: today's answers and accuracy, study activity across kana, vocab, kanji and grammar, upcoming reviews, items by progress and newly learned items. Figures shown are sample data.">
 
 ## What makes Skoura different
 
