@@ -1247,8 +1247,8 @@ async function run() {
     return { dark, light };
   })()`);
   assert.equal(settingsIconThemes.dark.display, "block", "dark mode must cover the white Settings icon centre");
-  // The artwork's white opening is just under 30% of its drawn width.
-  const maskFits = (size) => size >= settingsIconThemes.dark.drawn * .3 - .25 && size <= settingsIconThemes.dark.drawn * .3 + 1.5;
+  // The artwork's centre ring is 30.6% of its drawn width; the cover matches it.
+  const maskFits = (size) => Math.abs(size - settingsIconThemes.dark.drawn * .306) <= .5;
   assert.ok(maskFits(settingsIconThemes.dark.width), `Settings icon dark centre mask is the wrong width ${JSON.stringify(settingsIconThemes.dark)}`);
   assert.ok(maskFits(settingsIconThemes.dark.height), `Settings icon dark centre mask is the wrong height ${JSON.stringify(settingsIconThemes.dark)}`);
   assert.equal(settingsIconThemes.dark.background, settingsIconThemes.dark.row, "Settings icon centre must match the dark sidebar behind it");

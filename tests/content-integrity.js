@@ -304,6 +304,16 @@ for (const [unitId, questions] of unitTests) {
 })();
 // Example people are invented, never the learner's own details.
 assert.ok(!/joshua|ジョシュア|south africa/i.test(JSON.stringify(grammarLessonsData)), "lessons must use invented names and places");
+// An English question that ends with a quoted Japanese sentence ends "…です?",
+// not "…です。?" (unless it is asking about the 。 itself).
+(() => {
+  const doubled = [];
+  JSON.stringify(grammarLessonsData, (key, value) => {
+    if (key === "prompt" && typeof value === "string" && /[A-Za-z]/.test(value) && /。\?$/.test(value) && !/ends with 。\?$/.test(value)) doubled.push(value);
+    return value;
+  });
+  assert.deepEqual(doubled, [], "quiz prompts must not end with 。?");
+})();
 
 // A card label is English: a label of bare kana sits above the card like a
 // furigana reading and is easy to misread as one.

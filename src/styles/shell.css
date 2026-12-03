@@ -554,19 +554,26 @@ input:focus-visible {
   background: transparent;
 }
 
+.settings-brand-mark {
+  /* How much of the box the gear is drawn at (the sidebar scales it). */
+  --gear-drawn: 1;
+}
+
 .settings-brand-mark::after {
   content: "";
   position: absolute;
   top: 50%;
   left: 50%;
-  /* The approved PNG has a white centre. Its visible opening renders at just
-     under 10px inside the shared 36px navigation box, so cover the complete
-     fill while leaving the black circular outline untouched. */
-  width: 10px;
-  height: 10px;
+  /* The approved PNG has a white centre inside a black ring that is 30.6% of
+     the drawn gear wide. In dark mode this disc covers the ring and the white
+     fill completely and draws the black ring again on top, so no white edge
+     can show at any icon size. Sized in percent, it follows every layout. */
+  width: calc(30.6% * var(--gear-drawn));
+  height: calc(30.6% * var(--gear-drawn));
   display: none;
   border-radius: 50%;
-  background: var(--surface);
+  background-color: var(--surface);
+  background-image: radial-gradient(circle closest-side, transparent 67%, #12100e 70%);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
@@ -584,10 +591,10 @@ input:focus-visible {
 /* In the sidebar the icon has no tile, so the cover takes the colour of the
    row behind it as the row is hovered or current. */
 .sidebar-item:hover .settings-brand-mark::after {
-  background: var(--surface-soft);
+  background-color: var(--surface-soft);
 }
 .sidebar-item.active .settings-brand-mark::after {
-  background: var(--accent-soft);
+  background-color: var(--accent-soft);
 }
 
 .settings-app-icon {
@@ -662,9 +669,10 @@ input:focus-visible {
   object-fit: contain;
 }
 
-/* Every source asset has different transparent padding. These nav-only scales
-   normalise the visible artwork to roughly 80% of the shared icon box, so the
-   approved drawings read as one family without altering their source files. */
+/* The icons share one grid, but round, square and tall shapes still differ in
+   how much of the box they fill. These nav-only scales bring the visible
+   artwork to roughly 80% of the shared icon box, so all of them read as one
+   family without altering their source files. */
 .sidebar-icon.dashboard-brand-mark,
 .sidebar-icon.anki-brand-mark,
 .sidebar-icon.kana-blitz-mark,
@@ -677,16 +685,20 @@ input:focus-visible {
   background: transparent;
 }
 
-.sidebar-icon .dashboard-app-icon { transform: scale(.91); }
+.sidebar-icon.settings-brand-mark { --gear-drawn: .89; }
+
+/* The tick is an open mark with no box around it, so at the same size as
+   the boxed icons it looks much bigger. It is drawn a little smaller. */
+.sidebar-icon .dashboard-app-icon { transform: scale(.85); }
 .sidebar-icon .anki-app-icon { transform: scale(.85); }
 .sidebar-icon .kana-blitz-icon,
 .sidebar-icon .vocab-app-icon,
-.sidebar-icon .grammar-app-icon,
 .sidebar-icon .kanji-app-icon,
-.sidebar-icon .reading-app-icon,
-.sidebar-icon .exam-app-icon { transform: scale(.81); }
-.sidebar-icon .profile-app-icon { transform: scale(1.11); }
-.sidebar-icon .settings-app-icon { transform: scale(.90); }
+.sidebar-icon .reading-app-icon { transform: scale(.895); }
+.sidebar-icon .grammar-app-icon { transform: scale(.88); }
+.sidebar-icon .exam-app-icon { transform: scale(.88); }
+.sidebar-icon .profile-app-icon { transform: scale(.91); }
+.sidebar-icon .settings-app-icon { transform: scale(.89); }
 
 .sidebar-icon img {
   transform-origin: center;

@@ -26,6 +26,8 @@ app.whenReady().then(async () => {
     document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
     const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
     const x = (await crypto.subtle.exportKey("jwk", pair.publicKey)).x;
+    // A key Skoura doesn't trust, for a reply that claims to be signed by it.
+    const stranger = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]);
     const fake = window.fakeServer = { handedIn: {}, claims: [], x, sections: [], open: true, inProgress: false, claimWaiting: false };
     const strip = (value) => JSON.parse(JSON.stringify(value, (key, child) => ["answer", "explain", "words", "points", "order", "full", "reading"].includes(key) ? undefined : child));
     const toBase64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
@@ -58,8 +60,9 @@ app.whenReady().then(async () => {
           fake.claims.push(details);
           const credential = { v: 1, type: "skoura-certificate", id: "SK-N5-7F3A-29C1-K8QZ-M4TD", name: details.name, level: "N5", title: "Certificate in Japanese · Beginner · CEFR A1 · JLPT N5 content", issued: "2026-12-01", distinction: false, scores: { knowledge: 90, listening: 45, total: 135 }, published: details.over18 && details.publicPage, kid: "ktest" };
           const signed = window.SkouraCertificate.canonicalJson(credential);
-          const signature = toBase64url(await crypto.subtle.sign({ name: "Ed25519" }, pair.privateKey, new TextEncoder().encode(signed)));
-          fake.claimWaiting = false;
+          const forged = fake.forgeNext; fake.forgeNext = false;
+          const signature = toBase64url(await crypto.subtle.sign({ name: "Ed25519" }, (forged ? stranger : pair).privateKey, new TextEncoder().encode(signed)));
+          if (!forged) fake.claimWaiting = false;
           return { ok: true, certificate: { credential, signed, signature, kid: "ktest", publicKey: x } };
         },
         publicKeys: async () => ({ ok: true, keys: [{ kid: "ktest", x }] }),
@@ -146,6 +149,12 @@ app.whenReady().then(async () => {
     document.querySelector("#certificationOver18").click(); await tick();
     document.querySelector("#certificationPublic").click(); await tick();
     document.querySelector("#certificationTerms").click(); await tick();
+    fakeServer.forgeNext = true;
+    document.querySelector("#certificationClaimSubmit").click();
+    return waitFor(() => document.querySelector("#certificationStatus").textContent.includes("doesn't carry Skoura's signature"));
+  `);
+  check(await js(`return document.querySelector("#certificationStatus").textContent.includes("wasn't saved") && !document.querySelector("#certificationSignature") && !document.querySelector(".certificate-print") && !(loadJson(CERTIFICATES_KEY, null)?.certificates || []).length;`), "a claimed certificate not signed with Skoura's key is never saved or shown");
+  await js(`
     document.querySelector("#certificationClaimSubmit").click();
     return waitFor(() => document.querySelector("#certificationSignature")?.dataset.valid);
   `);

@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.1
+
+- Certificates can't be faked with the installed app:
+  - **Debugging switches:** Skoura won't start with Chromium's or Node's
+    debugging options, such as `--remote-debugging-port`, or with options
+    that switch off its safety features. These could let another program
+    draw anything on the page and save it with Skoura's own PDF button. Open
+    Skoura from the Start menu or the desktop shortcut as usual.
+  - **Changed files:** Skoura checks the files it keeps outside its main
+    package when it starts, and won't run if any has been changed, added or
+    removed. Reinstalling fixes it.
+  - **Claiming:** a certificate that comes back from the server is checked
+    with Skoura's public key before it is saved, not only before it is shown.
+  - **Test-only switches:** the certification exam's settings for a test
+    server on this computer now work only in development builds.
+- **The 24-hour wait after a fail:** it now follows the computer, not
+  Skoura's data, so reinstalling or deleting Skoura's data doesn't skip it.
+  The ID Skoura sends is made from Windows' own ID for the computer,
+  scrambled so it can't be turned back or matched with any other app. The
+  privacy notice says so. Changing the computer's date, time zone or
+  location never skipped it: the server keeps the time.
+- **Icons:** every icon and the app icon use the same blue as the Add task
+  button, and Exam has a new one-page icon.
+- **Vocab:** on smaller screens, the review card's rating buttons now fit
+  without scrolling.
+- **Grammar:** 18 quiz questions no longer show a stray 。 before the
+  question mark.
+
 ## 0.2.0
 
 - **Skoura certification exam:** finish the Skoura N5 course and the Exam

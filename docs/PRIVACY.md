@@ -26,7 +26,8 @@ server when it starts.
 The certification exam is the one part of Skoura that goes online, and only
 when you press Start, Continue or Claim:
 - a check that you're a person (Cloudflare Turnstile);
-- a random ID for this computer;
+- an ID for this computer, made from Windows' own ID for it and scrambled so
+  it can't be turned back or matched with any other app;
 - your answers, to be marked. They are never kept.
 
 If you pass and claim a certificate, your name goes with the claim. It is

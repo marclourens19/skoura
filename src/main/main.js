@@ -19,6 +19,32 @@ const crypto = require("crypto");
 const path = require("path");
 const fs = require("fs/promises");
 const fsSync = require("fs");
+
+// Two checks before anything else is loaded or opened, in the installed app
+// only (development runs and the tests are unaffected):
+// - launch-guard.js: no debugging or security-weakening switches;
+// - unpacked-integrity.js: the files outside app.asar are exactly the ones
+//   this build shipped, before main.js loads any of them.
+if (app.isPackaged) {
+  const { blockedSwitch } = require("./launch-guard");
+  const { MANIFEST_NAME, checkUnpacked } = require("./unpacked-integrity");
+  const refuse = (message) => {
+    dialog.showErrorBox("Skoura can't start", message);
+    app.exit(1);
+    process.exit(1);
+  };
+  // An --unsigned-test build (build-installer.js) is driven by the installer
+  // test through a debugging switch; every release build refuses them.
+  let testBuild = false;
+  try { testBuild = require("./build-mode.json").testBuild === true; } catch { testBuild = false; }
+  const blocked = testBuild ? null : blockedSwitch({ hasSwitch: (name) => app.commandLine.hasSwitch(name), argv: process.argv.slice(1) });
+  if (blocked) refuse(`Skoura doesn't run with this option (--${blocked}). Open it from the Start menu or the desktop shortcut.`);
+  let manifest = null;
+  try { manifest = require(`./${MANIFEST_NAME}`); } catch { manifest = null; }
+  const problem = checkUnpacked(manifest, path.join(process.resourcesPath, "app.asar.unpacked"));
+  if (problem) refuse(`Some of Skoura's files have been changed or damaged (${problem}). Reinstall Skoura from github.com/marclourens19/skoura to fix it.`);
+}
+
 const { version: APP_VERSION } = require("../../package.json");
 const { execFile, spawn } = require("child_process");
 const { createAnkiConnect, cardMediaReferences } = require("./anki/connect");
@@ -29,7 +55,7 @@ const pictures = require("../shared/pictures");
 const { hrefFor: legalHrefFor, referencedUrls } = require("../shared/legal-links");
 const { createVoicevoxEngine, engineDirectory } = require("./voicevox");
 const { createReadingLibrary } = require("./reading-library");
-const { createCertificationClient, openChallengeWindow, serviceUrl, enabled: certificationEnabled } = require("./certification");
+const { createCertificationClient, openChallengeWindow, serviceUrl, machineDeviceId, enabled: certificationEnabled } = require("./certification");
 const {
   startupIntent,
   isAllowedNavigation,
@@ -739,11 +765,15 @@ async function startApplication() {
   // The certification exam (certification.js): every call to the service is
   // made here, and its tokens stay here.
   const certificationFile = CERTIFICATION_FILE();
-  const certificationUrl = serviceUrl(process.env.SKOURA_CERT_URL);
+  // A test service on this computer (SKOURA_CERT_URL) and its stand-in for
+  // Turnstile are for development only: the installed app always uses
+  // Skoura's own service.
+  const certificationUrl = serviceUrl(app.isPackaged ? undefined : process.env.SKOURA_CERT_URL);
   const certification = certificationClient = createCertificationClient({
     baseUrl: certificationUrl,
     fetch: (url, init) => net.fetch(url, init),
     randomId: () => crypto.randomBytes(24).toString("base64url"),
+    machineId: () => machineDeviceId({ execFileSync: require("child_process").execFileSync, createHmac: crypto.createHmac }),
     store: {
       read: () => {
         try { return JSON.parse(fsSync.readFileSync(certificationFile, "utf8")); } catch { return null; }
@@ -753,7 +783,7 @@ async function startApplication() {
       }
     },
     // Tests against a service on this computer stand in for Turnstile.
-    challenge: (action, baseUrl) => (process.env.SKOURA_CERT_TEST_TURNSTILE && baseUrl.startsWith("http://127.0.0.1")
+    challenge: (action, baseUrl) => (!app.isPackaged && process.env.SKOURA_CERT_TEST_TURNSTILE && baseUrl.startsWith("http://127.0.0.1")
       ? Promise.resolve(process.env.SKOURA_CERT_TEST_TURNSTILE)
       : openChallengeWindow({ BrowserWindow, parent: mainWindow, baseUrl, action }))
   });

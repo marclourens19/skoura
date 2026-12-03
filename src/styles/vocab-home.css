@@ -280,6 +280,16 @@
   .vh-study-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vh-rate { min-width: 0; }
 }
+/* Shorter windows (the default window on a 1080p screen at 125% is 722px
+   tall): a tighter card, so the answer side and its Again / Hard / Good /
+   Easy buttons fit without scrolling. */
+@media (max-height: 800px) {
+  .vh-study { gap: 10px; }
+  .vh-study-card { min-height: 0; padding: 20px 24px 16px; gap: 8px; }
+  .vh-card-answer { padding-top: 10px; gap: 6px; }
+  .vh-card-picture { margin-top: 2px; gap: 4px; }
+  .vh-card-image { max-height: 110px; }
+}
 
 .vh-study-done { justify-items: center; padding: 34px 28px; text-align: center; }
 .vh-study-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }

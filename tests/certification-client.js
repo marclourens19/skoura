@@ -144,6 +144,43 @@ function client(routes, { store = memoryStore(), challenge = async () => "turnst
     assert.equal(refused.local().nextTry, 1000 + 3600 * 1000, "the service's wait is remembered too");
   }
 
+  // The device ID comes from Windows' own ID for the computer, scrambled, so
+  // deleting Skoura's data or reinstalling doesn't skip the 24-hour wait.
+  {
+    const { machineDeviceId } = require("../src/main/certification.js");
+    const { createHmac } = require("node:crypto");
+    const GUID = "1B2C3D4E-5F60-7182-93A4-B5C6D7E8F901";
+    const reg = (guid) => () => `\r\nHKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\r\n    MachineGuid    REG_SZ    ${guid}\r\n`;
+    let asked = null;
+    const id = machineDeviceId({ platform: "win32", createHmac, execFileSync: (file, args) => { asked = [file, ...args]; return reg(GUID)(); } });
+    assert.deepEqual(asked, ["reg", "query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"], "it reads Windows' MachineGuid");
+    assert.match(id, /^[A-Za-z0-9_-]{43}$/, "a valid device ID");
+    assert.ok(!id.toLowerCase().includes(GUID.toLowerCase().slice(0, 8)), "Windows' ID itself is never sent");
+    assert.equal(machineDeviceId({ platform: "win32", createHmac, execFileSync: reg(GUID.toLowerCase()) }), id, "the same computer always gives the same ID");
+    assert.notEqual(machineDeviceId({ platform: "win32", createHmac, execFileSync: reg("00000000-0000-0000-0000-000000000001") }), id, "another computer gives another ID");
+    assert.equal(machineDeviceId({ platform: "linux", createHmac, execFileSync: reg(GUID) }), null, "only on Windows");
+    assert.equal(machineDeviceId({ platform: "win32", createHmac, execFileSync: () => { throw new Error("denied"); } }), null, "null if Windows' ID can't be read");
+    assert.equal(machineDeviceId({ platform: "win32", createHmac, execFileSync: () => "nothing useful" }), null);
+
+    const started = (machineId, store = memoryStore()) => {
+      const service = fakeService({ "POST /v1/sittings": [201, { sitting: SITTING, token: TOKEN, sections: [], startBy: 5, serverTime: 4 }] });
+      const c = createCertificationClient({ baseUrl: DEFAULT_URL, fetch: service.fetch, store, challenge: async () => "t", randomId: () => "random-0123456789abcdef", machineId, now: () => 1000 });
+      return { c, calls: service.calls, store };
+    };
+    {
+      const { c, calls, store } = started(() => id, memoryStore({ device: "old-random-0123456789" }));
+      await c.start();
+      assert.equal(calls[0].body.device, id, "the computer's ID wins over a random one kept on disk");
+      assert.equal(store.peek().device, "old-random-0123456789", "the kept one is left alone");
+    }
+    for (const broken of [() => null, () => "short", () => { throw new Error("no"); }, () => "has spaces in it 0123456789"]) {
+      const { c, calls, store } = started(broken);
+      await c.start();
+      assert.equal(calls[0].body.device, "random-0123456789abcdef", "falls back to a random ID when the computer's can't be used");
+      assert.equal(store.peek().device, "random-0123456789abcdef", "and keeps it on disk");
+    }
+  }
+
   console.log("Certification client tests passed.");
 })().catch((error) => {
   console.error(error);

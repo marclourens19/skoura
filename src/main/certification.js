@@ -39,15 +39,45 @@ function serviceUrl(value) {
 
 const failure = (error, extra = {}) => ({ ok: false, error, ...extra });
 
-// store: { read() -> object | null, write(object) }: the device ID and any
-// sitting or claim in progress, kept on disk so a restart can carry on.
+// The device ID sent when an exam starts, for the one-sitting-at-a-time and
+// 24-hour rules. It comes from Windows' own ID for this computer
+// (MachineGuid), scrambled with a Skoura-only key, so it stays the same after
+// deleting Skoura's data, reinstalling or using another Windows account, but
+// can't be turned back into the Windows ID or matched with any other app's.
+// The server scrambles it again before storing it. null if Windows' ID can't
+// be read; the client then falls back to a random ID kept on disk.
+const DEVICE_KEY = "skoura-certification-device-v1";
+const VALID_DEVICE = /^[A-Za-z0-9_-]{16,64}$/;
+function machineDeviceId({ platform = process.platform, execFileSync, createHmac } = {}) {
+  if (platform !== "win32" || typeof execFileSync !== "function" || typeof createHmac !== "function") return null;
+  try {
+    const output = String(execFileSync("reg", ["query", "HKLM\\SOFTWARE\\Microsoft\\Cryptography", "/v", "MachineGuid"], {
+      encoding: "utf8", windowsHide: true, timeout: 5000
+    }));
+    const guid = /MachineGuid\s+REG_SZ\s+([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})/.exec(output)?.[1];
+    if (!guid) return null;
+    return createHmac("sha256", DEVICE_KEY).update(guid.toLowerCase()).digest("base64url");
+  } catch {
+    return null;
+  }
+}
+
+// store: { read() -> object | null, write(object) }: any sitting or claim in
+// progress (and the fallback device ID), kept on disk so a restart can carry on.
 // challenge(action, baseUrl) -> Promise<token | null>: the Turnstile window.
-function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challenge, randomId, now = () => Date.now() }) {
+// machineId() -> string | null: the computer's device ID (machineDeviceId).
+function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challenge, randomId, machineId = () => null, now = () => Date.now() }) {
   let state = store.read() || {};
   const save = () => store.write(state);
+  let machine;
 
   function device() {
-    if (typeof state.device !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(state.device)) {
+    if (machine === undefined) {
+      try { machine = machineId(); } catch { machine = null; }
+      if (typeof machine !== "string" || !VALID_DEVICE.test(machine)) machine = null;
+    }
+    if (machine) return machine;
+    if (typeof state.device !== "string" || !VALID_DEVICE.test(state.device)) {
       state.device = randomId();
       save();
     }
@@ -328,4 +358,4 @@ function openChallengeWindow({ BrowserWindow, parent, baseUrl, action, timeoutMs
   });
 }
 
-module.exports = { DEFAULT_URL, LAUNCHED, enabled, serviceUrl, createCertificationClient, openChallengeWindow };
+module.exports = { DEFAULT_URL, LAUNCHED, enabled, serviceUrl, createCertificationClient, openChallengeWindow, machineDeviceId };

@@ -41,3 +41,7 @@ vendor/voicevox*/
 # Personal reading books (local only) and the local launcher shortcut.
 reading-library/
 *.lnk
+
+# Written by the installer build
+src/main/unpacked-files.json
+src/main/build-mode.json

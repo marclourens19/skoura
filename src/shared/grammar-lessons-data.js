@@ -413,7 +413,7 @@
           {
             id: "wa-topic-2",
             format: "choice",
-            prompt: "How is each は read in はるなさんは[学生|がくせい]です。?",
+            prompt: "How is each は read in はるなさんは[学生|がくせい]です?",
             choices: [
               { text: "ha, then wa" },
               { text: "wa, then wa", feedback: "The first は is part of the name Haruna: ha." },
@@ -4486,7 +4486,7 @@
           {
             id: "mo-also-3",
             format: "choice",
-            prompt: "What does も mean in [私|わたし]も[日本人|にほんじん]じゃないです。?",
+            prompt: "What does も mean in [私|わたし]も[日本人|にほんじん]じゃないです?",
             choices: [
               { text: "Either: I'm not Japanese either." },
               { text: "Too: I'm Japanese too.", feedback: "With a negative ending, も means either." },
@@ -33895,7 +33895,7 @@
           {
             id: "yori-2",
             format: "choice",
-            prompt: "Which bag is cheaper in このかばんはあのかばんより[安|やす]いです。?",
+            prompt: "Which bag is cheaper in このかばんはあのかばんより[安|やす]いです?",
             choices: [
               { text: "This bag" },
               { text: "That bag", feedback: "あのかばん comes before より: it's the benchmark." },
@@ -33925,7 +33925,7 @@
           {
             id: "yori-4",
             format: "choice",
-            prompt: "Why is there no word for \"-er\" in [今日|きょう]は[昨日|きのう]より[寒|さむ]いです。?",
+            prompt: "Why is there no word for \"-er\" in [今日|きょう]は[昨日|きのう]より[寒|さむ]いです?",
             choices: [
               { text: "Because より already makes it a comparison." },
               { text: "Because [寒|さむ]い is a な-adjective.", feedback: "[寒|さむ]い is an い-adjective, and neither kind changes with より." },
@@ -34369,7 +34369,7 @@
           {
             id: "hou-ga-1",
             format: "choice",
-            prompt: "Which is cheaper in [電車|でんしゃ]よりバスのほうが[安|やす]いです。?",
+            prompt: "Which is cheaper in [電車|でんしゃ]よりバスのほうが[安|やす]いです?",
             choices: [
               { text: "The bus" },
               { text: "The train", feedback: "The train has より: it's the one that loses." },
@@ -34979,7 +34979,7 @@
           {
             id: "dochira-9",
             format: "choice",
-            prompt: "What does どちら ask in どちらからですか。?",
+            prompt: "What does どちら ask in どちらからですか?",
             choices: [
               { text: "Where (are you from)?" },
               { text: "Which one?", feedback: "With から, どちら politely means where." },
@@ -57485,7 +57485,7 @@
           id: "first-sentences-test-6",
           lesson: "desu",
           format: "choice",
-          prompt: "What is the main job of です in ケンさんは[先生|せんせい]です。?",
+          prompt: "What is the main job of です in ケンさんは[先生|せんせい]です?",
           choices: [
             { text: "It makes the statement polite." },
             { text: "It makes the statement a question.", pointId: "question-ka", feedback: "That is the job of か." },
@@ -58055,7 +58055,7 @@
           id: "pointing-and-asking-test-21",
           lesson: "mo-also",
           format: "choice",
-          prompt: "What does も mean in [田中|たなか]さんも[先生|せんせい]です。?",
+          prompt: "What does も mean in [田中|たなか]さんも[先生|せんせい]です?",
           choices: [
             { text: "Only", feedback: "も adds someone or something, it doesn't limit." },
             { text: "But", feedback: "も does not contrast." },
@@ -58249,7 +58249,7 @@
           id: "pointing-and-asking-test-33",
           lesson: "ne-yo",
           format: "choice",
-          prompt: "What is the natural meaning of いいてんきですね。?",
+          prompt: "What is the natural meaning of いいてんきですね?",
           choices: [
             { text: "Where is the weather?", feedback: "There is no どこ." },
             { text: "Nice weather, isn't it?" },
@@ -58265,7 +58265,7 @@
           id: "pointing-and-asking-test-34",
           lesson: "ne-yo",
           format: "choice",
-          prompt: "What does よ add to これは[私|わたし]の[本|ほん]ですよ。?",
+          prompt: "What does よ add to これは[私|わたし]の[本|ほん]ですよ?",
           choices: [
             { text: "It makes it a question.", pointId: "question-ka", feedback: "Questions use か." },
             { text: "It means the book is far away.", feedback: "Distance is shown by あ-words, not よ." },
@@ -58467,7 +58467,7 @@
           id: "everyday-actions-test-5",
           lesson: "masu-masen",
           format: "choice",
-          prompt: "Which is the correct version of [私|わたし]は[本|ほん]をよみますです。?",
+          prompt: "Which is the correct version of [私|わたし]は[本|ほん]をよみますです?",
           choices: [
             { text: "[私|わたし]は[本|ほん]をよみます。" },
             { text: "[私|わたし]は[本|ほん]をよむです。", feedback: "です doesn't follow a verb's dictionary form either." },
@@ -58715,7 +58715,7 @@
           id: "everyday-actions-test-20",
           lesson: "de-place",
           format: "choice",
-          prompt: "\"I read a book at the library.\" Which corrects [図書館|としょかん]へ[本|ほん]をよみます。?",
+          prompt: "\"I read a book at the library.\" Which corrects [図書館|としょかん]へ[本|ほん]をよみます?",
           choices: [
             { text: "[図書館|としょかん]で[本|ほん]をよみます。" },
             { text: "[図書館|としょかん]に[本|ほん]をよみます。", feedback: "Reading is an activity at the library, so で." },
@@ -58731,7 +58731,7 @@
           id: "everyday-actions-test-21",
           lesson: "ni-he",
           format: "choice",
-          prompt: "Which two particles both work in [日本|にほん]＿＿いきます。?",
+          prompt: "Which two particles both work in [日本|にほん]＿＿いきます?",
           choices: [
             { text: "Both に and へ" },
             { text: "Only で", feedback: "Going is movement to a place, not an activity at it." },
@@ -58866,7 +58866,7 @@
           id: "everyday-actions-test-29",
           lesson: "time-ni",
           format: "choice",
-          prompt: "Which corrects あしたに７[時|じ]でおきます。?",
+          prompt: "Which corrects あしたに７[時|じ]でおきます?",
           choices: [
             { text: "あした７[時|じ]におきます。" },
             { text: "あしたに７[時|じ]におきます。", feedback: "あした still has an extra に." },
@@ -59165,7 +59165,7 @@
           id: "plans-habits-places-test-14",
           lesson: "word-order",
           format: "choice",
-          prompt: "Which corrects [私|わたし]は[食|た]べますすしを。?",
+          prompt: "Which corrects [私|わたし]は[食|た]べますすしを?",
           choices: [
             { text: "[私|わたし]はすしを[食|た]べます。" },
             { text: "[食|た]べます[私|わたし]はすしを。", feedback: "The verb goes last." },
@@ -59247,7 +59247,7 @@
           id: "plans-habits-places-test-19",
           lesson: "aru-iru",
           format: "choice",
-          prompt: "Which corrects にわにねこがあります。?",
+          prompt: "Which corrects にわにねこがあります?",
           choices: [
             { text: "にわにねこがいます。" },
             { text: "にわでねこがあります。", feedback: "Still あります, and now で as well." },
@@ -59295,7 +59295,7 @@
           id: "plans-habits-places-test-22",
           lesson: "position-words",
           format: "choice",
-          prompt: "Which corrects かばんの[中|なか]でさいふがあります。?",
+          prompt: "Which corrects かばんの[中|なか]でさいふがあります?",
           choices: [
             { text: "かばんの[中|なか]にさいふがあります。" },
             { text: "かばんの[中|なか]でさいふがいます。", feedback: "Still で, and a wallet takes あります." },
@@ -59408,7 +59408,7 @@
           id: "plans-habits-places-test-29",
           lesson: "unit-review",
           format: "choice",
-          prompt: "Which corrects にわでいぬがいます。?",
+          prompt: "Which corrects にわでいぬがいます?",
           choices: [
             { text: "にわにいぬがいます。" },
             { text: "にわでいぬがあります。", feedback: "Still で, and a dog takes います." },

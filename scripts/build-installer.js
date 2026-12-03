@@ -20,6 +20,19 @@ const unsignedTest = mode === "--unsigned-test";
 const unsignedRelease = mode === "--unsigned-release";
 const builder = require.resolve("electron-builder/out/cli/cli.js");
 
+// The files asarUnpack's patterns pick out ("dir/**/*" or one file).
+function unpackedFileList(patterns) {
+  const { listFiles } = require("../src/main/unpacked-integrity");
+  return [...new Set((patterns || []).flatMap((pattern) => {
+    if (pattern.endsWith("/**/*")) {
+      const dir = pattern.slice(0, -"/**/*".length);
+      return listFiles(path.join(appDir, dir)).map((file) => `${dir}/${file}`);
+    }
+    if (/[*?[\]{}]/.test(pattern)) throw new Error(`Unsupported asarUnpack pattern: ${pattern}`);
+    return fs.existsSync(path.join(appDir, pattern)) ? [pattern] : [];
+  }))].sort();
+}
+
 function resetReleaseDirectory() {
   const relative = path.relative(appDir, releaseDir);
   if (relative !== "release" || relative.startsWith("..") || path.isAbsolute(relative)) {
@@ -119,6 +132,25 @@ if (!bookCount && !unsignedTest && environment.SKOURA_ALLOW_NO_BOOKS !== "1") {
 }
 
 resetReleaseDirectory();
+
+// The files that ship outside app.asar get their hashes recorded inside it
+// (src/main/unpacked-integrity.js), so the installed app can tell if one was
+// changed. Written fresh for every build from the same files it packs.
+const unpackedIntegrity = require("../src/main/unpacked-integrity");
+const unpackedFiles = unpackedFileList(require("./electron-builder.config.cjs").asarUnpack);
+if (!unpackedFiles.length) {
+  process.stderr.write("No files match asarUnpack, so there is nothing to protect: check electron-builder.config.cjs.\n");
+  process.exit(1);
+}
+fs.writeFileSync(
+  path.join(appDir, "src", "main", unpackedIntegrity.MANIFEST_NAME),
+  `${JSON.stringify(unpackedIntegrity.buildManifest(appDir, unpackedFiles), null, 2)}\n`
+);
+process.stdout.write(`Unpacked files: ${unpackedFiles.length} hashed for the start-up check.\n`);
+// Only an --unsigned-test build accepts debugging switches, so
+// tests/installed-release.js can drive it. This sits inside app.asar too, so
+// a release build can't be switched over (verify-installer.js checks it).
+fs.writeFileSync(path.join(appDir, "src", "main", "build-mode.json"), `${JSON.stringify({ testBuild: unsignedTest })}\n`);
 
 const result = spawnSync(process.execPath, [builder, "--win", "nsis", "--x64", "--publish", "never"], {
   cwd: appDir,

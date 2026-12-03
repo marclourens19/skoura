@@ -17,7 +17,7 @@ developer is the "responsible party". For Europe's GDPR, the developer is the
 
 | When | What is sent | Why |
 | --- | --- | --- |
-| Starting the exam | A check that you're a person (Cloudflare Turnstile), and a random ID for this device | To stop automated abuse |
+| Starting the exam | A check that you're a person (Cloudflare Turnstile), and an ID for this computer. The ID is made from Windows' own ID for the computer, scrambled with a Skoura-only key so it can't be turned back into Windows' ID or matched with any other app | To stop automated abuse, and so the 24-hour wait after a fail can't be skipped by reinstalling |
 | Handing in a section | Your answers | To mark the exam |
 | Claiming a certificate | The name you type, and your confirmations (age group, consent to the public page, agreement to the certificate terms) | To make and sign the certificate |
 

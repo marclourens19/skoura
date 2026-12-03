@@ -136,6 +136,25 @@ for (const workerFile of [
   }
 }
 
+// The start-up checks (src/main/main.js): the unpacked files match the
+// hashes packed in app.asar, and only an --unsigned-test build accepts
+// debugging switches.
+{
+  const { extractFile } = require("@electron/asar");
+  const { checkUnpacked } = require("../src/main/unpacked-integrity");
+  const packed = (name) => {
+    // asar paths use the system separator (backslashes on Windows).
+    try { return JSON.parse(extractFile(asar, path.join(...name.split("/"))).toString("utf8")); } catch { return null; }
+  };
+  const problem = checkUnpacked(packed("src/main/unpacked-files.json"), unpackedRoot);
+  if (problem) throw new Error(`The packaged app would refuse to start: ${problem}.`);
+  const mode = packed("src/main/build-mode.json");
+  if (!mode || typeof mode.testBuild !== "boolean") throw new Error("app.asar has no build-mode.json.");
+  if (mode.testBuild !== allowUnsignedTest) {
+    throw new Error(mode.testBuild ? "A release build must not accept debugging switches (build-mode says test)." : "The test build should accept debugging switches.");
+  }
+}
+
 // The VOICEVOX engine installs beside the app as resources/voicevox, carrying
 // only the credited voice, with its licence texts inside app.asar. A signed
 // release must have it unless SKOURA_ALLOW_NO_VOICE=1.

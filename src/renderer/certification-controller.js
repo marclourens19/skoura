@@ -303,7 +303,7 @@ ${record.signed}`;
         ["Format", "Vocabulary (20 minutes), grammar and reading (40 minutes), then listening (about 30 minutes). Each section's questions arrive when it begins, and each section must begin within 20 minutes of the last."],
         ["Rules", "The exam must be your own work: no help from anyone, and no dictionaries, translation tools, notes or AI. Answers are never shown. A learner who doesn't pass may sit again after 24 hours."],
         ["The certificate", "A pass may be claimed as a certificate signed by Skoura, in the learner's name, saved as a PDF or printed. With a public page, anyone given its ID can check it online."],
-        ["Your data", "Starting sends a check that you're a person and a random ID for this computer. Answers are sent to be marked and are never kept."]
+        ["Your data", "Starting sends a check that you're a person and a scrambled ID for this computer. Answers are sent to be marked and are never kept."]
       ]
     };
   }
@@ -406,7 +406,7 @@ ${record.signed}`;
         "The exam must be your own work: no help from anyone, no dictionaries, translation tools, notes or AI, and don't copy or share the questions.",
         "Your answers are never shown, and you get your Score Report at the end. A pass lets you claim a signed certificate."
       ]),
-      paragraph("Starting sends Skoura's server a check that you're a person (Cloudflare Turnstile) and a random ID for this computer. Your answers are sent to be marked and are never kept. The documents below say exactly what is sent and kept."),
+      paragraph("Starting sends Skoura's server a check that you're a person (Cloudflare Turnstile) and a scrambled ID for this computer, made from Windows' own ID for it. Your answers are sent to be marked and are never kept. The documents below say exactly what is sent and kept."),
       legalLinks(),
       status_,
       actions(backToTab(), start)
@@ -683,6 +683,14 @@ ${record.signed}`;
         message.textContent = "The certificate that came back couldn't be read. Try again.";
         return;
       }
+      // Checked before it's kept: only a certificate signed with Skoura's key
+      // is ever saved.
+      if (!(await certificate.verify(record, publicKeys()))) {
+        claim.disabled = false;
+        message.textContent = "The certificate that came back doesn't carry Skoura's signature, so it wasn't saved. Try again.";
+        return;
+      }
+      checked.set(checkKey(record), true);
       saveCertificate(record);
       status = null;
       void refreshStatus();

@@ -99,7 +99,7 @@ You can skip the routine and add your own tasks, or simply open any section from
 
 **You'll need** Windows 10 or 11 (64-bit). The installer is about 1.1 GB, and Skoura takes about 1.6 GB once installed. Everything is included: the pictures, the Japanese voices and all 84 books.
 
-1. Download **`Skoura-Setup-0.2.0-x64.exe`** from the [latest release](https://github.com/marclourens19/skoura/releases/latest).
+1. Download **`Skoura-Setup-0.2.1-x64.exe`** from the [latest release](https://github.com/marclourens19/skoura/releases/latest).
 2. Open it. Skoura isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Choose **More info**, then **Run anyway**.
 3. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
 
@@ -113,7 +113,7 @@ Already using an earlier alpha? Install 0.2 over it. Your progress is kept.
 Each release has a `SHA256SUMS.txt` file with the installer's checksum. To check that your download matches, run this in PowerShell from your Downloads folder:
 
 ```powershell
-Get-FileHash .\Skoura-Setup-0.2.0-x64.exe -Algorithm SHA256
+Get-FileHash .\Skoura-Setup-0.2.1-x64.exe -Algorithm SHA256
 ```
 
 The `Hash` it shows should match the one in `SHA256SUMS.txt`. If it doesn't, delete the file and download it again from the Releases page.
@@ -183,7 +183,7 @@ Read the [certificate terms](docs/CERTIFICATE-TERMS.md) and the [certification e
 
 **It goes online only for the certification exam,** and only when you choose to **start**, **continue** or **claim** it:
 
-- Starting sends a check that you're a person and a random ID for this computer.
+- Starting sends a check that you're a person and a scrambled ID for this computer, made from Windows' own ID for it (so reinstalling doesn't skip the 24-hour wait after a fail).
 - Your answers are sent to be marked. They are never kept.
 - Claiming sends the name you type and your choices, so the certificate can be signed. Your name is stored on Skoura's server only if you're 18 or over and choose a public page. Otherwise the certificate is kept in the app only.
 

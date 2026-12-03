@@ -165,7 +165,12 @@ async function run() {
           ((bottom - top) / canvas.height) * rect.height
         );
       });
-      result.sidebarIconsShareVisualSize = Math.max(...navIconVisibleSizes) - Math.min(...navIconVisibleSizes) <= 1.5;
+      // The Today tick is an open mark, so it is drawn a little smaller than
+      // the boxed icons to look the same size beside them.
+      const tickVisibleSize = navIconVisibleSizes.shift();
+      result.sidebarIconsShareVisualSize = Math.max(...navIconVisibleSizes) - Math.min(...navIconVisibleSizes) <= 1.5
+        && tickVisibleSize < Math.min(...navIconVisibleSizes)
+        && tickVisibleSize >= Math.min(...navIconVisibleSizes) * .8;
       const readingNav = document.querySelector("#readingNav");
       const readingIcon = readingNav.querySelector("img");
       readingNav.click();
