@@ -2692,6 +2692,343 @@ async function run() {
     assert.equal(passed, true, `Snapshot check failed: ${name}`);
   }
 
+  // Full local storage: the real page shows the calm note once, keeps
+  // working, clears it when the change saves, and Hide keeps it away.
+  const saveFailure = await window.webContents.executeJavaScript(`
+    (() => {
+      const notice = document.querySelector("#saveFailureNotice");
+      const onScreen = () => {
+        if (notice.hidden || getComputedStyle(notice).display === "none") return false;
+        const box = notice.getBoundingClientRect();
+        return box.width > 0 && box.top >= 0 && box.bottom <= innerHeight && box.right <= innerWidth;
+      };
+      const realSetItem = Storage.prototype.setItem;
+      const refuse = () => {
+        Storage.prototype.setItem = function (key, value) {
+          if (key === PROGRESS_KEY) throw new DOMException("Setting the value exceeded the quota.", "QuotaExceededError");
+          return realSetItem.call(this, key, value);
+        };
+      };
+      const result = {};
+      // Each record's oldValue is the state before it; the next record's (or
+      // the end state) is the state after. Count hidden-to-shown changes.
+      const watcher = new MutationObserver(() => {});
+      watcher.observe(notice, { attributes: true, attributeFilter: ["hidden"], attributeOldValue: true });
+      const timesShown = () => {
+        const states = watcher.takeRecords().map((record) => record.oldValue !== null);
+        states.push(notice.hidden);
+        return states.filter((hidden, index) => hidden && states[index + 1] === false).length;
+      };
+      try {
+        result.hiddenAtStart = notice.hidden;
+        refuse();
+        const replies = [1, 2, 3].map(() => saveJson(PROGRESS_KEY, progress));
+        result.failedSavesReturnFalse = replies.every((reply) => reply === false);
+        result.noteOnScreen = onScreen();
+        result.noteWords = notice.textContent.includes("Skoura couldn't save your last change.")
+          && notice.textContent.includes("Export a backup from Settings, then restart Skoura.");
+        result.otherSavesStillWork = saveJson(SETTINGS_KEY, loadJson(SETTINGS_KEY, {})) === true && !notice.hidden;
+        Storage.prototype.setItem = realSetItem;
+        result.nextSaveClears = saveJson(PROGRESS_KEY, progress) === true && notice.hidden;
+        refuse();
+        saveJson(PROGRESS_KEY, progress);
+        const hide = document.querySelector("#saveFailureNoticeHide");
+        result.hideIsAButton = hide instanceof HTMLButtonElement && hide.type === "button" && onScreen();
+        hide.click();
+        saveJson(PROGRESS_KEY, progress);
+        result.hiddenForTheRun = notice.hidden;
+        // Two failure stretches above: the note came up once for each.
+        result.shownOncePerFailure = timesShown() === 2;
+      } finally {
+        Storage.prototype.setItem = realSetItem;
+        watcher.disconnect();
+      }
+      return result;
+    })()
+  `);
+  // Save the change that was refused, and undo Hide for the rest of the run.
+  await window.webContents.executeJavaScript(`
+    saveJson(PROGRESS_KEY, progress);
+    saveFailureNoticeDismissed = false;
+    updateSaveFailureNotice();
+  `);
+  for (const [name, passed] of Object.entries(saveFailure)) {
+    assert.equal(passed, true, `Save-failure check failed: ${name}`);
+  }
+
+  // Restore an automatic backup, against a stand-in desktop bridge that
+  // serves a copy of the data file as it is now. The list shows a damaged
+  // copy with its message, and restoring the good one brings back every key
+  // the data file holds while the Anki history and the terms stay as they are.
+  const autoBackup = await window.webContents.executeJavaScript(`
+    (async () => {
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const result = {};
+      const copy = persistedDataSnapshot();
+      const savedAt = new Date(2026, 11, 2, 21, 14).toISOString();
+      const ankiCalls = [];
+      const termsBefore = localStorage.getItem(TERMS_KEY);
+      window.desktop = {
+        persistStore: async () => ({ ok: true }),
+        saveAnkiHistory: async (history) => { ankiCalls.push(history); return { ok: true }; },
+        exportAnkiHistory: async () => ({ sessions: [{ id: "kept-anki" }] }),
+        listAutoBackups: async () => ({ ok: true, backups: [
+          { date: "2026-12-03", ok: true, savedAt, keys: Object.keys(copy).length },
+          { date: "2026-12-02", ok: true, savedAt, keys: 1, afterToday: true },
+          { date: "2026-12-01", ok: false, error: "This backup is damaged, so it can't be restored." }
+        ] }),
+        readAutoBackup: async (date) => (date === "2026-12-03"
+          ? { ok: true, date, savedAt, data: copy }
+          : { ok: false, error: "That backup is no longer there." })
+      };
+      try {
+        // Change what is saved now, so the restore has something to undo.
+        const changed = PERSIST_KEYS.filter((key) => copy[key] !== undefined && BACKUP_KEYS.includes(key));
+        changed.forEach((key) => localStorage.setItem(key, JSON.stringify({ replacedByTest: key })));
+        result.somethingToRestore = changed.length >= 10;
+
+        await showView("settings");
+        document.querySelector("#backupAutoRestore").click();
+        await pause(50);
+        const dialog = document.querySelector("#backupAutoDialog");
+        const buttons = [...dialog.querySelectorAll("#backupAutoList button")];
+        const damaged = dialog.querySelector("#backupAutoList .is-damaged");
+        result.listOpens = dialog.open && buttons.length === 2 && document.querySelector("#backupAutoEmpty").hidden;
+        result.daysNewestFirst = buttons[0].dataset.backupDate === "2026-12-03"
+          && buttons[0].textContent.includes("2026") && buttons[0].textContent.includes("Your data as of");
+        result.wrongClockFlagged = buttons[1].textContent.includes("Dated after today: your PC's clock may have been changed.")
+          && !buttons[0].textContent.includes("Dated after today");
+        result.damagedCopyExplained = Boolean(damaged) && !damaged.matches("button")
+          && damaged.textContent.includes("This backup is damaged, so it can't be restored.");
+
+        buttons[1].click();
+        await pause(50);
+        result.missingCopyExplained = dialog.open
+          && document.querySelector("#backupAutoStatus").textContent === "That backup is no longer there."
+          && document.querySelector("#backupAutoStatus").classList.contains("is-error");
+
+        dialog.querySelector('#backupAutoList button[data-backup-date="2026-12-03"]').click();
+        await pause(50);
+        const confirm = document.querySelector("#restoreBackupDialog");
+        const description = document.querySelector("#restoreBackupDescription").textContent;
+        result.confirmFirst = !dialog.open && confirm.open
+          && description.includes("automatic backup") && description.includes("Your Anki history stays as it is.");
+        result.keepsWhatTheFileNeverHeld = JSON.stringify(pendingBackupRestoreOptions.keep) === JSON.stringify([ANKI_STATS_KEY, TERMS_KEY]);
+
+        // The same restore Confirm runs, without its reload.
+        const applied = await applyBackupRestore(pendingBackupRestore, pendingBackupRestoreOptions);
+        result.restoreWorks = applied.ok === true;
+        const mismatched = BACKUP_KEYS.filter((key) => copy[key] !== undefined)
+          .filter((key) => JSON.stringify(JSON.parse(localStorage.getItem(key))) !== JSON.stringify(JSON.parse(copy[key])));
+        result.everyKeyRoundTrips = mismatched.length === 0 || mismatched;
+        result.ankiHistoryUntouched = ankiCalls.length === 0;
+        result.termsUntouched = localStorage.getItem(TERMS_KEY) === termsBefore && termsBefore !== null;
+      } finally {
+        document.querySelector("#cancelRestoreBackup").click();
+        document.querySelectorAll("dialog[open]").forEach((open) => open.close());
+        holdStudySnapshots(false);
+        delete window.desktop;
+        await showView("dashboard");
+      }
+      return result;
+    })()
+  `);
+  for (const [name, passed] of Object.entries(autoBackup)) {
+    assert.equal(passed, true, `Automatic backup check failed: ${name} ${JSON.stringify(passed)}`);
+  }
+
+  // Check for updates, against a stand-in desktop bridge: each answer shows
+  // its message, only a newer version shows Open the release page (which
+  // opens GitHub's page through the allowlisted link), and the weekly switch
+  // starts off and is only sent when the learner changes it.
+  const updateCheck = await window.webContents.executeJavaScript(`
+    (async () => {
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const result = {};
+      const calls = { check: 0, weekly: [], opened: [] };
+      let reply = { ok: true, current: "0.2.1", latest: "0.2.1", newer: false, url: "https://github.com/marclourens19/skoura/releases/tag/v0.2.1" };
+      window.desktop = {
+        getUpdateSettings: async () => ({ ok: true, weekly: false, last: null }),
+        checkForUpdates: async () => { calls.check += 1; return reply; },
+        setUpdateWeekly: async (enabled) => { calls.weekly.push(enabled); return { ok: true, weekly: enabled }; },
+        openExternal: async (url) => { calls.opened.push(url); return { ok: true }; }
+      };
+      const status = document.querySelector("#updateCheckStatus");
+      const open = document.querySelector("#updateOpenRelease");
+      const button = document.querySelector("#updateCheckNow");
+      const weekly = document.querySelector("#updateCheckWeekly");
+      try {
+        await showView("settings");
+        await pause(30);
+        result.nothingSentOnOpening = calls.check === 0 && calls.weekly.length === 0;
+        result.weeklyStartsOff = !weekly.checked && !weekly.disabled
+          && document.querySelector("#updateWeeklyStatus").textContent === "Off. Skoura only checks when you press Check for updates.";
+        result.buttonNamed = button.textContent === "Check for updates" && !button.disabled && open.hidden;
+
+        button.click();
+        await pause(30);
+        result.latest = status.textContent === "You have the latest version (0.2.1)" && open.hidden && calls.check === 1;
+
+        reply = { ok: true, current: "0.2.1", latest: "0.2.2", newer: true, url: "https://github.com/marclourens19/skoura/releases/tag/v0.2.2" };
+        button.click();
+        await pause(30);
+        result.newer = status.textContent === "0.2.2 is available" && !open.hidden && open.textContent === "Open the release page";
+        open.click();
+        await pause(30);
+        result.opensReleasePage = calls.opened.length === 1 && calls.opened[0] === "https://github.com/marclourens19/skoura/releases/tag/v0.2.2";
+
+        reply = { ok: false, error: "Couldn't check. Try again later." };
+        button.click();
+        await pause(30);
+        result.offline = status.textContent === "Couldn't check. Try again later." && status.classList.contains("is-error") && open.hidden;
+        window.desktop.checkForUpdates = async () => { throw new Error("bridge failed"); };
+        button.click();
+        await pause(30);
+        result.bridgeFailure = status.textContent === "Couldn't check. Try again later." && !button.disabled;
+
+        weekly.click();
+        await pause(30);
+        result.weeklyOn = weekly.checked && JSON.stringify(calls.weekly) === "[true]"
+          && document.querySelector("#updateWeeklyStatus").textContent.startsWith("On. Skoura asks GitHub once a week");
+        weekly.click();
+        await pause(30);
+        result.weeklyOff = !weekly.checked && JSON.stringify(calls.weekly) === "[true,false]";
+
+        // What a weekly check already found shows when Settings opens.
+        window.desktop.getUpdateSettings = async () => ({ ok: true, weekly: true, last: { ok: true, current: "0.2.1", latest: "0.2.3", newer: true, url: "https://github.com/marclourens19/skoura/releases/tag/v0.2.3" } });
+        await showView("dashboard");
+        await showView("settings");
+        await pause(30);
+        result.weeklyFindingShown = weekly.checked && status.textContent === "0.2.3 is available" && !open.hidden;
+
+        // Without the desktop app there is nothing to press.
+        delete window.desktop;
+        await showView("dashboard");
+        await showView("settings");
+        await pause(30);
+        result.noBridge = button.disabled && weekly.disabled;
+      } finally {
+        delete window.desktop;
+        await showView("dashboard");
+      }
+      return result;
+    })()
+  `);
+  for (const [name, passed] of Object.entries(updateCheck)) {
+    assert.equal(passed, true, `Update check failed: ${name} ${JSON.stringify(passed)}`);
+  }
+
+  // Copy details for a bug report, against a stand-in desktop bridge: the
+  // page sends only its theme choice and level, the dialog shows the text,
+  // and Copy copies exactly what is shown.
+  const bugReport = await window.webContents.executeJavaScript(`
+    (async () => {
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const result = {};
+      const asked = [];
+      const copied = [];
+      const details = "Skoura details for a bug report\\nSkoura: 0.2.2 (installed)\\nWindows: Windows 11 24H2, build 26100.4061 (x64)\\nScreen: 1920 × 1080 at 150%\\nTheme: Light\\nLevel: N5\\nAnki: not connected";
+      let copyWorks = true;
+      window.desktop = {
+        getBugReportDetails: async (choices) => { asked.push(choices); return { ok: true, text: details }; },
+        copyText: async (text) => { copied.push(text); return { ok: copyWorks }; }
+      };
+      const dialog = document.querySelector("#bugReportDialog");
+      const open = document.querySelector("#bugReportOpen");
+      const status = document.querySelector("#bugReportStatus");
+      try {
+        await showView("settings");
+        await pause(30);
+        result.buttonNextToCopyVersion = open.textContent === "Copy details for a bug report"
+          && open.previousElementSibling?.id === "copyVersion";
+        open.click();
+        await pause(50);
+        result.asksWithThemeAndLevelOnly = asked.length === 1
+          && JSON.stringify(Object.keys(asked[0]).sort()) === JSON.stringify(["level", "theme"])
+          && asked[0].level === selectedJlptLevel && asked[0].theme === selectedTheme;
+        result.previewFirst = dialog.open && copied.length === 0
+          && document.querySelector("#bugReportPreview").textContent === details
+          && document.activeElement?.id === "bugReportCopy";
+        result.saysWhatItIs = document.querySelector("#bugReportIntro").textContent.includes("exactly what will be copied")
+          && document.querySelector("#bugReportIntro").textContent.includes("no study data, names, notes or deck names");
+
+        document.querySelector("#bugReportCopy").click();
+        await pause(30);
+        result.copiesWhatIsShown = copied.length === 1 && copied[0] === details;
+        result.saysCopied = !status.hidden && status.textContent === "Copied. Paste it into your report." && !status.classList.contains("is-error");
+
+        copyWorks = false;
+        document.querySelector("#bugReportCopy").click();
+        await pause(30);
+        result.saysWhenCopyFails = status.textContent === "The details couldn't be copied." && status.classList.contains("is-error");
+
+        document.querySelector("#bugReportCancel").click();
+        result.closes = !dialog.open;
+
+        // Reopening starts clean.
+        open.click();
+        await pause(50);
+        result.reopensClean = dialog.open && status.hidden;
+        document.querySelector("#bugReportCancel").click();
+
+        // A failure to gather the details says so, without a dialog.
+        window.desktop.getBugReportDetails = async () => ({ ok: false, error: "The details couldn't be gathered." });
+        open.click();
+        await pause(50);
+        result.gatherFailure = !dialog.open && document.querySelector("#diagnosticsStatus").textContent === "The details couldn't be gathered.";
+      } finally {
+        document.querySelectorAll("dialog[open]").forEach((openDialog) => openDialog.close());
+        delete window.desktop;
+        await showView("dashboard");
+      }
+      return result;
+    })()
+  `);
+  for (const [name, passed] of Object.entries(bugReport)) {
+    assert.equal(passed, true, `Bug report details failed: ${name} ${JSON.stringify(passed)}`);
+  }
+
+  // Website, Email support and Say hello, against a stand-in bridge: each
+  // asks for its own fixed target, and a mail app that doesn't open shows the
+  // address instead.
+  const contact = await window.webContents.executeJavaScript(`
+    (async () => {
+      const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const result = {};
+      const opened = [];
+      const emailed = [];
+      let mailWorks = true;
+      window.desktop = {
+        openExternal: async (url) => { opened.push(url); return { ok: true }; },
+        openContactEmail: async (which) => { emailed.push(which); return mailWorks ? { ok: true } : { ok: false, error: "No email app opened. The address is support@skoura.app" }; }
+      };
+      try {
+        await showView("settings");
+        document.querySelector("#openWebsite").click();
+        await pause(30);
+        result.websiteOpensSkouraApp = JSON.stringify(opened) === JSON.stringify(["https://skoura.app/"]);
+        document.querySelector("#contactSupport").click();
+        document.querySelector("#contactHello").click();
+        await pause(30);
+        result.emailsAskForTheirOwnAddress = JSON.stringify(emailed) === JSON.stringify(["support", "hello"]);
+        result.noStatusWhenItWorks = document.querySelector("#diagnosticsStatus").textContent === "";
+        mailWorks = false;
+        document.querySelector("#contactSupport").click();
+        await pause(30);
+        result.addressShownWhenNoMailApp = document.querySelector("#diagnosticsStatus").textContent === "No email app opened. The address is support@skoura.app";
+        result.rowsShowAddresses = document.querySelector("#contactSupport").textContent.includes("support@skoura.app")
+          && document.querySelector("#contactHello").textContent.includes("hello@skoura.app");
+      } finally {
+        delete window.desktop;
+        await showView("dashboard");
+      }
+      return result;
+    })()
+  `);
+  for (const [name, passed] of Object.entries(contact)) {
+    assert.equal(passed, true, `Contact rows failed: ${name} ${JSON.stringify(passed)}`);
+  }
+
   // The answer log: a real Kana answer reaches the desktop bridge in a batch,
   // with its level, mode and what was typed. This page has no preload, so a
   // stand-in bridge records what would be sent, and is removed afterwards.
@@ -3490,7 +3827,7 @@ async function run() {
     assert.equal(passed, true, `Routine reload check failed: ${name}`);
   }
 
-  const checkCount = [result, persisted, snapshot, answerLog, wordRecord, sidebarChecks, todayChecks, deletion, deleted, newLearner, oldBackupRestore, migrated, answered]
+  const checkCount = [result, persisted, snapshot, saveFailure, autoBackup, updateCheck, bugReport, contact, answerLog, wordRecord, sidebarChecks, todayChecks, deletion, deleted, newLearner, oldBackupRestore, migrated, answered]
     .reduce((total, group) => total + Object.keys(group).length, 0);
   process.stdout.write(`E2E tests passed (${checkCount} checks)\n`);
   window.destroy();

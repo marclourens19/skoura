@@ -7,7 +7,7 @@ choose to take the certification exam.
 ## Who is responsible
 
 Skoura is run by its developer, in South Africa. For anything about
-your data, write to **skoura.project@protonmail.com**.
+your data, write to **support@skoura.app**.
 
 Under South Africa's Protection of Personal Information Act (POPIA), the
 developer is the "responsible party". For Europe's GDPR, the developer is the
@@ -105,7 +105,7 @@ You can ask:
   edited: it can be deleted, and a new sitting gives a new certificate;
 - for it to be deleted.
 
-Write to **skoura.project@protonmail.com** with your certificate ID. Skoura
+Write to **support@skoura.app** with your certificate ID. Skoura
 can only find your data by that ID, because it holds nothing else that
 identifies you. Requests are answered within 30 days.
 

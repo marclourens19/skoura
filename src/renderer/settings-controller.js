@@ -220,7 +220,7 @@ function readBackup(contents) {
   return { payload, restore };
 }
 
-function describeBackup(payload, restore) {
+function describeBackup(payload, restore, { automatic = false } = {}) {
   const tasks = restore[ACCOUNTABILITY_KEY]?.tasks;
   const taskCount = Array.isArray(tasks) ? tasks.length : 0;
   const kanaCount = Object.keys(restore[PROGRESS_KEY] || {}).length;
@@ -232,6 +232,12 @@ function describeBackup(payload, restore) {
     : 0;
   const stamp = new Date(payload.exportedAt);
   const when = Number.isNaN(stamp.getTime()) ? "an unknown date" : stamp.toLocaleString();
+  if (automatic) {
+    return [
+      `This automatic backup holds your data as it was on ${when}.`,
+      `It has ${taskCount} task${taskCount === 1 ? "" : "s"}, progress for ${kanaCount} kana and ${vocabSessionCount} Vocab repair session${vocabSessionCount === 1 ? "" : "s"}. Your Anki history stays as it is. Everything else saved on this PC now will be replaced.`
+    ].join("\n\n");
+  }
   return [
     `This backup was made on ${when}.`,
     `It holds ${taskCount} task${taskCount === 1 ? "" : "s"}, progress for ${kanaCount} kana, ${ankiSessionCount} Anki session${ankiSessionCount === 1 ? "" : "s"} and ${vocabSessionCount} Vocab repair session${vocabSessionCount === 1 ? "" : "s"}. What is saved on this PC now will be replaced.`
@@ -257,11 +263,16 @@ elements.exportBackup.addEventListener("click", async () => {
 });
 
 let pendingBackupRestore = null;
+// { keep: [...] } for an automatic backup; {} for a backup file.
+let pendingBackupRestoreOptions = {};
 
-async function applyBackupRestore(restore) {
-  const externalAnkiHistory = Boolean(window.desktop?.saveAnkiHistory);
+// keep: backup keys this restore leaves exactly as they are. An automatic
+// backup passes the ones the data file never holds (the Anki history and
+// the terms), so restoring it can't clear them.
+async function applyBackupRestore(restore, { keep = [] } = {}) {
+  const externalAnkiHistory = Boolean(window.desktop?.saveAnkiHistory) && !keep.includes(ANKI_STATS_KEY);
   const localKeys = [
-    ...BACKUP_KEYS.filter((key) => key !== ANKI_STATS_KEY || !externalAnkiHistory),
+    ...BACKUP_KEYS.filter((key) => !keep.includes(key) && (key !== ANKI_STATS_KEY || !externalAnkiHistory)),
     ACTIVE_SESSIONS_KEY,
     ANKI_CAPTURE_STATE_KEY
   ];
@@ -334,6 +345,7 @@ elements.importBackup.addEventListener("click", async () => {
       return;
     }
     pendingBackupRestore = restore;
+    pendingBackupRestoreOptions = {};
     elements.restoreBackupDescription.textContent = describeBackup(payload, restore);
     elements.restoreBackupDialog.showModal();
   } catch {
@@ -345,6 +357,7 @@ elements.importBackup.addEventListener("click", async () => {
 
 function cancelBackupRestore() {
   pendingBackupRestore = null;
+  pendingBackupRestoreOptions = {};
   if (elements.restoreBackupDialog.open) elements.restoreBackupDialog.close();
   setBackupStatus("Restore cancelled. Nothing was changed.");
 }
@@ -360,7 +373,7 @@ elements.confirmRestoreBackup.addEventListener("click", async () => {
   elements.confirmRestoreBackup.disabled = true;
   const restore = pendingBackupRestore;
   try {
-    const result = await applyBackupRestore(restore);
+    const result = await applyBackupRestore(restore, pendingBackupRestoreOptions);
     if (!result.ok) {
       elements.restoreBackupDialog.close();
       setBackupStatus(result.error, true);
@@ -374,9 +387,128 @@ elements.confirmRestoreBackup.addEventListener("click", async () => {
     setBackupStatus("Could not restore that backup.", true);
   } finally {
     pendingBackupRestore = null;
+    pendingBackupRestoreOptions = {};
     elements.confirmRestoreBackup.disabled = false;
   }
 });
+
+// ---- Restore an automatic backup ---------------------------------------------
+// The main process keeps a daily copy of the data file (src/main/auto-backups.js).
+// A copy is turned into the export format and goes through readBackup and the
+// same confirm-and-restore steps as a backup file.
+
+// What a copy of the data file never holds, so restoring one keeps it.
+const AUTO_BACKUP_KEEPS = BACKUP_KEYS.filter((key) => !PERSIST_KEYS.includes(key));
+
+function automaticBackupPayload(backup) {
+  const data = {};
+  BACKUP_KEYS.forEach((key) => {
+    const raw = backup?.data?.[key];
+    if (typeof raw !== "string") return;
+    try { data[key] = JSON.parse(raw); } catch { /* readBackup skips what isn't there */ }
+  });
+  return { format: BACKUP_FORMAT, version: BACKUP_VERSION, exportedAt: backup?.savedAt, data };
+}
+
+function setAutoBackupStatus(message, isError = false) {
+  elements.backupAutoStatus.textContent = message || "";
+  elements.backupAutoStatus.hidden = !message;
+  elements.backupAutoStatus.classList.toggle("is-error", Boolean(isError));
+}
+
+function automaticBackupRow(backup) {
+  const day = dateFromKey(backup.date).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const copy = document.createElement("span");
+  copy.className = "settings-row-copy";
+  const title = document.createElement("strong");
+  title.textContent = day;
+  const note = document.createElement("small");
+  copy.append(title, note);
+  if (!backup.ok) {
+    const row = document.createElement("div");
+    row.className = "settings-link-row is-damaged";
+    note.textContent = backup.error || "This backup can't be restored.";
+    row.append(copy);
+    return row;
+  }
+  const saved = new Date(backup.savedAt);
+  note.textContent = Number.isNaN(saved.getTime())
+    ? "Your data from that day"
+    : `Your data as of ${saved.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`;
+  // Skoura dates its copies by the PC's clock, so a copy "from the future"
+  // means the clock was changed; it may not be the newest.
+  if (backup.afterToday) note.textContent += ". Dated after today: your PC's clock may have been changed.";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "settings-link-row";
+  button.dataset.backupDate = backup.date;
+  const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  chevron.setAttribute("class", "settings-chevron");
+  chevron.setAttribute("viewBox", "0 0 24 24");
+  chevron.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M9 6l6 6-6 6");
+  chevron.append(path);
+  button.append(copy, chevron);
+  button.addEventListener("click", () => chooseAutomaticBackup(backup.date));
+  return button;
+}
+
+function renderAutomaticBackups(backups) {
+  elements.backupAutoList.replaceChildren(...backups.map(automaticBackupRow));
+  elements.backupAutoEmpty.hidden = backups.length > 0;
+}
+
+async function openAutomaticBackups() {
+  if (!window.desktop?.listAutoBackups) {
+    setBackupStatus("Automatic backups are only available in the desktop app.", true);
+    return;
+  }
+  elements.backupAutoRestore.disabled = true;
+  try {
+    const listed = await window.desktop.listAutoBackups();
+    if (!listed?.ok || !Array.isArray(listed.backups)) {
+      setBackupStatus(listed?.error || "The automatic backups could not be read.", true);
+      return;
+    }
+    renderAutomaticBackups(listed.backups);
+    setAutoBackupStatus("");
+    elements.backupAutoDialog.showModal();
+  } catch {
+    setBackupStatus("The automatic backups could not be read.", true);
+  } finally {
+    elements.backupAutoRestore.disabled = false;
+  }
+}
+
+async function chooseAutomaticBackup(date) {
+  const rows = [...elements.backupAutoList.querySelectorAll("button")];
+  rows.forEach((row) => { row.disabled = true; });
+  try {
+    const backup = await window.desktop.readAutoBackup(date);
+    if (!backup?.ok) {
+      setAutoBackupStatus(backup?.error || "That backup could not be read.", true);
+      return;
+    }
+    const { payload, restore, error } = readBackup(JSON.stringify(automaticBackupPayload(backup)));
+    if (error) {
+      setAutoBackupStatus(error, true);
+      return;
+    }
+    pendingBackupRestore = restore;
+    pendingBackupRestoreOptions = { keep: AUTO_BACKUP_KEEPS };
+    elements.backupAutoDialog.close();
+    elements.restoreBackupDescription.textContent = describeBackup(payload, restore, { automatic: true });
+    elements.restoreBackupDialog.showModal();
+  } catch {
+    setAutoBackupStatus("That backup could not be read.", true);
+  } finally {
+    rows.forEach((row) => { row.disabled = false; });
+  }
+}
+
+elements.backupAutoRestore.addEventListener("click", openAutomaticBackups);
+elements.backupAutoCancel.addEventListener("click", () => elements.backupAutoDialog.close());
 
 function showStartupStatus(message, isError = false) {
   elements.startupStatus.textContent = message;
@@ -499,6 +631,7 @@ async function refreshSettingsStatus() {
     refreshStartupStatus(),
     refreshNotificationHealth(),
     refreshAnkiPathStatus(),
+    refreshUpdateSettings(),
     appInfo
   ]);
   requestAnimationFrame(updateSettingsScrollbar);
@@ -963,6 +1096,27 @@ elements.legalDialog.addEventListener("cancel", (event) => {
   elements.legalDialog.close();
 });
 
+// Website opens skoura.app in the browser.
+const SKOURA_WEBSITE_URL = "https://skoura.app/";
+elements.openWebsite.addEventListener("click", async () => {
+  const result = await window.desktop?.openExternal?.(SKOURA_WEBSITE_URL);
+  if (!result?.ok) setDiagnosticsStatus(result?.error || "skoura.app could not be opened. The address is " + SKOURA_WEBSITE_URL, true);
+});
+
+// Email support and Say hello open the mail app at Skoura's own addresses
+// (the main process only knows these two). If none opens, the address is shown.
+async function openContactEmail(which, address) {
+  let result = null;
+  try {
+    result = await window.desktop?.openContactEmail?.(which);
+  } catch {
+    result = null;
+  }
+  if (!result?.ok) setDiagnosticsStatus(result?.error || `No email app opened. The address is ${address}`, true);
+}
+elements.contactSupport.addEventListener("click", () => openContactEmail("support", "support@skoura.app"));
+elements.contactHello.addEventListener("click", () => openContactEmail("hello", "hello@skoura.app"));
+
 // Report a problem opens Skoura's GitHub issues in the browser, the same
 // page as Welcome's "Report on GitHub".
 elements.reportProblem.addEventListener("click", async () => {
@@ -981,6 +1135,140 @@ elements.copyVersion.addEventListener("click", async () => {
   }
   elements.copyVersion.textContent = copied ? "Copied" : "Could not copy";
   setTimeout(() => { elements.copyVersion.textContent = "Copy version"; }, 1600);
+});
+
+// Copy details for a bug report. The main process gathers the details
+// (bug-report.js) from the theme choice and level passed here; the dialog
+// shows the text and Copy copies exactly what is shown.
+function setBugReportStatus(message, isError = false) {
+  elements.bugReportStatus.textContent = message || "";
+  elements.bugReportStatus.hidden = !message;
+  elements.bugReportStatus.classList.toggle("is-error", Boolean(isError));
+}
+
+elements.bugReportOpen.addEventListener("click", async () => {
+  if (!window.desktop?.getBugReportDetails) {
+    setDiagnosticsStatus("The details can be copied in the Skoura app.", true);
+    return;
+  }
+  elements.bugReportOpen.disabled = true;
+  try {
+    const result = await window.desktop.getBugReportDetails({ theme: selectedTheme, level: selectedJlptLevel });
+    if (!result?.ok || typeof result.text !== "string") {
+      setDiagnosticsStatus(result?.error || "The details couldn't be gathered.", true);
+      return;
+    }
+    elements.bugReportPreview.textContent = result.text;
+    elements.bugReportCopy.disabled = false;
+    setBugReportStatus("");
+    elements.bugReportDialog.showModal();
+    elements.bugReportCopy.focus();
+  } catch {
+    setDiagnosticsStatus("The details couldn't be gathered.", true);
+  } finally {
+    elements.bugReportOpen.disabled = false;
+  }
+});
+
+elements.bugReportCopy.addEventListener("click", async () => {
+  elements.bugReportCopy.disabled = true;
+  let copied = false;
+  try {
+    copied = Boolean((await window.desktop?.copyText?.(elements.bugReportPreview.textContent))?.ok);
+  } catch {
+    copied = false;
+  }
+  setBugReportStatus(copied ? "Copied. Paste it into your report." : "The details couldn't be copied.", !copied);
+  elements.bugReportCopy.disabled = false;
+});
+
+elements.bugReportCancel.addEventListener("click", () => elements.bugReportDialog.close());
+
+// Check for updates. The main process asks GitHub (update-check.js); this
+// page only shows the answer. The release page opens in the browser.
+const UPDATE_COULD_NOT_CHECK = "Couldn't check. Try again later.";
+let updateReleaseUrl = null;
+
+function describeUpdate(result) {
+  if (!result?.ok) return UPDATE_COULD_NOT_CHECK;
+  return result.newer ? `${result.latest} is available` : `You have the latest version (${result.current})`;
+}
+
+function showUpdateResult(result) {
+  elements.updateCheckStatus.textContent = describeUpdate(result);
+  elements.updateCheckStatus.classList.toggle("is-error", !result?.ok);
+  updateReleaseUrl = result?.ok && result.newer ? result.url : null;
+  elements.updateOpenRelease.hidden = !updateReleaseUrl;
+  requestAnimationFrame(updateSettingsScrollbar);
+}
+
+function updateWeeklyMessage(on) {
+  return on
+    ? "On. Skoura asks GitHub once a week and tells you when there's a new version."
+    : "Off. Skoura only checks when you press Check for updates.";
+}
+
+async function refreshUpdateSettings() {
+  if (!window.desktop?.getUpdateSettings) {
+    elements.updateCheckNow.disabled = true;
+    elements.updateCheckWeekly.disabled = true;
+    elements.updateCheckStatus.textContent = "Updates can be checked in the Skoura app.";
+    elements.updateWeeklyStatus.textContent = updateWeeklyMessage(false);
+    return;
+  }
+  elements.updateCheckNow.disabled = false;
+  elements.updateCheckWeekly.disabled = false;
+  try {
+    const state = await window.desktop.getUpdateSettings();
+    elements.updateCheckWeekly.checked = state?.weekly === true;
+    elements.updateWeeklyStatus.textContent = updateWeeklyMessage(elements.updateCheckWeekly.checked);
+    // A weekly check that already ran shows its answer here.
+    if (state?.last) showUpdateResult(state.last);
+  } catch {
+    elements.updateWeeklyStatus.textContent = updateWeeklyMessage(elements.updateCheckWeekly.checked);
+  }
+}
+
+elements.updateCheckNow.addEventListener("click", async () => {
+  if (!window.desktop?.checkForUpdates) return;
+  elements.updateCheckNow.disabled = true;
+  elements.updateOpenRelease.hidden = true;
+  elements.updateCheckStatus.classList.remove("is-error");
+  elements.updateCheckStatus.textContent = "Checking…";
+  let result = null;
+  try {
+    result = await window.desktop.checkForUpdates();
+  } catch {
+    result = null;
+  }
+  showUpdateResult(result);
+  elements.updateCheckNow.disabled = false;
+});
+
+elements.updateOpenRelease.addEventListener("click", async () => {
+  if (!updateReleaseUrl) return;
+  const result = await window.desktop?.openExternal?.(updateReleaseUrl);
+  if (!result?.ok) {
+    elements.updateCheckStatus.textContent = `The release page couldn't be opened. The address is ${updateReleaseUrl}`;
+    elements.updateCheckStatus.classList.add("is-error");
+  }
+});
+
+elements.updateCheckWeekly.addEventListener("change", async () => {
+  const requested = elements.updateCheckWeekly.checked;
+  elements.updateCheckWeekly.disabled = true;
+  try {
+    const result = await window.desktop?.setUpdateWeekly?.(requested);
+    elements.updateCheckWeekly.checked = result?.weekly === true;
+    elements.updateWeeklyStatus.textContent = result?.ok
+      ? updateWeeklyMessage(elements.updateCheckWeekly.checked)
+      : (result?.error || "That setting couldn't be saved.");
+  } catch {
+    elements.updateCheckWeekly.checked = !requested;
+    elements.updateWeeklyStatus.textContent = "That setting couldn't be saved.";
+  } finally {
+    elements.updateCheckWeekly.disabled = false;
+  }
 });
 
 elements.settingsAnkiConnectCheck.addEventListener("click", async () => {
@@ -1007,8 +1295,8 @@ function renderSettingsPage() {
 
 registerRendererController("settings", {
   elements: ownRendererElements({
-    prefixes: ["settings", "startup", "background", "backup", "notification", "startWithWindows", "keepRunningInTray", "exportBackup", "importBackup", "level"],
-    names: ["openSettings", "quitSkoura", "openLocalDataFolder", "deleteAllLocalData", "copyDiagnostics", "reportProblem", "openPrivacy", "openTerms", "openAppLicense", "openLicenses", "openAnkiWebsite", "copyVersion"]
+    prefixes: ["settings", "startup", "background", "backup", "notification", "startWithWindows", "keepRunningInTray", "exportBackup", "importBackup", "level", "update", "bugReport"],
+    names: ["openSettings", "quitSkoura", "openLocalDataFolder", "deleteAllLocalData", "copyDiagnostics", "openWebsite", "contactSupport", "contactHello", "reportProblem", "openPrivacy", "openTerms", "openAppLicense", "openLicenses", "openAnkiWebsite", "copyVersion"]
   }),
   render: renderSettingsPage,
   activate: refreshSettingsStatus,

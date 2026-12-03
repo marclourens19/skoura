@@ -24,6 +24,20 @@ function isAllowedNavigation(targetUrl, entryPath) {
   }
 }
 
+// A link the page may open in the browser: https on its normal port, on an
+// approved host, with no user name or password in it. Returns the address
+// to open, or null.
+function approvedExternalUrl(rawUrl, allowedHosts) {
+  let parsed;
+  try {
+    parsed = new URL(String(rawUrl));
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" || parsed.port !== "" || parsed.username || parsed.password) return null;
+  return allowedHosts.has(parsed.hostname.toLowerCase()) ? parsed.href : null;
+}
+
 function attachNavigationGuards(webContents, entryPath) {
   webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   webContents.on("will-navigate", (event, targetUrl) => {
@@ -232,6 +246,7 @@ module.exports = {
   startupIntent,
   isLiveWindow,
   isAllowedNavigation,
+  approvedExternalUrl,
   attachNavigationGuards,
   createWindowLifecycle,
   presentNotification,

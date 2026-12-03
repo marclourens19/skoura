@@ -100,7 +100,7 @@ ID, and it will be looked at again.
 ## 7. Deleting your certificate
 
 You can ask for your certificate and its public page to be deleted at any time.
-Email **skoura.project@protonmail.com** with the certificate ID. Once it is
+Email **support@skoura.app** with the certificate ID. Once it is
 deleted, the ID no longer verifies; that can't be undone.
 
 ## 8. No promises about how others treat it
@@ -130,5 +130,5 @@ the change. Certificates already issued stay valid.
 
 ## 11. Contact
 
-**skoura.project@protonmail.com**
+**support@skoura.app**
 

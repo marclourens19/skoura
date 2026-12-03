@@ -23,17 +23,18 @@ not affiliated with or endorsed by the Anki project.
 
 ## いらすとや illustrations
 
-`assets/illustrations/irasutoya` holds 351 unmodified illustrations by Takashi
+`assets/illustrations/irasutoya` holds 1,564 unmodified illustrations by Takashi
 Mifune (みふねたかし) from いらすとや (<https://www.irasutoya.com/>): 136
-downloaded on 20 October 2026, and 215 more for the Kanji course's kanji and
-words (in `kanji/`) on 17 November 2026. The folder is git-ignored and is never committed: the
+downloaded on 20 October 2026, 269 for the Kanji course's kanji and words (in
+`kanji/`) on 17 November 2026, and 1,159 for the vocabulary decks on 26 and 27
+November 2026. The folder is git-ignored and is never committed: the
 files come from private storage through `scripts/pictures.js` (see
 `docs/RELEASING.md`). `assets/illustrations/irasutoya-manifest.json`, which is
 tracked, records each file's source post, source URL, dimensions, SHA-256 hash
 and asset-review decision, and the sync script checks every copied file
-against it. Only the 265 files the review accepted are listed in
-`src/shared/illustrations-data.js` and shown in the app; the others wait for
-review. `src/shared/pictures.js` resolves every picture and returns nothing
+against it. The review accepted 1,479 of them; only accepted files are listed
+in `src/shared/illustrations-data.js` and `src/shared/deck-pictures-data.js`
+and shown in the app, and the others wait for review. `src/shared/pictures.js` resolves every picture and returns nothing
 for a missing file, so the app works without the folder. Download new
 pictures from irasutoya.com only, and add each to the manifest.
 
@@ -43,7 +44,11 @@ Copyright stays with the creator. Under the creator's terms
 features is non-commercial and has no limit on the number of illustrations.
 An app with ads, in-app purchases or other income is commercial, and more than
 20 illustrations then needs the creator's paid permission. Donations are not
-covered by the FAQ, so confirm with the creator before accepting any. The
+covered by the FAQ, so Skoura asked the creator, who replied by email on
+1 December 2026 that using more than 20 illustrations with an optional
+donation link is fine, as long as the app cannot export or distribute the
+pictures. Sponsoring Skoura is therefore optional and unlocks nothing, and no
+feature may export or share the pictures. The
 illustrations must not be passed on as a collection of materials, which is
 why the folder stays out of git. Credit
 is not required; Skoura credits いらすとや in `docs/THIRD_PARTY_NOTICES.md`.

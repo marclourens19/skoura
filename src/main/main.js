@@ -55,10 +55,14 @@ const pictures = require("../shared/pictures");
 const { hrefFor: legalHrefFor, referencedUrls } = require("../shared/legal-links");
 const { createVoicevoxEngine, engineDirectory } = require("./voicevox");
 const { createReadingLibrary } = require("./reading-library");
+const { createAutoBackups } = require("./auto-backups");
+const { RELEASES_URL, createUpdateCheck, createUpdateChecker } = require("./update-check");
+const { THEMES, parseWindowsRegistry, windowsLabel, screenLabel, themeLabel, bugReportText } = require("./bug-report");
 const { createCertificationClient, openChallengeWindow, serviceUrl, machineDeviceId, enabled: certificationEnabled } = require("./certification");
 const {
   startupIntent,
   isAllowedNavigation,
+  approvedExternalUrl,
   attachNavigationGuards,
   createWindowLifecycle,
   presentNotification,
@@ -134,6 +138,8 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
   "support.microsoft.com",
   // Welcome's Report on GitHub: the Skoura repository's issues.
   "github.com",
+  // Help & about's Website: Skoura's own site.
+  "skoura.app",
   // A certificate's Add to LinkedIn: LinkedIn's own "add a certification" form.
   "www.linkedin.com",
   // Grammar lessons' Learn more links (grammar-lessons-engine.js,
@@ -186,6 +192,30 @@ function onTrusted(channel, listener) {
 const DATA_SCHEMA = 1;
 const DATA_FILE = () => path.join(app.getPath("userData"), "study-desk-data.json");
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
+// Daily local copies of the data file, the newest 7 (src/main/auto-backups.js).
+const autoBackups = createAutoBackups({
+  directory: path.join(app.getPath("userData"), "backups"),
+  dataFile: DATA_FILE(),
+  maxBytes: MAX_DATA_BYTES,
+  schema: DATA_SCHEMA
+});
+// Check for updates (src/main/update-check.js): the weekly switch, off by
+// default, and when the last check was made.
+const UPDATE_CHECK_FILE = () => path.join(app.getPath("userData"), "update-check.json");
+// A test server on this computer (SKOURA_UPDATE_URL) is for development only:
+// the installed app always asks GitHub.
+const updateUrl = !app.isPackaged && /^http:\/\/127\.0\.0\.1:\d+\//.test(process.env.SKOURA_UPDATE_URL || "")
+  ? process.env.SKOURA_UPDATE_URL
+  : RELEASES_URL;
+const updateChecker = createUpdateChecker({
+  check: createUpdateCheck({ fetch: (url, init) => net.fetch(url, init), currentVersion: APP_VERSION, url: updateUrl }),
+  file: UPDATE_CHECK_FILE(),
+  notify: (result) => presentNotification(Notification, {
+    title: `Skoura ${result.latest} is available`,
+    body: "Settings > Help & about has the release page.",
+    icon: APP_ICON
+  }, showMainWindow)
+});
 const ANKI_DATABASE_FILE = () => path.join(app.getPath("userData"), "anki-history.sqlite3");
 const LEGACY_ANKI_HISTORY_FILE = () => path.join(app.getPath("userData"), "anki-history.json");
 const APP_PREFERENCES_FILE = () => path.join(app.getPath("userData"), "app-preferences.json");
@@ -219,6 +249,10 @@ function keepRunningInTray() {
 // Every save of the data file goes through this one queue, so two saves can
 // never run at once, and deleting local data can stop saves before it starts.
 const dataFileWriter = createSnapshotWriter(async (record) => {
+  // The first save of the day copies the file as it stands first. Inside the
+  // queue, so the copy can never overlap a write; it never stops the save.
+  const backup = await autoBackups.takeDailyBackup();
+  if (backup.ok === false) console.warn(`Automatic backup skipped: ${backup.error}`);
   const result = await writeAtomicJsonFile(DATA_FILE(), record, MAX_DATA_BYTES);
   return result.ok
     ? { ok: true, savedAt: record.savedAt, keys: Object.keys(record.data).length }
@@ -553,6 +587,37 @@ function applicationInfo() {
   };
 }
 
+// Windows' feature update and revision ("24H2", 4061), read from the
+// registry. Optional: the details say less if it can't be read.
+function windowsRegistryDetails() {
+  if (process.platform !== "win32") return Promise.resolve({ displayVersion: null, ubr: null });
+  return new Promise((resolve) => {
+    execFile("reg", ["query", "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion"], { timeout: 3000, windowsHide: true }, (error, stdout) => {
+      resolve(error ? { displayVersion: null, ubr: null } : parseWindowsRegistry(stdout));
+    });
+  });
+}
+
+// "Copy details for a bug report": only these values go in (bug-report.js).
+async function bugReportDetails(choices) {
+  const info = applicationInfo();
+  const registry = await windowsRegistryDetails();
+  let ankiConnected = false;
+  try { ankiConnected = !(await ankiConnectRequest("version")).error; } catch {}
+  const window = mainWindow && !mainWindow.isDestroyed() ? mainWindow : null;
+  const display = window ? screen.getDisplayMatching(window.getBounds()) : screen.getPrimaryDisplay();
+  return bugReportText({
+    version: info.version,
+    packaged: info.packaged,
+    windows: windowsLabel({ platform: info.platform, release: info.release, ...registry }),
+    arch: info.arch,
+    screen: screenLabel(display, screen.getAllDisplays().length),
+    theme: themeLabel(THEMES.includes(choices?.theme) ? choices.theme : "system", nativeTheme.shouldUseDarkColors),
+    level: typeof choices?.level === "string" ? choices.level : null,
+    ankiConnected
+  });
+}
+
 async function diagnosticsText() {
   const info = applicationInfo();
   const data = readDataFile();
@@ -580,6 +645,7 @@ async function diagnosticsText() {
     `Electron: ${info.electron}`,
     `Theme source: ${nativeTheme.themeSource}`,
     `Keep running in tray: ${keepRunningInTray() ? "on" : "off"}`,
+    `Check for updates weekly: ${updateChecker.state().weekly ? "on" : "off"}`,
     `Start with Windows: ${startup.supported ? (startup.enabled ? "on" : "off") : "unsupported"}`,
     `Notifications supported: ${notificationSupported ? "yes" : "no"}`,
     `Anki desktop found: ${ankiFound ? "yes" : "no"}`,
@@ -643,7 +709,9 @@ async function clearAllLocalData() {
       removeLocalFile(ANKI_PATH_FILE()),
       removeLocalFile(CERTIFICATION_FILE()),
       removeLocalFile(APP_PREFERENCES_FILE()),
-      removeLocalFile(WINDOW_STATE_FILE())
+      removeLocalFile(WINDOW_STATE_FILE()),
+      removeLocalFile(UPDATE_CHECK_FILE()),
+      autoBackups.removeAll()
     ]);
     // Windows can lay an app's data folder over an older copy (an app started
     // from inside another packaged app writes to a private
@@ -747,17 +815,25 @@ async function startApplication() {
   // Opens a learning resource in the user's real browser. Restricted to
   // http(s) so a stored value can never be coerced into launching a file path,
   // an app protocol, or anything other than a web page.
-  handleTrusted("open-external", async (_event, rawUrl) => {
-    let parsed;
+  // Help & about's Email support and Say hello: only Skoura's own two
+  // addresses, so the page can't open a mail app at any other.
+  const CONTACT_EMAILS = new Map([["support", "support@skoura.app"], ["hello", "hello@skoura.app"]]);
+  handleTrusted("open-contact-email", async (_event, which) => {
+    const address = CONTACT_EMAILS.get(String(which));
+    if (!address) return { ok: false, error: "That isn't one of Skoura's addresses." };
     try {
-      parsed = new URL(String(rawUrl));
+      await shell.openExternal(`mailto:${address}`);
+      return { ok: true, address };
     } catch {
-      return { ok: false, error: "That is not a valid link." };
+      return { ok: false, address, error: `No email app opened. The address is ${address}` };
     }
-    if (parsed.protocol !== "https:" || !ALLOWED_EXTERNAL_HOSTS.has(parsed.hostname.toLowerCase())) {
-      return { ok: false, error: "That website is not an approved Skoura learning resource." };
-    }
-    await shell.openExternal(parsed.href);
+  });
+
+  handleTrusted("open-external", async (_event, rawUrl) => {
+    if (!URL.canParse(String(rawUrl))) return { ok: false, error: "That is not a valid link." };
+    const href = approvedExternalUrl(rawUrl, ALLOWED_EXTERNAL_HOSTS);
+    if (!href) return { ok: false, error: "That website is not an approved Skoura learning resource." };
+    await shell.openExternal(href);
     return { ok: true };
   });
 
@@ -928,6 +1004,17 @@ async function startApplication() {
 
   handleTrusted("application-info", async () => applicationInfo());
 
+  // Check for updates. Only these three reach the update check, and only the
+  // main process talks to GitHub.
+  handleTrusted("update-check", () => updateChecker.check());
+  handleTrusted("update-settings-get", () => updateChecker.state());
+  handleTrusted("update-settings-set", async (_event, enabled) => {
+    const result = updateChecker.setWeekly(enabled === true);
+    // Switching it on counts as the go-ahead for a first check now.
+    if (result.ok && result.weekly) updateChecker.weeklyTick().catch(() => {});
+    return result;
+  });
+
   const legalFiles = new Map([
     ["privacy", path.resolve(__dirname, "../../docs/PRIVACY.md")],
     ["terms", path.resolve(__dirname, "../../docs/TERMS.md")],
@@ -961,6 +1048,14 @@ async function startApplication() {
   });
 
   handleTrusted("diagnostics-get", async () => ({ ok: true, text: await diagnosticsText() }));
+  // The page passes only its theme choice and level; the rest is read here.
+  handleTrusted("bug-report-details", async (_event, choices) => {
+    try {
+      return { ok: true, text: await bugReportDetails(choices) };
+    } catch {
+      return { ok: false, error: "The details couldn't be gathered." };
+    }
+  });
   handleTrusted("diagnostics-copy", async () => {
     const text = await diagnosticsText();
     clipboard.writeText(text);
@@ -1049,6 +1144,16 @@ async function startApplication() {
     return dataFileWriter.write(record);
   });
 
+  // Settings → Data & backup → Restore an automatic backup.
+  handleTrusted("auto-backups-list", async () => {
+    try {
+      return { ok: true, backups: await autoBackups.list() };
+    } catch (error) {
+      return { ok: false, error: `The automatic backups could not be read: ${error.message}` };
+    }
+  });
+  handleTrusted("auto-backup-read", async (_event, date) => autoBackups.read(date));
+
   handleTrusted("store-status", async () => {
     const snapshot = readDataFile();
     return {
@@ -1126,6 +1231,11 @@ async function startApplication() {
   reminderTick = setInterval(backgroundForwarder.tick, 15000);
   powerMonitor.on("suspend", backgroundForwarder.suspend);
   powerMonitor.on("resume", backgroundForwarder.resume);
+  // The weekly update check, if switched on: a minute after starting, then
+  // every 6 hours (it asks GitHub at most once a week). Off, it does nothing.
+  const weeklyUpdateTick = () => { updateChecker.weeklyTick().catch(() => {}); };
+  setTimeout(weeklyUpdateTick, 60 * 1000).unref?.();
+  setInterval(weeklyUpdateTick, 6 * 60 * 60 * 1000).unref?.();
   app.on("activate", () => {
     showMainWindow();
   });

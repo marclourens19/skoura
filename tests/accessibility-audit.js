@@ -54,6 +54,16 @@ async function run() {
     }));
   `);
   await window.reload();
+  // Wait until the page has finished starting (the level options are built
+  // once settings-controller.js has run) rather than a fixed time.
+  for (let tries = 0; ; tries += 1) {
+    const ready = await window.webContents.executeJavaScript(
+      'document.readyState === "complete" && document.querySelectorAll("#levelOptions .level-option").length > 0'
+    );
+    if (ready) break;
+    assert.ok(tries < 200, "the app did not finish starting within 10 seconds");
+    await wait(50);
+  }
   await wait(120);
   let checks = 0;
 

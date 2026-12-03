@@ -75,4 +75,4 @@ ask you to read and agree to them again before you continue.
 
 These terms are governed by the law of South Africa. Nothing in them takes
 away rights that the law gives you and that can't be signed away. Questions:
-**skoura.project@protonmail.com**.
+**support@skoura.app**.

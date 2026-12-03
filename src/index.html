@@ -1111,6 +1111,13 @@
                   </div>
                   <div class="settings-row">
                     <span class="settings-row-copy">
+                      <strong>Restore an automatic backup</strong>
+                      <small>Skoura keeps a copy of your data from each of the last 7 days you used it, on this PC only.</small>
+                    </span>
+                    <button id="backupAutoRestore" class="button settings-button" type="button">Choose…</button>
+                  </div>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
                       <strong>Open data folder</strong>
                       <small>See the files Skoura saves.</small>
                     </span>
@@ -1137,6 +1144,18 @@
                 </div>
                 <div class="settings-card settings-list">
                   <h3 class="settings-label">Support</h3>
+                  <button id="openWebsite" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Website</strong><small>Opens skoura.app in your browser: downloads, news and certificate checks</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+                  </button>
+                  <button id="contactSupport" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Email support</strong><small>support@skoura.app: help, privacy, certificates and security</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+                  </button>
+                  <button id="contactHello" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Say hello</strong><small>hello@skoura.app: ideas, feedback and anything else</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+                  </button>
                   <button id="reportProblem" class="settings-link-row" type="button">
                     <span class="settings-row-copy"><strong>Report a problem</strong><small>Opens Skoura's issues on GitHub in your browser</small></span>
                     <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
@@ -1146,6 +1165,26 @@
                     <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
                   </button>
                   <p id="diagnosticsStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+                </div>
+                <div class="settings-card settings-list">
+                  <h3 class="settings-label">Updates</h3>
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Check for updates</strong>
+                      <small id="updateCheckStatus" role="status" aria-live="polite" aria-atomic="true">Asks GitHub for the newest Skoura release. Nothing about you or your study is sent.</small>
+                    </span>
+                    <span class="settings-update-controls">
+                      <button id="updateOpenRelease" class="button settings-button-primary" type="button" hidden>Open the release page</button>
+                      <button id="updateCheckNow" class="button settings-button" type="button" aria-describedby="updateCheckStatus">Check for updates</button>
+                    </span>
+                  </div>
+                  <label class="settings-row" for="updateCheckWeekly">
+                    <span class="settings-row-copy">
+                      <strong>Check once a week</strong>
+                      <small id="updateWeeklyStatus">Off. Skoura only checks when you press Check for updates.</small>
+                    </span>
+                    <input id="updateCheckWeekly" class="startup-toggle" type="checkbox" role="switch" aria-describedby="updateWeeklyStatus" />
+                  </label>
                 </div>
                 <div class="settings-card settings-list">
                   <h3 class="settings-label">Privacy &amp; licences</h3>
@@ -1171,7 +1210,10 @@
                     <strong id="applicationVersion">Skoura</strong>
                     <small id="applicationBuild">Checking version…</small>
                   </div>
-                  <button id="copyVersion" class="button settings-button" type="button">Copy version</button>
+                  <span class="settings-update-controls">
+                    <button id="copyVersion" class="button settings-button" type="button">Copy version</button>
+                    <button id="bugReportOpen" class="button settings-button" type="button" aria-haspopup="dialog">Copy details for a bug report</button>
+                  </span>
                 </div>
               </section>
             </div>
@@ -2175,8 +2217,9 @@
       </div>
 
       <div id="saveFailureNotice" class="save-failure-notice" role="status" aria-live="polite" aria-atomic="true" hidden>
-        <strong>Progress not saved to disk yet</strong>
-        <span>Skoura will keep trying in the background. If this note stays, check that the drive has free space.</span>
+        <strong>Skoura couldn't save your last change.</strong>
+        <span>Export a backup from Settings, then restart Skoura.</span>
+        <button id="saveFailureNoticeHide" class="button button-secondary button-compact save-failure-hide" type="button">Hide</button>
       </div>
     </div>
 
@@ -2195,7 +2238,37 @@
       </div>
     </dialog>
 
-    <dialog id="deleteAllDataDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="deleteAllDataTitle">
+    <dialog id="backupAutoDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="backupAutoTitle">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="backupAutoTitle">Restore an automatic backup</h2>
+          <p>Choose a day to go back to. Your Anki history isn't in these copies, so it stays as it is.</p>
+        </div>
+      </div>
+      <div id="backupAutoList" class="backup-auto-list" role="group" aria-label="Automatic backups, newest first"></div>
+      <p id="backupAutoEmpty" class="settings-sheet-text" hidden>No automatic backups yet. Skoura makes one on each day you use it, starting the day after your first.</p>
+      <p id="backupAutoStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <div class="settings-sheet-actions">
+        <button id="backupAutoCancel" class="button settings-button" type="button">Cancel</button>
+      </div>
+    </dialog>
+
+    <dialog id="bugReportDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="bugReportTitle" aria-describedby="bugReportIntro">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="bugReportTitle">Details for a bug report</h2>
+          <p id="bugReportIntro">This is exactly what will be copied. It has no study data, names, notes or deck names. Paste it into your report on GitHub.</p>
+        </div>
+      </div>
+      <pre id="bugReportPreview" class="bug-report-preview" tabindex="0" aria-label="The details that will be copied"></pre>
+      <p id="bugReportStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <div class="settings-sheet-actions">
+        <button id="bugReportCancel" class="button settings-button" type="button">Close</button>
+        <button id="bugReportCopy" class="button settings-button-primary" type="button">Copy</button>
+      </div>
+    </dialog>
+
+    <dialog id="deleteAllDataDialog"class="settings-dialog settings-sheet is-narrow" aria-labelledby="deleteAllDataTitle">
       <div class="settings-sheet-head">
         <div>
           <h2 id="deleteAllDataTitle">Delete all local data?</h2>

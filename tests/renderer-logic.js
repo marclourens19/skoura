@@ -654,12 +654,37 @@ const flushPromises = () => new Promise((resolve) => setImmediate(resolve));
 
 function fakeLocalStorage() {
   const values = new Map();
+  // Keys that throw as Chromium does when local storage is full.
+  const refused = new Set();
   return {
     values,
+    refused,
     getItem: (key) => (values.has(key) ? values.get(key) : null),
-    setItem: (key, value) => values.set(key, String(value)),
+    setItem: (key, value) => {
+      if (refused.has(key)) {
+        const error = new Error("Setting the value exceeded the quota.");
+        error.name = "QuotaExceededError";
+        throw error;
+      }
+      values.set(key, String(value));
+    },
     removeItem: (key) => values.delete(key)
   };
+}
+
+// The notice element, counting how often it comes into view, so a test can
+// tell "shown once" from "shown on every answer".
+function fakeNotice() {
+  let hidden = true;
+  const notice = {
+    shows: 0,
+    get hidden() { return hidden; },
+    set hidden(value) {
+      if (hidden && !value) notice.shows += 1;
+      hidden = Boolean(value);
+    }
+  };
+  return notice;
 }
 
 function persistenceSandbox(desktop) {
@@ -674,16 +699,22 @@ function persistenceSandbox(desktop) {
       return timerId;
     }
   };
-  const elements = { saveFailureNotice: { hidden: true } };
+  const elements = { saveFailureNotice: fakeNotice() };
   const api = new Function("window", "localStorage", "clearTimeout", "elements", `
 const PERSIST_KEYS = ["progress", "settings"];
+const STUDY_SNAPSHOT_SOURCE_KEYS = new Set();
+const scheduleStudySnapshot = () => {};
 ${grabLine("persistTimer")}
 ${grabLine("persistenceSuspended")}
 ${grabLine("persistFailures")}
 ${grabLine("PERSIST_DELAY_MS")}
 ${grabLine("PERSIST_RETRY_MS")}
 ${grabLine("PERSIST_FAILURES_BEFORE_NOTICE")}
+${grabLine("localSaveFailedKeys")}
+${grabLine("saveFailureNoticeDismissed")}
 ${grab("persistedDataSnapshot")}
+${grab("updateSaveFailureNotice")}
+${grab("dismissSaveFailureNotice")}
 ${grab("recordPersistResult")}
 ${grab("writePersistedSnapshot")}
 ${grab("schedulePersist")}
@@ -692,7 +723,7 @@ ${grab("flushPersistToDisk")}
 ${grab("suspendPersistence")}
 ${grab("resumePersistence")}
 ${grab("saveJson")}
-return { saveJson, flushPersistToDisk, suspendPersistence, resumePersistence };
+return { saveJson, flushPersistToDisk, suspendPersistence, resumePersistence, dismissSaveFailureNotice };
 `)(window, localStorage, (id) => timers.delete(id), elements);
   return {
     api,
@@ -781,6 +812,84 @@ async function durableSaveTests() {
     await sandbox.fireTimer();
     assert.strictEqual(sandbox.notice.hidden, true, "the note clears once a save works");
     assert.strictEqual(sandbox.timers.size, 0, "no retry is left after a good save");
+    assert.strictEqual(sandbox.notice.shows, 1, "the disk note was shown once");
+  }
+
+  // A data file that keeps failing: the note comes up once, not once per
+  // failed retry or per answer.
+  {
+    const sandbox = persistenceSandbox({ persistStore: async () => ({ ok: false, error: "ENOSPC: no space left on device" }) });
+    sandbox.api.saveJson("progress", { kana: 1 });
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      await sandbox.fireTimer();
+      sandbox.api.saveJson("progress", { kana: attempt + 2 });
+    }
+    assert.strictEqual(sandbox.notice.hidden, false, "a disk that keeps failing is surfaced");
+    assert.strictEqual(sandbox.notice.shows, 1, "the disk note is shown once, not on every failure");
+    assert.deepStrictEqual(sandbox.pendingDelay(), [400], "saving keeps trying");
+  }
+
+  // Full local storage: saveJson says false instead of throwing, the note
+  // comes up once however many answers fail, nothing stale goes to disk, and
+  // the note clears when the change that failed is saved.
+  {
+    const sent = [];
+    const sandbox = persistenceSandbox({ persistStore: async (payload) => { sent.push(payload); return { ok: true }; } });
+    sandbox.localStorage.refused.add("progress");
+    for (let answer = 1; answer <= 5; answer += 1) {
+      assert.strictEqual(sandbox.api.saveJson("progress", { kana: answer }), false, "a refused save reports false");
+    }
+    assert.strictEqual(sandbox.notice.hidden, false, "a change that couldn't be saved is surfaced");
+    assert.strictEqual(sandbox.notice.shows, 1, "the note is shown once, not on every answer");
+    assert.strictEqual(sandbox.timers.size, 0, "a refused save sends nothing to the data file");
+    assert.strictEqual(sandbox.api.saveJson("settings", { theme: "dark" }), true);
+    assert.strictEqual(sandbox.notice.hidden, false, "another key saving doesn't hide a change that is still unsaved");
+    await sandbox.fireTimer();
+    assert.strictEqual(sandbox.notice.hidden, false, "a good disk save doesn't hide it either");
+    assert.strictEqual(sent.at(-1).data.progress, undefined);
+    sandbox.localStorage.refused.clear();
+    assert.strictEqual(sandbox.api.saveJson("progress", { kana: 6 }), true);
+    assert.strictEqual(sandbox.notice.hidden, true, "the next successful save clears the note");
+    assert.strictEqual(sandbox.localStorage.getItem("progress"), "{\"kana\":6}");
+    await sandbox.fireTimer();
+    assert.strictEqual(sent.at(-1).data.progress, "{\"kana\":6}", "the saved change reaches the data file");
+    assert.strictEqual(sandbox.notice.shows, 1);
+  }
+
+  // A value that can't be written at all (JSON.stringify throws) is reported
+  // the same calm way and doesn't crash the caller.
+  {
+    const sandbox = persistenceSandbox({ persistStore: async () => ({ ok: true }) });
+    const looped = {};
+    looped.self = looped;
+    assert.strictEqual(sandbox.api.saveJson("progress", looped), false);
+    assert.strictEqual(sandbox.notice.hidden, false);
+  }
+
+  // Hide keeps the note away for the rest of the run, through more failed
+  // answers and failed disk saves alike.
+  {
+    const sandbox = persistenceSandbox({ persistStore: async () => ({ ok: false, error: "EPERM" }) });
+    sandbox.localStorage.refused.add("progress");
+    sandbox.api.saveJson("progress", { kana: 1 });
+    assert.strictEqual(sandbox.notice.hidden, false);
+    sandbox.api.dismissSaveFailureNotice();
+    assert.strictEqual(sandbox.notice.hidden, true, "Hide hides the note");
+    sandbox.api.saveJson("progress", { kana: 2 });
+    sandbox.api.saveJson("settings", { theme: "dark" });
+    await sandbox.fireTimer();
+    await sandbox.fireTimer();
+    assert.strictEqual(sandbox.notice.hidden, true, "a hidden note stays hidden this run");
+    assert.strictEqual(sandbox.notice.shows, 1);
+  }
+
+  // The words the learner sees are the ones the plan agreed.
+  {
+    const html = fs.readFileSync(path.resolve(__dirname, "../src/index.html"), "utf8");
+    const notice = /<div id="saveFailureNotice"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] || "";
+    assert.ok(notice.includes("Skoura couldn't save your last change."), "the note says the change wasn't saved");
+    assert.ok(notice.includes("Export a backup from Settings, then restart Skoura."), "the note says what to do");
+    assert.ok(notice.includes('id="saveFailureNoticeHide"'), "the note can be hidden");
   }
 
   // "Delete all data": the waiting save is cancelled, nothing reaches local

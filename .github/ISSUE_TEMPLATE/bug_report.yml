@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in the current Skoura alpha.
+description: Report a problem in Skoura that you can make happen again.
 title: "[Bug]: "
 labels: [bug]
 body:
@@ -8,21 +8,32 @@ body:
       value: |
         Thank you for testing Skoura. Do not attach backups, Anki card content,
         deck names, study notes, or other personal information.
+  - type: textarea
+    id: details
+    attributes:
+      label: Details from Skoura
+      description: |
+        In Skoura, open Settings → Help & about → **Copy details for a bug report**, press Copy and paste it here.
+        It holds Skoura's version, Windows' version, your screen size and scale, theme, level and whether Anki is connected, and nothing personal.
+        Skoura 0.2.1 and earlier don't have this button: fill in the version and Windows boxes below instead.
+      placeholder: |
+        Skoura details for a bug report
+        Skoura: 0.2.2 (installed)
+        Windows: Windows 11 24H2, build 26100.4061 (x64)
+        ...
+      render: text
   - type: input
     id: version
     attributes:
       label: Skoura version
-      description: Find this at the bottom of Settings → Help & about (Copy version).
-      placeholder: 0.2.0
-    validations:
-      required: true
+      description: Only needed if you didn't paste the details above. It's at the bottom of Settings → Help & about (Copy version).
+      placeholder: 0.2.2
   - type: input
     id: windows
     attributes:
       label: Windows version
+      description: Only needed if you didn't paste the details above.
       placeholder: Windows 11 24H2
-    validations:
-      required: true
   - type: dropdown
     id: area
     attributes:
@@ -30,14 +41,16 @@ body:
       options:
         - Today and tasks
         - Kana
-        - Vocabulary
-        - Kanji
         - Grammar
+        - Vocab
+        - Kanji
         - Reading
+        - Exam or certificate
         - Anki Stats
         - Profile
         - Settings, tray, or startup
-        - Installer or update
+        - Backups or saving
+        - Installer or updates
         - Other
     validations:
       required: true
@@ -63,8 +76,8 @@ body:
   - type: textarea
     id: diagnostics
     attributes:
-      label: Privacy-safe diagnostics
-      description: Paste the output from Settings > Copy diagnostics after reviewing it.
+      label: Privacy-safe diagnostics (optional)
+      description: If asked, paste the output from Settings → Help & about → Copy diagnostics after reviewing it.
       render: text
   - type: checkboxes
     id: privacy

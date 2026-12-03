@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.2.2
+
+- **Automatic backups:**
+  - Skoura keeps a copy of your data from each of the last 7 days you used
+    it, on this PC only.
+  - **Settings → Data & backup → Restore an automatic backup** brings one
+    back. Your Anki history and terms stay as they are.
+  - Changing the PC's clock, time zone or folders doesn't break the copies.
+  - **Delete all local data** removes them too.
+- **Saving problems are shown:** if a change can't be saved (for example,
+  storage is full or the disk refuses it), a calm note says so and suggests
+  exporting a backup. It clears itself once saving works again.
+- **Check for updates:** Settings → Help & about can ask GitHub for the
+  newest Skoura release, and shows a link to its release page.
+  - It only asks when you press the button, or once a week if you switch on
+    **Check once a week**, which is off by default.
+  - It sends no study data, no cookies and not even your version, and it
+    never downloads or installs anything for you.
+- **Bug reports:**
+  - **Copy details for a bug report** shows and then copies a short list:
+    Skoura and Windows versions, screen size and scale, theme, level, and
+    whether Anki is connected. Nothing personal.
+  - The bug report form asks for it first.
+  - There's a new feature request form.
+- **skoura.app:**
+  - Skoura's new website is in Help & about as **Website**.
+  - New and re-saved certificates link to `skoura.app/verify/…`. Links on
+    certificates saved before keep working.
+- **New contact addresses:**
+  - **support@skoura.app** for help, privacy, certificates and security.
+  - **hello@skoura.app** for anything else.
+  - Both are in Help & about, and the privacy notice, terms, certificate
+    documents and security policy use them.
+- **Safer links:** a link opens only if it uses https on the normal port,
+  goes to an approved site and carries no user name or password.
+- **Privacy notice:** it now says Skoura goes online in two cases only, the
+  certification exam and checking for updates, and covers the automatic
+  backups and the bug report details. The terms themselves are unchanged,
+  so you aren't asked to agree again.
+
 ## 0.2.1
 
 - Certificates can't be faked with the installed app:

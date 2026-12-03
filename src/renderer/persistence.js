@@ -28,18 +28,37 @@ function persistedDataSnapshot() {
   return data;
 }
 
+// Keys whose last save to local storage failed (full storage, or a value that
+// can't be written). Each clears when that key saves again.
+let localSaveFailedKeys = new Set();
+// The learner chose Hide: the note stays away for the rest of this run.
+let saveFailureNoticeDismissed = false;
+
+// One calm note for both kinds of failure: a change that didn't reach local
+// storage, and a data file that keeps failing to save. It never blocks study,
+// shows once however many answers fail, and clears itself once saving works.
+function updateSaveFailureNotice() {
+  const failing = localSaveFailedKeys.size > 0 || persistFailures >= PERSIST_FAILURES_BEFORE_NOTICE;
+  elements.saveFailureNotice.hidden = !failing || saveFailureNoticeDismissed;
+}
+
+function dismissSaveFailureNotice() {
+  saveFailureNoticeDismissed = true;
+  updateSaveFailureNotice();
+}
+elements.saveFailureNoticeHide.addEventListener("click", dismissSaveFailureNotice);
+
 // A single failed save is often a virus scanner holding the file for a moment,
-// so the learner only hears about it once the retry fails too. The note stays
-// out of the way and clears itself as soon as a save works.
+// so the learner only hears about it once the retry fails too.
 function recordPersistResult(result) {
   if (result.skipped || persistenceSuspended) return;
   if (result.ok) {
     persistFailures = 0;
-    elements.saveFailureNotice.hidden = true;
+    updateSaveFailureNotice();
     return;
   }
   persistFailures += 1;
-  if (persistFailures >= PERSIST_FAILURES_BEFORE_NOTICE) elements.saveFailureNotice.hidden = false;
+  updateSaveFailureNotice();
   if (persistTimer === null) schedulePersist(Math.min(60000, PERSIST_RETRY_MS * persistFailures));
 }
 
@@ -96,16 +115,20 @@ function resumePersistence() {
   persistToDisk();
 }
 
+// Returns false when the change wasn't saved, and then the learner is told.
 function saveJson(key, value) {
   if (persistenceSuspended) return false;
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    persistToDisk();
-    if (STUDY_SNAPSHOT_SOURCE_KEYS.has(key)) scheduleStudySnapshot();
-    return true;
   } catch {
+    localSaveFailedKeys.add(key);
+    updateSaveFailureNotice();
     return false;
   }
+  if (localSaveFailedKeys.delete(key)) updateSaveFailureNotice();
+  persistToDisk();
+  if (STUDY_SNAPSHOT_SOURCE_KEYS.has(key)) scheduleStudySnapshot();
+  return true;
 }
 
 // ---- The daily progress snapshot -----------------------------------------------

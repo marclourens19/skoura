@@ -17,8 +17,9 @@
 </p>
 
 <p align="center">
+  <a href="https://skoura.app"><strong>skoura.app</strong></a> ·
   <a href="#get-skoura"><strong>Download</strong></a> ·
-  <a href="#whats-new-in-02">What's new in 0.2</a> ·
+  <a href="#whats-new-in-022">What's new in 0.2.2</a> ·
   <a href="#a-look-inside">Take a look</a> ·
   <a href="#your-privacy">Privacy</a> ·
   <a href="#help-shape-skoura">Help shape Skoura</a>
@@ -54,6 +55,17 @@ Skoura is a free study desk for learning Japanese on Windows. Kana, grammar, voc
 | <img src="./assets/icons/exam.png" width="26" height="26" alt=""><br>**Exam**<br><sub>new in 0.2</sub> | Sit **three N5 practice tests** shaped like the real JLPT N5 paper, each with a cover page, an answer sheet, timed sections, listening and a **Score Report**. They run and are marked on your computer. Finish the course to unlock the optional **Skoura certification exam**: pass it to earn a certificate signed by Skoura that you can save or print and, if you're 18 or over, add to LinkedIn. It is a Skoura course certificate, not the JLPT. |
 | <img src="./.github/readme/profile.png" width="26" height="26" alt=""><br>**Profile** | See your study days on a calendar, your statistics for each section, and the milestones you've reached. |
 | <img src="./.github/readme/anki.png" width="26" height="26" alt=""><br>**Anki&nbsp;Stats** | Already use Anki? You can connect Anki Desktop to see your review sessions and the cards you struggle with. Anki still does the scheduling. |
+
+## What's new in 0.2.2
+
+A trust update: your data is safer, you can hear about new versions, and bug reports are easier.
+
+- **Automatic backups.** Skoura keeps a copy of your data from each of the last 7 days you used it, on your PC only. **Settings → Data & backup → Restore an automatic backup** takes you back to an earlier day.
+- **Saving problems are shown.** If a change can't be saved, a calm note tells you and suggests exporting a backup.
+- **Check for updates.** **Settings → Help & about** can ask GitHub for the newest release. It only asks when you press it, or once a week if you switch that on (it's off by default), and it never downloads anything by itself.
+- **Easier bug reports.** **Copy details for a bug report** shows you a short, privacy-safe list, then copies it for the bug report form.
+- **skoura.app.** Skoura has a website, one click away in **Help & about**. Certificates now link to `skoura.app/verify/…`, and older certificate links keep working.
+- **New contact addresses:** **support@skoura.app** and **hello@skoura.app**.
 
 ## What's new in 0.2
 
@@ -99,7 +111,7 @@ You can skip the routine and add your own tasks, or simply open any section from
 
 **You'll need** Windows 10 or 11 (64-bit). The installer is about 1.1 GB, and Skoura takes about 1.6 GB once installed. Everything is included: the pictures, the Japanese voices and all 84 books.
 
-1. Download **`Skoura-Setup-0.2.1-x64.exe`** from the [latest release](https://github.com/marclourens19/skoura/releases/latest).
+1. Download **`Skoura-Setup-0.2.2-x64.exe`** from [skoura.app](https://skoura.app/download) or the [latest release](https://github.com/marclourens19/skoura/releases/latest).
 2. Open it. Skoura isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Choose **More info**, then **Run anyway**.
 3. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
 
@@ -113,7 +125,7 @@ Already using an earlier alpha? Install 0.2 over it. Your progress is kept.
 Each release has a `SHA256SUMS.txt` file with the installer's checksum. To check that your download matches, run this in PowerShell from your Downloads folder:
 
 ```powershell
-Get-FileHash .\Skoura-Setup-0.2.1-x64.exe -Algorithm SHA256
+Get-FileHash .\Skoura-Setup-0.2.2-x64.exe -Algorithm SHA256
 ```
 
 The `Hash` it shows should match the one in `SHA256SUMS.txt`. If it doesn't, delete the file and download it again from the Releases page.
@@ -179,9 +191,11 @@ Read the [certificate terms](docs/CERTIFICATE-TERMS.md) and the [certification e
 
 ## Your privacy
 
-**Skoura works offline.** Your tasks, notes, answers, practice test results and progress stay on your computer. There are no accounts, ads, analytics or cloud sync, and Skoura doesn't contact a server when it starts.
+**Skoura works offline.** Your tasks, notes, answers, practice test results and progress stay on your computer. There are no accounts, ads, analytics or cloud sync, and Skoura doesn't contact a server when it starts unless you switch on the weekly update check.
 
-**It goes online only for the certification exam,** and only when you choose to **start**, **continue** or **claim** it:
+**It goes online in two cases only.** The first is **Check for updates**, which asks GitHub for the newest release number when you press it, or once a week if you switch that on (it's off by default). It sends no study data and never downloads anything by itself.
+
+The second is **the certification exam,** and only when you choose to **start**, **continue** or **claim** it:
 
 - Starting sends a check that you're a person and a scrambled ID for this computer, made from Windows' own ID for it (so reinstalling doesn't skip the 24-hour wait after a fail).
 - Your answers are sent to be marked. They are never kept.
@@ -189,13 +203,13 @@ Read the [certificate terms](docs/CERTIFICATE-TERMS.md) and the [certification e
 
 The practice tests, and everything else in Skoura, never go online. Links in lessons, such as **Learn more**, open in your web browser only when you click them.
 
-**Your study data.** In **Settings → Data & backup** you can export a backup, restore one, or delete everything. Backups aren't encrypted, so keep them somewhere private and never attach one to a public issue.
+**Your study data.** In **Settings → Data & backup** you can export a backup, restore one, or delete everything. Skoura also keeps a copy from each of the last 7 days you used it, on this PC only, and you can restore one from the same place. Backups aren't encrypted, so keep them somewhere private and never attach one to a public issue.
 
-The details are in the [privacy notice](docs/PRIVACY.md) and the [certification exam privacy notice](docs/CERTIFICATE-PRIVACY.md). For any question about your data, write to **skoura.project@protonmail.com**.
+The details are in the [privacy notice](docs/PRIVACY.md) and the [certification exam privacy notice](docs/CERTIFICATE-PRIVACY.md). For any question about your data, write to **support@skoura.app**.
 
 ## What makes Skoura different
 
-- **It's yours.** Your study stays on your PC. Nothing is sent anywhere unless you take the certification exam.
+- **It's yours.** Your study stays on your PC. Nothing about it is ever sent anywhere, and Skoura only goes online when you take the certification exam or check for updates.
 - **Study comes first.** The daily plan, the lessons and the reviews are built to work together, so you always know what's next.
 - **Japanese you can trust.** Every kanji in a lesson has furigana, and every wrong answer in a quiz is explained. Readings, meanings and example sentences have been checked against JMdict, KANJIDIC and other references.
 - **Calm by design.** Light and dark themes, full keyboard use, screen-reader labels and reduced motion are built in.
@@ -218,7 +232,7 @@ No. Start with Kana and the first Grammar lesson. Everything at N5 assumes you'r
 <details>
 <summary><strong>Does it work offline?</strong></summary>
 <br>
-Yes. Everything you study, including the three practice tests, is built into the app. You only need a connection for the optional certification exam, or to open an outside link such as a lesson's Learn more.
+Yes. Everything you study, including the three practice tests, is built into the app. You only need a connection for the optional certification exam, to check for updates, or to open an outside link such as a lesson's Learn more.
 </details>
 
 <details>
@@ -230,7 +244,7 @@ No. It's a Skoura course certificate. It shows that you finished the Skoura N5 c
 <details>
 <summary><strong>Do I have to take the certification exam?</strong></summary>
 <br>
-No. It's entirely optional. If you never take it, Skoura never goes online.
+No. It's entirely optional. If you never take it, the only time Skoura goes online is when you check for updates.
 </details>
 
 <details>
@@ -263,10 +277,12 @@ Skoura is in public alpha, so your feedback really helps. If Skoura is useful to
 
 - **Want to help test?** Read [how to help test](docs/TESTING.md). It covers what to try in your first 15 minutes and what feedback helps most.
 - **Have feedback or a question?** Post it in [Discussions](https://github.com/marclourens19/skoura/discussions).
-- **Found a bug?** Open a [bug report](https://github.com/marclourens19/skoura/issues/new?template=bug_report.yml), or use **Settings → Help & about → Report a problem**. Include your Skoura version, your Windows version and what you clicked. **Copy diagnostics** on the same page gives you a summary to check before you paste it. It never includes your study content or file paths.
+- **Found a bug?** Open a [bug report](https://github.com/marclourens19/skoura/issues/new?template=bug_report.yml), or use **Settings → Help & about → Report a problem**. Paste in what **Copy details for a bug report** gives you (it shows you the text first), and say what you clicked. It never includes your study content, names or file paths.
+- **Have an idea?** Suggest it with a [feature request](https://github.com/marclourens19/skoura/issues/new?template=feature_request.yml).
 - **Spotted a Japanese mistake?** Open a [Japanese correction](https://github.com/marclourens19/skoura/issues/new?template=japanese_correction.yml). Tell us the section and the lesson or card, the exact wording, and what you'd change. A source or an example sentence helps a lot.
 - **Want to contribute?** Start with the [contribution guide](docs/CONTRIBUTING.md), keep the change focused and run `npm test` before asking for a review.
-- **Found a security issue?** Please report it privately, as the [security policy](docs/SECURITY.md) explains.
+- **Found a security issue?** Please report it privately to **support@skoura.app** or through GitHub, as the [security policy](docs/SECURITY.md) explains.
+- **Want to get in touch?** Email **support@skoura.app** for help, privacy and certificates, or **hello@skoura.app** for anything else.
 
 Please never post certification exam questions, backups or personal details in an issue or discussion.
 

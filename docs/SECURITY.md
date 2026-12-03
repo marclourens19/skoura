@@ -7,7 +7,7 @@ published version only.
 
 Please do not publish security vulnerabilities in a normal issue or Reddit
 thread. Use GitHub's private vulnerability reporting feature on the Skoura
-repository. Include:
+repository, or email **support@skoura.app**. Include:
 
 - the affected Skoura version;
 - the Windows version;

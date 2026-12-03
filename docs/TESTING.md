@@ -47,8 +47,10 @@ Before reporting, check the
 [known issues](https://github.com/marclourens19/skoura/issues?q=is%3Aissue+is%3Aopen+label%3A%22known+issue%22)
 so you don't need to write up something we're already fixing.
 
-**Copy diagnostics** in **Settings → Help & about** gives a privacy-safe summary
-you can paste into a report. Please never attach a backup file, your notes or
+**Copy details for a bug report** in **Settings → Help & about** shows, then
+copies, a short privacy-safe list (versions, screen, theme, level, Anki) to
+paste into the bug report form. **Copy diagnostics** gives a longer summary if
+we ask for it. Please never attach a backup file, your notes or
 other personal information.
 
 ## Your data

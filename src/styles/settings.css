@@ -105,6 +105,13 @@
 .settings-sheet-text { margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
 .settings-sheet-actions { margin-top: 4px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .settings-sheet .settings-status-line { margin: 0; }
+/* Restore an automatic backup: one row per day, newest first. */
+.backup-auto-list { display: grid; max-height: 46vh; overflow-y: auto; }
+.backup-auto-list:empty { display: none; }
+.backup-auto-list > .settings-link-row:first-child { border-top: 0; }
+.backup-auto-list .is-damaged { cursor: default; }
+.backup-auto-list .is-damaged .settings-row-copy strong { color: var(--text-soft); }
+.backup-auto-list .is-damaged small { color: var(--danger); }
 .button.settings-button.is-danger-fill { border-color: var(--danger); color: #ffffff; background: var(--danger); }
 /* Hover darkens the red; the general settings-button hover (light blue) must not apply. */
 .button.settings-button.is-danger-fill:hover:not(:disabled) { border-color: color-mix(in srgb, var(--danger) 85%, #000000); color: #ffffff; background: color-mix(in srgb, var(--danger) 85%, #000000); }
@@ -383,6 +390,21 @@ body:has(#settingsView:not([hidden])) { background: var(--study-bg); }
 .settings-danger-card > .settings-row { padding-bottom: 0; }
 label.settings-row { cursor: pointer; }
 .settings-row-copy { min-width: 0; display: grid; gap: 2px; }
+/* Copy details for a bug report: the exact text, shown before it's copied. */
+.bug-report-preview {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  background: var(--study-sand);
+  font: 12.5px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* Check for updates: the release page (once there is one) and the check. */
+.settings-update-controls { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 /* The Japanese voice: a choice and a button to hear it. */
 .settings-voice-controls { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
 .settings-select {
