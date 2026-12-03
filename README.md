@@ -83,7 +83,7 @@ Every screen below is taken from the app itself.
 
 <img src="./.github/readme/skoura-exam.png" width="1440" alt="Exam, new. Walk into the JLPT N5 ready. Three practice tests shaped like the real paper, and a full exam on the Skoura server that earns a certificate. Shown: a timed practice test with a bubble answer sheet.">
 
-<img src="./.github/readme/skoura-profile.png" width="1440" alt="Profile. Watch your Japanese grow. The Statistics page over 3 months: today's answers and accuracy, study activity by section, upcoming reviews, items by progress and newly learned items. Figures shown are sample data.">
+<img src="./.github/readme/skoura-profile.png" width="1440" alt="Profile. Watch your Japanese grow. The Statistics page over 3 months: today's answers and accuracy, study activity by section and upcoming reviews. Figures shown are sample data.">
 
 <sub>The Profile figures above are sample data.</sub>
 
