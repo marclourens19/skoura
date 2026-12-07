@@ -238,6 +238,13 @@ window.updateKanaMasteryScrollbar = createScrollbarController(
   () => !elements.kanaView.hidden && !elements.kanaSetupPage.hidden && !elements.kanaMasteryPanel.hidden,
   "Kana mastery position"
 );
+window.updateKanaTestScrollbar = createScrollbarController(
+  elements.kanaTestScroll,
+  elements.kanaTestScrollbar,
+  elements.kanaTestScrollbarThumb,
+  () => !elements.kanaView.hidden && !elements.kanaSetupPage.hidden && !elements.kanaTestPanel.hidden,
+  "Kana Test position"
+);
 window.updateKanaHistoryScrollbar = createScrollbarController(
   elements.kanaHistoryScroll,
   elements.kanaHistoryScrollbar,

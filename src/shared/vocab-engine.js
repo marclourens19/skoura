@@ -378,7 +378,7 @@
       return {
         state: RECOVERY_STATES.PRACTISED_TODAY,
         confirmationPasses: 0,
-        label: "Practised today"
+        label: "Practiced today"
       };
     }
     return {

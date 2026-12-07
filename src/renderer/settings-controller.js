@@ -17,6 +17,10 @@ function saveSettings() {
     sidebarCollapsed,
     hideMasteredFurigana,
     japaneseVoice,
+    pageTurnSound,
+    // Left out until decided, so an undecided learner is still asked.
+    ...(typeof ankiInUse === "boolean" ? { useAnki: ankiInUse } : {}),
+    showKana: showKanaWhenMastered,
     hasChosenSet: true
   };
   saveJson(SETTINGS_KEY, settings);
@@ -24,9 +28,10 @@ function saveSettings() {
 
 // The alpha teaches one honest level. Do not fill the menu with four disabled
 // promises: the compact note communicates the future path without making the
-// current product look unfinished.
+// current product look unfinished. The id stays the saved key ("N5"); learners
+// see Skoura Japanese Proficiency (JlptLevel.sjpName): "SJP-5 Japanese".
 const JLPT_LEVELS = [
-  { id: "N5", available: true, short: "More levels planned", name: "N5 Foundation" }
+  { id: "N5", available: true, sjp: "SJP-5", name: "SJP-5 Japanese", option: "Beginner Japanese", note: "Prepares you for the JLPT N5", short: "For the JLPT N5" }
 ];
 
 function renderLevelOptions() {
@@ -43,10 +48,15 @@ function renderLevelOptions() {
 
     const id = document.createElement("span");
     id.className = "level-option-id";
-    id.textContent = level.id;
+    id.textContent = level.sjp;
     const name = document.createElement("span");
     name.className = "level-option-name";
-    name.textContent = level.name;
+    const label = document.createElement("span");
+    label.textContent = level.option;
+    const note = document.createElement("small");
+    note.className = "level-option-note";
+    note.textContent = level.note;
+    name.append(label, note);
     const state = document.createElement("span");
     state.className = "level-option-state";
     state.textContent = level.available ? (current ? "Current" : "") : "Soon";
@@ -68,8 +78,8 @@ function applyJlptLevel(level) {
   // N5 rather than leaving the picker showing something it cannot deliver.
   selectedJlptLevel = match ? match.id : "N5";
   const active = JLPT_LEVELS.find((entry) => entry.id === selectedJlptLevel);
-  elements.levelTriggerValue.textContent = active?.name || "N5 Foundation";
-  elements.levelTriggerHint.textContent = active?.short || "More levels planned";
+  elements.levelTriggerValue.textContent = active?.name || "SJP-5 Japanese";
+  elements.levelTriggerHint.textContent = active?.short || "For the JLPT N5";
   renderLevelOptions();
   if (typeof profileViewMode !== "undefined" && !elements.profileView.hidden) renderProfileStats();
 }
@@ -526,7 +536,9 @@ const STARTUP_OFF_MESSAGE = "Off. Skoura only runs when you open it.";
 
 function backgroundMessage(keepRunning) {
   return keepRunning
-    ? "Reminders, open sessions and Anki tracking keep going after you close the window."
+    ? (ankiEnabled()
+      ? "Reminders, open sessions and Anki tracking keep going after you close the window."
+      : "Reminders and open sessions keep going after you close the window.")
     : "Off. Closing the window quits Skoura and stops reminders.";
 }
 
@@ -675,6 +687,13 @@ const hideMasteredFuriganaToggle = document.querySelector("#hideMasteredFurigana
 hideMasteredFuriganaToggle.checked = hideMasteredFurigana;
 hideMasteredFuriganaToggle.addEventListener("change", () => {
   hideMasteredFurigana = hideMasteredFuriganaToggle.checked;
+  saveSettings();
+});
+
+const pageTurnSoundToggle = document.querySelector("#pageTurnSound");
+pageTurnSoundToggle.checked = pageTurnSound;
+pageTurnSoundToggle.addEventListener("change", () => {
+  pageTurnSound = pageTurnSoundToggle.checked;
   saveSettings();
 });
 
@@ -925,7 +944,6 @@ const NOTICE_LABELS = new Map([
   ["KanjiVG", "CC BY-SA 3.0"],
   ["いらすとや", "Illustration credits"],
   ["Skoura Books", "Illustrations and narration"],
-  ["Tadoku graded readers", "CC BY-NC-ND 4.0"],
   ["Storybooks Japan", "CC BY 3.0 and CC BY-NC 3.0"],
   ["Aozora Bunko short stories", "Public domain"],
   ["Fonts", "SIL Open Font License 1.1"],
@@ -1008,8 +1026,8 @@ const LEGAL_DOCUMENTS = {
     ]
   },
   "certificate-privacy": {
-    title: "Privacy: the certification exam",
-    intro: "What the certification exam sends to Skoura's server, and what is kept.",
+    title: "Privacy: the SJP-5 exam",
+    intro: "What the SJP-5 exam sends to Skoura's server, and what is kept.",
     summary: [
       "Your answers are marked on the server and never kept; only whether each was right, for 30 days.",
       "Your name is stored only for a certificate with a public page (18 and over, if you agree).",
@@ -1035,7 +1053,7 @@ async function openLegalDocument(name) {
       elements.legalDialogSummaryList.querySelectorAll("li").forEach((item) => {
         item.textContent = item.textContent.replace(
           "Nothing is sent online.",
-          "Nothing is sent online, except your answers and certificate when you take the certification exam."
+          "Nothing is sent online, except your answers and certificate when you take the SJP-5 exam."
         );
       });
     }).catch(() => {});
@@ -1096,7 +1114,14 @@ elements.legalDialog.addEventListener("cancel", (event) => {
   elements.legalDialog.close();
 });
 
-// Website opens skoura.app in the browser.
+// Docs opens Skoura's guide and FAQs on skoura.app; Website opens the home
+// page. Both in the browser.
+const SKOURA_DOCS_URL = "https://skoura.app/docs";
+elements.openDocs.addEventListener("click", async () => {
+  const result = await window.desktop?.openExternal?.(SKOURA_DOCS_URL);
+  if (!result?.ok) setDiagnosticsStatus(result?.error || "The docs could not be opened. The address is " + SKOURA_DOCS_URL, true);
+});
+
 const SKOURA_WEBSITE_URL = "https://skoura.app/";
 elements.openWebsite.addEventListener("click", async () => {
   const result = await window.desktop?.openExternal?.(SKOURA_WEBSITE_URL);
@@ -1254,6 +1279,55 @@ elements.updateOpenRelease.addEventListener("click", async () => {
   }
 });
 
+// The tray's Check for Updates…: the same check, answered in Skoura's own
+// dialog. The answer shows in Settings too.
+let trayCheckRunning = false;
+
+async function runTrayUpdateCheck() {
+  const dialog = elements.updateCheckDialog;
+  if (trayCheckRunning || !window.desktop?.checkForUpdates) return;
+  trayCheckRunning = true;
+  elements.updateCheckDialogTitle.textContent = "Checking for updates…";
+  elements.updateCheckDialogText.textContent = "Asking GitHub for the newest Skoura release. Nothing about you or your study is sent.";
+  elements.updateCheckDialogText.classList.remove("is-error");
+  elements.updateCheckDialogOpen.hidden = true;
+  elements.updateCheckDialogClose.textContent = "OK";
+  if (!dialog.open) dialog.showModal();
+  let result = null;
+  try {
+    result = await window.desktop.checkForUpdates();
+  } catch {
+    result = null;
+  }
+  trayCheckRunning = false;
+  showUpdateResult(result);
+  if (!result?.ok) {
+    elements.updateCheckDialogTitle.textContent = "Couldn't check for updates";
+    elements.updateCheckDialogText.textContent = "Skoura couldn't reach GitHub. Try again later.";
+  } else if (result.newer) {
+    elements.updateCheckDialogTitle.textContent = `Skoura ${result.latest} is available`;
+    elements.updateCheckDialogText.textContent = `You have ${result.current}. The release page has the download.`;
+    elements.updateCheckDialogOpen.hidden = false;
+    elements.updateCheckDialogClose.textContent = "Later";
+  } else {
+    elements.updateCheckDialogTitle.textContent = "You're up to date";
+    elements.updateCheckDialogText.textContent = `You have the latest version of Skoura (${result.current}).`;
+  }
+}
+
+window.desktop?.onTrayUpdateCheck?.(runTrayUpdateCheck);
+elements.updateCheckDialogClose.addEventListener("click", () => elements.updateCheckDialog.close());
+elements.updateCheckDialogOpen.addEventListener("click", async () => {
+  if (!updateReleaseUrl) return;
+  const result = await window.desktop?.openExternal?.(updateReleaseUrl);
+  if (result?.ok) {
+    elements.updateCheckDialog.close();
+    return;
+  }
+  elements.updateCheckDialogText.textContent = `The release page couldn't be opened. The address is ${updateReleaseUrl}`;
+  elements.updateCheckDialogText.classList.add("is-error");
+});
+
 elements.updateCheckWeekly.addEventListener("change", async () => {
   const requested = elements.updateCheckWeekly.checked;
   elements.updateCheckWeekly.disabled = true;
@@ -1287,16 +1361,37 @@ elements.settingsAnkiConnectHelp.addEventListener("click", () => {
   requestAnimationFrame(updateSettingsScrollbar);
 });
 
+// Settings › Certificates. The certificate code comes with the Exam page
+// (feature-loader.js), so Settings loads it when it opens, and the list
+// waits for it if the learner is quicker.
+async function certificationController() {
+  if (!rendererControllers.has("certification")) await ensureExamFeature();
+  return rendererControllers.get("certification") || null;
+}
+
+document.getElementById("viewSjpCertificates")?.addEventListener("click", async (event) => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await (await certificationController())?.openSettingsList();
+  } catch {
+    // The summary keeps saying what it said; nothing else to show.
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function renderSettingsPage() {
   applyTheme(selectedTheme);
   setBackupStatus("");
   setDiagnosticsStatus("");
+  void certificationController().then((controller) => controller?.prepareSettings()).catch(() => {});
 }
 
 registerRendererController("settings", {
   elements: ownRendererElements({
     prefixes: ["settings", "startup", "background", "backup", "notification", "startWithWindows", "keepRunningInTray", "exportBackup", "importBackup", "level", "update", "bugReport"],
-    names: ["openSettings", "quitSkoura", "openLocalDataFolder", "deleteAllLocalData", "copyDiagnostics", "openWebsite", "contactSupport", "contactHello", "reportProblem", "openPrivacy", "openTerms", "openAppLicense", "openLicenses", "openAnkiWebsite", "copyVersion"]
+    names: ["openSettings", "quitSkoura", "quitSkouraDetail", "openLocalDataFolder", "deleteAllLocalData", "copyDiagnostics", "openDocs", "openWebsite", "contactSupport", "contactHello", "reportProblem", "openPrivacy", "openTerms", "openAppLicense", "openLicenses", "openAnkiWebsite", "copyVersion"]
   }),
   render: renderSettingsPage,
   activate: refreshSettingsStatus,

@@ -114,7 +114,9 @@ async function ensureVocabFeature() {
       "shared/vocab-scene-lessons-data.js",
       "shared/vocab-scene-lesson.js",
       "shared/vocab-milestone-progress.js"
-      // Japanese speech (renderer/japanese-voice.js) loads at startup, for Kana too.
+      // Japanese speech (renderer/japanese-voice.js) and its pre-made clips
+      // (shared/vocab-audio.js, shared/speech-audio.js) load at startup, for
+      // Kana, Kanji and Grammar too.
     ]);
     initialiseVocabRuntimeState();
   }

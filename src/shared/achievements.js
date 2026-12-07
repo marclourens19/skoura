@@ -25,7 +25,7 @@
     { id: "kanji", label: "N5 Kanji Foundation" },
     { id: "grammar", label: "N5 Grammar" },
     { id: "reading", label: "Reading" },
-    { id: "journey", label: "N5 Journey" },
+    { id: "journey", label: "SJP-5 Journey" },
     { id: "anki", label: "Anki discipline" }
   ]);
 
@@ -74,7 +74,7 @@
     ]));
   }
 
-  // Retired 27 Nov 2026 with the old Vocab lessons: kept, without a rule, so
+  // Retired with the old Vocab lessons: kept, without a rule, so
   // an award already earned still shows in the learner's history.
   function vocabRetentionMilestone(id, threshold, title = `${threshold.toLocaleString("en")} words retained`) {
     return {
@@ -114,6 +114,16 @@
         target: grammar.total >= threshold ? threshold : 0
       })
     };
+  }
+
+  // A Reading milestone needs enough books on the shelf (of one level, when
+  // given). Once the shelf is known and too small, the target is 0: the
+  // milestone is unavailable and never recorded, as with Grammar above; an
+  // award already earned stays. Until the shelf has loaded, the plain goal.
+  function readingGoal(reading, current, target, level) {
+    const shelf = reading.shelf;
+    const onShelf = !shelf ? target : level === undefined ? shelf.total : shelf.byLevel?.[level];
+    return { current, target: Number(onShelf) >= target ? target : 0 };
   }
 
   function recoveryProgress(evidence, target) {
@@ -460,81 +470,81 @@
       id: "reading-first-book",
       group: "reading",
       description: "Finish any book in Reading.",
-      resolve: ({ reading }) => ({ current: reading.finished, target: 1 })
+      resolve: ({ reading }) => readingGoal(reading, reading.finished, 1)
     },
     {
       id: "reading-five-books",
       group: "reading",
       description: "Finish five different books in Reading.",
-      resolve: ({ reading }) => ({ current: reading.finished, target: 5 })
+      resolve: ({ reading }) => readingGoal(reading, reading.finished, 5)
     },
     {
       id: "reading-ten-books",
       group: "reading",
       description: "Finish ten different books in Reading.",
-      resolve: ({ reading }) => ({ current: reading.finished, target: 10 })
+      resolve: ({ reading }) => readingGoal(reading, reading.finished, 10)
     },
     {
       id: "reading-twenty-five-books",
       group: "reading",
       description: "Finish twenty-five different books in Reading.",
-      resolve: ({ reading }) => ({ current: reading.finished, target: 25 })
+      resolve: ({ reading }) => readingGoal(reading, reading.finished, 25)
     },
     {
       id: "reading-five-level-s",
       group: "reading",
-      description: "Finish five different Level S books.",
-      resolve: ({ reading }) => ({ current: reading.finishedByLevel?.S, target: 5 })
+      description: "Finish five different Starter books.",
+      resolve: ({ reading }) => readingGoal(reading, reading.finishedByLevel?.S, 5, "S")
     },
     {
       id: "reading-first-level-zero",
       group: "reading",
-      description: "Finish a book from the Level 0 shelf.",
-      resolve: ({ reading }) => ({ current: reading.finishedByLevel?.["0"], target: 1 })
+      description: "Finish a Level 1 book.",
+      resolve: ({ reading }) => readingGoal(reading, reading.finishedByLevel?.["0"], 1, "0")
     },
     {
       id: "reading-five-level-zero",
       group: "reading",
-      description: "Finish five different Level 0 books.",
-      resolve: ({ reading }) => ({ current: reading.finishedByLevel?.["0"], target: 5 })
+      description: "Finish five different Level 1 books.",
+      resolve: ({ reading }) => readingGoal(reading, reading.finishedByLevel?.["0"], 5, "0")
     },
     {
       id: "reading-first-level-one",
       group: "reading",
-      description: "Finish a book from the Level 1 shelf.",
-      resolve: ({ reading }) => ({ current: reading.finishedByLevel?.["1"], target: 1 })
+      description: "Finish a Level 2 book.",
+      resolve: ({ reading }) => readingGoal(reading, reading.finishedByLevel?.["1"], 1, "1")
     },
 
-    // -- N5 Journey ---------------------------------------------------------
+    // -- SJP-5 Journey (ids keep n5-, the saved key) ---------------------------------------------------------
     ...[["kana", "Kana"], ["vocab", "Vocabulary"], ["kanji", "Kanji"], ["grammar", "Grammar"]].map(([id, label]) => ({
       id: `n5-first-${id}-session`,
       group: "journey",
-      description: `Complete a nonempty N5 ${label} session.`,
+      description: `Complete a nonempty SJP-5 ${label} session.`,
       resolve: ({ journey }) => ({ current: bool(journey.firstDates[id]), target: 1 })
     })),
     {
       id: "n5-four-sections-started",
       group: "journey",
-      description: "Complete an N5 session in each section: Kana, Vocabulary, Kanji and Grammar.",
+      description: "Complete an SJP-5 session in each section: Kana, Vocabulary, Kanji and Grammar.",
       resolve: ({ journey }) => ({ current: Object.keys(journey.firstDates).length, target: 4 })
     },
     ...[5, 15, 30, 60, 100].map((days) => ({
       id: `n5-study-days-${days}`,
       group: "journey",
-      description: `Complete an N5 session on ${days} different days. The days can be spread out.`,
+      description: `Complete an SJP-5 session on ${days} different days. The days can be spread out.`,
       resolve: ({ journey }) => ({ current: journey.dates.length, target: days })
     })),
     {
       id: "n5-balanced-week",
       group: "journey",
-      description: "Study N5 on at least three days in one Monday-to-Sunday week and practise all four sections during that week.",
+      description: "Study SJP-5 on at least three days in one Monday-to-Sunday week and practice all four sections during that week.",
       resolve: ({ journey }) => ({ current: bool(journey.balancedOn), target: 1 })
     },
 
     {
       id: "n5-returned-to-study",
       group: "journey",
-      description: "Complete an N5 session at least 14 days after your previous completed N5 session.",
+      description: "Complete an SJP-5 session at least 14 days after your previous completed SJP-5 session.",
       resolve: ({ recovery }) => {
         const journey = recovery.journey;
         return {

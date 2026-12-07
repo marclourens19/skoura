@@ -163,4 +163,34 @@ const lapsed = ledger.record(persisted, evaluateKana({}), { now: 3, available: [
 const restored = ledger.record(lapsed.record, mastered, { now: 4, available: ["kana"] });
 assert.deepEqual(restored.added, []);
 assert.deepEqual(restored.record.earned, persisted.earned);
+// A Reading milestone needs enough books on the shelf. Once the shelf is
+// known, too few books (none at Level 0 or 1 since Tadoku's books left in
+// 0.2.3) make it unavailable: target 0, never recorded. Before the shelf has
+// loaded, the plain goal stands; an award already earned is kept.
+const readingRows = (reading) => Object.fromEntries(achievements.evaluateAchievements({ reading })
+  .filter((row) => row.group === "reading").map((row) => [row.id, row]));
+const finishedTwo = { finished: 2, finishedByLevel: { S: 2 } };
+assert.equal(readingRows(finishedTwo)["reading-first-level-zero"].target, 1, "unknown shelf: the plain goal");
+const smallShelf = readingRows({ ...finishedTwo, shelf: { total: 28, byLevel: { S: 10, 0: 0, 1: 0, beginner: 15, ungraded: 3 } } });
+for (const id of ["reading-first-level-zero", "reading-five-level-zero", "reading-first-level-one"]) {
+  assert.equal(smallShelf[id].target, 0, id);
+  assert.equal(smallShelf[id].unlocked, false, id);
+}
+assert.equal(smallShelf["reading-five-level-s"].target, 5);
+assert.equal(smallShelf["reading-twenty-five-books"].target, 25, "28 books are enough for 25");
+assert.equal(smallShelf["reading-first-book"].unlocked, true);
+const fewBooks = readingRows({ ...finishedTwo, shelf: { total: 20, byLevel: { S: 4, 0: 3, 1: 1 } } });
+assert.equal(fewBooks["reading-twenty-five-books"].target, 0, "not 25 books on the shelf");
+assert.equal(fewBooks["reading-five-level-s"].target, 0, "not 5 Starter books");
+assert.equal(fewBooks["reading-first-level-zero"].target, 1);
+assert.equal(fewBooks["reading-five-level-zero"].target, 0);
+const earnedBefore = ledger.record({ version: 1, checked: { reading: 1 }, earned: {} },
+  achievements.evaluateAchievements({ reading: { finished: 1, finishedByLevel: { 0: 1 } } }).filter((row) => row.target > 0),
+  { now: 5, available: ["reading"] });
+assert.ok(earnedBefore.record.earned["reading-first-level-zero"], "earned while Level 1 books existed");
+const afterRemoval = ledger.record(earnedBefore.record,
+  achievements.evaluateAchievements({ reading: { finished: 0, finishedByLevel: {}, shelf: { total: 28, byLevel: { S: 10 } } } })
+    .filter((row) => row.target > 0), { now: 6, available: ["reading"] });
+assert.deepEqual(afterRemoval.record.earned["reading-first-level-zero"], earnedBefore.record.earned["reading-first-level-zero"],
+  "an award earned before the books left stays");
 console.log("Milestone catalogue and rule tests passed.");

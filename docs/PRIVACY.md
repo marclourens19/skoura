@@ -22,9 +22,9 @@ Skoura has no automatic updater: it never downloads or installs anything by
 itself, and it contacts no server when it starts unless you switch on
 **Check once a week** (see below).
 
-## The certification exam
+## The SJP-5 exam
 
-The certification exam goes online only when you press Start, Continue or
+The SJP-5 exam goes online only when you press Start, Continue or
 Claim:
 - a check that you're a person (Cloudflare Turnstile);
 - an ID for this computer, made from Windows' own ID for it and scrambled so
@@ -35,7 +35,7 @@ If you pass and claim a certificate, your name goes with the claim. It is
 stored only for a certificate with a public page, which needs you to be 18 or
 over and to agree.
 
-The full details are in the certification exam's own privacy notice (Settings,
+The full details are in the SJP-5 exam's own privacy notice (Settings,
 Legal), including what is kept, for how long, and your rights.
 
 Opening the Exam page, or any other page, sends nothing. Dependency checks and code-signing timestamps only

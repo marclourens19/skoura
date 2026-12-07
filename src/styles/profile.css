@@ -770,7 +770,3 @@
 .milestone-note-close { width: 28px; height: 28px; flex: 0 0 auto; padding: 0; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 18px; line-height: 1; cursor: pointer; }
 .milestone-note-close:hover { color: var(--text); background: var(--surface-muted); }
 .milestone-note-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-
-/* The Skoura N5 certificate, once claimed. */
-.profile-certificate { display: grid; gap: 8px; justify-items: start; }
-.profile-certificate .grammar-home-units-title { margin: 0; }

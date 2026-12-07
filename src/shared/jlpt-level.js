@@ -65,6 +65,21 @@
     return LEVELS.filter((level) => sectionsAt(level).length > 0);
   }
 
+  // What learners see. The saved key stays "N5" everywhere (records,
+  // milestones, storage, the server); Skoura's own level is Skoura Japanese
+  // Proficiency, counting down like the JLPT: N5 → SJP-5 … N1 → SJP-1. Each
+  // SJP level prepares learners for the matching JLPT level. Only SJP-5 is
+  // taught now; SJP-4 to SJP-1 are planned.
+  const SJP_NAMES = Object.freeze({ N5: "SJP-5", N4: "SJP-4", N3: "SJP-3", N2: "SJP-2", N1: "SJP-1" });
+
+  function sjpName(level) {
+    return SJP_NAMES[normaliseLevel(level)];
+  }
+
+  function isPlanned(level) {
+    return isLevel(level) && sectionsAt(level).length === 0;
+  }
+
   return Object.freeze({
     LEVELS,
     DEFAULT_LEVEL,
@@ -76,6 +91,9 @@
     levelOfRecord,
     sectionsAt,
     sectionAllowsLevel,
-    taughtLevels
+    taughtLevels,
+    SJP_NAMES,
+    sjpName,
+    isPlanned
   });
 });

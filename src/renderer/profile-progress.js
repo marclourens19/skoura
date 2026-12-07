@@ -87,7 +87,7 @@ function profileStatsLevel() {
 }
 
 function profileLevelName(level) {
-  return (typeof JLPT_LEVELS !== "undefined" && JLPT_LEVELS.find((entry) => entry.id === level)?.name) || level;
+  return (typeof JLPT_LEVELS !== "undefined" && JLPT_LEVELS.find((entry) => entry.id === level)?.name) || JlptLevel.sjpName(level);
 }
 
 // Every levelled section's sessions under its id. Kanji's lesson and review

@@ -41,6 +41,9 @@ async function initialiseRuntime() {
   // Open Welcome after the initial view has finished, so it can hand off to
   // Kana or Today without a second navigation replacing the learner's choice.
   offerRoutineSetup();
+  await resolveAnkiInUse();
+  // Kana mastered before the routine knew: its kana drill is retired now.
+  await retireKanaRoutineTask();
   await runBackgroundWork();
 }
 

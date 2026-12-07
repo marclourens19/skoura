@@ -716,7 +716,7 @@
       return rowNode;
     };
     const rows = make("div", "grammar-unit-kanji-rows");
-    if (n5.length) rows.append(kanjiRow(n5, "N5 course", true));
+    if (n5.length) rows.append(kanjiRow(n5, "N5 kanji", true));
     if (extra.length) rows.append(kanjiRow(extra, "Extra kanji", false));
     note.append(rows, make("p", "grammar-unit-note-hint", "Click a kanji to open it in the Kanji section."));
     return note;

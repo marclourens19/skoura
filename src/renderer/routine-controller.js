@@ -49,7 +49,9 @@ function buildRoutineLevelPicker(name) {
 
 // First launch supplies the level picker from its first step. Settings keeps
 // the same picker alongside the other routine options.
-function buildRoutineChooser(container, idPrefix, { levelPicker = null, onChange = null } = {}) {
+// Settings passes ankiFromSetting: there the Anki answer is the "Use Anki with
+// Skoura" switch in Connections, so the chooser leaves out its own Anki box.
+function buildRoutineChooser(container, idPrefix, { levelPicker = null, onChange = null, ankiFromSetting = false } = {}) {
   const levels = levelPicker ?? buildRoutineLevelPicker(`${idPrefix}Level`);
   const aboutField = routineElement("fieldset", "routine-field routine-about");
   aboutField.append(routineElement("legend", "routine-field-label", "About you"));
@@ -74,6 +76,7 @@ function buildRoutineChooser(container, idPrefix, { levelPicker = null, onChange
   };
   const knowsKana = makeCheck("KnowsKana", "I already know hiragana and katakana", "Kana drills are left out of your routine.");
   const usesAnki = makeCheck("UsesAnki", "I use Anki", "Adds a daily goal for new words in Anki.");
+  if (ankiFromSetting) usesAnki.closest("label").hidden = true;
 
   const tierField = routineElement("fieldset", "routine-field");
   tierField.append(routineElement("legend", "routine-field-label", "Daily time"));
@@ -106,7 +109,7 @@ function buildRoutineChooser(container, idPrefix, { levelPicker = null, onChange
     level: levels.read(),
     tier: tierInputs.find((input) => input.checked)?.value || null,
     knowsKana: knowsKana.checked,
-    usesAnki: usesAnki.checked
+    usesAnki: ankiFromSetting ? ankiEnabled() : usesAnki.checked
   });
 
   function refreshPreview() {
@@ -181,7 +184,7 @@ function confirmRoutineChange(change, keepsRoutine) {
 // first when that would take routine tasks already done today off today's
 // list. Returns the applied change, or null when the learner kept things as
 // they were.
-async function applyRoutine(choice, { onboarding = false } = {}) {
+async function applyRoutine(choice, { onboarding = false, askFirst = true } = {}) {
   ensureTaskOrder();
   const today = localDateKey();
   const routine = routinePresets.normaliseChoice(choice);
@@ -191,7 +194,7 @@ async function applyRoutine(choice, { onboarding = false } = {}) {
     routine ? routinePresets.buildRoutineTasks(routine, today, firstOrder) : [],
     today
   );
-  if (change.completedToday.length && !(await confirmRoutineChange(change, Boolean(routine)))) return null;
+  if (askFirst && change.completedToday.length && !(await confirmRoutineChange(change, Boolean(routine)))) return null;
   if (onboarding) {
     // Store the tasks and the completed welcome together. A failed save
     // leaves the learner on the same screen with their choices intact.
@@ -226,7 +229,7 @@ elements.routineConfirmDialog.addEventListener("close", () => settleRoutineConfi
 
 // Change this whenever docs/TERMS.md or docs/PRIVACY.md changes in a way the
 // learner has to agree to again.
-const TERMS_VERSION = "alpha-0.3";
+const TERMS_VERSION = "alpha-0.4";
 
 let routineSetupChooser = null;
 let routineSetupSaving = false;
@@ -295,7 +298,7 @@ function prepareRoutineChooser() {
     onChange: (choice) => {
       const level = routinePresets.LEVELS.find(({ id }) => id === choice.level);
       elements.routineSetupAccept.textContent = `Create an ${level.label} routine`;
-      elements.routineSetupLevelName.textContent = `${level.label} ${level.description}`;
+      elements.routineSetupLevelName.textContent = `${level.label} · ${level.description}`;
       renderRoutinePreview(choice, elements.routineSetupPreview, elements.routineSetupTotal);
     }
   });
@@ -319,7 +322,8 @@ function offerRoutineSetup() {
   elements.welcomeAgreeContinue.disabled = true;
   elements.welcomeTermsBack.hidden = false;
   prepareRoutineChooser();
-  routineSetupChooser.write(routinePresets.DEFAULT_CHOICE);
+  routineSetupChooser.write({ ...routinePresets.DEFAULT_CHOICE, usesAnki: ankiInUse === true });
+  if (ankiInUse === null) probeRoutineAnki().then((available) => routineSetupChooser.noteAnkiAvailable(available));
   // Someone who agreed but closed Skoura before choosing picks up at the level.
   showWelcomeStep(needsTerms ? "intro" : "level");
   elements.routineSetupDialog.showModal();
@@ -374,7 +378,11 @@ async function finishRoutineSetup() {
 
 function skipRoutineSetup() {
   if (!termsAccepted()) return;
-  if (saveRoutineWelcome({ ...accountability })) void finishRoutineSetup();
+  if (!saveRoutineWelcome({ ...accountability })) return;
+  // Building their own Today keeps Anki on (Anki Stats and Anki tasks), so
+  // it is there if they use it. Only an earlier "off" from Settings stands.
+  if (ankiInUse !== false) decideAnkiInUse(true);
+  void finishRoutineSetup();
 }
 
 function returnToRoutineSetupWelcome() {
@@ -413,7 +421,11 @@ elements.routineSetupConfirm.addEventListener("click", async () => {
   elements.routineSetupBack.disabled = true;
   elements.routineSetupStatus.textContent = "";
   try {
-    if (await applyRoutine(routineSetupChooser.read(), { onboarding: true })) await finishRoutineSetup();
+    const choice = routineSetupChooser.read();
+    if (await applyRoutine(choice, { onboarding: true })) {
+      decideAnkiInUse(choice.usesAnki);
+      await finishRoutineSetup();
+    }
   } catch {
     elements.routineSetupStatus.textContent = "Skoura couldn’t set up your routine. Try again.";
   } finally {
@@ -424,14 +436,31 @@ elements.routineSetupConfirm.addEventListener("click", async () => {
 });
 // Escape goes back one step. It never closes Welcome: the terms have to be
 // agreed to, and the last step offers its own way to skip the routine.
-elements.routineSetupDialog.addEventListener("cancel", (event) => {
-  event.preventDefault();
+function welcomeStepBack() {
   if (routineSetupSaving) return;
   const step = currentWelcomeStep();
   if (step === "choices") returnToRoutineSetupWelcome();
   else if (step === "level") showWelcomeStep("guide", elements.welcomeGuideNext);
   else if (step === "guide") showWelcomeStep("terms", elements.welcomeAgreeContinue);
   else if (step === "terms") showWelcomeStep("intro", elements.welcomeIntroNext);
+}
+// The key itself is stopped here, before it becomes a close request.
+// Chromium lets a page refuse a dialog's "cancel" only once per click or key
+// press, so Escape pressed first (or twice in a row) would otherwise close
+// Welcome and leave the app locked behind it.
+elements.routineSetupDialog.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape" || event.isComposing) return;
+  event.preventDefault();
+  welcomeStepBack();
+});
+elements.routineSetupDialog.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  welcomeStepBack();
+});
+// And if Welcome closes some other way before the terms are agreed, it opens
+// again rather than leaving a locked app with nothing to click.
+elements.routineSetupDialog.addEventListener("close", () => {
+  if (!termsAccepted()) requestAnimationFrame(() => offerRoutineSetup());
 });
 
 // Lock and hide the app straight away, before the first view has loaded, so
@@ -486,11 +515,11 @@ function renderRoutineSettings() {
     : "Adds these tasks to Today. You can change it any time.";
   if (!routineSettingsChooser) {
     routineSettingsChooser = buildRoutineChooser(elements.routineSettingsChooser, "routineSettings", {
+      ankiFromSetting: true,
       onChange: (choice) => renderRoutinePreview(choice, elements.routineSettingsPreview, elements.routineSettingsTotal)
     });
   }
   routineSettingsChooser.write(routine || routinePresets.DEFAULT_CHOICE);
-  if (!routine) probeRoutineAnki().then((available) => routineSettingsChooser.noteAnkiAvailable(available));
   elements.routineSettingsSave.textContent = routine ? "Update routine" : "Set up routine";
   elements.routineSettingsOff.hidden = !routine;
 }
@@ -516,6 +545,160 @@ elements.routineSettingsOff.addEventListener("click", async () => {
   renderRoutineSettings();
   elements.routineSettingsSave.focus();
 });
+
+// --- Using Anki -----------------------------------------------------------------
+// One answer, saved in settings as useAnki: Settings › Connections › "Use Anki
+// with Skoura", or "I use Anki" in Welcome. Off hides Anki everywhere: Anki
+// Stats, its rows in Settings, and Anki tasks and tiles on Today
+// (tasksForDate and the task form ask ankiEnabled()). Skoura stops reading
+// reviews from Anki. Nothing saved is deleted, so turning it on again brings
+// the history and the tasks back. The routine follows the answer: its Anki
+// task is retired when Anki goes off and comes back when it goes on.
+
+function setAnkiStatus(message) {
+  elements.settingsUseAnkiDetail.textContent = message || (ankiEnabled()
+    ? "Shows Anki Stats and Anki tasks, and saves your reviews while Anki is open."
+    : "Off. Anki Stats and Anki tasks are hidden. Your saved Anki history is kept.");
+}
+
+function applyAnkiVisibility() {
+  const on = ankiEnabled();
+  elements.ankiStatsNav.hidden = !on;
+  elements.settingsUseAnki.checked = on;
+  elements.settingsAnkiDesktopHealth.hidden = !on;
+  elements.settingsAnkiConnectHealth.hidden = !on;
+  elements.quitSkouraDetail.textContent = on
+    ? "Stops reminders and Anki tracking until you open Skoura again."
+    : "Stops reminders until you open Skoura again.";
+  if (!elements.backgroundStatus.classList.contains("is-error") && !elements.keepRunningInTray.disabled) {
+    elements.backgroundStatus.textContent = backgroundMessage(elements.keepRunningInTray.checked);
+  }
+  if (!on && !elements.ankiStatsView.hidden) void showView("dashboard");
+}
+
+// Saves an answer without touching the routine: Welcome has just built the
+// routine from the same answer.
+function decideAnkiInUse(on) {
+  const wasOff = ankiInUse === false;
+  ankiInUse = Boolean(on);
+  // Reviews done while Anki was off stay unread: capture starts again from now.
+  if (ankiInUse && wasOff) {
+    ankiCaptureState.lastCheckedAt = Date.now();
+    saveAnkiCaptureState();
+    nextAutomaticAnkiPollAt = 0;
+  }
+  saveSettings();
+  applyAnkiVisibility();
+  setAnkiStatus("");
+  renderDashboard();
+}
+
+// The Settings switch. Returns true when the answer changed.
+async function setAnkiInUse(on) {
+  if (on === ankiInUse) return false;
+  if (!on && activeAnkiSession) {
+    setAnkiStatus("Finish or cancel the Anki session on Today first.");
+    return false;
+  }
+  const routine = routinePresets.normaliseChoice(accountability.routine);
+  let routineChanged = false;
+  if (routine && routine.usesAnki !== on) {
+    const change = await applyRoutine({ ...routine, usesAnki: on });
+    if (!change) return false;
+    routineChanged = change.add.length > 0 || change.retire.length > 0 || change.remove.length > 0;
+  }
+  decideAnkiInUse(on);
+  if (routineChanged) {
+    setAnkiStatus(on ? "On. Your routine has an Anki task again." : "Off. Your routine's Anki task is off Today. Your saved Anki history is kept.");
+  }
+  if (typeof renderRoutineSettings === "function" && !elements.settingsView.hidden) renderRoutineSettings();
+  return true;
+}
+
+// Someone set up before the choice existed, with nothing in local storage to
+// go by: their Anki history database, then AnkiConnect, decide. Welcome asks
+// a learner who has not been through it yet.
+async function resolveAnkiInUse() {
+  // An answer worked out at start-up from what is saved (or a damaged saved
+  // value) is written down, so the saved settings always say it.
+  if (ankiInUse !== null) {
+    if (settings?.useAnki !== ankiInUse) saveSettings();
+    return;
+  }
+  let total = 0;
+  try {
+    const stored = await window.desktop?.loadAnkiHistory?.({ limit: 1, offset: 0 });
+    total = Number(stored?.total) || 0;
+  } catch {}
+  if (ankiInUse !== null) return;
+  if (!total && (accountability.onboarded === false || !termsAccepted())) return;
+  const available = total > 0 || await probeRoutineAnki();
+  if (ankiInUse !== null) return;
+  decideAnkiInUse(available);
+}
+
+// The switch is disabled while a change is applied (a routine change can ask
+// first), and always ends showing the answer actually saved.
+elements.settingsUseAnki.addEventListener("change", async () => {
+  const wanted = elements.settingsUseAnki.checked;
+  elements.settingsUseAnki.disabled = true;
+  try {
+    await setAnkiInUse(wanted);
+  } catch {
+    setAnkiStatus("Skoura couldn’t change this. Try again.");
+  } finally {
+    elements.settingsUseAnki.checked = ankiEnabled();
+    elements.settingsUseAnki.disabled = false;
+  }
+});
+
+applyAnkiVisibility();
+setAnkiStatus("");
+
+// --- Kana mastered ----------------------------------------------------------------
+// Passing both Kana Tests masters kana. Kana then hides like Anki turned off
+// (kanaShown() in state.js): its sidebar item, kana tasks and tiles on Today.
+// Settings › Reading & audio › "Show Kana" brings it back for practice; Kana
+// stays mastered. The routine's kana drill is retired for good (the routine
+// becomes "knows kana"), without asking: a kana drill done today stays in the
+// history. Nothing saved is deleted.
+
+function applyKanaVisibility() {
+  const mastered = kanaMastered();
+  const shown = kanaShown();
+  elements.kanaNav.hidden = !shown;
+  elements.settingsShowKanaRow.hidden = !mastered;
+  elements.settingsShowKana.checked = mastered && showKanaWhenMastered;
+  elements.settingsShowKanaDetail.textContent = shown
+    ? "You've mastered kana. Kana is shown for practice."
+    : "You've mastered kana, so Kana is hidden. Turn this on to use it for practice.";
+  // A kana task's timer can't run on for a task Today no longer shows.
+  if (!shown && activeSessionStore.get("kana")) cancelAccountabilityTimer("kana");
+  if (!shown && !elements.kanaView.hidden) void showView("dashboard");
+}
+
+async function retireKanaRoutineTask() {
+  const routine = routinePresets.normaliseChoice(accountability.routine);
+  if (!routine || routine.knowsKana || !kanaMastered()) return false;
+  return Boolean(await applyRoutine({ ...routine, knowsKana: true }, { askFirst: false }));
+}
+
+// Called once kana is mastered (the final pass's Done). At start-up
+// bootstrap.js retires the drill, once everything has loaded.
+async function settleKanaMastered() {
+  await retireKanaRoutineTask();
+  applyKanaVisibility();
+  renderDashboard();
+}
+
+elements.settingsShowKana.addEventListener("change", () => {
+  showKanaWhenMastered = elements.settingsShowKana.checked;
+  saveSettings();
+  applyKanaVisibility();
+  renderDashboard();
+});
+
+applyKanaVisibility();
 
 registerRendererController("routine", {
   elements: ownRendererElements({ prefixes: ["routine"] }),

@@ -28,9 +28,12 @@ const {
 assert.ok(isSingleKana("ア") && isSingleKana("キャ") && isSingleKana("ヴ"), "a katakana mora, with a small kana, is a single kana");
 assert.ok(!isSingleKana("アイ") && !isSingleKana("あ") && !isSingleKana("こんにちは。"), "a word, hiragana or a sentence is not");
 const lone = voiceSingleKana({ volumeScale: 1, postPhonemeLength: 0.1, accent_phrases: [{ moras: [{ vowel: "a", vowel_length: 0.17, pitch: 5.7 }] }] }, "male");
-assert.deepEqual([lone.accent_phrases[0].moras[0].vowel_length, +lone.accent_phrases[0].moras[0].pitch.toFixed(2), lone.volumeScale, lone.postPhonemeLength], [0.5, 6.4, 1.2, 0.15]);
+assert.deepEqual([lone.accent_phrases[0].moras[0].vowel_length, +lone.accent_phrases[0].moras[0].pitch.toFixed(2), lone.volumeScale, lone.postPhonemeLength], [0.22, 6.4, 1.3, 0.1]);
+// Quick, not drawn out ("ア!", not "アーー"): a vowel VOICEVOX makes longer stays as it is.
+const long = voiceSingleKana({ accent_phrases: [{ moras: [{ consonant: "s", vowel: "u", vowel_length: 0.3, pitch: 5.79 }] }] }, "female");
+assert.deepEqual([long.accent_phrases[0].moras[0].vowel_length, +long.accent_phrases[0].moras[0].pitch.toFixed(2)], [0.3, 6.09]);
 const nasal = voiceSingleKana({ accent_phrases: [{ moras: [{ vowel: "N", vowel_length: 0.26, pitch: 5.8 }] }] }, "female");
-assert.deepEqual([nasal.accent_phrases[0].moras[0].vowel_length, nasal.accent_phrases[0].moras[0].pitch], [0.45, 5.8], "ン is lengthened but keeps its pitch");
+assert.deepEqual([nasal.accent_phrases[0].moras[0].vowel_length, nasal.accent_phrases[0].moras[0].pitch], [0.26, 5.8], "ン keeps its length and its pitch");
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const settle = async (times = 8) => { await new Promise((resolve) => setTimeout(resolve, 2)); for (let index = 0; index < times; index += 1) await tick(); };
@@ -155,6 +158,25 @@ function fakeEngine({ startsAfter = 0, failSynthesis = false, exitsAtStart = fal
   assert.equal(synthesis[0].options.method, "POST");
   assert.ok(stand.calls.requests.every((item) => item.options.signal), "every request has a time limit");
 
+  // A page about to speak in the man's voice has its model loaded ahead (once).
+  {
+    const male = fakeEngine();
+    const maleEngine = createVoicevoxEngine({ ...male.options, fileExists: (file) => file === path.join("C:/voice", "run.exe") || file.endsWith("4.vvm") });
+    assert.equal(await maleEngine.prepare("male"), true);
+    await Promise.all([maleEngine.prepare("male"), maleEngine.prepare("male")]);
+    const loads = () => male.calls.requests.filter((item) => item.pathname === "/initialize_speaker").map((item) => item.searchParams.get("speaker"));
+    assert.deepEqual(loads(), ["2", "11"], "玄野武宏 loads before the first click, once");
+    await maleEngine.synthesize("ねこ", { voice: "male" });
+    assert.deepEqual(loads(), ["2", "11"], "and isn't loaded again to speak");
+    assert.equal(await maleEngine.prepare(), true);
+    const female = fakeEngine();
+    const femaleOnly = createVoicevoxEngine(female.options);
+    assert.equal(await femaleOnly.prepare("male"), true, "without the man's model, the default voice");
+    assert.deepEqual(female.calls.requests.filter((item) => item.pathname === "/initialize_speaker").map((item) => item.searchParams.get("speaker")), ["2"]);
+    maleEngine.stop();
+    femaleOnly.stop();
+  }
+
   // The same line at the same speed comes from memory; another speed doesn't.
   assert.equal((await engine.synthesize("こんにちは。", { speed: 0.61 })).audio, said.audio);
   assert.equal(stand.calls.requests.filter((item) => item.pathname === "/synthesis").length, 1);
@@ -262,12 +284,16 @@ function fakeEngine({ startsAfter = 0, failSynthesis = false, exitsAtStart = fal
   });
   exposed.desktop.voiceStatus();
   exposed.desktop.voicePrepare();
+  exposed.desktop.voicePrepare("male");
+  exposed.desktop.voicePrepare("anyone");
   exposed.desktop.voiceSynthesize("ありがとう", "0.6");
   exposed.desktop.voiceSynthesize(undefined, undefined);
   exposed.desktop.voicePreload(["はい", 3, null], 0.61);
   exposed.desktop.voicePreload("はい");
   assert.deepEqual(invoked, [
     ["voice-status", undefined],
+    ["voice-prepare", undefined],
+    ["voice-prepare", "male"],
     ["voice-prepare", undefined],
     ["voice-synthesize", { text: "ありがとう", speed: 0.6, voice: "female" }],
     ["voice-synthesize", { text: "", speed: 1, voice: "female" }],
@@ -290,7 +316,7 @@ function fakeEngine({ startsAfter = 0, failSynthesis = false, exitsAtStart = fal
 
   // ---- The renderer: VOICEVOX first, the system voice as the fallback.
   const source = rendererVoice;
-  function loadVoice({ desktop, systemVoices = [{ name: "Microsoft Haruka", lang: "ja-JP", voiceURI: "haruka" }], audio = true } = {}) {
+  function loadVoice({ desktop, systemVoices = [{ name: "Microsoft Haruka", lang: "ja-JP", voiceURI: "haruka" }], audio = true, extra = {}, timer = setTimeout } = {}) {
     const spoken = [];
     const played = [];
     class Utterance {
@@ -333,13 +359,14 @@ function fakeEngine({ startsAfter = 0, failSynthesis = false, exitsAtStart = fal
     const window = {
       desktop,
       speechSynthesis: synth,
-      ...(audio ? { AudioContext: FakeAudioContext } : {})
+      ...(audio ? { AudioContext: FakeAudioContext } : {}),
+      ...extra
     };
     vm.runInNewContext(source, {
       window,
       SpeechSynthesisUtterance: Utterance,
       document: { createElement: element, createElementNS: element },
-      setTimeout,
+      setTimeout: timer,
       Promise,
       Uint8Array
     });
@@ -526,6 +553,195 @@ function fakeEngine({ startsAfter = 0, failSynthesis = false, exitsAtStart = fal
   await settle();
   assert.equal(nothing.voice.available(), false);
   assert.equal(nothing.voice.button("はい"), null);
+
+  // ---- Vocab's clips made ahead (VocabAudio): the first click plays at once.
+  {
+    const vocabAudioSource = fs.readFileSync(path.resolve(__dirname, "../src/shared/vocab-audio.js"), "utf8");
+    const keyed = vm.runInNewContext(`${vocabAudioSource}; VocabAudio`, { VocabAudioData: { CLIPS: {} } });
+    const cardWord = keyed.keyFor("male", 0.9, "ねこ");
+    const practiceWord = keyed.keyFor("female", 1, "ねこ");
+    assert.match(cardWord, /^male-90-[0-9a-f]{8}$/, "a clip is named by its voice, speed and text");
+    assert.notEqual(cardWord, keyed.keyFor("male", 1, "ねこ"));
+    assert.notEqual(cardWord, keyed.keyFor("female", 0.9, "ねこ"));
+    assert.notEqual(cardWord, keyed.keyFor("male", 0.9, "ねこ。"));
+    const vocabAudio = vm.runInNewContext(`${vocabAudioSource}; VocabAudio`, { VocabAudioData: { CLIPS: { [cardWord]: 0.6, [practiceWord]: 0.5 } } });
+    assert.equal(vocabAudio.clipFor("male", 0.9, "ねこ"), `../assets/vocab-audio/${cardWord}.ogg`);
+    assert.equal(vocabAudio.clipFor("male", 0.9, "いぬ"), "");
+
+    // Audio elements: each one made, preloaded, played, paused.
+    const made = [];
+    const clipPlays = [];
+    let failing = new Set();
+    class FakeAudio {
+      constructor(url) { this.url = url; this.preload = ""; this.paused = true; made.push(this); }
+      play() {
+        if (failing.has(this.url)) { setImmediate(() => this.onerror?.()); return Promise.resolve(); }
+        this.paused = false;
+        clipPlays.push(this.url);
+        setImmediate(() => { if (!this.paused) { this.paused = true; this.onended?.(); } });
+        return Promise.resolve();
+      }
+      pause() { this.paused = true; }
+    }
+    const asked = [];
+    const prepared = [];
+    const preloaded = [];
+    const bridge = {
+      voiceStatus: async () => ({ available: true, credit: "VOICEVOX:四国めたん", voices: [{ key: "female", available: true }, { key: "male", available: true, credit: "VOICEVOX:玄野武宏" }] }),
+      voicePrepare: async (voice) => { prepared.push(voice); return true; },
+      voicePreload: async (lines, speed, voice) => { preloaded.push({ lines, speed, voice }); return lines.length; },
+      voiceSynthesize: async (text, speed, voice) => { asked.push([text, speed, voice]); return { ok: true, audio: Uint8Array.from([9]) }; }
+    };
+    const withClips = loadVoice({ desktop: bridge, extra: { Audio: FakeAudio, VocabAudio: vocabAudio } });
+    await settle();
+    // A Deck card: 玄野武宏 at 90% (rate 0.81), loaded as the card is drawn.
+    withClips.voice.prefetch(["ねこ", "いぬ"], { voice: "male", rate: 0.81 });
+    await settle();
+    assert.deepEqual(made.map((item) => [item.url, item.preload]), [[`../assets/vocab-audio/${cardWord}.ogg`, "auto"]], "the card's clip loads with the card");
+    assert.deepEqual(preloaded, [{ lines: ["いぬ"], speed: 0.9, voice: "male" }], "only a line without a clip goes to the engine");
+    assert.deepEqual(prepared, ["male"], "the engine loads the voice the page will speak in");
+    let ended = 0;
+    assert.equal(withClips.voice.speak("ねこ", { voice: "male", rate: 0.81, onEnd: () => { ended += 1; } }), true);
+    assert.deepEqual(clipPlays, [`../assets/vocab-audio/${cardWord}.ogg`], "the first click plays the clip");
+    await settle();
+    assert.equal(ended, 1, "onEnd runs when the clip ends");
+    assert.deepEqual(asked, [], "nothing is asked of the engine");
+    assert.equal(made.length, 1, "the loaded clip is the one that plays");
+    withClips.voice.speak("ねこ", { voice: "male", rate: 0.81 });
+    withClips.voice.speak("ねこ", { voice: "male", rate: 0.81 });
+    assert.equal(clipPlays.length, 3, "every click plays it");
+    // Practice's Listening rounds: the voice of Settings at its usual pace.
+    withClips.voice.speak("ねこ");
+    assert.equal(clipPlays.at(-1), `../assets/vocab-audio/${practiceWord}.ogg`);
+    withClips.voice.setVoice("male");
+    withClips.voice.speak("ねこ");
+    await settle();
+    assert.equal(asked.at(-1)?.[0], "ねこ", "no male clip at this pace: said live");
+    withClips.voice.setVoice("female");
+    // Stopping cuts a clip off.
+    withClips.voice.speak("ねこ", { voice: "male", rate: 0.81 });
+    const playingNow = made.find((item) => item.url.endsWith(`${cardWord}.ogg`));
+    assert.equal(playingNow.paused, false);
+    withClips.voice.stop();
+    assert.equal(playingNow.paused, true, "stop pauses the clip");
+    // A clip that can't play (a missing file) is said live instead.
+    failing = new Set([`../assets/vocab-audio/${cardWord}.ogg`]);
+    asked.length = 0;
+    let failedEnded = 0;
+    withClips.voice.speak("ねこ", { voice: "male", rate: 0.81, onEnd: () => { failedEnded += 1; } });
+    await settle();
+    assert.deepEqual(asked, [["ねこ", 0.9, "male"]], "a clip that fails falls back to the live voice");
+    assert.equal(failedEnded, 1);
+    failing = new Set();
+    // A slower button or another voice has no clip: live, as before.
+    assert.equal(withClips.voice.hasClip("ねこ", { voice: "male", rate: 0.81 }), true);
+    assert.equal(withClips.voice.hasClip("ねこ", { voice: "male2", rate: 0.81 }), false);
+    assert.equal(withClips.voice.hasClip("ねこ", { rate: 0.55 }), false);
+    // A button for a line with a clip doesn't ask the engine to make it.
+    preloaded.length = 0;
+    assert.ok(withClips.voice.button("ねこ"));
+    await settle();
+    assert.deepEqual(preloaded, []);
+
+    // No engine and no system voice: a line with a clip still plays.
+    const clipsOnly = loadVoice({ desktop: { voiceStatus: async () => ({ available: false }) }, systemVoices: [], extra: { Audio: FakeAudio, VocabAudio: vocabAudio } });
+    await settle();
+    assert.equal(clipsOnly.voice.available(), false);
+    assert.equal(clipsOnly.voice.hasClip("ねこ", { voice: "male", rate: 0.81 }), true, "the card's buttons stay on");
+    assert.equal(clipsOnly.voice.speak("ねこ", { voice: "male", rate: 0.81 }), true);
+    assert.equal(clipPlays.at(-1), `../assets/vocab-audio/${cardWord}.ogg`);
+    assert.equal(clipsOnly.voice.speak("いぬ", { voice: "male", rate: 0.81 }), false, "a line without one still needs a voice");
+    // A plain test window (no bridge) stays silent even with clips.
+    const noBridgeClips = loadVoice({ desktop: undefined, extra: { Audio: FakeAudio, VocabAudio: vocabAudio } });
+    await settle();
+    assert.equal(noBridgeClips.voice.speak("ねこ", { voice: "male", rate: 0.81 }), false);
+
+    // ---- Everything else's clips (SpeechAudio): Grammar, Kanji, Kana,
+    // Settings. Vocab's clip is used where both have the line.
+    const speechAudioSource = fs.readFileSync(path.resolve(__dirname, "../src/shared/speech-audio.js"), "utf8");
+    const japaneseSpeech = require("../src/shared/japanese-speech.js");
+    const key = (voice, speed, text) => keyed.keyFor(voice, speed, text);
+    const speechClips = {
+      [key("female", 1, "マイさんは学生ですか。")]: 1.2,
+      [key("male", 1, "いいえ、日本語の教師です。")]: 1.5,
+      [key("female", 0.72, "学生です。")]: 1.1,
+      [key("male", 1, "ス")]: 0.5
+    };
+    const speechAudio = vm.runInNewContext(`${speechAudioSource}; SpeechAudio`, { VocabAudio: vocabAudio, SpeechAudioData: { CLIPS: speechClips } });
+    const speechUrl = (voice, speed, text) => `../assets/speech-audio/${key(voice, speed, text)}.ogg`;
+    assert.equal(speechAudio.clipFor("female", 0.72, "学生です。"), speechUrl("female", 0.72, "学生です。"));
+    assert.equal(speechAudio.clipFor("male", 0.9, "ねこ"), `../assets/vocab-audio/${cardWord}.ogg`, "Vocab's clip first");
+    assert.equal(speechAudio.clipFor("male", 0.72, "学生です。"), "");
+    asked.length = 0;
+    clipPlays.length = 0;
+    const everywhere = loadVoice({ desktop: bridge, extra: { Audio: FakeAudio, VocabAudio: vocabAudio, SpeechAudio: speechAudio, JapaneseSpeech: japaneseSpeech } });
+    await settle();
+    // Grammar's slower second click.
+    assert.equal(everywhere.voice.speak("学生です。", { rate: 0.65 }), true);
+    assert.deepEqual(clipPlays, [speechUrl("female", 0.72, "学生です。")]);
+    // A dialogue (a Kanji example sentence from Grammar): each line on its
+    // own, the second speaker in the other voice, and no label is ever said.
+    clipPlays.length = 0;
+    let dialogueEnded = 0;
+    const dialogue = "A: マイさんは学生ですか。\nB: いいえ、日本語の教師です。";
+    assert.equal(everywhere.voice.hasClip(dialogue), true, "every line of the dialogue has its clip");
+    assert.equal(everywhere.voice.speak(dialogue, { onEnd: () => { dialogueEnded += 1; } }), true);
+    await settle(20);
+    assert.deepEqual(clipPlays, [speechUrl("female", 1, "マイさんは学生ですか。"), speechUrl("male", 1, "いいえ、日本語の教師です。")]);
+    assert.equal(dialogueEnded, 1, "onEnd runs once, after the last line");
+    assert.deepEqual(asked, [], "nothing is asked of the engine");
+    // Full-width labels in the middle of a line, said live: no label reaches the engine.
+    everywhere.voice.speak("Ａ：はい。Ｂ：いいえ。");
+    await settle(20);
+    assert.deepEqual(asked.map(([text, , voice]) => [text, voice]), [["はい。", "female"], ["いいえ。", "male"]]);
+    assert.ok(asked.every(([text]) => !/[ABＡＢ:：]/.test(text)));
+    // A new line cuts the dialogue off: nothing more of it is said.
+    clipPlays.length = 0;
+    everywhere.voice.speak(dialogue);
+    everywhere.voice.speak("学生です。", { rate: 0.65 });
+    await settle(20);
+    assert.deepEqual(clipPlays, [speechUrl("female", 1, "マイさんは学生ですか。"), speechUrl("female", 0.72, "学生です。")]);
+    // Kana: always 玄野武宏's clip, even with 四国めたん chosen and a
+    // Japanese Windows voice there (system).
+    clipPlays.length = 0;
+    everywhere.spoken.length = 0;
+    assert.equal(everywhere.voice.voice(), "female");
+    assert.equal(everywhere.voice.speak("ス", { rate: 0.9, voice: "male", system: true }), true);
+    assert.deepEqual(clipPlays, [speechUrl("male", 1, "ス")]);
+    assert.deepEqual(everywhere.spoken, [], "Windows' voice isn't used for a kana with a clip");
+    // A kana without a clip still uses Windows' voice.
+    everywhere.voice.speak("ア", { rate: 0.9, voice: "male", system: true });
+    assert.deepEqual(everywhere.spoken.map((item) => item.text), ["ア"]);
+  }
+
+  // A slow engine (starting up) on a PC with no Japanese system voice: the
+  // line waits for the engine instead of being dropped. It used to give up
+  // after 12 seconds and say nothing, so learners clicked again and again.
+  {
+    const instant = (callback) => setImmediate(callback);
+    let answer = null;
+    const slowBridge = {
+      voiceStatus: async () => ({ available: true, credit: "VOICEVOX:四国めたん" }),
+      voicePrepare: async () => true,
+      voiceSynthesize: () => new Promise((resolve) => { answer = resolve; })
+    };
+    const engineOnly = loadVoice({ desktop: slowBridge, systemVoices: [], timer: instant });
+    await settle();
+    let done = 0;
+    engineOnly.voice.speak("こんにちは", { onEnd: () => { done += 1; } });
+    await settle();
+    assert.equal(done, 0, "still waiting for the engine after the usual wait");
+    answer({ ok: true, audio: Uint8Array.from([5]) });
+    await settle();
+    assert.deepEqual(engineOnly.played, [[5]], "the engine's line plays once it's ready");
+    assert.equal(done, 1);
+    // With a system voice, the wait still ends in the system voice.
+    const withSystem = loadVoice({ desktop: slowBridge, timer: instant });
+    await settle();
+    withSystem.voice.speak("こんにちは");
+    await settle();
+    assert.equal(withSystem.spoken.at(-1)?.text, "こんにちは");
+  }
 
   // ---- Kana speaks through the same voice, each kana as katakana: alone,
   // hiragana は and へ read as the particles "wa" and "e".

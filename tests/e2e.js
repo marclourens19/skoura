@@ -88,8 +88,8 @@ async function run() {
         && !taskEngine.TASK_TEMPLATES.some((template) => template.type === "reading");
       document.querySelector("#levelTrigger").click();
       result.levelPickerIsHonest = document.querySelectorAll("#levelOptions .level-option").length === 1
-        && document.querySelector("#levelTriggerValue").textContent.trim() === "N5 Foundation"
-        && document.querySelector("#levelMenu").textContent.includes("More levels")
+        && document.querySelector("#levelTriggerValue").textContent.trim() === "SJP-5 Japanese"
+        && document.querySelector("#levelMenu").textContent.includes("Skoura teaches Japanese all the way to SJP-1 (JLPT N1). SJP-4 to SJP-1 are on the way.")
         && !document.querySelector("#levelMenu").textContent.includes("N4");
       document.querySelector("#levelTrigger").click();
 
@@ -110,7 +110,7 @@ async function run() {
       const lightPreview = () => document.querySelector("#routineSetupTierLightPreview").textContent;
       result.routineChoicesOfferLevelsAndTiers = !document.querySelector("#routineSetupChoices").hidden
         && setupLevels.length === 0
-        && document.querySelector("#routineSetupChoices .routine-setup-level").textContent.includes("N5 Foundation")
+        && document.querySelector("#routineSetupChoices .routine-setup-level").textContent.includes("SJP-5 · Beginner")
         && setupTiers.map((input) => input.value).join("|") === "light|steady|intensive"
         && setupTiers.find((input) => input.checked)?.value === "light"
         && !document.querySelector("#routineSetupUsesAnki").checked
@@ -135,11 +135,14 @@ async function run() {
         && accountability.routine === null
         && accountability.tasks.length === 0
         && document.querySelector(".dashboard-empty")?.textContent.includes("Nothing planned for today")
+        // Building their own Today keeps Anki on, Anki tile included.
         && document.querySelectorAll(".dashboard-empty .dashboard-quick-tile").length === 6
+        && Boolean(document.querySelector('.dashboard-empty [data-template="anki-flashcards"]'))
+        && ankiInUse === true
         && Boolean(document.querySelector(".dashboard-empty .dashboard-routine-banner"));
       result.profileUsesApprovedIcon = document.querySelector("#profileNav img")
         ?.getAttribute("src") === "../assets/icons/profile.png";
-      const navIconVisibleSizes = [...document.querySelectorAll(".sidebar-item .sidebar-icon img")].map((image) => {
+      const navIconVisibleSizes = [...document.querySelectorAll(".sidebar-item:not([hidden]) .sidebar-icon img")].map((image) => {
         const canvas = document.createElement("canvas");
         canvas.width = image.naturalWidth;
         canvas.height = image.naturalHeight;
@@ -189,7 +192,7 @@ async function run() {
         && !rendererControllers.has("vocab-drill");
       result.settingsPageHasEverySection = [...document.querySelectorAll("#settingsView .settings-group h2")]
         .map((heading) => heading.textContent.trim()).join("|")
-        === "Daily routine|Appearance & startup|Reading & audio|Connections|Data & backup|Help & about";
+        === "Daily routine|Appearance & startup|Reading & audio|Certificates|Connections|Data & backup|Help & about";
       result.releaseSettingsAreComplete = [
         "keepRunningInTray", "startWithWindows", "openLocalDataFolder",
         "exportBackup", "importBackup", "deleteAllLocalData", "copyDiagnostics",
@@ -2351,6 +2354,9 @@ async function run() {
       result.completedLogSuppressesReminder = !Object.keys(accountability.notified)
         .some((key) => key.startsWith(loggedTask.id + "::"));
 
+      // A fresh profile has no sign of Anki, so it starts with Anki off; this
+      // learner turns it on (anki-off-e2e.js covers the switch itself).
+      decideAnkiInUse(true);
       document.querySelector("#ankiStatsNav").click();
       await waitFor(() => rendererControllers.has("anki-stats"), "Anki Stats did not load on demand.");
       const largeAnkiHistory = ${JSON.stringify(ankiLargeHistoryFixture())};
@@ -2456,7 +2462,7 @@ async function run() {
       ].join()
         && document.querySelector("#profileStatisticsTab").getAttribute("aria-selected") === "true"
         && !document.querySelector("#profileMilestones, #profileLedger, #profileReports, #profileStampDialog, #profileView .kana-mastery-grid")
-        && document.querySelector("#profileLevelName").textContent === "N5 Foundation"
+        && document.querySelector("#profileLevelName").textContent === "SJP-5 Japanese"
         && [...profileStats.querySelectorAll(".profile-stat-card")].every((card) => document.getElementById(card.getAttribute("aria-labelledby"))?.closest(".profile-stat-card") === card)
         && !/reading/i.test(profileStats.textContent)
         && !profileStats.textContent.includes("coming soon")
@@ -2533,7 +2539,9 @@ async function run() {
       result.retiredNotebookAwardDoesNotUnlock = !achievements.evaluateAchievements(gatherAchievementFacts())
         .some((item) => item.id === "grammar-first-point");
       // Settings: set up, change, and turn off the daily routine. Only routine
-      // tasks change; the learner's own tasks and every completion stay.
+      // tasks change; the learner's own tasks and every completion stay. This
+      // learner has no Anki, so the routine has no Anki task.
+      decideAnkiInUse(false);
       await showView("dashboard");
       const ownTasks = () => JSON.stringify(accountability.tasks.filter((task) => !task.routinePreset));
       const ownTasksBefore = ownTasks();
@@ -2551,7 +2559,7 @@ async function run() {
       result.settingsSetsUpRoutine = routineToday().map((task) => task.type).join("|") === "kana|vocab|grammar"
         && routineToday().every((task) => task.routinePreset === "steady" && task.repeat === "daily")
         && document.querySelector("#routineSettingsState").textContent === "On"
-        && document.querySelector("#routineSettingsSummary").textContent.startsWith("Now: N5 · Steady")
+        && document.querySelector("#routineSettingsSummary").textContent.startsWith("Now: SJP-5 · Steady")
         && document.querySelector("#routineSettingsTotal").textContent === "10 min + 1 lesson total"
         && !document.querySelector("#routineSettingsOff").hidden
         && document.querySelector("#routineSettingsStatus").textContent.includes("3 routine tasks")
@@ -3004,6 +3012,10 @@ async function run() {
       };
       try {
         await showView("settings");
+        document.querySelector("#openDocs").click();
+        await pause(30);
+        result.docsOpensSkouraAppDocs = JSON.stringify(opened) === JSON.stringify(["https://skoura.app/docs"]);
+        opened.length = 0;
         document.querySelector("#openWebsite").click();
         await pause(30);
         result.websiteOpensSkouraApp = JSON.stringify(opened) === JSON.stringify(["https://skoura.app/"]);
@@ -3362,7 +3374,7 @@ async function run() {
       itemsFit: (() => {
         shell.style.transition = "none";
         const edge = sidebar.getBoundingClientRect();
-        const fits = [...sidebar.querySelectorAll(".sidebar-item, #levelTrigger, #sidebarToggle")].every((item) => {
+        const fits = [...sidebar.querySelectorAll(".sidebar-item:not([hidden]), #levelTrigger, #sidebarToggle")].every((item) => {
           const box = item.getBoundingClientRect();
           const icon = item.querySelector(".sidebar-icon, .level-mark, svg").getBoundingClientRect();
           return box.left >= edge.left && box.right <= edge.right
@@ -3396,7 +3408,7 @@ async function run() {
     && sidebarFolded.kanaLabelHidden
     && sidebarFolded.kanaName === "Kana"
     && sidebarFolded.kanaTooltip === "Kana"
-    && sidebarFolded.levelTooltip === "Japanese level: N5 Foundation"
+    && sidebarFolded.levelTooltip === "Japanese level: SJP-5 Japanese"
     && sidebarFolded.itemsFit
     && sidebarFolded.focused === "sidebarToggle";
   await window.webContents.executeJavaScript(`document.querySelector("#kanaNav").click()`);
@@ -3474,6 +3486,8 @@ async function run() {
       cancelKanaAccountabilityTimer();
       cancelVocabAccountabilityTimer();
       cancelKanjiAccountabilityTimer();
+      // This learner uses Anki: the list below has an Anki task.
+      decideAnkiInUse(true);
       const today = localDateKey();
       const tomorrow = shiftDateKey(today, 1);
       accountability.tasks = [

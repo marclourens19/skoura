@@ -173,6 +173,135 @@
   examRoot.append(setupPage, sittingPage, reportPage, live);
   view.append(examRoot);
 
+  // ---- The certification exam's guard ----------------------------------------------
+  // While a certification sitting is on screen (its covers, questions and
+  // answer sheet): screenshots and recordings show black, nothing can be
+  // copied or selected, and the page goes black whenever Skoura isn't the
+  // active window (renderer/screen-guard.js, shared with the Kana Test).
+  let guarded = false;
+  function syncGuard(state = focus.state) {
+    const want = Boolean(sitting && sitting.mode === "certification" && state === "practice");
+    if (want === guarded) return;
+    guarded = want;
+    root.ScreenGuard.set("exam", want, { text: "The exam is hidden while Skoura isn't the active window." });
+  }
+
+  // ---- Leaving Skoura during a certification section --------------------------------
+  // While a section's questions are on screen, leaving Skoura (another
+  // window, a notification, the tray icon, minimising, the lock screen or
+  // sleep) once gives a warning; a second time ends the sitting as not
+  // passed (shared/leave-watch.js, as the
+  // Kana Test, with a count of its own). Skoura's server keeps the count, so
+  // a restart can't give the warning twice. Covers and breaks don't count,
+  // and nothing counts while the warning itself is up (the questions are
+  // hidden behind it). Practice papers aren't watched.
+  const leaveWatch = root.LeaveWatch.create();
+  root.LeaveWatch.listen(window, {
+    onLeave: (reason) => examLeft(reason),
+    onReturn: () => leaveWatch.returned()
+  });
+
+  function examLeft(reason) {
+    if (!sitting || sitting.mode !== "certification" || sitting.phase !== "paper") return;
+    const left = leaveWatch.left(reason);
+    if (!left) return;
+    if (left.ended) endByLeaving();
+    else warnAfterLeaving();
+  }
+
+  // The first leave: the questions wait behind the warning (the section's
+  // clock and the listening carry on: the server sets them), and the server
+  // is told at once.
+  function warnAfterLeaving() {
+    leaveWatch.pause();
+    sitting.confirming = "left";
+    sittingPage.querySelector(".n5-exam-overlay")?.remove();
+    sittingPage.append(leaveWarningNode());
+    focus.focus("#n5ExamLeftContinue");
+    announce("You left Skoura. This is your one warning.");
+    const owner = sitting;
+    sitting.certification.reportLeave(1, {
+      waiting: () => { if (sitting === owner) setLeaveWaiting(true); },
+      done: (reply) => {
+        if (sitting !== owner) return;
+        setLeaveWaiting(false);
+        // The section ended on the server meanwhile (its time ran out).
+        if (reply && !reply.ok && reply.over) {
+          stopTicker();
+          stopListening();
+          leaveWatch.stop();
+          sitting.certification.finished(reply);
+        }
+      }
+    });
+  }
+
+  function leaveWarningNode() {
+    const overlay = make("div", "n5-exam-overlay is-leave-warning");
+    const box = make("div", "n5-exam-confirm");
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-labelledby", "n5ExamLeftTitle");
+    box.setAttribute("aria-describedby", "n5ExamLeftText");
+    const title = make("h2", "n5-exam-confirm-title", "You left Skoura");
+    title.id = "n5ExamLeftTitle";
+    const text = make("p", "", "This is your one warning. If you leave Skoura again during the exam, it ends and counts as not passed. The section's time kept running while you were away.");
+    text.id = "n5ExamLeftText";
+    const status = make("p", "n5-exam-leave-status", LEAVE_WAITING);
+    status.id = "n5ExamLeaveStatus";
+    status.setAttribute("role", "status");
+    status.hidden = !sitting.leaveWaiting;
+    // One button, the box's full width: the learner says they understand.
+    const actions = make("div", "n5-exam-confirm-actions is-single");
+    actions.append(button("n5ExamLeftContinue", "I understand, continue the exam", "button exam-button-primary", continueAfterLeaving));
+    // Only its button closes it: Escape does nothing, and Tab stays on it.
+    box.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" || event.key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Tab") actions.querySelector("button").focus();
+      }
+    });
+    box.append(title, text, status, actions);
+    overlay.append(box);
+    return overlay;
+  }
+
+  function continueAfterLeaving() {
+    if (!sitting || sitting.confirming !== "left") return;
+    sitting.confirming = false;
+    sittingPage.querySelector(".n5-exam-overlay")?.remove();
+    if (sitting.phase !== "paper") return;
+    leaveWatch.resume();
+    if (sectionNow().id === "listening") focus.focus("#n5ExamBooklet");
+    else setCurrent(sitting.current, { scroll: true, focusChoice: true });
+  }
+
+  // Shown while the leave report is waiting for the server: under the
+  // warning, then in the bar.
+  const LEAVE_WAITING = "Skoura is telling its server you left. Your answers will be sent once it gets through.";
+  function setLeaveWaiting(waiting) {
+    if (!sitting) return;
+    sitting.leaveWaiting = waiting;
+    const status = sittingPage.querySelector("#n5ExamLeaveStatus");
+    if (status) status.hidden = !waiting;
+    const note = sittingPage.querySelector("#n5ExamLeaveNote");
+    if (note) note.hidden = !waiting;
+    if (waiting) announce(LEAVE_WAITING);
+  }
+
+  // The second leave: the questions go at once and the sitting ends
+  // (certification-controller.js shows the ended page and tells the server,
+  // trying again until it gets through).
+  function endByLeaving() {
+    stopTicker();
+    stopListening();
+    leaveWatch.stop();
+    sitting.phase = "left";
+    sitting.confirming = false;
+    sitting.certification.endedByLeaving();
+  }
+
   const focus = FocusPractice.create({
     name: "n5-exam",
     view: "exam",
@@ -182,6 +311,7 @@
       sitting = null;
     },
     onStateChange: (state) => {
+      syncGuard(state);
       examRoot.hidden = state === "setup";
       view.classList.toggle("is-sitting", state !== "setup");
       if (state === "setup") renderHome();
@@ -198,9 +328,10 @@
 
   // The Exam page, built from Skoura's own sections: Home is laid out as
   // Grammar's Units (a card per practice test, in Grammar's unit card, with
-  // the certification exam as the last card, locked like a unit until the
-  // course is finished), then a Course Progress card as Vocab's Deck
-  // Progress (certification-controller.js). A card opens its page with
+  // "More practice exams" to come as the last card), then a Course Progress
+  // card as Vocab's Deck Progress, then the certification exam the width of
+  // the page, locked like a unit until the course is finished
+  // (certification-controller.js). A card opens its page with
   // Kanji's Home button in the header. About is laid out as Profile's
   // Overview: a summary of figures, then a card for each part.
 
@@ -284,7 +415,7 @@
   // ---- Home ----
 
   // A practice test as a Grammar unit card: its number, a tile for each
-  // section (coloured once practised), the best score on the bar, and the
+  // section (coloured once practiced), the best score on the bar, and the
   // whole card opens the test's page.
   function testCard(paper, index) {
     const item = make("li", "grammar-unit-item");
@@ -352,11 +483,13 @@
     const grid = make("ul", "grammar-unit-grid");
     grid.setAttribute("aria-labelledby", "examPapersTitle");
     grid.append(...papers.map(testCard));
-    // The certification exam is the last card, then the course it needs.
+    // More practice tests to come is the last card; under the tests, the
+    // course the certification exam needs, then the exam, as wide.
     const parts = certificationParts ? certificationParts() : null;
-    if (parts?.card) grid.append(parts.card);
+    if (parts?.soon) grid.append(parts.soon);
     page.append(head, grid);
     if (parts?.progress) page.append(parts.progress);
+    if (parts?.card) page.append(parts.card);
     page.append(disclaimer());
     return page;
   }
@@ -391,7 +524,7 @@
       row.append(what, go);
       list.append(row);
     });
-    return [make("p", "exam-card-note", "Take it in full under real conditions, or practise one section. Each ends with your Score Report."), list];
+    return [make("p", "exam-card-note", "Take it in full under real conditions, or practice one section. Each ends with your Score Report."), list];
   }
 
   // ---- About ----
@@ -443,7 +576,7 @@
     const summary = make("section", "profile-journey kh-card exam-about-summary");
     summary.setAttribute("aria-labelledby", "examAboutTitle");
     const head = make("div", "profile-journey-head");
-    const title = make("h2", "kh-card-title", "The Skoura N5 exams");
+    const title = make("h2", "kh-card-title", "Practice tests and the SJP-5 exam");
     title.id = "examAboutTitle";
     head.append(title, make("span", "kh-card-note", "In the format of the JLPT N5"));
     const tiles = make("dl", "profile-today-tiles profile-summary-tiles");
@@ -477,7 +610,7 @@
     const passLabel = make("h4", "exam-about-label", "To pass");
     grid.append(
       aboutCard("examAboutPractice", "examNav", "Practice tests",
-        "Three tests in the format of the JLPT N5. Take one in full, or practise one section at a time.", rows(...sections), passLabel, rows(
+        "Three tests in the format of the JLPT N5. Take one in full, or practice one section at a time.", rows(...sections), passLabel, rows(
           row({ title: "Total", note: "Out of the whole test", meta: `${engine.PASS_TOTAL} of ${engine.TOTAL_POINTS}`, className: "exam-intro-pass" }),
           row({ title: "Language knowledge and reading", note: "Vocabulary, grammar and reading", meta: `${knowledge.minimum} of ${knowledge.points}` }),
           row({ title: "Listening", meta: `${listening.minimum} of ${listening.points}` }),
@@ -485,15 +618,15 @@
     // The certification exam (certification-controller.js), beside it.
     const parts = certificationParts ? certificationParts() : null;
     if (parts?.facts) {
-      grid.append(aboutCard("examAboutCertification", "dashboardNav", "The certification exam",
-        "Skoura's final exam for the N5 course, marked by Skoura's server, and the signed certificate it leads to.",
+      grid.append(aboutCard("examAboutCertification", "dashboardNav", "The SJP-5 exam",
+        "The final exam of the SJP-5 course, marked by Skoura's server, and the signed SJP-5 certificate it leads to.",
         rows(...parts.facts.rows.map(([rowTitle, note]) => row({ title: rowTitle, note })))));
     }
     // Marking, across the page.
     const marking = aboutCard("examAboutMarking", "grammarNav", "Marking", "How answers become points.", rows(
         row({ title: "Points", note: "Every question in a scoring section is worth the same: 120 × correct ÷ 43 for language knowledge and reading, 60 × correct ÷ 24 for listening, both rounded." }),
         row({ title: "Reference grades", note: "Vocabulary, grammar and reading: Ａ for 67% or more correct, Ｂ for 34% to 66%, Ｃ for under 34%." }),
-        row({ title: "CEFR level", note: "A pass is shown as CEFR A1, for reading and listening only." }),
+        row({ title: "CEFR level", note: "A practice test pass is shown as CEFR A1, for reading and listening only. The SJP-5 exam and its certificate show no CEFR level." }),
         row({ title: "A guide", note: "The JLPT scales its scores against other test takers. Skoura can't, so its scores are a guide, not a JLPT result." })));
     marking.classList.add("is-wide");
     grid.append(marking);
@@ -526,6 +659,7 @@
       stopListening();
       sitting = null;
       focus.show("setup", { focus: false });
+      syncGuard();
     } else {
       renderHome();
     }
@@ -566,7 +700,8 @@
   const itemsNow = () => engine.sectionItems(sitting.paper, sitting.order[sitting.index]);
   const secondsLeft = () => Math.max(0, Math.ceil((sitting.endsAt - Date.now()) / 1000));
 
-  // The booklet's cover: N5, the section and its time, and the notes.
+  // The booklet's cover: the level (N5 for a practice test, SJP-5 for the
+  // SJP-5 exam), the section and its time, and the notes.
   function renderCover() {
     const section = sectionNow();
     const count = engine.questionCount(section.id);
@@ -574,7 +709,7 @@
     const cover = make("article", "n5-exam-cover");
     cover.setAttribute("aria-labelledby", "n5ExamCoverTitle");
     const band = make("div", "n5-exam-cover-band");
-    band.append(make("span", "n5-exam-cover-level", "N5"));
+    band.append(make("span", "n5-exam-cover-level", certification ? "SJP-5" : "N5"));
     const heading = japanese("h1", "n5-exam-cover-title", section.title);
     heading.id = "n5ExamCoverTitle";
     heading.tabIndex = -1;
@@ -686,6 +821,7 @@
     sitting.current = itemsNow()[0]?.key || null;
     sitting.playing = -1;
     renderPaper();
+    if (certification) leaveWatch.resume();
     stopTicker();
     if (sectionNow().id === "listening") {
       // The audio sets the pace; there is no clock to run out.
@@ -1089,7 +1225,7 @@
     const items = itemsNow();
     const bar = make("header", "n5-exam-bar");
     const where = make("div", "n5-exam-bar-title");
-    where.append(make("span", "n5-exam-bar-level", "N5"), japanese("strong", "n5-exam-bar-section", section.title));
+    where.append(make("span", "n5-exam-bar-level", sitting.mode === "certification" ? "SJP-5" : "N5"), japanese("strong", "n5-exam-bar-section", section.title));
     const timer = make("div", "n5-exam-timer");
     if (section.id === "listening") {
       // No clock: what is playing, and the time left to answer it.
@@ -1112,8 +1248,12 @@
     const finish = button("n5ExamFinish", "Finish section", "button exam-button-primary n5-exam-finish", askFinish);
     const tools = make("div", "n5-exam-bar-tools");
     // A certification sitting can't be thrown away part-way: it is handed in.
-    if (sitting.mode === "certification") tools.append(finish);
-    else tools.append(end, finish);
+    if (sitting.mode === "certification") {
+      const note = make("span", "n5-exam-leave-note", "Telling Skoura's server you left…");
+      note.id = "n5ExamLeaveNote";
+      note.hidden = !sitting.leaveWaiting;
+      tools.append(note, finish);
+    } else tools.append(end, finish);
     bar.append(where, timer, tools);
 
     const booklet = make("main", "n5-exam-booklet");
@@ -1147,7 +1287,7 @@
     const sheetFrame = scrollFrame(answerSheet(items), "Answer sheet position", "n5-exam-sheet-frame");
     layout.append(bookletFrame, sheetFrame);
     sittingPage.replaceChildren(bar, layout);
-    if (sitting.confirming) sittingPage.append(confirmNode());
+    if (sitting.confirming) sittingPage.append(sitting.confirming === "left" ? leaveWarningNode() : confirmNode());
     refreshMarks();
     bookletFrame.refresh();
     sheetFrame.refresh();
@@ -1396,6 +1536,7 @@
   // The section stops: time up, or handed in. Its answers are marked and kept.
   function stopSection({ timeUp = false, listened = false } = {}) {
     if (!sitting || sitting.phase !== "paper") return;
+    leaveWatch.pause();
     stopTicker();
     stopListening();
     if (sitting.mode === "certification") {
@@ -1647,12 +1788,14 @@
 
   // Leaving mid-section asks nothing: practice answers are simply not kept.
   function leave() {
+    leaveWatch.stop();
     stopTicker();
     stopListening();
     const was = sitting?.mode === "certification" ? "#examCertificationAction"
       : sitting ? `[data-exam-start="${sitting.paper.id}:${sitting.kind}"]` : null;
     sitting = null;
     focus.show("setup", { focus: false });
+    syncGuard();
     requestAnimationFrame(() => (view.querySelector(was) || document.querySelector("#examTitle"))?.focus());
   }
 
@@ -1662,12 +1805,16 @@
 
   // ---- The certification exam's hooks (certification-controller.js) ----------------
 
-  // certification: { title, index, loadSection(id), handIn(id, answers),
-  // remember(answers), finished(reply), leave() }. loadSection gives
+  // certification: { title, index, leaves, loadSection(id), handIn(id, answers),
+  // remember(answers), finished(reply), leave(), reportLeave(1, { waiting, done }),
+  // endedByLeaving() }. loadSection gives
   // { ok, section: { [mondai]: entries }, endsAt, clips: Map, answers } or
   // { ok: false, message, over }; handIn gives { ok, over } or
   // { ok: false, retry, message }.
   function startCertification(certification) {
+    // The rules page ("Before you start") is done with: leaving the sitting
+    // or its Score Report goes back to Exam's own tab, not to the rules.
+    subpage = null;
     sitting = {
       mode: "certification",
       certification,
@@ -1682,19 +1829,26 @@
       lowSaid: false,
       marked: {},
       confirming: false,
-      clips: new Map()
+      clips: new Map(),
+      leaveWaiting: false
     };
+    // Leaves already used in this sitting (a restart) still count.
+    leaveWatch.start(certification.leaves || 0);
+    leaveWatch.pause();
     focus.show("practice", { focus: false });
+    syncGuard();
     renderCover();
   }
 
   // A page of the certification flow (rules, result, claim, certificate),
   // shown where the Score Report goes.
   function showPage(node, focusSelector) {
+    leaveWatch.stop();
     stopTicker();
     stopListening();
     sitting = null;
     focus.show("summary", { focus: false });
+    syncGuard();
     reportScroll.replaceChildren(node);
     reportScroll.scrollTop = 0;
     reportFrame.refresh();
@@ -1713,15 +1867,17 @@
     showPage,
     refreshHome,
     // The certification exam's parts (certification-controller.js): a
-    // function that gives { card, progress, facts }: Home's last card, the
-    // Course Progress card under the tests, and About the test's card.
+    // function that gives { soon, progress, card, facts }: Home's last card
+    // (more tests to come), the Course Progress card under the tests, the
+    // exam's wide card under that, and About the test's card.
     setCertificationParts: (build) => { certificationParts = typeof build === "function" ? build : null; },
     showSubpage,
     closeSubpage,
     showTab: (tab) => setHomeTab(tab),
     helpers: Object.freeze({ make, button, japanese, scrollFrame, icon, withIcon }),
-    // Tests: faster pauses, and a stand-in for the clips.
-    setPaceForTests: (value) => { pace = value; },
-    setClipPlayerForTests: (player) => { clipPlayer = typeof player === "function" ? player : null; }
+    // Tests: faster pauses, and a stand-in for the clips. Never in the app
+    // itself (its preload sets desktop.noTestHooks).
+    setPaceForTests: (value) => { if (!root.desktop?.noTestHooks) pace = value; },
+    setClipPlayerForTests: (player) => { if (!root.desktop?.noTestHooks) clipPlayer = typeof player === "function" ? player : null; }
   }));
 })(window);

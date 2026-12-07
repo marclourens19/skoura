@@ -75,6 +75,10 @@ deck.CARDS.forEach((card) => {
   const target = card.sentence.find((part) => part && part.target);
   const shown = target ? target.parts.map((part) => (typeof part === "string" ? part : part.base)).join("") : "";
   teach(written, shown === written ? deck.reading(target.parts) : null);
+  // wordText gives a card's wordSay first (しずか, とき): the word as
+  // written (静か, 時) is taught too.
+  const expression = deck.wordText({ wordId: card.wordId });
+  if (expression !== written) teach(expression, shown === expression ? deck.reading(target.parts) : null);
 });
 kanjiCourse.ENTRIES.forEach((entry) => entry.words.forEach((word) => teach(word.expression, word.kana)));
 // A card that shows its word conjugated (降って います) gives no dictionary

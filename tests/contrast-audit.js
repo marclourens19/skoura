@@ -423,6 +423,8 @@ async function run() {
         return { name, foreground: "rgb(" + mix("r") + ", " + mix("g") + ", " + mix("b") + ")", background: "rgb(" + bg.r + ", " + bg.g + ", " + bg.b + ")" };
       };
       document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+      // A fresh profile starts with Anki off; this audit covers Anki Stats.
+      decideAnkiInUse(true);
       await ensureFeatureForView("anki-stats");
       ankiStatsStore.replaceFromHistory({ sessions: ${JSON.stringify(ankiStatsFixture().sessions)}, total: 9 });
       await refreshLifetimeAnkiPerformance(true);

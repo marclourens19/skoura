@@ -1,4 +1,4 @@
-// Focus practice: the shared Set up -> Practise -> Summary structure for the
+// Focus practice: the shared Set up -> Practice -> Summary structure for the
 // practice sections. A section supplies its own content and rules; this file
 // owns the parts that must behave the same everywhere:
 // - switching between the three states and moving keyboard focus with them,

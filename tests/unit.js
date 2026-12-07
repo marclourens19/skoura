@@ -1189,7 +1189,27 @@ assert.match(
     { level: "N5", tier: "light", knowsKana: false, usesAnki: true }
   );
   assert.equal(routinePresets.describeRoutine(null).title, "Off");
-  assert.equal(routinePresets.describeRoutine(choice("steady")).title, "N5 · Steady, about 30 min a day");
+  assert.equal(routinePresets.describeRoutine(choice("steady")).title, "SJP-5 · Steady, about 30 min a day");
+}
+
+// "Use Anki with Skoura": a saved answer wins; otherwise any sign of Anki use
+// turns it on, and with none the answer is left undecided (null).
+{
+  const today = "2026-12-04";
+  const resolve = (extra = {}) => routinePresets.resolveUsesAnki({ todayKey: today, ...extra });
+  assert.equal(resolve({ saved: false, sessionCount: 40 }), false, "a saved off wins over history");
+  assert.equal(resolve({ saved: true }), true, "a saved on stays on");
+  assert.equal(resolve(), null, "nothing to go by is undecided");
+  assert.equal(resolve({ saved: "yes" }), null, "only a real boolean counts as saved");
+  assert.equal(resolve({ routine: { usesAnki: true } }), true, "the routine's Anki box");
+  assert.equal(resolve({ routine: { usesAnki: false } }), null);
+  assert.equal(resolve({ tasks: [{ type: "anki", date: "2026-11-01" }] }), true, "an Anki task on Today");
+  assert.equal(resolve({ tasks: [{ type: "anki", date: "2026-11-01", retiredOn: "2026-11-20" }] }), null, "a retired Anki task is not use");
+  assert.equal(resolve({ tasks: [{ type: "anki", date: "2026-11-01", retiredOn: "2026-12-10" }] }), true, "retiring later still counts today");
+  assert.equal(resolve({ tasks: [{ type: "kana", date: "2026-11-01" }] }), null);
+  assert.equal(resolve({ sessionCount: 1 }), true, "saved Anki sessions");
+  assert.equal(resolve({ captureSeen: true }), true, "AnkiConnect once answered");
+  assert.equal(resolve({ activeSession: { taskId: "a" } }), true, "an Anki session running");
 }
 
 // Reading Practice was removed. Saved reading tasks become general study tasks

@@ -98,6 +98,38 @@ function installTablistKeyboardNavigation() {
   });
 }
 
+// Tab stays inside an open modal dialog: from its last control to its first,
+// and Shift+Tab the other way. Chromium leaves the page at that point and
+// relies on browser buttons to bring focus back; Skoura has none, so the
+// wrap is done here.
+const DIALOG_TAB_STOPS = "a[href], button, input, select, textarea, summary, [tabindex]";
+function dialogTabStops(dialog) {
+  return [...dialog.querySelectorAll(DIALOG_TAB_STOPS)].filter((node) => node.tabIndex >= 0
+    && !node.disabled && !node.closest("[hidden], [inert]") && node.getClientRects().length > 0
+    && (node.type !== "radio" || node.checked || !dialog.querySelector(`input[type="radio"][name="${CSS.escape(node.name)}"]:checked`)));
+}
+
+function installDialogTabWrap() {
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const dialog = [...document.querySelectorAll("dialog[open]")].filter((node) => node.matches(":modal")).at(-1);
+    if (!dialog) return;
+    const stops = dialogTabStops(dialog);
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const active = document.activeElement;
+    const outside = !dialog.contains(active);
+    if (event.shiftKey && (outside || active === first || active === dialog)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (outside || active === last)) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+}
+
 // Nothing can be dragged out of the app, pictures, icons and links above all;
 // only an element made draggable on purpose (Today's task rows) can be.
 function installNoDragging() {
@@ -109,5 +141,6 @@ function installNoDragging() {
 }
 
 installDialogFocusManagement();
+installDialogTabWrap();
 installTablistKeyboardNavigation();
 installNoDragging();

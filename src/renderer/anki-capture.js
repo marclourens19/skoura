@@ -265,6 +265,7 @@ async function pollAutomaticAnkiReviews() {
   const now = Date.now();
   if (
     automaticAnkiPollRunning
+    || !ankiEnabled()
     || activeAnkiSession
     || !window.desktop?.ankiConnectSessionReviews
     || now < nextAutomaticAnkiPollAt

@@ -2,7 +2,7 @@
 //
 // The voice is VOICEVOX, which the installer carries and the main process
 // runs (src/main/voicevox.js): 四国めたん, or 玄野武宏 for a man's voice
-// (Settings, Reading; setVoice). Pages reach it only through the desktop
+// (Settings → Reading & audio; setVoice). Pages reach it only through the desktop
 // bridge: voiceStatus, voicePrepare and voiceSynthesize, which hands back WAV
 // audio that plays here through Web Audio. Offline, free, and the same natural
 // voice on every PC. Its terms ask for a credit wherever it's heard, so
@@ -14,6 +14,10 @@
 // (Nanami where the newer voices are installed), on macOS Kyoko and Otoya.
 // Where there's neither, available() is false and the listen buttons aren't
 // drawn.
+//
+// Vocab's words and sentences are said ahead of time (VocabAudio,
+// scripts/build-vocab-audio.js): a line with a clip for its voice and speed
+// plays that clip at once, with no engine to wait for.
 //
 // Speech plays only in the app itself (with its desktop bridge). Test windows
 // have no bridge, so running the tests never talks out loud; a test that wants
@@ -37,7 +41,9 @@
   // it down in proportion (0.55 of 0.9 is a speedScale of about 0.61).
   const speedFor = (rate) => Math.min(2, Math.max(0.5, Math.round((rate / RATE) * 100) / 100));
   // How long a click waits for the engine (starting, or making a long line)
-  // before the system voice says it instead.
+  // before the system voice says it instead. Without a system voice it waits
+  // for the engine however long it takes: giving up there said nothing at all,
+  // so a learner clicked again and again while the engine started.
   const ENGINE_WAIT = 12000;
   const synth = root.speechSynthesis;
   const listeners = new Set();
@@ -48,6 +54,10 @@
   let player = null;
   let playing = null;
   let request = 0;
+  // The pre-made clip playing (an Audio element), and those ready to play.
+  let playingClip = null;
+  const clipAudio = new Map();
+  const CLIPS_KEPT = 40;
 
   const notify = () => listeners.forEach((listener) => listener());
   const bridge = () => (typeof root.desktop?.voiceSynthesize === "function" ? root.desktop : null);
@@ -116,6 +126,46 @@
 
   const available = () => Boolean(root.desktop && (engineReady() || (synth && voice)));
 
+  // The pre-made clip for a line in a voice at a rate, or "": Vocab's
+  // (VocabAudio) or everyone else's (SpeechAudio, which looks in both).
+  // Clips are made for the two voices of Settings only.
+  function clipFor(text, rate, own) {
+    const clips = root.SpeechAudio || root.VocabAudio;
+    const key = wanted(own);
+    if (!root.desktop || typeof clips?.clipFor !== "function" || (key !== "female" && key !== "male")) return "";
+    return clips.clipFor(key, speedFor(rate), String(text ?? ""));
+  }
+
+  // A dialogue's lines, each in its speaker's voice: a speaker's label
+  // ("A:", "Ｂ：", "田中：") is never said (shared/japanese-speech.js
+  // speakerLines). The first speaker has the line's voice, the second the
+  // other one, so two people sound like two. Text without labels is one part.
+  const otherVoice = (own) => (kindOf(wanted(own)) === "male" ? "female" : "male");
+  function partsOf(text, own) {
+    const line = String(text ?? "");
+    const lines = root.JapaneseSpeech?.speakerLines?.(line) || [];
+    if (!lines.some((item) => item.speaker)) return [{ text: line, own }];
+    return lines.map((item) => ({ text: item.body, own: item.turn % 2 ? otherVoice(own) : own }));
+  }
+
+  // The clip's Audio element, made once and kept (the last few), so it has
+  // already loaded by the time it's clicked.
+  function clipElement(url) {
+    let audio = clipAudio.get(url);
+    if (audio) {
+      clipAudio.delete(url);
+    } else {
+      audio = new root.Audio(url);
+      audio.preload = "auto";
+    }
+    clipAudio.set(url, audio);
+    if (clipAudio.size > CLIPS_KEPT) {
+      const [oldest, element] = clipAudio.entries().next().value;
+      if (element !== playingClip) clipAudio.delete(oldest);
+    }
+    return audio;
+  }
+
   function stopPlaying() {
     const source = playing;
     playing = null;
@@ -124,9 +174,24 @@
     try { source.stop(); } catch {}
   }
 
+  function stopClip() {
+    const audio = playingClip;
+    playingClip = null;
+    if (!audio) return;
+    audio.onended = null;
+    audio.onerror = null;
+    try { audio.pause(); } catch {}
+  }
+
+  // The dialogue being said part by part (speakParts), so a new line or
+  // stop() ends it.
+  let sequence = null;
+
   function stop() {
+    sequence = null;
     request += 1;
     stopPlaying();
+    stopClip();
     current = null;
     synth?.cancel();
   }
@@ -204,10 +269,14 @@
       onEnd?.();
     };
     try {
-      const reply = await Promise.race([
-        bridge().voiceSynthesize(text, speedFor(rate), engineVoice(own)),
-        new Promise((resolve) => setTimeout(() => resolve({ ok: false, error: "The voice took too long." }), ENGINE_WAIT))
-      ]);
+      const asked = bridge().voiceSynthesize(text, speedFor(rate), engineVoice(own));
+      const fallback = own ? systemVoice(kindOf(wanted(own))) || voice : voice;
+      const reply = synth && fallback
+        ? await Promise.race([
+          asked,
+          new Promise((resolve) => setTimeout(() => resolve({ ok: false, error: "The voice took too long." }), ENGINE_WAIT))
+        ])
+        : await asked;
       if (ticket !== request) return done();
       if (!reply?.ok || !(reply.audio instanceof Uint8Array)) {
         if (reply?.unavailable) engineFailed();
@@ -235,10 +304,75 @@
   // system: true says the line with Windows' own Japanese voice when there is
   // one (Kana's single sounds, which VOICEVOX says too faintly), and with
   // VOICEVOX only on a PC without one.
+  // system is ignored where the line has a pre-made clip, which is voiced
+  // clearly at speaking level.
+  // A dialogue ("A: … B: …") is said line by line, without its labels.
   function speak(text, { onEnd, rate = RATE, voice: own = "", system = false } = {}) {
-    if (!available() || !String(text || "").trim()) return false;
+    if (!String(text || "").trim()) return false;
+    const parts = partsOf(text, own).filter((part) => part.text.trim());
+    if (parts.length === 1 && parts[0].text === String(text)) return speakOne(String(text), { onEnd, rate, own, system });
+    return speakParts(parts, { onEnd, rate, system });
+  }
+
+  function speakParts(parts, { onEnd, rate, system }) {
+    if (!parts.length) return false;
+    const token = {};
+    let index = 0;
+    let ended = false;
+    const finish = () => {
+      if (ended) return;
+      ended = true;
+      if (sequence === token) sequence = null;
+      onEnd?.();
+    };
+    const next = () => {
+      if (ended) return false;
+      if (sequence !== token || index >= parts.length) {
+        finish();
+        return false;
+      }
+      const part = parts[index];
+      index += 1;
+      let done = false;
+      const started = speakOne(part.text, {
+        onEnd: () => {
+          done = true;
+          next();
+        },
+        rate,
+        own: part.own,
+        system
+      });
+      // speakOne stops what was playing, this dialogue included: it goes on,
+      // unless the part already ended or couldn't start.
+      if (!done && started) sequence = token;
+      if (!started && !done) {
+        // As speak() for one line: nothing said at all returns false, with no onEnd.
+        if (index === 1) {
+          ended = true;
+          if (sequence === token) sequence = null;
+        } else finish();
+      }
+      return started;
+    };
+    sequence = token;
+    const started = next();
+    return started;
+  }
+
+  function speakOne(line, { onEnd, rate, own, system }) {
+    const clip = clipFor(line, rate, own);
+    if (!clip && !available()) return false;
     stop();
-    const line = String(text);
+    if (clip) return speakWithClip(clip, line, { onEnd, rate, own }, request);
+    return speakLive(line, { onEnd, rate, own, system });
+  }
+
+  function speakLive(line, { onEnd, rate, own, system = false }) {
+    if (!available()) {
+      onEnd?.();
+      return false;
+    }
     if (system && synth && (own ? systemVoice(kindOf(wanted(own))) : voice)) {
       return speakWithSystem(line, { onEnd, rate, own });
     }
@@ -250,13 +384,43 @@
     return speakWithSystem(line, { onEnd, rate, own });
   }
 
+  // A pre-made clip: plays at once. If it can't play (a missing file), the
+  // line is said live instead.
+  function speakWithClip(url, line, { onEnd, rate, own }, ticket) {
+    const audio = clipElement(url);
+    let finished = false;
+    const done = (failed) => {
+      if (finished) return;
+      finished = true;
+      audio.onended = null;
+      audio.onerror = null;
+      if (playingClip === audio) playingClip = null;
+      if (failed && ticket === request) speakLive(line, { onEnd, rate, own });
+      else onEnd?.();
+    };
+    audio.onended = () => done(false);
+    audio.onerror = () => done(true);
+    playingClip = audio;
+    try {
+      audio.currentTime = 0;
+      Promise.resolve(audio.play()).catch(() => done(true));
+    } catch {
+      done(true);
+    }
+    return true;
+  }
+
   // Starts the engine as the first listen button is drawn, so it's ready by
   // the time the learner clicks.
-  let prepared = false;
-  function prepare() {
-    if (prepared || !engineReady() || typeof root.desktop.voicePrepare !== "function") return;
-    prepared = true;
-    Promise.resolve(root.desktop.voicePrepare())
+  // Each voice is asked for once: the engine starts with the first, and
+  // loads each voice's model as it's first wanted.
+  const prepared = new Set();
+  function prepare(own) {
+    if (!engineReady() || typeof root.desktop.voicePrepare !== "function") return;
+    const who = engineVoice(own);
+    if (prepared.has(who)) return;
+    prepared.add(who);
+    Promise.resolve(root.desktop.voicePrepare(who))
       .then((ready) => { if (ready === false) engineFailed(); })
       .catch(() => {});
   }
@@ -323,10 +487,27 @@
   }
 
   // A slower rate creates a separate listen control. A scene can override the voice.
+  // Gets a line ready to play: each part's clip loaded, or, without one, the
+  // engine started and the part made ahead. True when every part has a clip.
+  function getReady(text, rate, own, { live = true } = {}) {
+    let clips = true;
+    partsOf(text, own).forEach((part) => {
+      if (!part.text.trim()) return;
+      const clip = clipFor(part.text, rate, part.own);
+      if (clip) {
+        clipElement(clip);
+        return;
+      }
+      clips = false;
+      if (!live || !engineReady()) return;
+      prepare(part.own);
+      makeAhead(part.text, rate, part.own);
+    });
+    return clips;
+  }
+
   function button(text, { label = text, className = "", rate = RATE, voice: own = "" } = {}) {
-    if (!available()) return null;
-    prepare();
-    makeAhead(text, rate, own);
+    if (!getReady(text, rate, own) && !available()) return null;
     const name = rate < RATE ? "Listen slowly" : "Listen";
     const voiceCredit = credit(own);
     const node = speakerButton({ label: `${name}: ${label}`, title: voiceCredit ? `${name} (${voiceCredit})` : name, className });
@@ -357,12 +538,16 @@
     // Lines that will be said soon without a button (a Kana round's
     // listening prompts, the Exam's listening section): starts the engine
     // and makes them ahead, in the given voice or the chosen one.
+    // A line with a pre-made clip has its clip loaded instead.
     prefetch: (lines, { rate = RATE, voice: own = "" } = {}) => {
-      if (!engineReady()) return;
-      prepare();
+      const live = [...(lines || [])].filter((line) => String(line || "").trim() && !getReady(line, rate, own, { live: false }));
+      if (!live.length || !engineReady()) return;
       audioPlayer();
-      [...(lines || [])].forEach((line) => { if (String(line || "").trim()) makeAhead(line, rate, own); });
+      live.forEach((line) => getReady(line, rate, own));
     },
+    // There's a pre-made clip for this line, or for each line of a dialogue
+    // (it plays even without the engine).
+    hasClip: (text, { rate = RATE, voice: own = "" } = {}) => partsOf(text, own).every((part) => !part.text.trim() || Boolean(clipFor(part.text, rate, part.own))),
     // Runs when a Japanese voice turns up (or changes), to draw the buttons.
     onChange: (listener) => { listeners.add(listener); return () => listeners.delete(listener); },
     refresh: () => { pick(); return checkEngine(); }

@@ -8,7 +8,10 @@
   // When the certification exam unlocks: the whole Skoura N5 course, each part reached at least once.
   // One lapse never takes it away again.
   //
-  //   Kana     Hiragana Complete and Katakana Complete (milestones)
+  //   Kana     for each script, Hiragana / Katakana Complete (milestones) or
+  //            the Kana Test passed for it (kana-test.js). The pass is kept in
+  //            the test's own record, not as a milestone, so learners who
+  //            finish kana by practice never see an award they can't earn.
   //   Vocab    every card of the Skoura N5 deck Mature (21 days or more) at
   //            least once, from the deck's own review log
   //   Kanji    Every N5 Kanji Known (milestone)
@@ -38,10 +41,16 @@
   }
 
   // earned(id) -> true if the milestone has been earned.
-  // Returns { eligible, parts: [{ id, name, done, have, need, detail }] }.
-  function check({ earned, vocabStore, cardIds }) {
+  // testedOut: { hiragana, katakana }, true for a script whose Kana Test was
+  // passed. Returns { eligible, parts: [{ id, name, done, have, need, detail }] };
+  // the kana part also has how: { hiragana, katakana }, each "complete",
+  // "tested" or null.
+  function check({ earned, vocabStore, cardIds, testedOut }) {
     const has = (id) => Boolean(earned(id));
-    const kanaHave = KANA.filter(has).length;
+    const tested = testedOut && typeof testedOut === "object" ? testedOut : {};
+    const way = (milestone, script) => (has(milestone) ? "complete" : tested[script] === true ? "tested" : null);
+    const how = { hiragana: way(KANA[0], "hiragana"), katakana: way(KANA[1], "katakana") };
+    const kanaHave = Object.values(how).filter(Boolean).length;
     const ids = Array.isArray(cardIds) ? cardIds : [];
     const mature = everMature(vocabStore, ids).size;
     const unitsHave = GRAMMAR_UNITS.filter(has).length;
@@ -53,7 +62,8 @@
         have: kanaHave,
         need: KANA.length,
         done: kanaHave === KANA.length,
-        detail: "Hiragana Complete and Katakana Complete"
+        detail: "Hiragana Complete and Katakana Complete, or the Kana Test passed",
+        how
       },
       {
         id: "vocab",

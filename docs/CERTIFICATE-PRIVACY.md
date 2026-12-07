@@ -1,8 +1,8 @@
-# Skoura privacy: the certification exam and certificates
+# Skoura privacy: the SJP-5 exam and certificates
 
-Everything else in Skoura stays on your computer. The certification exam and
+Everything else in Skoura stays on your computer. The SJP-5 exam and
 certificates are the one part that uses a Skoura server, and only when you
-choose to take the certification exam.
+choose to take the SJP-5 exam.
 
 ## Who is responsible
 
@@ -19,7 +19,8 @@ developer is the "responsible party". For Europe's GDPR, the developer is the
 | --- | --- | --- |
 | Starting the exam | A check that you're a person (Cloudflare Turnstile), and an ID for this computer. The ID is made from Windows' own ID for the computer, scrambled with a Skoura-only key so it can't be turned back into Windows' ID or matched with any other app | To stop automated abuse, and so the 24-hour wait after a fail can't be skipped by reinstalling |
 | Handing in a section | Your answers | To mark the exam |
-| Claiming a certificate | The name you type, and your confirmations (age group, consent to the public page, agreement to the certificate terms) | To make and sign the certificate |
+| Leaving Skoura during a section | That Skoura stopped being the active window. Never which app or window you went to, or anything on your screen | To apply the exam's rule: one warning, then the sitting ends |
+| Claiming a certificate | The name you type, and your confirmations (age group, consent to the public page, agreement to the certificate terms). Skoura also says which kind of certificate it can save (SJP-5) | To make and sign the certificate |
 
 Your answers are used only to mark the exam. The answers themselves are **not
 kept**. For each question, only whether it was right is kept, with the sitting
@@ -33,7 +34,7 @@ Skoura never asks for an email address, phone number, account or password.
 | Data | How long | Why |
 | --- | --- | --- |
 | Your certificate: ID, name, level, date, scores, distinction, signing key ID | Until you ask for it to be deleted | So the certificate can be verified |
-| Exam sitting records: a random ID, a scrambled device ID, times, scores, and which questions were right | 30 days, then deleted | Fair use and abuse checks, and fixing a faulty question |
+| Exam sitting records: a random ID, a scrambled device ID, times, scores, which questions were right, and how many times Skoura was left during the exam (at most two) and when | 30 days, then deleted | Fair use and abuse checks, and fixing a faulty question |
 | Your IP address | **Never stored as it is.** It is scrambled with a secret key and the day's date, so it can't be turned back into the address, and used only to count requests. Those counts are deleted within 3 days | Rate limiting |
 
 Skoura has request logging switched off, so no log holds names, answers or IP
@@ -78,7 +79,7 @@ and privacy policy.
 
 ## Legal basis
 
-Your **consent**, which you give when you start the certification exam and
+Your **consent**, which you give when you start the SJP-5 exam and
 when you claim a certificate. You can withdraw it at any time. Data already
 used lawfully stays lawful, but your certificate and its page are deleted.
 
@@ -117,5 +118,5 @@ You can also complain to a regulator:
 ## Changes
 
 If this notice changes, Skoura asks you to read it again before you next take
-the certification exam.
+the SJP-5 exam.
 

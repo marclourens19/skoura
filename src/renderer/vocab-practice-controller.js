@@ -167,7 +167,7 @@
     }));
     const listening = ui.kinds.find((option) => option.dataset.vocabPracticeKind === "listening");
     listening.disabled = !listeningAvailable();
-    listening.title = listening.disabled ? "Listening needs a Japanese voice. Settings, Reading, sets one up." : "";
+    listening.title = listening.disabled ? "Listening needs a Japanese voice: set one up in Settings → Reading & audio." : "";
     ui.units.replaceChildren(...[null, ...groups].map((unit) => {
       const option = document.createElement("button");
       option.type = "button";
@@ -421,8 +421,12 @@
     return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
-  // The word as its unit writes it, as the voice says it.
+  // The word as its unit writes it, as the voice says it; where its Deck
+  // card says how it is read (wordSay: ～時 is じ in one word and とき in
+  // another, 火 か or ひ), that reading.
   function spokenFor(id) {
+    const say = root.VocabDeckCards?.cardFor?.(id)?.wordSay;
+    if (say) return say;
     const word = course.wordById(id);
     const markup = root.VocabLessonPlayer?.wordMarkup({ ...word, segments: written(id, round?.places.get(id)).segments }) || word.expression;
     return root.JapaneseSpeech?.spokenText(markup) ?? textOf(id, round?.places.get(id));

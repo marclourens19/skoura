@@ -253,6 +253,8 @@ let automaticAnkiPollRunning = false;
 let nextAutomaticAnkiPollAt = 0;
 let activeAnkiSession = null;
 let ankiCardPollRunning = false;
+let ankiInUse = true;
+const ankiEnabled = () => ankiInUse !== false;
 const activeSessionStore = ActiveSessionStore.createActiveSessionStore({
   read: () => activeAnkiSession,
   assign: (_kind, session) => { activeAnkiSession = session; }
@@ -276,6 +278,7 @@ return {
   window, ankiCaptureState, processed, captureAnkiSession, pollAutomaticAnkiReviews, pollAnkiCards,
   setFailProcessing(value) { failProcessing = value; },
   setActiveSession(value) { activeAnkiSession = value; },
+  setAnkiInUse(value) { ankiInUse = value; },
   flags: () => ({ automaticAnkiPollRunning, nextAutomaticAnkiPollAt, ankiCardPollRunning }),
   resetPoll(lastCheckedAt) {
     ankiCaptureState.lastCheckedAt = lastCheckedAt;
@@ -297,6 +300,21 @@ process.on("exit", () => {
   const now = Date.now();
   const at = (offset) => ({ reviewId: now + offset, cardId: 1, ease: 3 });
   let asked = null;
+
+  // With Anki turned off (Settings › Connections), the capture never asks
+  // AnkiConnect and the cursor stays where it was.
+  capture.resetPoll(now - 100000);
+  let askedWhileOff = false;
+  capture.window.desktop.ankiConnectSessionReviews = async () => { askedWhileOff = true; return { available: true, reviews: [at(-50)] }; };
+  capture.setAnkiInUse(false);
+  await capture.pollAutomaticAnkiReviews();
+  assert.strictEqual(askedWhileOff, false, "no capture while Anki is off");
+  assert.strictEqual(capture.ankiCaptureState.lastCheckedAt, now - 100000);
+  assert.deepStrictEqual(capture.processed, []);
+  capture.setAnkiInUse(null);
+  await capture.pollAutomaticAnkiReviews();
+  assert.strictEqual(askedWhileOff, true, "an undecided learner is still captured");
+  capture.setAnkiInUse(true);
 
   // A rejected or unavailable reply resets the poll flag and keeps the cursor.
   for (const reply of [

@@ -90,7 +90,7 @@ if (pictureSource) {
 }
 const pictureCheck = pictures.checkFolder();
 const allPictures = pictureCheck.present.length === pictureCheck.total && !pictureCheck.changed.length;
-process.stdout.write(`Pictures: ${pictureCheck.present.length} of ${pictureCheck.total} will be included.\n`);
+process.stdout.write(`Pictures: ${pictureCheck.present.length} of ${pictureCheck.total} in the folder.\n`);
 if (!allPictures && !unsignedTest && environment.SKOURA_ALLOW_NO_PICTURES !== "1") {
   process.stderr.write("A signed release needs every picture. Run `npm run pictures:sync`, or set SKOURA_ALLOW_NO_PICTURES=1 to release with placeholders.\n");
   process.exit(1);
@@ -116,8 +116,15 @@ try {
 process.stdout.write(`Books: ${bookCount} will be included.\n`);
 // Skoura Books carry いらすとや pictures, which may not be exported, so none
 // may ship with an EPUB file.
-const { SKOURA_BOOKS } = require("../src/main/reading-library");
+const { SKOURA_BOOKS, libraryProblems } = require("../src/main/reading-library");
 const libraryDir = path.join(appDir, "reading-library");
+// Only the shelf's own sources ship: never a Tadoku book (an id under
+// 100000) or a folder the catalogue doesn't list (docs/RELEASING.md, Books).
+const shelfProblems = libraryProblems(libraryDir);
+if (shelfProblems.length) {
+  process.stderr.write(`The Reading library can't ship: ${shelfProblems.join("; ")}.\n`);
+  process.exit(1);
+}
 const exportable = fs.existsSync(libraryDir) ? fs.readdirSync(libraryDir).filter((name) => {
   const id = Number(name);
   return id >= SKOURA_BOOKS.from && id <= SKOURA_BOOKS.to && fs.existsSync(path.join(libraryDir, name, "book.epub"));
@@ -130,6 +137,24 @@ if (!bookCount && !unsignedTest && environment.SKOURA_ALLOW_NO_BOOKS !== "1") {
   process.stderr.write("A public release needs the Reading books in reading-library (see docs/RELEASING.md), or set SKOURA_ALLOW_NO_BOOKS=1 to release an empty shelf.\n");
   process.exit(1);
 }
+
+// The pre-made voice clips (assets/vocab-audio, assets/speech-audio) are not
+// in git: npm run vocab-audio and npm run speech-audio make them from
+// VOICEVOX. A release carries every one, so every speaker button plays on the
+// first click.
+const { clipProblems } = require("./lib/clip-check");
+const clipCheck = clipProblems();
+process.stdout.write(`Voice clips: ${clipCheck.length ? "some missing" : "all present"}.\n`);
+if (clipCheck.length && !unsignedTest) {
+  process.stderr.write(`A release needs every voice clip:\n  ${clipCheck.join("\n  ")}\n`);
+  process.exit(1);
+}
+
+// Only the いらすとや pictures the app shows ship (electron-builder.config.cjs);
+// the rest of the folder stays on disk.
+const shownPictures = pictures.usedPictures().size;
+const unusedPictures = pictures.unusedPictureFiles();
+process.stdout.write(`Pictures: the ${shownPictures} the app shows will be included; ${unusedPictures.length} other file(s) stay out.\n`);
 
 resetReleaseDirectory();
 

@@ -43,6 +43,9 @@ if (app.isPackaged) {
   try { manifest = require(`./${MANIFEST_NAME}`); } catch { manifest = null; }
   const problem = checkUnpacked(manifest, path.join(process.resourcesPath, "app.asar.unpacked"));
   if (problem) refuse(`Some of Skoura's files have been changed or damaged (${problem}). Reinstall Skoura from github.com/marclourens19/skoura to fix it.`);
+  // No menu, no reload and no developer keys; F11 still goes full screen
+  // (release-keys.js).
+  require("./release-keys").useReleaseKeys({ app, Menu, BrowserWindow });
 }
 
 const { version: APP_VERSION } = require("../../package.json");
@@ -59,6 +62,8 @@ const { createAutoBackups } = require("./auto-backups");
 const { RELEASES_URL, createUpdateCheck, createUpdateChecker } = require("./update-check");
 const { THEMES, parseWindowsRegistry, windowsLabel, screenLabel, themeLabel, bugReportText } = require("./bug-report");
 const { createCertificationClient, openChallengeWindow, serviceUrl, machineDeviceId, enabled: certificationEnabled } = require("./certification");
+const { createNotificationHold } = require("./notification-hold");
+const { createExamShield } = require("./exam-shield");
 const {
   startupIntent,
   isAllowedNavigation,
@@ -134,7 +139,6 @@ const ALLOWED_EXTERNAL_HOSTS = new Set([
   // A Vocab card's Image source: the いらすとや page of its picture.
   "www.irasutoya.com",
   "tatoeba.org",
-  "tadoku.org",
   "support.microsoft.com",
   // Welcome's Report on GitHub: the Skoura repository's issues.
   "github.com",
@@ -167,6 +171,15 @@ let studyLog = null;
 // The certification client (certification.js), once created.
 let certificationClient = null;
 let closeNoticeShown = false;
+// While an exam sitting or a Kana Test is on screen (the screen guard is on),
+// Skoura's own notifications wait (notification-hold.js), and the tray
+// menu's extras are greyed out (tray-menu.js).
+const notificationHold = createNotificationHold({
+  present: (options) => presentNotification(Notification, options, showMainWindow),
+  onChange: () => refreshTrayMenu()
+});
+const showNotification = (options) => notificationHold.show(options);
+const screenGuardChanged = (on) => notificationHold.set(on);
 
 function isTrustedIpcSender(event) {
   const targetUrl = event?.senderFrame?.url || event?.sender?.getURL?.();
@@ -210,19 +223,29 @@ const updateUrl = !app.isPackaged && /^http:\/\/127\.0\.0\.1:\d+\//.test(process
 const updateChecker = createUpdateChecker({
   check: createUpdateCheck({ fetch: (url, init) => net.fetch(url, init), currentVersion: APP_VERSION, url: updateUrl }),
   file: UPDATE_CHECK_FILE(),
-  notify: (result) => presentNotification(Notification, {
+  notify: (result) => showNotification({
     title: `Skoura ${result.latest} is available`,
     body: "Settings > Help & about has the release page.",
     icon: APP_ICON
-  }, showMainWindow)
+  })
 });
+// The tray menu (src/main/tray-menu.js). Its Check for Updates… opens the
+// window, whose page shows Skoura's own dialog and runs Settings' check.
+const { ACKNOWLEDGEMENTS_URL, trayMenuTemplate, sendWhenLoaded } = require("./tray-menu");
 const ANKI_DATABASE_FILE = () => path.join(app.getPath("userData"), "anki-history.sqlite3");
 const LEGACY_ANKI_HISTORY_FILE = () => path.join(app.getPath("userData"), "anki-history.json");
 const APP_PREFERENCES_FILE = () => path.join(app.getPath("userData"), "app-preferences.json");
 // The main window's size and position, so it reopens as the learner left it.
 const WINDOW_STATE_FILE = () => path.join(app.getPath("userData"), "window-state.json");
 // The certification exam's device ID and any sitting or claim in progress.
+const { PDF_OPTIONS: CERTIFICATE_PDF_OPTIONS, certificateFileId } = require("./certificate-print");
 const CERTIFICATION_FILE = () => path.join(app.getPath("userData"), "certification.json");
+// Print opens the certificate as a PDF in the PDF app (certificate-print.js).
+const certificatePrinter = require("./certificate-print").createCertificatePrinter({
+  folder: () => path.join(app.getPath("userData"), "certificate-print"),
+  fs,
+  openPath: (file) => shell.openPath(file)
+});
 const ANKI_PATH_FILE = () => path.join(app.getPath("userData"), "anki-path.json");
 const STUDY_LOG_FILE = () => path.join(app.getPath("userData"), "study-history.sqlite3");
 
@@ -394,11 +417,11 @@ function showMainWindow() {
 
 function showBackgroundCloseNotice() {
   if (closeNoticeShown) return;
-  const shown = presentNotification(Notification, {
+  const shown = showNotification({
     title: `${APP_NAME} is still running`,
     body: "Reminders and active study sessions will continue from the system tray.",
     icon: APP_ICON
-  }, showMainWindow);
+  });
   if (shown) closeNoticeShown = true;
 }
 
@@ -408,18 +431,28 @@ function createTray() {
   const icon = source.isEmpty() ? nativeImage.createEmpty() : source.resize({ width: 18, height: 18 });
   tray = new Tray(icon);
   tray.setToolTip(APP_NAME);
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: `Open ${APP_NAME}`, click: showMainWindow },
-    { type: "separator" },
-    {
-      label: "Quit completely",
-      click: () => {
-        quitting = true;
-        app.quit();
-      }
-    }
-  ]));
+  refreshTrayMenu();
+  tray.on("click", showMainWindow);
   tray.on("double-click", showMainWindow);
+}
+
+// The tray's menu, rebuilt when the screen guard turns on or off.
+function refreshTrayMenu() {
+  if (!tray || tray.isDestroyed()) return;
+  const source = nativeImage.createFromPath(APP_ICON);
+  // The menu's title line carries the 16-pixel icon, as Windows menus do.
+  const menuIcon = source.isEmpty() ? undefined : source.resize({ width: 16, height: 16 });
+  tray.setContextMenu(Menu.buildFromTemplate(trayMenuTemplate({
+    appName: APP_NAME,
+    icon: menuIcon,
+    busy: notificationHold.on,
+    checkForUpdates: () => { if (!notificationHold.on) sendWhenLoaded(showMainWindow()); },
+    openAcknowledgements: () => { if (!notificationHold.on) shell.openExternal(ACKNOWLEDGEMENTS_URL).catch(() => {}); },
+    quit: () => {
+      quitting = true;
+      app.quit();
+    }
+  })));
 }
 
 function destroyTray() {
@@ -711,6 +744,7 @@ async function clearAllLocalData() {
       removeLocalFile(APP_PREFERENCES_FILE()),
       removeLocalFile(WINDOW_STATE_FILE()),
       removeLocalFile(UPDATE_CHECK_FILE()),
+      certificatePrinter.removeAll(),
       autoBackups.removeAll()
     ]);
     // Windows can lay an app's data folder over an older copy (an app started
@@ -801,11 +835,11 @@ async function startApplication() {
   });
 
   handleTrusted("show-notification", (_event, message) => {
-    return presentNotification(Notification, {
+    return showNotification({
       title: String(message?.title || APP_NAME),
       body: String(message?.body || ""),
       icon: APP_ICON
-    }, showMainWindow);
+    });
   });
 
   // A non-intrusive support check for the reminder health indicator: reports
@@ -873,14 +907,20 @@ async function startApplication() {
   handleTrusted("certification-state", whenOn(() => certification.state()));
   handleTrusted("certification-section-start", whenOn((_event, sectionId) => certification.startSection(String(sectionId))));
   handleTrusted("certification-clips", whenOn((_event, list) => certification.clips(list)));
+  handleTrusted("certification-leave", whenOn((_event, n) => certification.leave(Number(n))));
   handleTrusted("certification-hand-in", whenOn((_event, sectionId, answers) => certification.handIn(String(sectionId), answers)));
   handleTrusted("certification-abandon", whenOn(() => certification.abandon()));
   handleTrusted("certification-claim", whenOn((_event, details) => certification.claim(details)));
   handleTrusted("certification-public-keys", whenOn(() => certification.publicKeys()));
+  // While a certification sitting's questions or a Kana Test's items are on
+  // screen: screenshots and recordings show black, and the copy keys do
+  // nothing (exam-shield.js, renderer/screen-guard.js).
+  const examShield = createExamShield({ BrowserWindow, onChange: screenGuardChanged });
+  handleTrusted("exam-guard", (event, enabled) => examShield.set(BrowserWindow.fromWebContents(event.sender), enabled === true));
   // A certificate as a PDF: the page prints only the certificate (its print
   // styles hide the rest), A4 landscape, to a file the learner chooses.
   handleTrusted("certificate-save-pdf", async (event, id) => {
-    const safeId = /^SK-N5-[0-9A-Z-]{19}$/.test(String(id)) ? String(id) : "certificate";
+    const safeId = certificateFileId(id);
     try {
       const parent = BrowserWindow.fromWebContents(event.sender);
       const result = await dialog.showSaveDialog(parent, {
@@ -889,35 +929,22 @@ async function startApplication() {
         filters: [{ name: "PDF", extensions: ["pdf"] }]
       });
       if (result.canceled || !result.filePath) return { canceled: true };
-      const pdf = await event.sender.printToPDF({ landscape: true, pageSize: "A4", printBackground: true, margins: { marginType: "none" }, preferCSSPageSize: true });
+      const pdf = await event.sender.printToPDF(CERTIFICATE_PDF_OPTIONS);
       await fs.writeFile(result.filePath, pdf);
       return { ok: true };
     } catch {
       return { ok: false, error: "The PDF couldn’t be saved." };
     }
   });
-  handleTrusted("certificate-print", (event) => new Promise((resolve) => {
-    event.sender.print({ landscape: true, printBackground: true }, (success, reason) => resolve(success ? { ok: true } : { ok: false, error: reason === "cancelled" ? "cancelled" : "failed" }));
-  }));
+  handleTrusted("certificate-print", (event, id) => certificatePrinter.print(event.sender, id));
 
   handleTrusted("reading-library-list", () => readingLibrary.list());
   handleTrusted("reading-library-page", (_event, bookId, page) => readingLibrary.page(bookId, page));
-  handleTrusted("reading-library-audio", async (_event, bookId, page, preferredVoice) => {
-    const key = preferredVoice === "male" ? "male" : "female";
-    const status = voicevox.status();
-    if (status.available) {
-      const text = await readingLibrary.narrationText(bookId, page);
-      if (text) {
-        const speaker = status.voices.find((voice) => voice.key === key && voice.available)
-          ?? status.voices.find((voice) => voice.key === "female");
-        const result = await voicevox.synthesize(text, { voice: speaker.key, speed: .9 });
-        if (result.ok) {
-          return { source: `data:audio/wav;base64,${result.audio.toString("base64")}`, credit: speaker.credit };
-        }
-      }
-    }
-    return readingLibrary.audio(bookId, page, key);
-  });
+  // A book's narration is made ahead of time, when the books are built, so
+  // it plays at once and each speaker keeps their own voice; nothing is said
+  // live here.
+  handleTrusted("reading-library-audio", (_event, bookId, page, preferredVoice) =>
+    readingLibrary.audio(bookId, page, preferredVoice === "male" ? "male" : "female"));
   handleTrusted("reading-library-save-epub", async (event, bookId) => {
     try {
       const book = await readingLibrary.epub(bookId);
@@ -1062,6 +1089,9 @@ async function startApplication() {
     return { ok: true, text };
   });
   handleTrusted("copy-text", async (_event, value) => {
+    // Nothing is copied while the screen guard is on (the certification exam
+    // or the Kana Test), even by the app's own code.
+    if (examShield.active) return { ok: false, error: "Nothing can be copied during the test." };
     const text = String(value || "").slice(0, 64 * 1024);
     clipboard.writeText(text);
     return { ok: true, characters: text.length };
@@ -1174,7 +1204,7 @@ async function startApplication() {
   // Speech. The page sends only a line of text and a speed; the engine's
   // address never leaves the main process.
   handleTrusted("voice-status", async () => voicevox.status());
-  handleTrusted("voice-prepare", async () => voicevox.prepare());
+  handleTrusted("voice-prepare", async (_event, voice) => voicevox.prepare(typeof voice === "string" ? voice : undefined));
   handleTrusted("voice-preload", async (_event, request) => voicevox.preload(request?.lines, { speed: request?.speed, voice: request?.voice }));
   handleTrusted("voice-synthesize", async (_event, request) => {
     const result = await voicevox.synthesize(request?.text, { speed: request?.speed, voice: request?.voice });

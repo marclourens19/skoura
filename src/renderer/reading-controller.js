@@ -25,7 +25,18 @@ const readingShelf = (() => {
   const narrationButton = window.JapaneseVoice.speakerButton({ label: "Play narration", className: "reading-listen" });
   narrationButton.id = "readingPlayNarration";
   narrationButton.hidden = true;
-  saveEpub.before(narrationButton);
+  // The player sits under the page, above Previous / Next: this button, the
+  // clip's progress and its time. Clips are made ahead of time, when the
+  // books are built, so a page's clip loads with the page and
+  // plays at once.
+  const player = document.querySelector("#readingPlayer");
+  const progress = document.querySelector("#readingProgress");
+  const clipTime = document.querySelector("#readingTime");
+  player.prepend(narrationButton);
+  // Skoura's own page-turn sound (scripts/lib/page-turn-sound.js); Settings,
+  // "Page-turn sound", turns it off.
+  const pageTurn = new Audio("../assets/sounds/page-turn.ogg");
+  pageTurn.preload = "auto";
   const exportStatus = document.querySelector("#readingExportStatus");
   const pageImage = document.querySelector("#readingPageImage");
   const pageFeedback = document.querySelector("#readingPageFeedback");
@@ -46,11 +57,34 @@ const readingShelf = (() => {
   let loading;
   let current = null;
   let narrationRequest = 0;
+  // The page's clip: { request, credit, loaded, failed, wantsPlay }.
+  let clip = null;
+  let dragging = null;
+  let following = 0;
+  // A place to seek to once the seek under way ends (seekTo).
+  let pendingSeek = null;
+  // True while the clip is being listened to: Play sets it, the learner's
+  // Pause (or a jump while paused) clears it. When the clip then plays to
+  // the end, the page-turn sound says it's time to turn the page.
+  let listening = false;
   let filter = "all";
   let level = "all";
 
-  function progressFor(book, records = loadJson(READING_PROGRESS_KEY, {})) {
+  // The ten first Skoura Books were remade with a title page in front. A
+  // place saved in their old pages (0.2.3 and before, no
+  // titlePage mark) moves one page on, so page p opens at p + 1 and a
+  // finished book stays finished. Saves made since carry the mark.
+  const REMADE_WITH_TITLE_PAGE = new Set([300001, 300002, 300003, 300004, 300005, 300006, 300007, 300008, 300009, 300010]);
+
+  function savedRecord(book, records) {
     const saved = records?.[book.id];
+    if (!saved || saved.titlePage === true || !book.titlePage || !REMADE_WITH_TITLE_PAGE.has(book.id)) return saved;
+    const onePageOn = (page) => Number.isSafeInteger(page) && page > 0 ? page + 1 : page;
+    return { ...saved, lastPage: onePageOn(saved.lastPage), pagesRead: onePageOn(saved.pagesRead) };
+  }
+
+  function progressFor(book, records = loadJson(READING_PROGRESS_KEY, {})) {
+    const saved = savedRecord(book, records);
     const clampPage = (page, minimum) => Number.isSafeInteger(page)
       ? Math.min(book.pages, Math.max(minimum, page)) : minimum;
     return {
@@ -82,7 +116,9 @@ const readingShelf = (() => {
     const saved = progressFor(book, records);
     const pagesRead = Math.max(saved.pagesRead, readThrough);
     if (saved.lastPage !== lastPage || saved.pagesRead !== pagesRead || saved.lastOpenedAt !== lastOpenedAt) {
-      const progress = { ...records, [book.id]: { lastPage, pagesRead, lastOpenedAt } };
+      const record = { lastPage, pagesRead, lastOpenedAt };
+      if (book.titlePage) record.titlePage = true;
+      const progress = { ...records, [book.id]: record };
       const stored = saveJson(READING_PROGRESS_KEY, progress);
       if (stored && saved.pagesRead < book.pages && pagesRead === book.pages) writeMilestonesEarned();
     }
@@ -206,8 +242,18 @@ const readingShelf = (() => {
     return text.trim().normalize("NFKC").toLowerCase();
   }
 
+  // A level with no books on the shelf has no tab.
+  function showShelfLevels() {
+    document.querySelectorAll("#readingLevels button").forEach((button) => {
+      const value = button.dataset.level;
+      if (value === "all") return;
+      button.hidden = !books.some((book) => value === "other" ? bookLevels[book.level].other : book.level === value);
+    });
+  }
+
   function renderBooks() {
     books.forEach(makeCard);
+    showShelfLevels();
     orderBooks();
     shelfTools.hidden = !books.length;
     shelfActions.hidden = !books.length;
@@ -270,6 +316,13 @@ const readingShelf = (() => {
     const records = loadJson(READING_PROGRESS_KEY, {}) ?? {};
     const finishedByLevel = Object.fromEntries(Object.keys(bookLevels).map((level) => [level, 0]));
     const counts = { finished: 0, inProgress: 0, finishedByLevel };
+    // What the shelf holds, once known: a Reading milestone that needs more
+    // books than the shelf has is unavailable (achievements.js).
+    if (catalogueLoaded) {
+      const byLevel = Object.fromEntries(Object.keys(bookLevels).map((level) => [level, 0]));
+      books.forEach((book) => { byLevel[book.level] += 1; });
+      counts.shelf = { total: books.length, byLevel };
+    }
     if (Object.keys(records).length === 0) return counts;
     if (!catalogueLoaded || typeof window.desktop?.listReadingBooks !== "function") return null;
     for (const book of books) {
@@ -285,7 +338,9 @@ const readingShelf = (() => {
   }
 
   async function prepareProgress() {
-    if (progressSummary() || typeof window.desktop?.listReadingBooks !== "function") return;
+    // The shelf is loaded even with nothing read, so Profile knows which
+    // Reading milestones the books on it make possible.
+    if (catalogueLoaded || typeof window.desktop?.listReadingBooks !== "function") return;
     try {
       await loadBooks();
     } catch {
@@ -317,16 +372,78 @@ const readingShelf = (() => {
     next.textContent = lastPage ? "Finish" : "Next";
     if (lastPage) next.removeAttribute("aria-keyshortcuts");
     else next.setAttribute("aria-keyshortcuts", "ArrowRight");
-    const narrationPages = current.book.narrationPages ?? 0;
-    const noNarration = current.page < 1 || current.page > narrationPages;
-    // A page without narration hides the button; keep focus in the book.
-    if (noNarration && document.activeElement === narrationButton) pageStage.focus({ preventScroll: true });
+    const noNarration = !hasClip(current.page);
+    // A page without narration hides the player; keep focus in the book.
+    if (noNarration && [narrationButton, progress].includes(document.activeElement)) pageStage.focus({ preventScroll: true });
     narrationButton.hidden = noNarration;
-    setBlocked(narrationButton, current.loading);
+    player.classList.toggle("is-idle", noNarration);
+    progress.tabIndex = noNarration ? -1 : 0;
+    setBlocked(narrationButton, current.loading || Boolean(clip && !clip.loaded && !clip.failed));
   }
 
-  function setNarrationPlaying(playing, credit = "") {
-    const label = playing ? "Stop narration" : "Play narration";
+  function hasClip(page) {
+    const narrationPages = current?.book.narrationPages ?? 0;
+    return page >= 1 && page <= narrationPages;
+  }
+
+  const clock = (seconds) => {
+    const whole = Math.max(0, Math.floor(seconds || 0));
+    return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+  };
+  const clipLength = () => (clip?.loaded && Number.isFinite(narrationAudio.duration) ? narrationAudio.duration : 0);
+
+  // The bar, the time and the slider's values, from where the clip is.
+  function drawProgress(place = pendingSeek ?? narrationAudio.currentTime) {
+    const total = clipLength();
+    const at = total ? Math.min(total, place || 0) : 0;
+    progress.style.setProperty("--played", total ? (at / total) * 100 + "%" : "0%");
+    // The length rounds to the nearest second; the place never shows past it.
+    const shownTotal = Math.round(total);
+    const shownAt = total && at >= total - 0.05 ? shownTotal : Math.min(Math.floor(at), shownTotal);
+    clipTime.textContent = clock(shownAt) + " / " + clock(shownTotal);
+    progress.setAttribute("aria-valuemax", String(Math.round(total)));
+    progress.setAttribute("aria-valuenow", String(Math.round(at)));
+    progress.setAttribute("aria-valuetext", clock(shownAt) + " of " + clock(shownTotal));
+    progress.setAttribute("aria-disabled", String(!total));
+  }
+
+  // While the clip plays, the bar follows it every frame.
+  function followPlayback() {
+    cancelAnimationFrame(following);
+    const step = () => {
+      drawProgress();
+      if (!narrationAudio.paused) following = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  // One seek at a time: while one runs, only the newest place waits. (A
+  // drag's burst of overlapping seeks can leave an Ogg clip marked ended
+  // mid-way, and Play would then start it again from the top.)
+  function seekTo(seconds) {
+    const total = clipLength();
+    if (!total) return;
+    const place = Math.max(0, Math.min(total, seconds));
+    if (narrationAudio.paused) listening = false;
+    if (narrationAudio.seeking) pendingSeek = place;
+    else narrationAudio.currentTime = place;
+    drawProgress(place);
+  }
+
+  function seekToPointer(event) {
+    const box = progress.getBoundingClientRect();
+    const fraction = box.width ? (event.clientX - box.left) / box.width : 0;
+    seekTo(Math.max(0, Math.min(1, fraction)) * clipLength());
+  }
+
+  function playTurnSound() {
+    if (!pageTurnSound) return;
+    pageTurn.currentTime = 0;
+    void pageTurn.play().catch(() => {});
+  }
+
+  function setNarrationPlaying(playing, credit = clip?.credit ?? "") {
+    const label = playing ? "Pause narration" : "Play narration";
     narrationButton.classList.toggle("is-playing", playing);
     narrationButton.setAttribute("aria-label", label);
     narrationButton.title = credit ? `${label} (${credit})` : label;
@@ -334,6 +451,12 @@ const readingShelf = (() => {
 
   function stopNarration() {
     narrationRequest += 1;
+    clip = null;
+    dragging = null;
+    pendingSeek = null;
+    listening = false;
+    progress.classList.remove("is-dragging");
+    cancelAnimationFrame(following);
     if (narrationAudio.hasAttribute("src")) {
       narrationAudio.pause();
       narrationAudio.removeAttribute("src");
@@ -343,32 +466,70 @@ const readingShelf = (() => {
     setBlocked(narrationButton, Boolean(current?.loading));
     narrationStatus.textContent = "";
     narrationStatus.hidden = true;
+    drawProgress();
   }
 
-  async function playNarration() {
-    if (!current || narrationButton.hidden || isBlocked(narrationButton)) return;
-    if (!narrationAudio.paused) {
-      stopNarration();
-      return;
-    }
+  // Loads the page's clip as the page shows, so Play starts at once. A
+  // click while it loads plays it when it's ready.
+  async function loadClip(wantsPlay = false) {
+    if (!current || !hasClip(current.page)) return;
+    const reading = current;
     const request = ++narrationRequest;
+    clip = { request, credit: "", loaded: false, failed: false, wantsPlay };
+    const loading = clip;
     setBlocked(narrationButton, true);
     narrationStatus.hidden = true;
     try {
-      const clip = await window.desktop?.loadReadingAudio?.(current.book.id, current.page, window.JapaneseVoice.voice());
+      const result = await window.desktop?.loadReadingAudio?.(reading.book.id, reading.page, window.JapaneseVoice.voice());
       if (request !== narrationRequest) return;
-      if (!clip?.source) throw new Error("Missing narration.");
-      narrationAudio.src = clip.source;
-      await narrationAudio.play();
-      if (request === narrationRequest) setNarrationPlaying(true, clip.credit);
-    } catch {
-      if (request === narrationRequest) {
-        stopNarration();
-        narrationStatus.textContent = "Couldn’t play the narration. Try again.";
-        narrationStatus.hidden = false;
+      if (!result?.source) throw new Error("Missing narration.");
+      loading.credit = result.credit ?? "";
+      narrationAudio.src = result.source;
+      if (narrationAudio.readyState < 1) {
+        await new Promise((resolve, reject) => {
+          narrationAudio.addEventListener("loadedmetadata", resolve, { once: true });
+          narrationAudio.addEventListener("error", () => reject(new Error("The clip didn't load.")), { once: true });
+        });
       }
+      if (request !== narrationRequest) return;
+      loading.loaded = true;
+      setNarrationPlaying(false);
+      drawProgress();
+      if (loading.wantsPlay) await startNarration();
+    } catch {
+      if (request !== narrationRequest) return;
+      loading.failed = true;
+      narrationStatus.textContent = "Couldn’t load the narration. Try again.";
+      narrationStatus.hidden = false;
     } finally {
-      if (request === narrationRequest) setBlocked(narrationButton, false);
+      if (request === narrationRequest) setBlocked(narrationButton, Boolean(current?.loading));
+    }
+  }
+
+  async function startNarration() {
+    try {
+      await narrationAudio.play();
+    } catch {
+      narrationStatus.textContent = "Couldn’t play the narration. Try again.";
+      narrationStatus.hidden = false;
+    }
+  }
+
+  // The speaker button: play, or pause where it is (play carries on).
+  async function playNarration() {
+    if (!current || narrationButton.hidden || !clip) return;
+    if (clip.failed) {
+      void loadClip(true);
+      return;
+    }
+    if (!clip.loaded) {
+      clip.wantsPlay = true;
+      return;
+    }
+    if (narrationAudio.paused) await startNarration();
+    else {
+      listening = false;
+      narrationAudio.pause();
     }
   }
 
@@ -425,13 +586,14 @@ const readingShelf = (() => {
     reading.loading = false;
     pageStage.setAttribute("aria-busy", "false");
     setPageControls();
+    if (source) void loadClip();
   }
 
   function openBook(book, opener) {
     const saved = progressFor(book);
     current = { book, opener, page: 0, loading: false, openedAt: Date.now(), shelfTop: shelfScroll.scrollTop };
     writeTitle(bookTitle, book);
-    if (book.narrationPages) void window.desktop?.voicePrepare?.().catch(() => {});
+    player.hidden = !book.narrationPages;
     saveEpub.hidden = !book.epub;
     setBlocked(saveEpub, false);
     exportStatus.hidden = true;
@@ -509,9 +671,8 @@ const readingShelf = (() => {
     setPageFit(fit);
     saveJson(READING_FIT_KEY, fit);
   }));
-  document.querySelector("#readingSource").addEventListener("click", () => {
-    void window.desktop?.openExternal?.("https://tadoku.org/japanese/en/free-books-en/note-en/");
-  });
+  // Turning the page is quiet: the page-turn sound is only the hint at the
+  // end of a page's narration, so a learner who turns after it hears it once.
   function previousPage() {
     if (!current || current.loading || current.page <= 1) return;
     void showPage(current.page - 1, 0);
@@ -530,7 +691,63 @@ const readingShelf = (() => {
 
   back.addEventListener("click", returnToShelf);
   narrationButton.addEventListener("click", playNarration);
-  narrationAudio.addEventListener("ended", stopNarration);
+  narrationAudio.addEventListener("play", () => {
+    listening = true;
+    setNarrationPlaying(true);
+    followPlayback();
+  });
+  narrationAudio.addEventListener("pause", () => {
+    setNarrationPlaying(false);
+    drawProgress();
+  });
+  // At the end the bar stays full; Play starts the clip again. A clip
+  // listened to the end plays the page-turn sound (the page doesn't turn).
+  narrationAudio.addEventListener("ended", () => {
+    drawProgress();
+    if (listening && clip && dragging === null) playTurnSound();
+    listening = false;
+  });
+  narrationAudio.addEventListener("seeked", () => {
+    if (pendingSeek !== null) {
+      narrationAudio.currentTime = pendingSeek;
+      pendingSeek = null;
+    }
+    drawProgress();
+  });
+  progress.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 || !clipLength()) return;
+    event.preventDefault();
+    dragging = event.pointerId;
+    try {
+      progress.setPointerCapture(event.pointerId);
+    } catch {
+      // The pointer has already gone; the click still jumps.
+    }
+    progress.classList.add("is-dragging");
+    progress.focus({ preventScroll: true });
+    seekToPointer(event);
+  });
+  progress.addEventListener("pointermove", (event) => {
+    if (dragging === event.pointerId) seekToPointer(event);
+  });
+  const endDrag = (event) => {
+    if (dragging !== event.pointerId) return;
+    dragging = null;
+    progress.classList.remove("is-dragging");
+  };
+  progress.addEventListener("pointerup", endDrag);
+  progress.addEventListener("pointercancel", endDrag);
+  progress.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !clipLength()) return;
+    const moves = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 };
+    if (event.key in moves) seekTo(narrationAudio.currentTime + moves[event.key]);
+    else if (event.key === "Home") seekTo(0);
+    else if (event.key === "End") seekTo(clipLength());
+    else return;
+    // The arrows move the clip here, not the page.
+    event.preventDefault();
+    event.stopPropagation();
+  });
   saveEpub.addEventListener("click", async () => {
     const reading = current;
     if (!reading?.book.epub || isBlocked(saveEpub)) return;

@@ -6,28 +6,31 @@ apply.
 
 ## 1. What the certificate is
 
-A Skoura certificate records two things:
+Skoura teaches Japanese in levels, from SJP-5 for beginners up to SJP-1.
+A Skoura Japanese Proficiency (SJP) certificate records two things:
 
-- you finished the Skoura N5 course in the Skoura app;
-- you passed Skoura's N5 certification exam, which a Skoura server marked.
+- you finished the SJP-5 course in the Skoura app;
+- you passed Skoura's SJP-5 exam, which a Skoura server marked.
 
-It reads: "Certificate in Japanese · Beginner · CEFR A1 · JLPT N5 content".
+It reads: "Skoura Japanese Proficiency · SJP-5 · Beginner".
 
 - **It is not a qualification.** No government, university or examining body
   awards or recognises it.
 - **It is not the JLPT.** Skoura is independent of the Japan Foundation and
-  Japan Educational Exchanges and Services (JEES), which run the JLPT. "JLPT N5
-  content" describes what the course covers. It is not a JLPT result and does
-  not replace one.
-- **CEFR A1 is approximate.** It follows the JLPT's own guidance: an N5 pass
-  corresponds to A1 for reading and listening. Speaking and writing are not
-  tested. Skoura is not linked to the Council of Europe.
+  Japan Educational Exchanges and Services (JEES), which run the JLPT. SJP-5
+  covers material typically studied for the JLPT N5 and helps you prepare for
+  it. It is not a JLPT result, it doesn't predict one, and it does not replace
+  one.
 - **The course check is done on your computer.** The exam is the part a Skoura
   server checks.
+- **Certificates issued before Skoura 0.2.3** read "Certificate in Japanese ·
+  Beginner · CEFR A1 · JLPT N5 content" and have IDs that start SK-N5-. They
+  were issued under the earlier version of these terms, stay valid, and keep
+  their own wording (section 10).
 
 ## 2. Who can claim one
 
-Anyone who passes the certification exam can claim a certificate. Each passed
+Anyone who passes the SJP-5 exam can claim a certificate. Each passed
 sitting can be claimed once.
 
 - **Claim within 30 minutes.** After a pass, the claim stays open for 30
@@ -53,7 +56,7 @@ You must confirm your age honestly when you claim.
 ## 4. Taking the exam
 
 The certificate is only worth something if the exam is your own work. During
-the certification exam:
+the SJP-5 exam:
 
 - no one else may help you;
 - don't use dictionaries, translation tools, notes, other apps or AI;
@@ -65,8 +68,14 @@ How a sitting works:
 - **Sections, in order.** A sitting has its sections in a fixed order, each
   with its own time limit. After a section you have 20 minutes to start the
   next one.
-- **Leaving counts as a fail.** A sitting that is left unfinished, or a
-  section not handed in before its time runs out, ends as a failed sitting.
+- **Unfinished sittings.** A sitting that is left unfinished, or a section
+  not handed in before its time runs out, ends as a failed sitting.
+- **Leaving Skoura.** While a section's questions are on screen, stay in
+  Skoura. The first time you leave it (another window, a notification,
+  minimising, the lock screen or sleep), the exam warns you; the second
+  time, the sitting ends as a failed sitting. The breaks between sections
+  don't count. Skoura can only tell that it stopped being the active
+  window: it never sees your screen or which app you went to.
 - **24 hours after a fail.** A new sitting can start 24 hours after a failed
   one. Only one sitting can be open at a time.
 - **Limits.** At most 3 sittings can start on one computer, and 6 from one
@@ -126,7 +135,8 @@ value or recognise your certificate. How they use it is up to them.
 ## 10. Changes to these terms
 
 If these terms change, the new version applies to certificates claimed after
-the change. Certificates already issued stay valid.
+the change. Certificates already issued stay valid, under the version they
+were claimed with.
 
 ## 11. Contact
 

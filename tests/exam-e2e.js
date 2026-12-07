@@ -34,7 +34,7 @@ app.whenReady().then(async () => {
   await js(`document.querySelector("#examAboutTab").click(); await tick(); return true;`);
   check(await js(`return [...document.querySelectorAll(".exam-format-facts")].map((n) => n.textContent).join("|") === "20 min · 21 questions|40 min · 22 questions|30 min · 24 questions";`), "About shows the official times and counts");
   check(await js(`return document.querySelector(".exam-intro-pass").textContent.includes("80 of 180");`), "About gives the pass marks");
-  check(await js(`return !document.querySelector("#examResultsTab") && document.querySelector("#examAboutTab").textContent === "About" && document.querySelector("#examAboutTitle").textContent === "The Skoura N5 exams" && [...document.querySelectorAll(".exam-about-card .kh-card-title")].map((n) => n.textContent).join("|") === "Practice tests|The certification exam|Marking";`), "the tabs are Home and About, and About is set out as Profile is");
+  check(await js(`return !document.querySelector("#examResultsTab") && document.querySelector("#examAboutTab").textContent === "About" && document.querySelector("#examAboutTitle").textContent === "Practice tests and the SJP-5 exam" && [...document.querySelectorAll("#examView .exam-about-card .kh-card-title")].map((n) => n.textContent).join("|") === "Practice tests|The SJP-5 exam|Marking";`), "the tabs are Home and About, and About is set out as Profile is");
   await js(`document.querySelector("#examHomeTab").click(); await tick(); return true;`);
 
   // A practice test's page: the full test and each section, with Home in the header.
@@ -52,6 +52,7 @@ app.whenReady().then(async () => {
 
   // The paper: no furigana, every question, and an answer sheet to match.
   await js(`document.querySelector("#n5ExamBegin").click(); await tick(); return true;`);
+  check(await js(`return !document.documentElement.classList.contains("is-exam-guarded") && document.querySelector(".exam-guard-cover").hidden;`), "a practice test has no screenshot guard: only the certification exam does");
   check(await js(`return document.querySelectorAll(".n5-exam-question").length === 21 && document.querySelectorAll(".n5-exam-sheet-row").length === 21 && document.querySelectorAll(".n5-exam-bubble").length === 84;`), "21 questions and 21 answer-sheet rows of four bubbles");
   check(await js(`return document.querySelectorAll(".n5-exam-booklet rt").length === 0;`), "the vocabulary paper has no furigana");
   check(await js(`return document.querySelector("#n5ExamQ1 .n5-exam-underline").textContent === "白い";`), "the tested word is underlined");

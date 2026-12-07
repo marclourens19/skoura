@@ -82,9 +82,16 @@ async function run() {
       voicePrepare: async () => true
     };
 
+    // Progress saved for a book that has left the shelf (an old Tadoku id)
+    // is ignored quietly.
+    localStorage.setItem(READING_PROGRESS_KEY, JSON.stringify({ 6447: { lastPage: 18, pagesRead: 18, lastOpenedAt: 1 } }));
     const result = {};
     await showView("reading");
     await waitFor(() => document.querySelectorAll(".reading-card").length === 3, "The bookshelf did not load");
+    // Only levels with books have a tab, and the shelf names no other source.
+    result.levelTabs = [...document.querySelectorAll("#readingLevels button")].filter((button) => !button.hidden).map((button) => button.dataset.level);
+    result.sourceLine = document.querySelector(".reading-source").textContent.trim();
+    result.sourceButton = Boolean(document.querySelector("#readingSource"));
     const card = (id) => [...document.querySelectorAll(".reading-card")][books.findIndex((book) => book.id === id)];
     const search = document.querySelector("#readingBookSearch");
     const shown = () => [...document.querySelectorAll("#readingBooks li")].filter((item) => !item.hidden).length;
@@ -113,6 +120,16 @@ async function run() {
       .filter((rule) => rule.selectorText === ".reading-card:focus-visible").pop();
     result.cardRingOffset = parseFloat(cardFocusRule?.style.outlineOffset);
 
+    // Every sound the page starts, by file (the page-turn sound is
+    // assets/sounds/page-turn.ogg; narration is a data: URL).
+    const sounds = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function playAndNote() {
+      sounds.push(this.src.startsWith("data:") ? "narration" : this.src.split("/").pop());
+      return play.call(this);
+    };
+    const turns = () => sounds.filter((sound) => sound === "page-turn.ogg").length;
+
     // Open the book with furigana.
     card(2).click();
     await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 1 of 3", "The book did not open");
@@ -121,8 +138,16 @@ async function run() {
     result.headingFocused = document.activeElement === heading;
     result.headingOutline = getComputedStyle(heading).outlineStyle;
 
-    // Narration: while the clip loads the button is busy but keeps focus.
+    // Narration: the page's clip loads as the page shows. While it loads the
+    // button is busy but keeps focus, and a click plays it once it's ready.
     const narration = document.querySelector("#readingPlayNarration");
+    const audio = document.querySelector("#readingNarrationAudio");
+    const player = document.querySelector("#readingPlayer");
+    const progress = document.querySelector("#readingProgress");
+    const clipTime = document.querySelector("#readingTime");
+    result.playerShown = !player.hidden && !player.classList.contains("is-idle");
+    result.playerUnderPage = player.nextElementSibling === document.querySelector(".reading-book-footer")
+      && !document.querySelector(".reading-header-actions #readingPlayNarration");
     narration.focus();
     narration.click();
     result.narrationBusy = narration.getAttribute("aria-disabled");
@@ -130,10 +155,10 @@ async function run() {
     await frame();
     result.focusWhileBusy = document.activeElement === narration;
     narration.click();
-    result.secondClickIgnored = narration.getAttribute("aria-label") === "Play narration"
-      && narration.getAttribute("aria-disabled") === "true";
+    result.secondClickWaits = narration.getAttribute("aria-label") === "Play narration"
+      && narration.getAttribute("aria-disabled") === "true" && audio.paused;
     releaseAudio();
-    await waitFor(() => narration.getAttribute("aria-label") === "Stop narration", "The narration did not start")
+    await waitFor(() => narration.getAttribute("aria-label") === "Pause narration", "The narration did not start")
       .catch((error) => {
         const status = document.querySelector("#readingNarrationStatus");
         throw new Error(error.message + " (status: " + (status && !status.hidden ? status.textContent : "none")
@@ -142,8 +167,71 @@ async function run() {
     await frame();
     result.focusWhilePlaying = document.activeElement === narration;
     result.narrationFree = !narration.hasAttribute("aria-disabled");
+    result.narrationTitle = narration.title;
+    result.timeTotal = clipTime.textContent.split(" / ")[1];
+    result.sliderMax = progress.getAttribute("aria-valuemax");
+    await waitFor(() => audio.currentTime > 0.2, "The clip did not move");
+
+    // Pause keeps the place; play carries on from it.
     narration.click();
-    result.stopped = narration.getAttribute("aria-label") === "Play narration" && document.querySelector("#readingNarrationAudio").paused;
+    await frame();
+    result.paused = narration.getAttribute("aria-label") === "Play narration" && audio.paused;
+    const pausedAt = audio.currentTime;
+    await wait(250);
+    result.heldPlace = audio.currentTime === pausedAt && pausedAt > 0.2;
+    narration.click();
+    await waitFor(() => !audio.paused, "Play did not carry on");
+    result.carriedOn = audio.currentTime >= pausedAt;
+    narration.click();
+    await waitFor(() => audio.paused, "The clip did not pause");
+
+    // The progress bar: keys move the clip, never the page.
+    // Seeks queue (one at a time), so each step waits for the clip to settle.
+    const settled = async () => {
+      for (let tries = 0; tries < 80; tries += 1) {
+        await wait(25);
+        if (!audio.seeking) {
+          await wait(25);
+          if (!audio.seeking) return;
+        }
+      }
+      throw new Error("The clip kept seeking");
+    };
+    const key = async (target, name) => {
+      target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+      await settled();
+    };
+    progress.focus();
+    await key(progress, "End");
+    result.endKey = Math.round(audio.currentTime * 10) / 10;
+    await key(progress, "Home");
+    result.homeKey = audio.currentTime;
+    await key(progress, "ArrowRight");
+    result.arrowRight = Math.round(audio.currentTime * 10) / 10;
+    await key(progress, "ArrowLeft");
+    result.arrowLeft = audio.currentTime;
+    result.arrowsKeptPage = document.querySelector("#readingPageCount").textContent;
+    result.sliderText = progress.getAttribute("aria-valuetext");
+    // A click jumps; a drag follows the pointer.
+    const box = progress.getBoundingClientRect();
+    const pointer = async (type, fraction) => {
+      progress.dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, pointerId: 7, button: 0, buttons: type === "pointerup" ? 0 : 1,
+        clientX: box.left + box.width * fraction, clientY: box.top + box.height / 2
+      }));
+      await settled();
+    };
+    await pointer("pointerdown", 0.5);
+    result.clickJump = Math.round(audio.currentTime * 10) / 10;
+    result.dragging = progress.classList.contains("is-dragging");
+    await pointer("pointermove", 0.8);
+    result.dragTo = Math.round(audio.currentTime * 10) / 10;
+    await pointer("pointerup", 0.8);
+    result.dragEnded = !progress.classList.contains("is-dragging");
+    result.barFill = progress.style.getPropertyValue("--played");
+    result.handleNotDraggable = !progress.querySelector("[draggable='true']");
+    narration.focus();
+    result.turnsBefore = turns();
 
     // Arrow keys turn the page from the button; on page 3, which has no
     // narration, the button hides and focus moves to the page.
@@ -152,10 +240,56 @@ async function run() {
     await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 2 of 3", "ArrowRight did not turn the page");
     await frame();
     result.focusAfterPageTwo = document.activeElement === narration;
+    result.turnSounds = turns();
+    result.clipStoppedOnTurn = audio.paused && audio.currentTime === 0;
+    await waitFor(() => narration.getAttribute("aria-disabled") !== "true", "Page 2's clip did not load");
+    result.pageTwoReady = clipTime.textContent;
+    // A clip listened to the end plays the page-turn sound, to say it's time
+    // to turn; the page doesn't turn. A jump to the end while paused is quiet.
+    const cueBefore = turns();
+    progress.focus();
+    await key(progress, "End");
+    await wait(150);
+    result.jumpToEndQuiet = turns() === cueBefore;
+    await pointer("pointerdown", 0.8);
+    await pointer("pointerup", 0.8);
+    narration.click();
+    await waitFor(() => audio.ended, "The clip did not play to the end");
+    await frame();
+    result.endCue = turns() - cueBefore;
+    result.endCueKeptPage = document.querySelector("#readingPageCount").textContent;
+    result.endCueButton = narration.getAttribute("aria-label");
+    await key(progress, "Home");
+    // The Settings switch turns the end-of-clip sound off (and on again);
+    // turning the page stays quiet either way.
+    const turnSwitch = document.querySelector("#pageTurnSound");
+    result.switchOnByDefault = turnSwitch.checked;
+    turnSwitch.click();
+    result.switchSaved = JSON.parse(localStorage.getItem(SETTINGS_KEY)).pageTurnSound;
+    const quietBefore = turns();
+    await pointer("pointerdown", 0.8);
+    await pointer("pointerup", 0.8);
+    narration.click();
+    await waitFor(() => audio.ended, "The clip did not play to the end with the switch off");
+    await frame();
+    result.quietEnd = turns() === quietBefore;
+    await key(progress, "Home");
+    turnSwitch.click();
+    narration.focus();
+    arrow("ArrowLeft");
+    await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 1 of 3", "ArrowLeft did not turn back");
+    await frame();
+    narration.focus();
+    arrow("ArrowRight");
+    await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 2 of 3", "ArrowRight did not turn again");
+    await frame();
+    result.quietTurns = turns() === quietBefore;
+    result.switchBackOn = turnSwitch.checked;
     arrow("ArrowRight");
     await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 3 of 3", "ArrowRight did not reach page 3");
     await frame();
     result.narrationHiddenOnPageThree = narration.hidden;
+    result.playerIdleOnPageThree = player.classList.contains("is-idle") && !player.hidden && getComputedStyle(player).visibility === "hidden";
     result.focusAfterHide = document.activeElement?.id;
     arrow("ArrowLeft");
     await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 2 of 3", "ArrowLeft did not work after the button hid");
@@ -188,6 +322,8 @@ async function run() {
     // still leaves the book.
     card(3).click();
     await waitFor(() => document.querySelector("#readingPageCount").textContent === "Page 1 of 2", "Book 3 did not open");
+    result.noPlayerWithoutNarration = document.querySelector("#readingPlayer").hidden;
+    result.levelLabels = [...document.querySelectorAll("#readingLevels button")].map((button) => button.textContent);
     next.click();
     await waitFor(() => document.querySelector("#readingPageStatus").textContent, "The missing page gave no message");
     result.missingPage = document.querySelector("#readingPageStatus").textContent;
@@ -209,13 +345,48 @@ async function run() {
   assert.equal(observed.headingRuby, 1, "the book's title shows its furigana");
   assert.equal(observed.headingFocused, true, "opening a book moves focus to its title");
   assert.equal(observed.headingOutline, "none", "the focused title shows no focus ring");
+  assert.equal(observed.playerShown, true, "a narrated page shows the player");
+  assert.equal(observed.playerUnderPage, true, "the player sits above Previous / Next, not in the header");
   assert.equal(observed.narrationBusy, "true", "the narration button is busy while its clip loads");
   assert.equal(observed.narrationNeverDisabled, true, "the narration button is never disabled");
   assert.equal(observed.focusWhileBusy, true, "focus stays on the narration button while it loads");
-  assert.equal(observed.secondClickIgnored, true, "a second click while loading does nothing");
+  assert.equal(observed.secondClickWaits, true, "a click while loading waits for the clip");
   assert.equal(observed.focusWhilePlaying, true, "focus stays on the narration button while it plays");
   assert.equal(observed.narrationFree, true);
-  assert.equal(observed.stopped, true, "a click while playing stops the narration");
+  assert.equal(observed.narrationTitle, "Pause narration (VOICEVOX:四国めたん)", "the button names the voice");
+  assert.equal(observed.timeTotal, "0:03", "the time shows the clip's length");
+  assert.equal(observed.sliderMax, "3");
+  assert.equal(observed.paused, true, "a click while playing pauses");
+  assert.equal(observed.heldPlace, true, "pause keeps the place");
+  assert.equal(observed.carriedOn, true, "play carries on from it");
+  assert.equal(observed.endKey, 3, "End goes to the end");
+  assert.equal(observed.homeKey, 0, "Home goes to the start");
+  assert.equal(observed.arrowRight, 3, "→ moves 5 s on (to the end of a 3 s clip)");
+  assert.equal(observed.arrowLeft, 0, "← moves 5 s back");
+  assert.equal(observed.arrowsKeptPage, "Page 1 of 3", "arrows on the bar don't turn the page");
+  assert.equal(observed.sliderText, "0:00 of 0:03");
+  assert.equal(observed.clickJump, 1.5, "a click jumps to that point");
+  assert.equal(observed.dragging, true);
+  assert.equal(observed.dragTo, 2.4, "a drag follows the pointer");
+  assert.equal(observed.dragEnded, true);
+  assert.equal(observed.barFill, "80%");
+  assert.equal(observed.handleNotDraggable, true, "nothing in the player is HTML-draggable");
+  assert.equal(observed.turnSounds, observed.turnsBefore, "turning the page is quiet: the sound is only the end-of-clip hint");
+  assert.equal(observed.clipStoppedOnTurn, true, "turning the page stops the clip");
+  assert.equal(observed.pageTwoReady, "0:00 / 0:03", "the next page's clip is ready");
+  assert.equal(observed.turnsBefore, 0, "jumping or dragging to the end of page 1's clip plays no page-turn sound");
+  assert.equal(observed.jumpToEndQuiet, true, "End while paused plays no page-turn sound");
+  assert.equal(observed.endCue, 1, "a clip played to the end plays the page-turn sound once");
+  assert.equal(observed.endCueKeptPage, "Page 2 of 3", "the page doesn't turn by itself");
+  assert.equal(observed.endCueButton, "Play narration");
+  assert.equal(observed.switchOnByDefault, true, "the page-turn sound is on by default");
+  assert.equal(observed.switchSaved, false, "the switch is saved");
+  assert.equal(observed.quietEnd, true, "switched off, a clip played to the end is quiet");
+  assert.equal(observed.quietTurns, true, "Previous and Next never play the page-turn sound");
+  assert.equal(observed.switchBackOn, true, "the switch turns back on");
+  assert.equal(observed.playerIdleOnPageThree, true, "a page without a clip keeps the player's room, unseen");
+  assert.equal(observed.noPlayerWithoutNarration, true, "a book with no narration has no player");
+  assert.deepEqual(observed.levelLabels, ["All levels", "Starter", "Level 1", "Level 2", "Other readers"]);
   assert.equal(observed.focusAfterPageTwo, true, "turning the page keeps focus on the narration button");
   assert.equal(observed.narrationHiddenOnPageThree, true, "a page without narration hides the button");
   assert.equal(observed.focusAfterHide, "readingPageStage", "focus moves to the page when the button hides");
@@ -228,8 +399,12 @@ async function run() {
   assert.match(observed.finishedCard, /100% read/);
   assert.equal(observed.saved.pagesRead, 3);
   assert.equal(observed.saved.lastPage, 3);
-  assert.equal(observed.summary.finished, 1);
+  assert.equal(observed.summary.finished, 1, "a removed book's saved progress doesn't count");
   assert.equal(observed.summary.finishedByLevel.S, 1);
+  assert.deepEqual(observed.summary.shelf, { total: 3, byLevel: { S: 2, 0: 1, 1: 0, beginner: 0, ungraded: 0 } }, "the summary says what the shelf holds");
+  assert.deepEqual(observed.levelTabs, ["all", "S", "0"], "a level with no books has no tab");
+  assert.equal(observed.sourceLine, "Books from Skoura Books, Storybooks Japan and Aozora Bunko");
+  assert.equal(observed.sourceButton, false, "the shelf has no tadoku.org link");
   assert.equal(observed.missingPage, "Couldn’t open page 2.");
   assert.equal(observed.retryShown, true);
   assert.equal(observed.stillOnPageOne, "Page 1 of 2", "a page that fails leaves the last good page in place");

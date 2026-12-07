@@ -54,7 +54,7 @@
   margin-left: auto;
 }
 
-.reading-header-actions .reading-listen[aria-disabled="true"] {
+.reading-player .reading-listen[aria-disabled="true"] {
   cursor: default;
   opacity: .55;
 }
@@ -94,17 +94,6 @@
 
 .reading-shelf-feedback[data-state="loading"] {
   border-color: transparent;
-}
-
-.reading-source .text-button {
-  padding: 0;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-.reading-source .text-button:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 
 .reading-view .reading-book-status { margin-top: 6px; }
@@ -221,7 +210,77 @@
 .reading-card[data-complete="true"] .reading-card-progress { color: var(--success); }
 
 .reading-book {
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+
+/* The narration player, above Previous / Next. On a page without a clip in
+   a narrated book it keeps its room, so the page doesn't jump; a book with
+   no narration has none. */
+.reading-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-self: center;
+  width: min(100%, 520px);
+  gap: 12px;
+}
+.reading-player[hidden] { display: none; }
+.reading-player.is-idle { visibility: hidden; }
+
+/* The track copies Today's progress bar (dashboard-progress-track). */
+.reading-progress {
+  position: relative;
+  height: 24px;
+  border-radius: 99px;
+  cursor: pointer;
+  touch-action: none;
+  --played: 0%;
+}
+.reading-progress::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0;
+  border-radius: 99px;
+  background: var(--study-sand);
+}
+.reading-progress-fill {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  width: var(--played);
+  height: 6px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+/* The handle: the one thing in Skoura that may be dragged. */
+.reading-progress-handle {
+  position: absolute;
+  top: 50%;
+  left: var(--played);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  opacity: 0;
+  cursor: grab;
+  transition: opacity .15s ease;
+}
+.reading-progress:is(:hover, :focus-visible, .is-dragging) .reading-progress-handle { opacity: 1; }
+.reading-progress.is-dragging,
+.reading-progress.is-dragging .reading-progress-handle { cursor: grabbing; }
+.reading-progress[aria-disabled="true"] { cursor: default; }
+.reading-progress[aria-disabled="true"] .reading-progress-handle { opacity: 0; }
+.reading-progress:focus-visible { outline-offset: 2px; }
+
+.reading-time {
+  min-width: 84px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .reading-page-stage {

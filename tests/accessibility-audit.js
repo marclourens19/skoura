@@ -127,6 +127,8 @@ async function run() {
 
   // Load lazy features, then verify automatic activation and roving tab stops.
   await window.webContents.executeJavaScript(`(async () => {
+    // A fresh profile starts with Anki off; this audit covers Anki Stats too.
+    decideAnkiInUse(true);
     showView("vocab");
     await ensureFeatureForView("vocab");
     showView("anki-stats");
@@ -219,8 +221,9 @@ async function run() {
   })`);
   assert.deepEqual(reopened, { detailShown: true, titleFocused: true });
   checks += 5;
-  // Later checks (Profile) expect no Anki history.
+  // Later checks (Profile, Welcome) expect no Anki history and Anki off.
   await window.webContents.executeJavaScript(`(async () => {
+    decideAnkiInUse(false);
     ankiStatsStore.replaceFromHistory({ sessions: [], total: 0 });
     await refreshLifetimeAnkiPerformance(true);
   })()`);
@@ -295,6 +298,21 @@ async function run() {
     await sendKey(window, "Tab");
     assert.equal(await window.webContents.executeJavaScript(`document.querySelector(${JSON.stringify(`#${id}`)}).contains(document.activeElement)`), true, `${id} let Tab escape.`);
     checks += 1;
+    // From the last control Tab wraps to the first, and Shift+Tab from the
+    // first wraps to the last (accessibility.js), never out of the dialog.
+    const ends = `(() => { const dialog = document.querySelector(${JSON.stringify(`#${id}`)});
+      const stops = [...dialog.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]")].filter((node) => node.tabIndex >= 0 && !node.disabled && !node.closest("[hidden], [inert]") && node.getClientRects().length > 0 && (node.type !== "radio" || node.checked || !dialog.querySelector('input[type="radio"][name="' + node.name + '"]:checked')));
+      return { dialog, first: stops[0], last: stops.at(-1) }; })()`;
+    const hasStops = await window.webContents.executeJavaScript(`(() => { const e = ${ends}; if (!e.last) return false; e.last.focus(); return document.activeElement === e.last; })()`);
+    if (hasStops) {
+      await sendKey(window, "Tab");
+      assert.equal(await window.webContents.executeJavaScript(`(() => { const e = ${ends}; return document.activeElement === e.first; })()`), true, `${id}: Tab from the last control doesn't wrap to the first.`);
+      window.webContents.sendInputEvent({ type: "keyDown", keyCode: "Tab", modifiers: ["shift"] });
+      window.webContents.sendInputEvent({ type: "keyUp", keyCode: "Tab", modifiers: ["shift"] });
+      await wait(35);
+      assert.equal(await window.webContents.executeJavaScript(`(() => { const e = ${ends}; return document.activeElement === e.last; })()`), true, `${id}: Shift+Tab from the first control doesn't wrap to the last.`);
+      checks += 2;
+    }
     await window.webContents.executeJavaScript(`document.querySelector(${JSON.stringify(`#${id}`)}).close()`);
     await wait(90);
     const restoredFocus = await window.webContents.executeJavaScript(`({
@@ -876,11 +894,13 @@ async function run() {
     }));
   const railToggle = railButtons.find((button) => button.name === "Show sidebar");
   assert.ok(railToggle && railToggle.expanded === false, `The folded toggle must read "Show sidebar", collapsed ${JSON.stringify(railButtons)}`);
-  for (const name of ["Today", "Anki Stats", "Kana", "Vocab", "Kanji", "Grammar", "Profile", "Settings"]) {
+  for (const name of ["Today", "Kana", "Vocab", "Kanji", "Grammar", "Profile", "Settings"]) {
     assert.ok(railButtons.some((button) => button.name === name), `Rail destination ${name} lost its exact name ${JSON.stringify(railButtons)}`);
   }
+  // Anki is off for this learner, so Anki Stats is out of the rail entirely.
+  assert.ok(!railButtons.some((button) => button.name === "Anki Stats"), "Anki Stats must leave the rail while Anki is off");
   // The level label is uppercase through CSS, and Chromium carries that into the name.
-  assert.ok(railButtons.some((button) => button.name.toLowerCase() === "japanese level n5 foundation"), `The folded level picker lost its name ${JSON.stringify(railButtons)}`);
+  assert.ok(railButtons.some((button) => button.name.toLowerCase() === "japanese level sjp-5 japanese"), `The folded level picker lost its name ${JSON.stringify(railButtons)}`);
   checks += 10;
 
   await sendKey(window, "Tab");

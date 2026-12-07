@@ -1749,7 +1749,7 @@
               choices: ["じょうず", "へた", "きらい", "げんき"],
               answer: 0,
               words: ["毎日", "練習する", "日本語", "上手", "下手", "嫌い", "元気", "なる"],
-              explain: "Practice every day makes you better: じょうずに なりました. \"I practised every day, so my Japanese got better.\""
+              explain: "Practice every day makes you better: じょうずに なりました. \"I practiced every day, so my Japanese got better.\""
             },
             {
               id: "p3-v18",

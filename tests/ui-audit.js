@@ -577,8 +577,8 @@ async function run() {
     assert.ok(levelMenuMetrics.menuRight > levelMenuMetrics.sidebarRight + 20, `${levelContext}: menu is compressed into the sidebar`);
     assert.ok(levelMenuMetrics.menuRight <= levelMenuMetrics.viewportWidth, `${levelContext}: menu leaves the viewport`);
     assert.equal(levelMenuMetrics.edgeVisible, true, `${levelContext}: menu edge is covered or clipped`);
-    assert.equal(levelMenuMetrics.levelNameFits, true, `${levelContext}: N5 Foundation is truncated`);
-    assert.equal(levelMenuMetrics.levelNameSingleLine, true, `${levelContext}: N5 Foundation wraps onto two lines`);
+    assert.equal(levelMenuMetrics.levelNameFits, true, `${levelContext}: SJP-5 Japanese is truncated`);
+    assert.equal(levelMenuMetrics.levelNameSingleLine, true, `${levelContext}: SJP-5 Japanese wraps onto two lines`);
     assert.equal(levelMenuMetrics.levelHintFits, true, `${levelContext}: level hint is truncated`);
     checks += 8;
 

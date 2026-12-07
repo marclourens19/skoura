@@ -25,14 +25,14 @@ const PROFILE_SUBJECTS = Object.freeze([
 const PROFILE_READING_SUBJECT = Object.freeze({ id: "reading", name: "Reading", colour: "teal" });
 // Milestone groups in the section colours Grammar's lessons use.
 const PROFILE_GROUP_COLOURS = Object.freeze({ kana: "indigo", vocab: "terracotta", kanji: "green", grammar: "plum", reading: "teal", journey: "amber" });
-const PROFILE_GROUP_NAMES = Object.freeze({ kana: "Kana", vocab: "Vocabulary", kanji: "Kanji", grammar: "Grammar", reading: "Reading", journey: "N5 Journey" });
+const PROFILE_GROUP_NAMES = Object.freeze({ kana: "Kana", vocab: "Vocabulary", kanji: "Kanji", grammar: "Grammar", reading: "Reading", journey: "SJP-5 Journey" });
 
 function makeProfileUnreleased(data) {
   const card = profileNode("section", "profile-unreleased kh-card");
   card.append(profileNode("span", "profile-level-seal", data.level),
     profileNode("h2", "", `${data.level} is still ahead`),
-    profileNode("p", "", "This level has not been released yet. Your N5 progress is waiting in N5 Foundation."));
-  const back = profileNode("button", "button button-primary", "Back to N5 Foundation");
+    profileNode("p", "", "This level has not been released yet. Your SJP-5 progress is waiting in SJP-5 Japanese."));
+  const back = profileNode("button", "button button-primary", "Back to SJP-5 Japanese");
   back.type = "button";
   back.addEventListener("click", () => { applyJlptLevel("N5"); saveSettings(); renderProfileStats(); });
   card.append(back);
@@ -223,28 +223,47 @@ function makeProfileStageBar(subject, stages, total) {
   return [bar, tiles];
 }
 
+// Kana mastered by passing both Kana Tests: the day the second was passed.
+function profileKanaTested() {
+  const record = window.KanaTest?.normalise(loadJson(KANA_TEST_KEY, null));
+  if (!record || !window.KanaTest.known(record)) return null;
+  const at = Math.max(...window.KanaTest.SCRIPTS.map((script) => record.scripts[script].passedAt));
+  return `Kana Test passed ${profileDateLabel(localDateKey(new Date(at)), { year: true })}`;
+}
+
 function makeProfileSubject(subject, state, data) {
   const card = profileNode("section", "profile-subject kh-card");
   card.dataset.colour = subject.colour;
   card.setAttribute("aria-labelledby", `profileSubject-${subject.id}`);
   const head = makeProfileSubjectHeading(subject);
-  const stages = profileSubjectStages(subject, state, data.levelRow);
-  const total = stages ? stages.reduce((sum, stage) => sum + stage.count, 0) : 0;
+  // Kana mastered by the Kana Test says Mastered, with the day, and its bar
+  // is all Mastered.
+  const tested = subject.id === "kana" ? profileKanaTested() : null;
+  const practised = profileSubjectStages(subject, state, data.levelRow);
+  const total = practised ? practised.reduce((sum, stage) => sum + stage.count, 0) : 0;
+  const stages = tested && practised
+    ? practised.map((stage) => ({ ...stage, count: stage.key === "known" ? total : 0 }))
+    : practised;
   const known = state ? Math.min(total, Math.max(0, state.known || 0)) : 0;
   const figures = profileNode("div", "profile-subject-figures");
   const number = profileNode("div");
-  number.append(profileNode("strong", "", stages ? profileNumber.format(known) : "–"), profileNode("span", "", ` ${subject.known}`));
-  figures.append(number, profileNode("span", "profile-subject-total", total ? `of ${profileNumber.format(total)} ${subject.noun}` : "No progress recorded yet"));
+  if (tested) number.append(profileNode("strong", "", "Mastered"));
+  else number.append(profileNode("strong", "", stages ? profileNumber.format(known) : "–"), profileNode("span", "", ` ${subject.known}`));
+  figures.append(number, profileNode("span", "profile-subject-total", tested
+    || (total ? `of ${profileNumber.format(total)} ${subject.noun}` : "No progress recorded yet")));
   card.append(head, figures);
   if (total) card.append(...makeProfileStageBar(subject, stages, total));
   const foot = profileNode("div", "profile-subject-foot");
-  const next = profileSubjectNext(subject.id);
+  const next = tested ? "" : profileSubjectNext(subject.id);
   if (next) foot.append(profileNode("p", "profile-subject-next", next));
-  const open = profileNode("button", "button kh-button-outline", `Open ${subject.name}`);
-  open.type = "button";
-  open.addEventListener("click", () => showView(subject.id));
-  foot.append(open);
-  card.append(foot);
+  // No way into a section the learner has hidden (Kana mastered, Show Kana off).
+  if (subject.id !== "kana" || kanaShown()) {
+    const open = profileNode("button", "button kh-button-outline", `Open ${subject.name}`);
+    open.type = "button";
+    open.addEventListener("click", () => showView(subject.id));
+    foot.append(open);
+  }
+  if (foot.childElementCount) card.append(foot);
   return card;
 }
 
@@ -368,34 +387,6 @@ function makeProfileOverview(data) {
   if (data.level === "N5") grid.append(makeProfileReading());
   subjects.append(grid);
   const calendar = PROFILE_CARD_BUILDERS.profileCalendarCard(data);
-  const certificate = data.level === "N5" ? makeProfileCertificate() : null;
-  return [...(certificate ? [certificate] : []), makeProfileJourney(data), subjects, makeProfileMilestones(data), calendar];
+  return [makeProfileJourney(data), subjects, makeProfileMilestones(data), calendar];
 }
 
-// The Skoura N5 certificate, once claimed (certification-controller.js keeps
-// it). Opening it shows the certificate on the Exam page, where it can be
-// saved, printed and checked.
-function makeProfileCertificate() {
-  // Only a certificate whose signature has checked out (the certification
-  // controller checks them); a changed copy never shows here.
-  const credential = rendererControllers.get("certification")?.savedCertificate?.()?.credential || null;
-  if (!credential || credential.type !== "skoura-certificate") return null;
-  const card = profileNode("section", "profile-certificate kh-card");
-  const title = profileNode("h2", "grammar-home-units-title", "Skoura N5 certificate");
-  title.id = "profileCertificateTitle";
-  card.setAttribute("aria-labelledby", title.id);
-  const issued = profileInsights.validDateKey(credential.issued) ? profileDateLabel(credential.issued, { year: true, weekday: "long", month: "long" }) : "";
-  card.append(
-    title,
-    profileNode("p", "kh-card-note", `${credential.name} · ${credential.distinction ? "Passed with distinction" : "Passed"}${issued ? ` · Issued ${issued}` : ""}`),
-    profileNode("p", "kh-card-note", `Certificate ID ${credential.id}`)
-  );
-  const open = profileNode("button", "button kh-button-outline", "View certificate");
-  open.type = "button";
-  open.addEventListener("click", async () => {
-    await showView("exam");
-    rendererControllers.get("certification")?.showCertificate();
-  });
-  card.append(open);
-  return card;
-}

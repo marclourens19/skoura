@@ -1,8 +1,9 @@
 (function exposeGrammarSpeech(root, factory) {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
+  const isNode = typeof module === "object" && module.exports;
+  const api = factory(isNode ? require("./japanese-speech.js") : root.JapaneseSpeech);
+  if (isNode) module.exports = api;
   else root.GrammarSpeech = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function createGrammarSpeech() {
+})(typeof globalThis !== "undefined" ? globalThis : this, function createGrammarSpeech(japaneseSpeech) {
   "use strict";
 
   // What Grammar's listen buttons say, and the reading each line should have.
@@ -16,9 +17,15 @@
 
   const RUBY = /\[([^\]|]+)\|([^\]]+)\]/g;
   // "A: ..." and "B: ..." open each line of a two-person dialogue; the exams
-  // write Ａ「...」 and Ｂ「...」, as the JLPT does.
-  const SPEAKER = /^\s*([ABＡＢ])\s*(?:[:：]\s*|(?=「))/;
-  const SPEAKER_KEY = { A: "A", B: "B", "Ａ": "A", "Ｂ": "B" };
+  // write Ａ「...」 and Ｂ「...」, as the JLPT does. Labels are found and taken
+  // out in one place for every voice in the app (japanese-speech.js
+  // speakerLines); here the first speaker is A and the second B, whatever
+  // their labels say, so B can be heard in the other voice.
+  const speakerKey = (line) => {
+    if (!line.speaker) return null;
+    if (line.speaker === "A" || line.speaker === "B") return line.speaker;
+    return line.turn % 2 ? "B" : "A";
+  };
   const JAPANESE = /[぀-ヿ㐀-鿿ｦ-ﾟ々]/u;
 
   const stripHighlights = (text) => String(text ?? "").replace(/[{}]/g, "");
@@ -49,17 +56,12 @@
   // one string per line, replaces the spoken text where the voice needs it.
   function speechLines(markup, say) {
     const sayLines = say === undefined ? null : (Array.isArray(say) ? say : String(say).split("\n"));
-    const lines = String(markup ?? "").split("\n").map((raw, index) => {
-      const match = raw.match(SPEAKER);
-      let body = match ? raw.slice(match[0].length) : raw;
-      // A quoted exam line: 「...」 around the words said.
-      if (match && /^「[\s\S]*」\s*$/.test(body)) body = body.trim().slice(1, -1);
-      return {
-        speaker: match ? SPEAKER_KEY[match[1]] : null,
-        text: sayLines?.[index] != null ? String(sayLines[index]).trim() : spokenText(body),
-        reading: readingOf(body)
-      };
-    });
+    const lines = japaneseSpeech.speakerLines(markup).map((line, index) => ({
+      speaker: speakerKey(line),
+      // A say line is the words alone: a label in it is never said either.
+      text: sayLines?.[index] != null ? japaneseSpeech.withoutLabels(String(sayLines[index])).trim() : spokenText(line.body),
+      reading: readingOf(line.body)
+    }));
     return lines.filter((line) => line.text && hasJapanese(line.text));
   }
 

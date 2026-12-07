@@ -40,7 +40,7 @@
       card("vocab-ga", "but (joining sentences)", "[頑張|がんば]りました{が}、うまくいきません。", "I tried hard, but it isn't working.", "deck-kenkyu_man_naayamu"),
       card("n5-tabun", "probably, perhaps", "{たぶん}この[馬|うま]が[勝|か]ちます。", "This horse will probably win.", "deck-keiba_yosouya"),
       card("n5-hanashi", "talk, story", "[母|はは]の{[話|はなし]}はいつも[長|なが]いです。", "My mother's stories are always long.", "deck-hanashi_nagai_woman"),
-      card("n5-soushite", "and so, in this way", "[毎日|まいにち][練習|れんしゅう]しました。{そうして}[勝|か]ちました。", "We practised every day. And so we won.", "deck-pose_gutspose_family_set"),
+      card("n5-soushite", "and so, in this way", "[毎日|まいにち][練習|れんしゅう]しました。{そうして}[勝|か]ちました。", "We practiced every day. And so we won.", "deck-pose_gutspose_family_set"),
       card("n5-soredeha", "well then", "{それでは}、[会議|かいぎ]を[始|はじ]めましょう。", "Well then, let's start the meeting.", "deck-communication_hanashiai"),
       card("vocab-deshou", "probably, I think", "[明日|あした]も[雨|あめ]{でしょう}。", "It will probably rain tomorrow too.", "deck-rain_kasa_woman"),
       card("n5-nado", "and so on, etc.", "[電車|でんしゃ]やバス{など}に[乗|の]ります。", "I ride trains, buses and so on.", "deck-train1_red"),

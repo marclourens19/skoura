@@ -17,7 +17,7 @@
   //          else: furigana, English, audio and the picture wait for the flip.
   //   Back   furigana over the word and over every kanji in the sentence, the
   //          meaning and the sentence's English, Word and Sentence audio
-  //          (VOICEVOX 玄野武宏 at 90% speed, on tap), and a picture of the
+  //          (VOICEVOX at 90% speed in the voice chosen in Settings, on tap), and a picture of the
   //          meaning with Image source (the original artwork) and Learn more
   //          (a page on this word and meaning).
   //

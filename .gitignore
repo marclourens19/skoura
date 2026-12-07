@@ -38,8 +38,19 @@ pictures.config.json
 # scripts/voicevox-engine.js and ships in the installer, never in git.
 vendor/voicevox*/
 
+# The pre-made voice clips (about 131 MB) are made on this PC from VOICEVOX,
+# like the Reading books, and ship in the installer, never in git:
+# `npm run vocab-audio` and `npm run speech-audio` (VOICEVOX needed). Their
+# lists, src/shared/vocab-audio-data.js and speech-audio-data.js, stay in git;
+# the installer build stops if any clip is missing (scripts/lib/clip-check.js).
+assets/vocab-audio/
+assets/speech-audio/
+
 # Personal reading books (local only) and the local launcher shortcut.
 reading-library/
+# The Skoura Books' sources and the tools that draw and voice them are kept
+# private: only the finished reading-library/ goes into a build.
+reading-plan/
 *.lnk
 
 # Written by the installer build

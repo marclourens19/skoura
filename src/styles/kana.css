@@ -855,3 +855,61 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 .kana-view .practice-setup-header { flex-wrap: wrap; gap: 12px 16px; }
 .kana-view .practice-setup-header .page-heading { min-width: 0; flex: 1 1 300px; }
 .kana-view .practice-setup-header .topbar-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
+
+/* The Kana Test (kana-test-controller.js). "Already know kana? [Take Kana
+   test]" is one line at the foot of the gear's panel, under a rule: the
+   words as the panel's checkbox lines (.practice-check), the button a
+   Settings button (settings.css .settings-button: white, blue on hover). */
+.kana-know-setting { padding-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); }
+.kana-know-setting[hidden] { display: none; }
+.kana-know-label { min-width: 0; color: var(--text-soft); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.kana-know-button { flex: 0 0 auto; }
+/* A cooldown is a wait, not work in progress: no wait cursor, and the
+   countdown stays readable. */
+.button.settings-button.kana-know-button:disabled { cursor: default; opacity: 1; color: var(--text-soft); border-color: var(--border); background: var(--study-sand); }
+/* Test mode: Back to practice (Kanji's Home button, kh-header-back) takes
+   the tabs' place in the header. */
+.kana-section-tabs[hidden],
+.kana-test-panel[hidden] { display: none; }
+.kana-test-home { display: grid; gap: 14px; }
+/* Headings carry no browser margin, as on Exam's pages (.exam-home h3). */
+.kana-test-home h3 { margin: 0; }
+/* Title, description, then the status and Start at the foot (Grammar's
+   cards have a progress bar as a fourth row; these don't). */
+.kana-test-card .grammar-unit-card-body { grid-template-rows: auto 1fr auto; }
+.kana-test-card .grammar-unit-card-foot { margin-top: 4px; }
+.kana-test-start { min-height: 38px; padding: 0 18px; }
+/* A Start that can't be pressed (cooling down, or passed) is locked: no
+   hover at all. Specific enough to beat study-theme.css's
+   .study-theme .button-primary:hover. */
+.kana-test-card .button.kana-test-start:disabled,
+.kana-test-card .button.kana-test-start:disabled:hover { cursor: default; opacity: 1; color: var(--text-soft); background: var(--study-sand-strong); }
+/* Nothing on a passed card can be pressed either: no hover border. */
+.grammar-unit-card.kana-test-card.is-complete:hover { border-color: var(--border); }
+/* The rules: an Exam › About card (exam.css .exam-about-card, is-wide),
+   a column as Exam's (.exam-about .profile-subject), not kh-card's grid. */
+.kana-test-home .kana-test-rules { display: flex; flex-direction: column; gap: 10px; }
+
+/* A Kana Test running: its own focus practice (#kanaTestFlow) over the whole
+   Kana page, as Kanji's and Vocab's practice pages take theirs over
+   (.kanji-view.is-practice-focus). The screen and results are Kana
+   practice's (.kana-focus, .kana-results). */
+.kana-view.is-kana-test-focus > :not(#kanaTestFlow) { display: none; }
+.kana-test-flow { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+.kana-test-flow[hidden],
+.kana-test-flow > [data-practice-state][hidden] { display: none; }
+/* Words are longer than one kana: the sizes Kanji and Vocab practice use. */
+.kana-test-page .kana-prompt[data-length="3"] { font-size: clamp(58px, min(8.5vw, 12vh), 100px); }
+.kana-test-page .kana-prompt:is([data-length="4"], [data-length="5"]) { font-size: clamp(46px, min(6.5vw, 10vh), 80px); white-space: nowrap; }
+.kana-test-page .kana-prompt:is([data-length="6"], [data-length="7"]) { font-size: clamp(38px, min(5vw, 8vh), 64px); white-space: nowrap; }
+/* The item clock: the session clock's pill, its figures red in the last
+   three seconds. */
+.kana-test-clock { font-variant-numeric: tabular-nums; }
+.kana-test-clock.is-low { color: var(--danger); }
+.kana-test-unreached { margin: 0; color: var(--text-soft); font-size: 13.5px; }
+.kana-test-unreached[hidden],
+.kana-test-results .practice-summary-actions [hidden] { display: none; }
+/* A question over the test (the leave warning, End test's "are you sure?"):
+   the exam's confirmation box over the page, the item hidden beneath it. */
+.kana-test-page { position: relative; }
+.kana-test-page.is-asking .kana-stage { visibility: hidden; }

@@ -504,10 +504,19 @@
     }
   }
 
+  // Deck settings' "Say the word aloud when the answer shows": the Word
+  // button's line, as the card turns over.
   function flip() {
     study.flipped = true;
     renderStudy();
     decksPage.querySelector('[data-rating="good"]')?.focus();
+    const card = study.id && deckCards.cardFor(study.id);
+    if (card && deckSettings().autoplay) root.JapaneseVoice?.speak?.(cardWordText(card), { rate: AUDIO_RATE });
+  }
+
+  // What the card's Word audio says.
+  function cardWordText(card) {
+    return deckCards.wordText(card, spelling.plain(spelling.spell(course.wordById(card.wordId))));
   }
 
   function rate(key) {
@@ -559,11 +568,16 @@
     return node;
   }
 
-  // Word and Sentence audio: VOICEVOX's 玄野武宏 at 90% speed, on tap.
+  // Word and Sentence audio: VOICEVOX at 90% speed, in the voice chosen in
+  // Settings → Reading & audio (四国めたん or 玄野武宏), on tap, from the
+  // clips made ahead (scripts/build-vocab-audio.js), loaded as the card is
+  // drawn so the first tap plays at once.
   const AUDIO_RATE = 0.81;
   function audioButton(label, text) {
+    const voice = { rate: AUDIO_RATE };
+    root.JapaneseVoice?.prefetch?.([text], voice);
     const node = makeButton("button kh-button-outline vh-audio", "", () => {
-      root.JapaneseVoice?.speak?.(text, { voice: "male", rate: AUDIO_RATE });
+      root.JapaneseVoice?.speak?.(text, voice);
     });
     node.setAttribute("aria-label", `Play the ${label.toLowerCase()} audio`);
     const svg = document.createElementNS(SVG_NS, "svg");
@@ -574,7 +588,7 @@
     path.setAttribute("d", "M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11");
     svg.append(path);
     node.append(svg, make("span", "", label));
-    node.disabled = !root.JapaneseVoice?.available?.();
+    node.disabled = !(root.JapaneseVoice?.available?.() || root.JapaneseVoice?.hasClip?.(text, voice));
     return node;
   }
 
@@ -647,7 +661,7 @@
       const answer = make("div", "vh-card-answer");
       answer.append(make("p", "vh-card-meaning", card.meaning), make("p", "vh-card-english", card.english));
       const audio = make("div", "vh-card-audio");
-      audio.append(audioButton("Word", deckCards.wordText(card, spelling.plain(spelling.spell(word)))), audioButton("Sentence", root.VocabDeckCards.sentenceText(card)));
+      audio.append(audioButton("Word", cardWordText(card)), audioButton("Sentence", root.VocabDeckCards.sentenceText(card)));
       answer.append(audio);
       const picture = root.Pictures?.illustration?.(card.picture);
       const figure = make("figure", "vh-card-picture");

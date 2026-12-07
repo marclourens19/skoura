@@ -62,6 +62,70 @@
 }
 .exam-certification-part.is-done .vh-stage-share { color: var(--success); font-size: 15px; font-weight: 800; }
 
+/* The certification exam, under Course Progress and as wide: Grammar's unit
+   card turned on its side, its tiles at the left and the words beside them,
+   a little taller and larger than a unit card. */
+.grammar-unit-card.exam-certification {
+  min-height: 190px;
+  grid-template-rows: auto;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+}
+.exam-certification > .grammar-unit-card-top {
+  padding: 20px 16px;
+  align-content: center;
+  gap: 14px;
+  border-bottom: 0;
+  border-right: 1px solid var(--border);
+}
+.exam-certification.is-locked > .grammar-unit-card-top { border-right: 0; }
+.exam-certification > .grammar-unit-card-top .grammar-unit-card-head { justify-content: center; flex-wrap: wrap; }
+.exam-certification .grammar-unit-glyphs .grammar-unit-glyph { width: 64px; height: 64px; border-radius: 15px; font-size: 30px; }
+.exam-certification .grammar-unit-glyph.is-empty .grammar-icon { width: 24px; height: 24px; }
+.exam-certification > .grammar-unit-card-body { padding: 22px 26px 16px; grid-template-rows: auto auto auto 1fr; gap: 10px; }
+/* The last line (where it stands, and the way in) sits at the card's foot,
+   as on the test cards. */
+.exam-certification .grammar-unit-card-foot { align-self: end; }
+.exam-certification .grammar-unit-card-title { font-size: 20px; }
+/* "Issued to <name>": a long name with no spaces (up to 80 letters) breaks
+   inside the card rather than widening it. */
+.exam-certification .grammar-unit-card-description { min-width: 0; overflow-wrap: anywhere; }
+.exam-certification-facts {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.exam-certification-facts > li + li::before { content: "·"; padding: 0 8px; }
+@container (max-width: 560px) {
+  .grammar-unit-card.exam-certification { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .exam-certification > .grammar-unit-card-top { border-right: 0; border-bottom: 1px solid var(--border); }
+  .exam-certification.is-locked > .grammar-unit-card-top { border-bottom: 0; }
+}
+
+/* More practice tests to come: a locked card that opens nothing. */
+.exam-coming-soon .grammar-unit-glyph.is-empty { font-family: inherit; font-weight: 500; }
+
+/* The certification exam's guard (exam-controller.js): nothing on the page
+   can be selected while a sitting is on screen, and while Skoura isn't the
+   active window the whole window is black. */
+html.is-exam-guarded,
+html.is-exam-guarded * { -webkit-user-select: none !important; user-select: none !important; }
+.exam-guard-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.exam-guard-cover[hidden] { display: none; }
+.exam-guard-cover p { margin: 0; color: #5c5c5c; font-size: 13px; }
+
 /* A practice test's page: the full test, then each section. */
 .exam-test-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 /* The full test and each section's button: one size. */
@@ -383,6 +447,14 @@
   box-shadow: 0 18px 50px rgb(0 0 0 / .18);
 }
 .n5-exam-confirm p { margin: 0; line-height: 1.5; }
+/* Leaving Skoura during a certification section: the warning hides the
+   questions completely (exam-controller.js, warnAfterLeaving). */
+.n5-exam-overlay.is-leave-warning { background: var(--bg); }
+.n5-exam-confirm-title { margin: 0; font-size: 18px; }
+.n5-exam-confirm .n5-exam-leave-status,
+.n5-exam-leave-note { color: var(--text-soft); font-size: 13px; }
+.n5-exam-leave-note { align-self: center; }
+.n5-exam-confirm-actions.is-single > .button { flex: 1; }
 .n5-exam-confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
 .n5-exam-stop { padding: 46px 30px; display: grid; justify-items: center; gap: 12px; text-align: center; }
 .n5-exam-stop-title { margin: 0; font-size: 30px; }

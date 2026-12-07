@@ -78,7 +78,8 @@ function disposedTasksForDate(dateKey, alreadyListed) {
     .map((key) => key.slice(0, key.length - suffix.length))
     .filter((id) => !listed.has(id))
     .map((id) => accountability.tasks.find((task) => task.id === id))
-    .filter((task) => task && !(task.retiredOn && dateKey >= task.retiredOn));
+    .filter((task) => task && !(task.retiredOn && dateKey >= task.retiredOn)
+      && taskTypeShown(task.type));
 }
 
 // Every task that belongs on a day: the tasks that occur then, and any
@@ -97,10 +98,13 @@ function ensureTaskOrder() {
   if (accountabilityStore.ensureTaskOrder()) saveAccountability();
 }
 
+// Anki tasks are hidden, not removed, while the learner has Anki turned off
+// (Settings › Connections), and kana tasks while Kana is mastered and hidden
+// (Settings › Show Kana): they come back when it is on again.
 function tasksForDate(dateKey) {
   ensureTaskOrder();
   return accountability.tasks
-    .filter((task) => taskOccursOn(task, dateKey))
+    .filter((task) => taskOccursOn(task, dateKey) && taskTypeShown(task.type))
     .sort((left, right) => (left.order - right.order) || (left.createdAt - right.createdAt));
 }
 
@@ -1121,7 +1125,7 @@ function makeQuickAdd(dateKey, { title = "" } = {}) {
     section.setAttribute("aria-label", "Quick add");
   }
   const grid = todayNode("div", "dashboard-quick-grid");
-  taskEngine.TASK_TEMPLATES.forEach((template) => {
+  taskEngine.TASK_TEMPLATES.filter((template) => taskTypeShown(template.type)).forEach((template) => {
     const tile = todayNode("button", "dashboard-quick-tile");
     tile.type = "button";
     tile.dataset.template = template.id;
@@ -1224,7 +1228,10 @@ function handleRadioChipKeys(event) {
 }
 
 function renderTaskTypeTiles() {
-  if (elements.taskTypeTiles.childElementCount) return;
+  // The Anki tile only shows while Anki is on (Settings › Connections), the
+  // Kana drill tile while Kana is shown (taskTypeShown).
+  const update = () => elements.taskTypeTiles.querySelectorAll(".task-type-tile").forEach((tile) => { tile.hidden = !taskTypeShown(tile.dataset.type); });
+  if (elements.taskTypeTiles.childElementCount) return update();
   elements.taskTypeTiles.append(...TASK_TYPE_CHOICES.map((choice) => {
     const tile = todayNode("button", "task-type-tile");
     tile.type = "button";
@@ -1234,6 +1241,7 @@ function renderTaskTypeTiles() {
     tile.addEventListener("click", () => chooseTaskType(choice.type));
     return tile;
   }));
+  update();
 }
 
 function applyTypeDefaults(type) {
@@ -1404,7 +1412,8 @@ function openTaskEditor(task = null) {
   taskFormAutofill = { title: "", notes: "" };
   elements.taskName.value = task?.title || "";
   elements.taskNotes.value = task?.notes || "";
-  elements.taskType.value = task?.type || "kana";
+  // A new task starts on the first type Today shows.
+  elements.taskType.value = task?.type || TASK_TYPE_CHOICES.find((choice) => taskTypeShown(choice.type)).type;
   // A new task on a past day would only ever show as missed, so it starts on
   // today instead.
   elements.taskDate.value = task?.date || (selectedDashboardDate < localDateKey() ? localDateKey() : selectedDashboardDate);
@@ -2217,8 +2226,14 @@ async function restorePersistedActiveSessions() {
 
   // An Anki session keeps timing after a relaunch; practice sessions wait for
   // the learner to return. See activeSessionStore.restore.
-  if (activeSessionStore.restore("anki", now)) mountAnkiSessionUi();
-  activeSessionStore.restore("kana", now);
+  // With Anki turned off, a saved Anki timer (from a crash or a restored
+  // backup) is dropped rather than shown on Today: its task is hidden.
+  if (activeSessionStore.restore("anki", now)) {
+    if (ankiEnabled()) mountAnkiSessionUi();
+    else stopAnkiSession();
+  }
+  // Likewise a saved kana timer while Kana is mastered and hidden.
+  if (activeSessionStore.restore("kana", now) && !kanaShown()) cancelAccountabilityTimer("kana");
   activeSessionStore.restore("vocab", now);
   activeSessionStore.restore("kanji", now);
 

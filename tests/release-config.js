@@ -40,7 +40,16 @@ try {
   // The git-ignored いらすとや folder ships when present; the build never
   // requires it, and the manifest stays out of the app.
   assert.ok(release.files.includes("assets/**/*"), "Builds include the picture folder when it is present.");
-  assert.ok(!release.files.some((pattern) => pattern.includes("illustrations/irasutoya/")), "No build rule may require the picture folder.");
+  assert.ok(!release.files.some((pattern) => pattern.includes("illustrations/irasutoya/") && !pattern.startsWith("!")), "No build rule may require the picture folder.");
+  // Only the pictures the app shows ship: scratch and the books' sources stay out.
+  assert.ok(release.files.includes("!assets/illustrations/irasutoya/_preview/**/*"), "The picture scratch folder stays out.");
+  assert.ok(release.files.includes("!assets/illustrations/irasutoya/books/**/*"), "The Skoura Books' source pictures stay out.");
+  {
+    const { usedPictures } = require("../scripts/pictures");
+    const used = usedPictures();
+    const left = release.files.filter((pattern) => pattern.startsWith("!assets/illustrations/irasutoya/")).map((pattern) => pattern.slice("!assets/illustrations/irasutoya/".length));
+    assert.deepEqual(left.filter((file) => used.has(file)), [], "A picture the app shows is left out of the build.");
+  }
   assert.ok(release.files.includes("!assets/illustrations/irasutoya-manifest.json"), "The picture manifest is not shipped.");
   // The history worker runs from app.asar.unpacked, where Node can only load
   // files that were unpacked as well. Every file it reaches through relative

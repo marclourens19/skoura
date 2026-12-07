@@ -32,6 +32,9 @@ const VOCAB_SRS_KEY = "skoura-vocab-srs-v1";
 const ACTIVE_SESSIONS_KEY = "japanese-active-sessions-v1";
 const ANKI_CAPTURE_STATE_KEY = "japanese-anki-capture-state-v1";
 const KANA_HISTORY_KEY = "kana-game-history-v1";
+// The Kana Test: when each script was passed or last failed, and a test still
+// running (kana-test.js). Kana practice data is never written by the test.
+const KANA_TEST_KEY = "skoura-kana-test-v1";
 const GRAMMAR_LOG_KEY = "japanese-grammar-log-v1";
 const GRAMMAR_PRACTICE_KEY = "japanese-grammar-practice-v1";
 const GRAMMAR_LESSONS_KEY = "japanese-grammar-lessons-v1";
@@ -69,6 +72,7 @@ const BACKUP_KEYS = [
   VOCAB_DECK_SETTINGS_KEY,
   VOCAB_SRS_KEY,
   KANA_HISTORY_KEY,
+  KANA_TEST_KEY,
   GRAMMAR_LOG_KEY,
   GRAMMAR_PRACTICE_KEY,
   GRAMMAR_LESSONS_KEY,
@@ -99,6 +103,7 @@ const PERSIST_KEYS = [
   ACTIVE_SESSIONS_KEY,
   ANKI_CAPTURE_STATE_KEY,
   KANA_HISTORY_KEY,
+  KANA_TEST_KEY,
   GRAMMAR_LOG_KEY,
   GRAMMAR_PRACTICE_KEY,
   GRAMMAR_LESSONS_KEY,
@@ -180,6 +185,7 @@ const elements = {
   settingsTestReminder: document.querySelector("#settingsTestReminder"),
   settingsTestReminderStatus: document.querySelector("#settingsTestReminderStatus"),
   quitSkoura: document.querySelector("#quitSkoura"),
+  quitSkouraDetail: document.querySelector("#quitSkouraDetail"),
   exportBackup: document.querySelector("#exportBackup"),
   importBackup: document.querySelector("#importBackup"),
   openLocalDataFolder: document.querySelector("#openLocalDataFolder"),
@@ -191,6 +197,11 @@ const elements = {
   backupAutoEmpty: document.querySelector("#backupAutoEmpty"),
   backupAutoStatus: document.querySelector("#backupAutoStatus"),
   backupAutoCancel: document.querySelector("#backupAutoCancel"),
+  settingsUseAnki: document.querySelector("#settingsUseAnki"),
+  settingsUseAnkiDetail: document.querySelector("#settingsUseAnkiDetail"),
+  settingsShowKanaRow: document.querySelector("#settingsShowKanaRow"),
+  settingsShowKana: document.querySelector("#settingsShowKana"),
+  settingsShowKanaDetail: document.querySelector("#settingsShowKanaDetail"),
   settingsAnkiDesktopHealth: document.querySelector("#settingsAnkiDesktopHealth"),
   settingsAnkiDesktopLabel: document.querySelector("#settingsAnkiDesktopLabel"),
   settingsAnkiDesktopDetail: document.querySelector("#settingsAnkiDesktopDetail"),
@@ -202,6 +213,7 @@ const elements = {
   settingsAnkiConnectSteps: document.querySelector("#settingsAnkiConnectSteps"),
   copyDiagnostics: document.querySelector("#copyDiagnostics"),
   diagnosticsStatus: document.querySelector("#diagnosticsStatus"),
+  openDocs: document.querySelector("#openDocs"),
   openWebsite: document.querySelector("#openWebsite"),
   contactSupport: document.querySelector("#contactSupport"),
   contactHello: document.querySelector("#contactHello"),
@@ -222,6 +234,11 @@ const elements = {
   bugReportCopy: document.querySelector("#bugReportCopy"),
   updateCheckStatus: document.querySelector("#updateCheckStatus"),
   updateOpenRelease: document.querySelector("#updateOpenRelease"),
+  updateCheckDialog: document.querySelector("#updateCheckDialog"),
+  updateCheckDialogTitle: document.querySelector("#updateCheckDialogTitle"),
+  updateCheckDialogText: document.querySelector("#updateCheckDialogText"),
+  updateCheckDialogClose: document.querySelector("#updateCheckDialogClose"),
+  updateCheckDialogOpen: document.querySelector("#updateCheckDialogOpen"),
   updateCheckNow: document.querySelector("#updateCheckNow"),
   updateWeeklyStatus: document.querySelector("#updateWeeklyStatus"),
   updateCheckWeekly: document.querySelector("#updateCheckWeekly"),
@@ -837,6 +854,17 @@ const elements = {
   kanaHistoryStats: document.querySelector("#kanaHistoryStats"),
   kanaHistoryList: document.querySelector("#kanaHistoryList"),
   kanaHistoryEmpty: document.querySelector("#kanaHistoryEmpty"),
+  kanaSetupEyebrow: document.querySelector("#kanaSetupEyebrow"),
+  kanaSetupTitle: document.querySelector("#kanaSetupTitle"),
+  kanaSectionTabs: document.querySelector("#kanaSectionTabs"),
+  kanaTestBack: document.querySelector("#kanaTestBack"),
+  kanaKnowSetting: document.querySelector("#kanaKnowSetting"),
+  kanaKnowButton: document.querySelector("#kanaKnowButton"),
+  kanaTestPanel: document.querySelector("#kanaTestPanel"),
+  kanaTestScroll: document.querySelector("#kanaTestScroll"),
+  kanaTestScrollbar: document.querySelector("#kanaTestScrollbar"),
+  kanaTestScrollbarThumb: document.querySelector("#kanaTestScrollbarThumb"),
+  kanaTestCards: document.querySelector("#kanaTestCards"),
   kanaSetupMode: document.querySelector("#kanaSetupMode"),
   kanaPromptRow: document.querySelector("#kanaPromptRow"),
   kanaCardTop: document.querySelector("#kanaCardTop"),

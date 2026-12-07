@@ -19155,7 +19155,6 @@
       "renshusuru"
     ],
     "meanings": [
-      "to practise",
       "to practice"
     ],
     "partOfSpeech": "Verb",

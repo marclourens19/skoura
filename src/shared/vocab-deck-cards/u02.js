@@ -74,7 +74,7 @@
       card("vocab-mondairei", "example question", "まず{[問題例|もんだいれい]}を[読|よ]みましょう。", "First, let's read the example question.", "deck-book_nanpure"),
       card("vocab-kotaekata", "how to answer", "{[答|こた]え[方|かた]}を[教|おし]えてください。", "Please show me how to answer.", "deck-pose_kyosyu_boy"),
       card("vocab-yajirushi", "arrow", "{[矢印|やじるし]}の[方|ほう]へ[行|い]ってください。", "Please go the way the arrow points.", "deck-thumbnail_arrow"),
-      card("vocab-renshuu", "practice", "[毎日|まいにち]、[自転車|じてんしゃ]の{[練習|れんしゅう]}をします。", "I practise riding my bike every day.", "deck-jitensya_rensyu_girl"),
+      card("vocab-renshuu", "practice", "[毎日|まいにち]、[自転車|じてんしゃ]の{[練習|れんしゅう]}をします。", "I practice riding my bike every day.", "deck-jitensya_rensyu_girl"),
       card("vocab-kokuban", "blackboard", "{[黒板|こくばん]}の[字|じ]を[読|よ]んでください。", "Please read what's on the blackboard.", "deck-bunbougu_kokuban"),
       card("vocab-konpyuutaa", "computer", "{コンピューター}で[仕事|しごと]をします。", "I work on a computer.", "deck-display_monitor_computer"),
       card("vocab-kyoukasho", "textbook", "{[教科書|きょうかしょ]}を[開|ひら]いてください。", "Please open your textbooks.", "deck-thumbnail_textbook_5kyouka"),

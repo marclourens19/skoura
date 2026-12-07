@@ -62,7 +62,7 @@ function client(routes, { store = memoryStore(), challenge = async () => "turnst
     const started = await c.start();
     assert.equal(started.ok, true);
     assert.equal(JSON.stringify(started).includes(TOKEN), false, "the page never gets the sitting token");
-    assert.deepEqual(calls[0].body, { level: "N5", device: "device-0123456789abcdef", turnstile: "turnstile-ok" });
+    assert.deepEqual(calls[0].body, { level: "N5", device: "device-0123456789abcdef", turnstile: "turnstile-ok", certificate: 2 }, "a sitting asks for SJP-5 certificates (format 2)");
     assert.equal(store.peek().sitting.token, TOKEN);
     const section = await c.startSection("vocabulary");
     assert.equal(section.ok, true);
@@ -72,6 +72,15 @@ function client(routes, { store = memoryStore(), challenge = async () => "turnst
     assert.equal(handed.ok, true);
     assert.deepEqual(calls[2].body, { answers: { "vocabulary:a": 1, "vocabulary:b": null } }, "only whole-number answers are sent");
     assert.deepEqual(await c.start(), { ok: false, error: "sitting-open" }, "one sitting at a time");
+  }
+
+  // The status asks for format 2, and passes on the terms version offered.
+  {
+    const { client: c, calls } = client({ "GET /v1/status": [200, { open: true, level: "N5", termsVersion: "certificate-2", certificate: 2 }] });
+    const status = await c.status();
+    assert.equal(new URL(calls[0].url).search, "?certificate=2");
+    assert.equal(status.ok, true);
+    assert.equal(status.termsVersion, "certificate-2");
   }
 
   // Cancelling Turnstile sends nothing.
@@ -94,9 +103,11 @@ function client(routes, { store = memoryStore(), challenge = async () => "turnst
     assert.deepEqual(handed.claim, { expires: 99999 });
     assert.equal(JSON.stringify(handed).includes(CLAIM), false, "the page never gets the claim token");
     assert.equal(store.peek().sitting, undefined, "a finished sitting is forgotten");
-    const claimed = await c.claim({ name: "Aiko Tanaka", nameAgain: "Aiko Tanaka", over18: true, publicPage: true, termsAccepted: true, termsVersion: "certificate-1" });
+    const claimed = await c.claim({ name: "Aiko Tanaka", nameAgain: "Aiko Tanaka", over18: true, publicPage: true, termsAccepted: true, termsVersion: "certificate-2" });
     assert.equal(claimed.ok, true);
     assert.equal(calls[1].body.claimToken, CLAIM);
+    assert.equal(calls[1].body.termsVersion, "certificate-2");
+    assert.equal(calls[1].body.certificate, 2, "the claim asks for an SJP-5 certificate (format 2)");
     assert.equal(calls[1].body.over18, true);
     assert.equal(store.peek().claim, undefined, "a used claim is forgotten");
     assert.deepEqual(await c.claim({}), { ok: false, error: "claim-invalid" });
@@ -178,6 +189,154 @@ function client(routes, { store = memoryStore(), challenge = async () => "turnst
       await c.start();
       assert.equal(calls[0].body.device, "random-0123456789abcdef", "falls back to a random ID when the computer's can't be used");
       assert.equal(store.peek().device, "random-0123456789abcdef", "and keeps it on disk");
+    }
+  }
+
+  // Leaving Skoura during a section (the exam's leave rule): a stand-in that
+  // answers as the Worker's /leave does (skoura-certify test/leave.test.js).
+  {
+    const DAY = 24 * 60 * 60 * 1000;
+    const worker = () => {
+      const server = { leaves: 0, status: "open", inSection: true, offline: false, time: 50000, sent: [] };
+      const state = () => ({ status: server.status, sectionsDone: 0, next: server.status === "open" ? "vocabulary" : null, inSection: server.inSection,
+        deadline: 99, leaves: server.leaves, retryAt: server.status === "failed" ? server.time + DAY : null, serverTime: server.time, result: null });
+      const fetch = async (url, init = {}) => {
+        if (server.offline) throw new TypeError("fetch failed");
+        const { pathname } = new URL(url);
+        const key = `${init.method || "GET"} ${pathname}`;
+        const reply = (status, body) => new Response(JSON.stringify(body), { status });
+        if (key === `POST /v1/sittings/${SITTING}/leave`) {
+          const n = JSON.parse(init.body).leave;
+          server.sent.push(n);
+          if (server.leaves >= n) return reply(200, { ...(server.leaves === 2 ? { ended: true } : { warning: true }), ...state() });
+          if (server.status !== "open") return reply(409, { error: "sitting-over", ...state() });
+          if (!server.inSection) return reply(409, { error: "not-in-section" });
+          if (server.leaves !== n - 1) return reply(409, { error: "wrong-leave" });
+          server.leaves = n;
+          if (n === 2) Object.assign(server, { status: "failed", inSection: false });
+          return reply(200, { ...(n === 2 ? { ended: true } : { warning: true }), ...state() });
+        }
+        if (key === `GET /v1/sittings/${SITTING}`) return reply(200, state());
+        if (key === `POST /v1/sittings/${SITTING}/sections/vocabulary/answers`) {
+          server.sent.push("answers");
+          if (server.status !== "open") return reply(409, { error: "too-late", ...state() });
+          server.inSection = false;
+          return reply(200, { ...state(), sectionsDone: 1 });
+        }
+        return reply(404, { error: "not-found" });
+      };
+      return { server, fetch };
+    };
+    const open = (store = memoryStore({ sitting: { id: SITTING, token: TOKEN, startedAt: 1 } })) => {
+      const w = worker();
+      const c = createCertificationClient({ baseUrl: DEFAULT_URL, fetch: w.fetch, store, challenge: async () => "t", randomId: () => "device-0123456789abcdef", now: () => 1000 });
+      return { c, store, ...w };
+    };
+
+    // The first leave warns and keeps the sitting; the second ends it.
+    {
+      const { c, store, server } = open();
+      const first = await c.leave(1);
+      assert.equal(first.ok, true);
+      assert.equal(first.warning, true);
+      assert.equal(first.ended, false);
+      assert.equal(first.sitting.leaves, 1, "the page learns the server's count");
+      assert.equal(JSON.stringify(first).includes(TOKEN), false, "the page never gets the sitting token");
+      assert.equal(store.peek().sitting.leavesSent, 1);
+      const again = await c.leave(1);
+      assert.equal(again.ok, true, "a repeat is answered and changes nothing");
+      assert.deepEqual(server.sent, [1], "a leave already counted isn't sent twice");
+      const second = await c.leave(2);
+      assert.equal(second.ended, true);
+      assert.equal(second.sitting.status, "failed");
+      assert.equal(second.sitting.retryAfter, 24 * 60 * 60, "the page learns when the next sitting opens");
+      assert.equal(store.peek().sitting, undefined, "the ended sitting is cleared");
+      assert.equal(store.peek().nextTry, 1000 + DAY, "the 24-hour wait is kept on this computer");
+      assert.deepEqual(c.local(), { ok: true, inProgress: false, claimWaiting: false, nextTry: 1000 + DAY });
+      assert.deepEqual(await c.leave(1), { ok: false, error: "no-sitting" });
+    }
+
+    // Only 1 or 2.
+    {
+      const { c, server } = open();
+      for (const bad of [0, 3, "1", 1.5, null, undefined, NaN]) assert.deepEqual(await c.leave(bad), { ok: false, error: "bad-leave" }, String(bad));
+      assert.deepEqual(server.sent, []);
+    }
+
+    // Offline: the leave is kept on disk, sent in order once the server is
+    // back, and the section's answers wait for it.
+    {
+      const { c, store, server } = open();
+      server.offline = true;
+      const lost = await c.leave(1);
+      assert.equal(lost.ok, false);
+      assert.equal(lost.retry, true, "the page is told to try again");
+      assert.equal(store.peek().sitting.leaveOwed, 1, "the leave is saved before it is sent");
+      const held = await c.handIn("vocabulary", { "vocabulary:a": 1 });
+      assert.equal(held.retry, true, "the answers wait while the leave can't be sent");
+      server.offline = false;
+      const handed = await c.handIn("vocabulary", { "vocabulary:a": 1 });
+      assert.equal(handed.ok, true);
+      assert.deepEqual(server.sent, [1, "answers"], "the leave reaches the server before the answers");
+      assert.equal(server.leaves, 1);
+    }
+
+    // Two leaves while offline: sent as 1 then 2, and the answers are refused.
+    {
+      const { c, store, server } = open();
+      server.offline = true;
+      await c.leave(1);
+      await c.leave(2);
+      assert.equal(store.peek().sitting.leaveOwed, 2);
+      server.offline = false;
+      const handed = await c.handIn("vocabulary", { "vocabulary:a": 1 });
+      assert.equal(handed.ok, false);
+      assert.equal(handed.error, "left", "a sitting ended by leaving takes no answers");
+      assert.equal(handed.sitting.status, "failed");
+      assert.deepEqual(server.sent, [1, 2], "1 then 2, and no answers");
+      assert.equal(store.peek().sitting, undefined);
+    }
+
+    // A restart: a leave saved but never sent goes before the sitting's state,
+    // so the page starts with the right count.
+    {
+      const store = memoryStore({ sitting: { id: SITTING, token: TOKEN, startedAt: 1, leaveOwed: 1 } });
+      const { c, server } = open(store);
+      const state = await c.state();
+      assert.equal(state.ok, true);
+      assert.equal(state.sitting.leaves, 1, "the sitting's state shows the leave sent on restart");
+      assert.deepEqual(server.sent, [1]);
+      const ended = memoryStore({ sitting: { id: SITTING, token: TOKEN, startedAt: 1, leaveOwed: 2, leavesSent: 1 } });
+      const after = open(ended);
+      after.server.leaves = 1;
+      const over = await after.c.state();
+      assert.equal(over.ok, false, "a sitting ended by a leave sent on restart is over");
+      assert.equal(ended.peek().sitting, undefined);
+      assert.equal(ended.peek().nextTry, 1000 + DAY);
+    }
+
+    // Refused for good (between sections): nothing more is owed or sent.
+    {
+      const { c, store, server } = open();
+      server.inSection = false;
+      const refused = await c.leave(1);
+      assert.equal(refused.ok, false);
+      assert.equal(refused.error, "not-in-section");
+      assert.equal(refused.retry, undefined);
+      assert.equal(store.peek().sitting.leaveOwed, 0, "a refused leave isn't kept");
+      await c.state();
+      assert.deepEqual(server.sent, [1], "and isn't sent again");
+    }
+
+    // A sitting that ended another way (its time ran out): cleared, with its wait.
+    {
+      const { c, store, server } = open();
+      Object.assign(server, { status: "failed", inSection: false });
+      const over = await c.leave(1);
+      assert.equal(over.ok, false);
+      assert.equal(over.error, "sitting-over");
+      assert.equal(over.sitting.status, "failed");
+      assert.equal(store.peek().sitting, undefined);
     }
   }
 

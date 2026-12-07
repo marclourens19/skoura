@@ -29,6 +29,8 @@ let sidebarCollapsed = settings.sidebarCollapsed === true;
 let hideMasteredFurigana = settings.hideMasteredFurigana === true;
 // Who reads Japanese aloud: "female" (四国めたん) or "male" (玄野武宏).
 let japaneseVoice = settings.japaneseVoice === "male" ? "male" : "female";
+// Reading's soft page-turn sound: on unless the learner turns it off.
+let pageTurnSound = settings.pageTurnSound !== false;
 let currentKana = null;
 let answered = false;
 let session = { correct: 0, incorrect: 0, totalResponseMs: 0 };
@@ -196,6 +198,42 @@ const activeSessionStore = window.ActiveSessionStore.createActiveSessionStore({
     else activeAnkiSession = session;
   }
 });
+// Whether the learner uses Anki with Skoura (Settings › Connections, or
+// "I use Anki" in Welcome). While it is off, Anki is hidden everywhere (Anki
+// Stats, its Settings rows, Anki tasks on Today) and Skoura stops reading
+// reviews from Anki; the saved history is kept. null means not decided yet:
+// Anki shows as before until resolveAnkiInUse() (routine-controller.js)
+// settles it from what is saved on this PC.
+let ankiInUse = routinePresets.resolveUsesAnki({
+  saved: settings.useAnki,
+  routine: accountability.routine,
+  tasks: accountability.tasks,
+  sessionCount: ankiStats.sessions.length,
+  captureSeen: Number.isFinite(Number(loadJson(ANKI_CAPTURE_STATE_KEY, null)?.lastCheckedAt)),
+  activeSession: activeAnkiSession,
+  todayKey: localDateKey()
+});
+function ankiEnabled() {
+  return ankiInUse !== false;
+}
+// Kana mastered: both Kana Tests passed (shared/kana-test.js). A mastered
+// learner doesn't see Kana (its sidebar item, kana tasks on Today, the Kana
+// drill tile) unless they turn on Settings › "Show Kana", saved as showKana.
+// Nothing is deleted, and Kana stays mastered either way.
+let showKanaWhenMastered = settings.showKana === true;
+function kanaMastered() {
+  return window.KanaTest.known(window.KanaTest.normalise(loadJson(KANA_TEST_KEY, null)));
+}
+function kanaShown() {
+  return showKanaWhenMastered || !kanaMastered();
+}
+// Whether Today shows a task type: Anki follows "Use Anki with Skoura", kana
+// follows kanaShown().
+function taskTypeShown(type) {
+  if (type === "anki") return ankiEnabled();
+  if (type === "kana") return kanaShown();
+  return true;
+}
 let ankiSessionInterval = null;
 let ankiCardPollInterval = null;
 let ankiCardPollRunning = false;

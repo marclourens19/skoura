@@ -791,7 +791,7 @@
       },
       "tip": {
         "title": "Write は, say wa",
-        "text": "こんにちは and こんばんは end in は. In the typing box, konnichiha and konbanha produce those spellings. おはようございます can be typed ohayougozaimasu. You can refer to the examples while practising."
+        "text": "こんにちは and こんばんは end in は. In the typing box, konnichiha and konbanha produce those spellings. おはようございます can be typed ohayougozaimasu. You can refer to the examples while practicing."
       },
       "checks": [
         {
@@ -935,7 +935,7 @@
           "reading": "dō itashimashite",
           "meaning": "You're welcome",
           "cue": "Reply to a thank you",
-          "note": "Say this as a reply to thanks. It is useful to recognise and practise, although everyday speakers also use other modest replies."
+          "note": "Say this as a reply to thanks. It is useful to recognise and practice, although everyday speakers also use other modest replies."
         }
       ],
       "dialogue": {
@@ -1163,7 +1163,7 @@
       "pointIds": [],
       "words": []
     },
-    "note": "Use it to politely interrupt or say sorry. It can also acknowledge the trouble someone went to for you; here, practise its “excuse me” use first."
+    "note": "Use it to politely interrupt or say sorry. It can also acknowledge the trouble someone went to for you; here, practice its “excuse me” use first."
   },
   "vocab-arigatou-gozaimasu": {
     "example": {

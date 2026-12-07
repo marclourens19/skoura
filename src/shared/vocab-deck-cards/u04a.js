@@ -49,7 +49,7 @@
       card("n5-kurai-2", "about (an amount)", "[一分|いっぷん]{くらい}[見|み]ていました。", "I watched it for about a minute.", "deck-toy_drop_motion"),
       card("n5-juu-2", "all through (一日中, all day long)", "[一日|いちにち]{[中|じゅう]}[暇|ひま]でした。", "I had nothing to do all day.", "deck-hosu_businessman_taikutsu", { wordSay: "じゅう", say: { "暇": "ひま" } }),
       card("n5-chuu", "during, in the middle of", "[父|ちち]は[今|いま]、[会議|かいぎ]{[中|ちゅう]}です。", "My father is in a meeting right now.", "deck-text_company_kaigichu", { wordSay: "ちゅう" }),
-      card("n5-toki", "when, at the time of", "[子|こ]どもの{[時|とき]}の[写真|しゃしん]です。", "These are photos from when I was a child.", "deck-album_photo"),
+      card("n5-toki", "when, at the time of", "[子|こ]どもの{[時|とき]}の[写真|しゃしん]です。", "These are photos from when I was a child.", "deck-album_photo", { wordSay: "とき" }),
       card("n5-sugi", "past (a time)", "もう[九時|くじ]{すぎ}です！", "It's already past nine!", "deck-chikoku_business_man"),
       card("n5-choudo", "just, exactly", "{ちょうど}[千円|せんえん]です。", "That's exactly 1,000 yen.", "deck-money_1000"),
       card("ima", "now", "{[今|いま]}、[六時|ろくじ]です！", "It's six o'clock now!", "deck-character_mezamashidokei"),

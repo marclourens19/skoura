@@ -33,7 +33,7 @@ const VIEW_NAVS = {
 let showViewCall = 0;
 async function showView(view) {
   const call = ++showViewCall;
-  if (!VIEW_PANELS[view]) view = "dashboard";
+  if (!VIEW_PANELS[view] || (view === "anki-stats" && !ankiEnabled()) || (view === "kana" && !kanaShown())) view = "dashboard";
   if (view !== "kanji" && !elements.kanjiView.hidden && activeKanjiTask) {
     leaveKanjiAccountabilityTask();
   }

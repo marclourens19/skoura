@@ -69,19 +69,23 @@ function stopAudio() {
 // "wa" and "e"; every katakana reads as its own sound, in VOICEVOX and in the
 // system voices alike.
 //
-// Kana are said with Windows' own Japanese voice (Haruka, Ayumi, Ichiro and
-// the like), not VOICEVOX: VOICEVOX says a single sound faintly, while the
-// Windows voices say it clearly and at once (the user's choice, 30 Nov 2026).
-// VOICEVOX is used only on a PC without a Japanese Windows voice.
+// Each kana is a pre-made VOICEVOX clip (scripts/build-speech-audio.js): a
+// quick, clear syllable, brought up to speaking level, always in 玄野武宏's
+// voice, whichever voice Settings → Reading & audio has (四国めたん
+// breathes some kana said alone). VOICEVOX used to say
+// a single sound faintly (src/main/voicevox.js voiceSingleKana), so Kana
+// used Windows' own voice before. A kana without a clip is
+// said with Windows' Japanese voice where there is one (system), and
+// VOICEVOX live otherwise.
 const KANA_SPEECH_RATE = 0.9;
-const KANA_SPEECH = { rate: KANA_SPEECH_RATE, system: true };
+const KANA_VOICE = "male";
+const KANA_SPEECH = { rate: KANA_SPEECH_RATE, voice: KANA_VOICE, system: true };
 
-// Without a Windows voice, listening falls back to VOICEVOX, which takes a
-// few seconds to start: then, once Listen to kana is chosen (or the page
-// opens with it chosen), the engine starts and makes the kana ahead.
+// Once Listen to kana is chosen (or the page opens with it chosen), the
+// round's clips load, so the first sound plays at once.
 function warmKanaVoice(kana = getPool()) {
-  if (selectedDirection !== "audio-kana" || window.JapaneseVoice?.hasSystemVoice?.()) return;
-  window.JapaneseVoice?.prefetch(kana.map((item) => spokenKana(item.character)), { rate: KANA_SPEECH_RATE });
+  if (selectedDirection !== "audio-kana") return;
+  window.JapaneseVoice?.prefetch(kana.map((item) => spokenKana(item.character)), { rate: KANA_SPEECH_RATE, voice: KANA_VOICE });
 }
 function spokenKana(character) {
   return String(character).replace(/[ぁ-ゖ]/gu, (letter) => String.fromCharCode(letter.charCodeAt(0) + 0x60));
@@ -913,6 +917,8 @@ function setKanaMode(mode) {
   } else {
     requestAnimationFrame(() => window.updateKanaSetupScrollbar?.());
   }
+  // Test mode (kana-test-controller.js) keeps the tabs' panels hidden.
+  if (typeof applyKanaTestMode === "function" && kanaTestModeOn()) applyKanaTestMode();
 }
 
 function formatKanaHistoryDate(at) {
@@ -1393,6 +1399,8 @@ registerRendererController("kana", {
       warmKanaVoice();
       // Mastery and History redraw with answers given since they last showed.
       if (kanaMode !== "practice") setKanaMode(kanaMode);
+      // The Kana Test's cards and the gear's button, with fresh countdowns.
+      if (typeof applyKanaTestMode === "function") applyKanaTestMode();
     }
   },
   deactivate: suspendPractice

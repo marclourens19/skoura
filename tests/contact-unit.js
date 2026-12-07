@@ -44,7 +44,7 @@ assert.ok(main.includes("await shell.openExternal(`mailto:${address}`);"), "only
 assert.match(read("src/main/preload.js"), /openContactEmail: \(which\) => ipcRenderer\.invoke\("open-contact-email", String\(which \?\? ""\)\)/);
 
 const html = read("src/index.html");
-for (const [id, address] of [["contactSupport", "support@skoura.app"], ["contactHello", "hello@skoura.app"], ["openWebsite", "skoura.app"]]) {
+for (const [id, address] of [["contactSupport", "support@skoura.app"], ["contactHello", "hello@skoura.app"], ["openDocs", "skoura.app"], ["openWebsite", "skoura.app"]]) {
   const row = new RegExp(`<button id="${id}" class="settings-link-row" type="button">[\\s\\S]*?</button>`).exec(html)?.[0] || "";
   assert.ok(row.includes(address), `${id} shows ${address}`);
 }
@@ -52,6 +52,8 @@ const settings = read("src/renderer/settings-controller.js");
 assert.ok(settings.includes('openContactEmail("support", "support@skoura.app")'));
 assert.ok(settings.includes('openContactEmail("hello", "hello@skoura.app")'));
 assert.ok(settings.includes('const SKOURA_WEBSITE_URL = "https://skoura.app/";'));
+assert.ok(settings.includes('const SKOURA_DOCS_URL = "https://skoura.app/docs";'), "Docs opens skoura.app/docs");
+assert.equal(approvedExternalUrl("https://skoura.app/docs", hosts), "https://skoura.app/docs");
 
 // Every shipped document names the new address, and none the old one.
 for (const doc of ["docs/PRIVACY.md", "docs/TERMS.md", "docs/SECURITY.md", "docs/CERTIFICATE-TERMS.md", "docs/CERTIFICATE-PRIVACY.md"]) {
@@ -63,4 +65,4 @@ const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" 
 const old = tracked.filter((file) => fs.existsSync(path.join(root, file)) && read(file).includes("protonmail"));
 assert.deepEqual(old, [], "no shipped file still gives the old protonmail address");
 
-console.log("Contact and website tests passed (skoura.app verify links, Website row, two fixed email addresses, documents)");
+console.log("Contact and website tests passed (skoura.app verify links, Docs and Website rows, two fixed email addresses, documents)");

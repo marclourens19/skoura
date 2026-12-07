@@ -374,7 +374,7 @@ input:focus-visible {
   z-index: 40;
   top: calc(100% + 6px);
   left: 0;
-  width: 252px;
+  width: 288px;
   max-width: calc(100vw - 32px);
   padding: 7px;
   border: 1px solid var(--border);
@@ -413,7 +413,8 @@ input:focus-visible {
 }
 
 .level-option-id {
-  flex: 0 0 30px;
+  flex: 0 0 auto;
+  min-width: 30px;
   color: var(--text);
   font-size: 13px;
   font-weight: 750;
@@ -428,11 +429,20 @@ input:focus-visible {
 .level-option-name {
   flex: 1;
   min-width: 0;
+  display: grid;
+  gap: 1px;
   color: var(--text-soft);
   font-size: 13px;
+}
+.level-option-name > span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.level-option-note {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
 }
 .level-option.is-locked .level-option-name {
   color: var(--muted);
@@ -477,6 +487,16 @@ input:focus-visible {
 }
 .sidebar-item + .sidebar-label {
   margin-top: 16px;
+}
+
+/* Rows hidden while the learner has Anki turned off (Settings › Connections):
+   their own display rules would otherwise win over [hidden]. */
+.sidebar-item[hidden],
+.settings-row[hidden],
+.settings-connection[hidden],
+.task-type-tile[hidden],
+.routine-check[hidden] {
+  display: none;
 }
 
 /* Each destination is a full-width rounded row with its icon standing on its

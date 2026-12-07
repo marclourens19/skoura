@@ -78,13 +78,23 @@ const VOICES = Object.freeze(Object.keys(SPEAKERS));
 // out as breath, a whisper. Measured on single kana: 0.01 to
 // 0.07 s of voiced sound in the female voice and almost none in the male.
 // Such a line gets a vowel long enough to hear and a lift in pitch to where
-// each voice speaks clearly (+0.4 for 四国めたん, +0.7 for 玄野武宏, which
-// sits lower), a little more volume and a short tail. ン keeps its pitch:
-// raised, the nasal goes silent. Longer lines are left exactly as they are.
+// the voice speaks clearly (玄野武宏, who sits lower, the most), a little more
+// volume and a short tail. ン keeps its pitch: raised, the nasal goes
+// silent. Longer lines are left exactly as they are.
+//
+// A quick, clear syllable was chosen by ear ("ア!",
+// not "アーー"), in 玄野武宏's voice for every kana (Kana always asks for
+// "male": renderer/kana-controller.js). So the vowel is short, 0.22 s, and
+// lifted as before (四国めたん, still used live for a single kana elsewhere,
+// by +0.3), a little louder, with a short tail. Pre-made kana clips are
+// brought up to speaking level (scripts/lib/clip-builder.js).
+// SINGLE_KANA_VOICING_VERSION goes up with any change here, so pre-made kana
+// clips are made again.
+const SINGLE_KANA_VOICING_VERSION = 3;
 const SINGLE_KANA = /^[ァ-ヴ][ァィゥェォャュョヮ]?$/u;
 const SINGLE_KANA_VOICING = Object.freeze({
-  female: Object.freeze({ lift: 0.4, vowel: 0.45 }),
-  male: Object.freeze({ lift: 0.7, vowel: 0.5 })
+  female: Object.freeze({ lift: 0.3, vowel: 0.22 }),
+  male: Object.freeze({ lift: 0.7, vowel: 0.22 })
 });
 function isSingleKana(line) {
   return SINGLE_KANA.test(String(line || ""));
@@ -95,8 +105,8 @@ function voiceSingleKana(query, voice = "female") {
     mora.vowel_length = Math.max(Number(mora.vowel_length) || 0, voicing.vowel);
     if (mora.vowel !== "N" && Number(mora.pitch) > 0) mora.pitch += voicing.lift;
   }));
-  query.volumeScale = 1.2;
-  query.postPhonemeLength = Math.max(Number(query.postPhonemeLength) || 0, 0.15);
+  query.volumeScale = 1.3;
+  query.postPhonemeLength = Math.max(Number(query.postPhonemeLength) || 0, 0.1);
   return query;
 }
 
@@ -262,7 +272,7 @@ function createVoicevoxEngine({
   }
 
   // Starts the engine, once, and resolves when it's ready to speak.
-  function prepare() {
+  function start() {
     if (state === "ready") return Promise.resolve(true);
     if (state === "absent" || state === "failed") return Promise.resolve(false);
     if (!starting) {
@@ -275,14 +285,38 @@ function createVoicevoxEngine({
     return starting;
   }
 
+  // Loads a voice's model into the engine, once. The engine starts with the
+  // default voice only; the first line in another (a Vocab card's 玄野武宏)
+  // used to wait seconds more for its model.
+  const warming = new Map();
+  function warm(voice) {
+    if (ready.has(voice)) return Promise.resolve();
+    if (!warming.has(voice)) {
+      warming.set(voice, request(`/initialize_speaker?speaker=${speakers[voice].id}&skip_reinit=true`, { method: "POST", timeout: startTimeout })
+        .then(() => { ready.add(voice); })
+        .finally(() => warming.delete(voice)));
+    }
+    return warming.get(voice);
+  }
+
+  // Starts the engine and, given one, loads the voice a page is about to
+  // speak in, so its first line plays without the wait.
+  async function prepare(voice) {
+    if (!(await start())) return false;
+    if (voice === undefined) return true;
+    try {
+      await warm(usable(voice));
+    } catch (error) {
+      log(`VOICEVOX could not load a voice: ${error.message}`);
+    }
+    return true;
+  }
+
   async function make(line, pace, voice, key) {
-    if (!(await prepare())) return { ok: false, error: reason, unavailable: true };
+    if (!(await start())) return { ok: false, error: reason, unavailable: true };
     const speaker = speakers[voice];
     try {
-      if (!ready.has(voice)) {
-        await request(`/initialize_speaker?speaker=${speaker.id}&skip_reinit=true`, { method: "POST", timeout: startTimeout });
-        ready.add(voice);
-      }
+      await warm(voice);
       const query = await (await request(`/audio_query?text=${encodeURIComponent(line)}&speaker=${speaker.id}`, { method: "POST" })).json();
       query.speedScale = pace;
       if (isSingleKana(line)) voiceSingleKana(query, voice);
@@ -370,4 +404,4 @@ function createVoicevoxEngine({
   return { status, prepare, synthesize, preload, stop };
 }
 
-module.exports = { SPEAKER, SPEAKERS, VOICES, MAX_TEXT_LENGTH, isSingleKana, voiceSingleKana, engineDirectory, engineExecutable, clampSpeed, cleanText, createVoicevoxEngine };
+module.exports = { SPEAKER, SPEAKERS, VOICES, MAX_TEXT_LENGTH, SINGLE_KANA_VOICING_VERSION, isSingleKana, voiceSingleKana, engineDirectory, engineExecutable, clampSpeed, cleanText, createVoicevoxEngine };

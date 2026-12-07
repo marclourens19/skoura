@@ -55,6 +55,38 @@ function checkFolder(folder = pictureDir) {
   return result;
 }
 
+// The pictures the app shows: manifest files whose path (as "folder/file.png")
+// appears in src/, where the picture lists live (src/shared/*-data.js). The
+// permission terms want as few pictures handed out as possible, so only these
+// ship: the rest of the folder (books/, the Skoura Books' build-time sources;
+// _preview/, scratch; pictures waiting for review) stays out of the installer
+// (electron-builder.config.cjs) and scripts/verify-installer.js refuses it.
+function usedPictures(srcDir = path.join(appDir, "src")) {
+  let text = "";
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (/\.(js|html|css|json)$/.test(entry.name)) text += `${fs.readFileSync(full, "utf8")}\n`;
+  });
+  walk(srcDir);
+  return new Set(readManifest().map((entry) => entry.file.split(path.sep).join("/")).filter((file) => text.includes(file)));
+}
+
+// Every file in the picture folder the app doesn't show, as "folder/file".
+function unusedPictureFiles(folder = pictureDir, used = usedPictures()) {
+  const unused = [];
+  const walk = (dir, relative) => {
+    if (!fs.existsSync(dir)) return;
+    fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
+      const file = relative ? `${relative}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(path.join(dir, entry.name), file);
+      else if (!used.has(file)) unused.push(file);
+    });
+  };
+  walk(folder, "");
+  return unused.sort();
+}
+
 function sourceFile(source, file) {
   return [path.join(source, file), path.join(source, "images", file)].find((candidate) => fs.existsSync(candidate)) || "";
 }
@@ -159,4 +191,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { pictureDir, manifestPath, readManifest, pictureSource, checkFolder, syncFolder, coverage };
+module.exports = { pictureDir, manifestPath, readManifest, pictureSource, checkFolder, syncFolder, coverage, usedPictures, unusedPictureFiles };

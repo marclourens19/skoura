@@ -24,6 +24,22 @@ async function run() {
     return result.value;
   };
   await open();
+  // Real Escape presses, before any click: Chromium lets a page refuse a
+  // dialog's cancel only once per user activation, so the key itself has to
+  // be stopped or Welcome closes and leaves the app locked (found in 0.2.3's
+  // release check). Three presses, nothing else in between.
+  await evaluate(`new Promise((resolve) => {
+    const wait = () => elements.routineSetupDialog.open ? resolve() : requestAnimationFrame(wait);
+    wait();
+  })`);
+  win.webContents.focus();
+  for (let press = 0; press < 3; press += 1) {
+    win.webContents.sendInputEvent({ type: "keyDown", keyCode: "Escape" });
+    win.webContents.sendInputEvent({ type: "keyUp", keyCode: "Escape" });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  assert.equal(await evaluate(`elements.routineSetupDialog.open && !elements.welcomeIntro.hidden
+    && document.querySelector(".desktop-shell").inert`), true, "Escape pressed first, three times, leaves Welcome open on its first step");
   await evaluate(`(async () => {
     const check = (condition, label) => { if (!condition) throw new Error(label); };
     const nextFrame = () => new Promise(requestAnimationFrame);
@@ -89,7 +105,7 @@ async function run() {
     check(!elements.welcomeAgreeContinue.disabled, "Ticking the box allows Agree and continue");
     elements.welcomeAgreeContinue.click();
     await nextFrame();
-    check(loadJson(TERMS_KEY, null)?.version === "alpha-0.3" && !shell.inert, "Agreeing saves the terms version and unlocks Skoura");
+    check(loadJson(TERMS_KEY, null)?.version === "alpha-0.4" && !shell.inert, "Agreeing saves the terms version and unlocks Skoura");
     check(!elements.welcomeGuide.hidden && count() === "Step 3 of 4" && dialogBox() === firstSize
       && elements.welcomeGuide.querySelectorAll(".welcome-guide li").length === 5, "The guide follows the terms");
     check(elements.welcomeGuide.textContent.includes("Skoura gives you a daily routine for the level you choose, or you can make your own tasks"),
@@ -102,9 +118,9 @@ async function run() {
     const options = [...picker.querySelectorAll(".routine-option")];
     const inputs = options.map((option) => option.querySelector("input"));
     check(elements.routineSetupChoices.hidden, "Welcome opens on the Level step");
-    check(inputs.map((input) => input.value).join(",") === "N5,N4,N3,N2,N1", "Welcome lists all five JLPT levels");
-    check(inputs[0].checked && !inputs[0].disabled && options[0].querySelector("small").textContent === "Foundation",
-      "N5 Foundation is selected");
+    check(inputs.map((input) => input.value).join(",") === "N5,N4,N3,N2,N1", "Welcome lists all five levels, SJP-5 to SJP-1");
+    check(inputs[0].checked && !inputs[0].disabled && options[0].querySelector("strong").textContent === "SJP-5" && options[0].querySelector("small").textContent === "Beginner",
+      "SJP-5 Beginner is selected");
     check(options.slice(1).every((option) => option.querySelector("input").disabled && option.querySelector("small").textContent === "Coming soon"),
       "Each future level is disabled and marked Coming soon");
     inputs[1].click();
@@ -129,7 +145,7 @@ async function run() {
     const frame = elements.routineSetupDialog.getBoundingClientRect();
     check(levelRow.bottom <= optionsRow.top && optionsRow.bottom <= frame.bottom, "The level selector and both choices fit without overlapping");
     check(elements.routineSetupDecline.textContent === "Set up my own routine"
-      && elements.routineSetupAccept.textContent === "Create an N5 routine", "Both routine choices appear directly below the level selector");
+      && elements.routineSetupAccept.textContent === "Create an SJP-5 routine", "Both routine choices appear directly below the level selector");
     elements.routineSetupAccept.click();
     await new Promise(requestAnimationFrame);
     check(!elements.routineSetupChoices.hidden && document.activeElement === elements.routineSetupChoicesTitle,
@@ -179,6 +195,8 @@ async function run() {
       check(action.top >= dialog.top && action.bottom <= dialog.bottom + 1, button.textContent + " is reachable at compact size");
     }
     accountability.onboarded = false;
+    // As a fresh learner: Anki not decided yet, so "I use Anki" starts unticked.
+    ankiInUse = null;
     offerRoutineSetup();
     await checkCompactLayout(elements.routineSetupDecline);
     await checkCompactLayout(elements.routineSetupAccept);

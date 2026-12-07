@@ -1,5 +1,124 @@
 # Changelog
 
+## 0.2.3
+
+- **Skoura Japanese Proficiency (SJP):**
+  - Skoura's levels are SJP-5 to SJP-1, counting down like the JLPT. Each
+    prepares you for the matching JLPT level. SJP-5 (JLPT N5) is available
+    now; SJP-4 to SJP-1 are on the way.
+  - The level picker, Welcome, routine setup, Exam, Profile and its journey
+    milestones say SJP-5. Practice tests, the N5 kanji, words and grammar,
+    and the Skoura N5 deck keep their JLPT names.
+  - Saved progress, milestones, earned dates and backups are unchanged.
+- **The SJP-5 exam and certificate:**
+  - The certification exam is the SJP-5 exam. Passing it earns an SJP-5
+    certificate with a new design and an ID that starts `SJP5-`.
+  - The certificate, the exam's result and its Score Report show no CEFR
+    level. The practice tests still show their CEFR guide.
+  - Certificates issued before 0.2.3 (`SK-N5-` IDs) are kept, drawn and
+    checked exactly as before.
+  - **Print** opens the certificate as an A4 landscape PDF in your PDF app,
+    where you can see it before printing. Windows' own print dialog had no
+    preview and showed Portrait.
+  - Long names fit on the certificate and the Exam card.
+  - The certificate terms and SJP-5 exam privacy notice are updated
+    (`certificate-2`). Skoura shows them before the exam and when you claim.
+  - Claiming a certificate needs 0.2.3; older versions are asked to update.
+- **Certificates in Settings:** **Settings → Certificates → View SJP
+  certificates** lists SJP-5 to SJP-1 and the certificates you've earned.
+  Profile no longer shows them.
+- **Exam page:** the SJP-5 exam has its own card under Course Progress.
+  During the SJP-5 exam only, screenshots and recordings show black, and
+  copying, printing and saving the page are switched off. A reload, crash
+  or close turns this off again.
+- **Leaving Skoura during the SJP-5 exam:** while a section's questions are
+  on screen, leaving Skoura (another window, a notification, the tray icon,
+  minimising, the lock screen or sleep) once gives a warning; a second time
+  ends the sitting as not passed. The breaks between sections are free.
+  Skoura's server keeps the count. Skoura's reminders wait, and the tray
+  menu's Check for Updates… and Acknowledgements are greyed, while the exam
+  or the Kana Test is on screen.
+- **Use Anki with Skoura:** a new switch in **Settings → Connections**, also
+  set by "I use Anki" in Welcome. When it's off, Anki Stats, Anki tasks and
+  Anki's Settings rows are hidden and Skoura stops reading your reviews.
+  Nothing is deleted: turning it on brings it all back. If you're updating
+  and nothing shows you've used Anki with Skoura (no Anki sessions, Anki
+  tasks or reviews read from Anki), it starts off; turn it on any time.
+- **Reading: 66 Skoura Books.** NPO Tadoku's graded readers (56 books) are
+  removed at the publisher's request, and Skoura has written 56 books of its
+  own to take their place. The 10 Skoura Books already on the shelf are
+  remade in the same new style, so there are 66 Skoura Books, plus
+  Storybooks Japan and Aozora Bunko: 84 books in all.
+  - Skoura's own levels: **Starter**, **Level 1** and **Level 2**, using
+    only N5 words and grammar, with furigana on every kanji.
+  - Every Skoura Book is narrated by a VOICEVOX voice, reads its title
+    aloud, and has いらすとや pictures.
+  - Reading progress for a removed book no longer counts; milestones
+    already earned stay.
+- **The Kana Test:** already know kana? Choose **Take Kana test**, under
+  **Already know kana?** in the Kana section's settings (the cog), to take a typed test, one for hiragana
+  (114 items) and one for katakana (127): every kana, the voiced ones, the
+  combinations, and a short word round. 10 seconds an item, 90% to pass each
+  script. During a test, screenshots show black and copying is off; leaving
+  Skoura once gives a warning, a second time ends the test, and ending or
+  closing mid-test counts as not passed. After a fail, that script waits an
+  hour. Passing both marks Kana as mastered, the same as practicing it: the
+  Kana section and its tasks are hidden (**Show Kana** in Settings brings it
+  back), and it counts towards SJP-5 eligibility.
+- **Voice: every speaker button plays on the first click:**
+  - **Recorded ahead of time.** Every speaker button in Vocab, Grammar,
+    Kanji and Kana, and the sample in Settings → Reading & audio, plays a
+    clip recorded with VOICEVOX, in both voices (20,330 clips, 131 MB): the
+    Skoura N5 deck's Word and Sentence, the words Practice's Listening
+    rounds say, Grammar's listen buttons (lessons, quick checks, practice,
+    unit tests, Exam Practice review and the Dictionary, at normal speed
+    and the slower second click), Kanji's words, readings and example
+    sentences, and Listen to kana. Before, the voice was made on the spot,
+    and while VOICEVOX started up a click could do nothing, so you had to
+    press again and again. The exam's listening audio and the books'
+    narration were already recorded.
+  - **In your voice.** Everything speaks in the voice chosen in **Settings →
+    Reading & audio**. Deck cards (at 90% speed) were always 玄野武宏.
+  - **Labels aren't read aloud.** A dialogue's speaker labels (A:, B:,
+    Ａ：, a name such as 田中さん:), at the start of a line or in the middle,
+    are never said, live or recorded; Kanji's example dialogues used to say
+    "A" and "B". The second speaker takes the other voice.
+  - **Kana, short and clear.** Listen to kana always uses 玄野武宏, whichever
+    voice Settings has: each sound short and crisp, no longer drawn out or
+    breathy. Settings → Reading & audio says so.
+  - **"Say the word aloud when the answer shows" works.** This Deck setting
+    was saved but never used. On (the default), turning a card over says
+    its word; off, the card stays quiet until you press Word or Sentence.
+  - **Every word said as it's read.** Practice's Listening rounds said
+    words written alike but read differently the same way (～時 as じ and
+    とき, ～人 as じん and にん, 九, 十, ～中, 火, 方), so one of each pair
+    was wrong; they now say the reading their Deck card gives. Where
+    VOICEVOX misreads a kanji (暇 as いとま, 日本 as にっぽん, 薬 as やく),
+    the clip says the furigana, and a particle は or へ is still "wa" or
+    "e".
+  - **Anything not recorded** loads the voice it needs ahead of time, and
+    on a PC without a Windows Japanese voice waits for VOICEVOX instead of
+    staying silent.
+- **The installed app has no menu:** Alt no longer shows File, Edit, View
+  and Window, and Ctrl+R, F5 and the developer keys do nothing, so a page
+  can't be reloaded by accident (in the middle of an exam, say). F11 still
+  goes full screen.
+- **Docs:** **Settings → Help & about → Docs** opens Skoura's new guide and
+  FAQs at skoura.app/docs in your browser.
+- **Tray menu:** right-click Skoura's tray icon for Check for Updates…
+  (the same check as Settings, answered in Skoura's own window), Acknowledgements
+  (skoura.app's page thanking everything Skoura is built on) and Quit
+  Skoura. A single click on the icon now opens Skoura.
+- **Terms of use and privacy notice:** updated for SJP and the SJP-5 exam.
+  When you first open 0.2.3, Welcome asks you to agree to them again before
+  you carry on. Your study and settings stay as they are.
+- **Electron 45.6.1:** Skoura runs on Electron 45.6.1 (it was 45.5.0), with
+  Chromium 156.0.8078.129, Node.js 24.23.0 and their newest security fixes.
+- **Installer:** built with electron-builder 26.18.0, which packs it about
+  16 MB bigger. Recorded audio adds another 131 MB (Vocab's 32 MB, and
+  99 MB for Grammar, Kanji, Kana and Settings), to the installer and to
+  what gets installed.
+
 ## 0.2.2
 
 - **Automatic backups:**

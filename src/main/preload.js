@@ -38,6 +38,9 @@ contextBridge.exposeInMainWorld("desktop", {
   persistStore: (payload) => ipcRenderer.invoke("store-persist", payload),
   storeStatus: () => ipcRenderer.invoke("store-status"),
   platform: process.platform,
+  // The pages' test hooks (setKeysForTests and the like) do nothing in the
+  // app itself: only the tests' own pages, which have no preload, use them.
+  noTestHooks: true,
   notify: (title, body) => ipcRenderer.invoke("show-notification", { title, body }),
   notificationStatus: () => ipcRenderer.invoke("notification-status"),
   openExternal: (url) => ipcRenderer.invoke("open-external", url),
@@ -59,7 +62,8 @@ contextBridge.exposeInMainWorld("desktop", {
   // The Japanese voice (VOICEVOX, run by the main process). synthesize gives
   // { ok, audio: Uint8Array of WAV } for one line of text at a speed.
   voiceStatus: () => ipcRenderer.invoke("voice-status"),
-  voicePrepare: () => ipcRenderer.invoke("voice-prepare"),
+  // Starts the engine; given a voice, also loads that voice's model.
+  voicePrepare: (voice) => ipcRenderer.invoke("voice-prepare", /^(fe)?male[23]?$/.test(String(voice)) ? String(voice) : undefined),
   // Lines to make ahead, so a listen button plays at once.
   // voice is "female" (四国めたん), "male" (玄野武宏), or a Vocab
   // conversation's second or third voice ("female2", "female3", "male2").
@@ -93,13 +97,18 @@ contextBridge.exposeInMainWorld("desktop", {
     state: () => ipcRenderer.invoke("certification-state"),
     startSection: (sectionId) => ipcRenderer.invoke("certification-section-start", String(sectionId)),
     clips: (list) => ipcRenderer.invoke("certification-clips", list),
+    // Leaving Skoura during a section: n is 1 (a warning) or 2 (the end).
+    leave: (n) => ipcRenderer.invoke("certification-leave", Number(n)),
     handIn: (sectionId, answers) => ipcRenderer.invoke("certification-hand-in", String(sectionId), answers),
     abandon: () => ipcRenderer.invoke("certification-abandon"),
     claim: (details) => ipcRenderer.invoke("certification-claim", details),
     publicKeys: () => ipcRenderer.invoke("certification-public-keys"),
     savePdf: (id) => ipcRenderer.invoke("certificate-save-pdf", String(id)),
-    print: () => ipcRenderer.invoke("certificate-print")
+    print: (id) => ipcRenderer.invoke("certificate-print", String(id))
   }),
+  // The certification exam's guard: screenshots show black and nothing can
+  // be copied while it is on (main/exam-shield.js).
+  examGuard: (enabled) => ipcRenderer.invoke("exam-guard", enabled === true),
   activityState: () => ipcRenderer.invoke("activity-state"),
   requestBackgroundClose: () => ipcRenderer.send("request-background-close"),
   quitApp: () => ipcRenderer.invoke("quit-app"),
@@ -134,6 +143,10 @@ contextBridge.exposeInMainWorld("desktop", {
   },
   onSystemSuspend: (callback) => {
     ipcRenderer.on("system-suspend", (_event, now) => callback(now));
+  },
+  // The tray's Check for Updates… (tray-menu.js).
+  onTrayUpdateCheck: (callback) => {
+    ipcRenderer.on("tray-update-check", () => callback());
   },
   onSystemResume: (callback) => {
     ipcRenderer.on("system-resume", (_event, now) => callback(now));

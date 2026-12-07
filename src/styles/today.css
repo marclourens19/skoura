@@ -879,7 +879,7 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
 .welcome-hero-icon { flex: 0 0 auto; display: grid; place-items: center; width: 56px; height: 56px; }
 .welcome-hero-icon img { width: 52px; height: 52px; object-fit: contain; }
 .welcome-label {
-  margin: 26px 0 10px;
+  margin: 20px 0 10px;
   color: var(--text-soft);
   font-size: 12px;
   font-weight: 700;
@@ -939,7 +939,7 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
 /* The alpha notice sits at the foot of the Welcome step, just above the
    button bar, however tall the card is. */
 .welcome-dialog #welcomeIntro > .routine-setup-content { display: flex; flex-direction: column; }
-.welcome-dialog #welcomeIntro .welcome-features { margin-bottom: 16px; }
+.welcome-dialog #welcomeIntro .welcome-features { margin-bottom: 10px; }
 .welcome-dialog #welcomeIntro .welcome-notice { margin-top: auto; }
 
 /* Terms, guide and level cards */

@@ -81,6 +81,7 @@
 .settings-sheet-head h2 { font-size: 19px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
 .settings-sheet-head p { margin-top: 3px; color: var(--text-soft); font-size: 13px; line-height: 1.45; }
 .settings-sheet-head p:empty { display: none; }
+.settings-sheet-head p.is-error { color: var(--danger); }
 .dialog-close.settings-sheet-close {
   width: 36px;
   height: 36px;
@@ -112,6 +113,16 @@
 .backup-auto-list .is-damaged { cursor: default; }
 .backup-auto-list .is-damaged .settings-row-copy strong { color: var(--text-soft); }
 .backup-auto-list .is-damaged small { color: var(--danger); }
+/* Settings › Certificates: the SJP levels, achieved ones open the certificate. */
+.sjp-certificates-list .is-not-achieved { cursor: default; }
+.sjp-certificates-list .settings-link-row.is-not-achieved .settings-row-copy strong { color: var(--text-soft); }
+.sjp-certificates-list .sjp-certificate-id { white-space: nowrap; }
+/* The list scrolls with Skoura's own thin bar (scroll-frames.js), not Windows'. */
+.sjp-certificates-frame { position: relative; min-height: 0; display: grid; }
+.sjp-certificates-list { scrollbar-width: none; }
+.sjp-certificates-frame:has(> .sjp-certificates-scrollbar:not([hidden])) .sjp-certificates-list { padding-right: 16px; }
+.sjp-certificates-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.settings-scrollbar.sjp-certificates-scrollbar { top: 4px; right: 0; bottom: 4px; }
 .button.settings-button.is-danger-fill { border-color: var(--danger); color: #ffffff; background: var(--danger); }
 /* Hover darkens the red; the general settings-button hover (light blue) must not apply. */
 .button.settings-button.is-danger-fill:hover:not(:disabled) { border-color: color-mix(in srgb, var(--danger) 85%, #000000); color: #ffffff; background: color-mix(in srgb, var(--danger) 85%, #000000); }

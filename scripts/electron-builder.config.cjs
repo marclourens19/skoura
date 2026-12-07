@@ -2,6 +2,7 @@
 
 const path = require("path");
 const { signingConfiguration } = require("./signing-readiness");
+const { unusedPictureFiles } = require("./pictures");
 
 const unsignedTest = process.env.SKOURA_UNSIGNED_TEST === "1";
 // A public build without a code-signing certificate: named like a release,
@@ -57,7 +58,16 @@ module.exports = {
     // works and the app shows placeholders.
     "assets/**/*",
     "!assets/source/**/*",
-    "!assets/illustrations/irasutoya-manifest.json"
+    "!assets/illustrations/irasutoya-manifest.json",
+    // Only the pictures the app shows ship (scripts/pictures.js
+    // usedPictures): the permission terms want as few handed out as
+    // possible. _preview/ (scratch) and books/ (the Skoura Books' sources;
+    // their pages ship already drawn in reading-library) stay on disk.
+    "!assets/illustrations/irasutoya/_preview/**/*",
+    "!assets/illustrations/irasutoya/books/**/*",
+    ...unusedPictureFiles()
+      .filter((file) => !/^(_preview|books)\//.test(file))
+      .map((file) => `!assets/illustrations/irasutoya/${file}`)
   ],
   // The VOICEVOX engine, Skoura's Japanese voice: a separate program (LGPL
   // v3) installed beside the app in resources/voicevox, never inside

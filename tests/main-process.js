@@ -708,6 +708,61 @@ assert.ok(firstLaunch.ipcChannels.includes("picture-files-sync"), "The picture l
   assert.equal(await library.epub(300001), null, "a Skoura Book's EPUB cannot be saved");
   assert.ok(await library.epub(100002), "another book's EPUB can be saved");
   await fs.rm(shelf, { recursive: true, force: true });
+
+  // NPO Tadoku's books (ids under 100000) are not allowed inside the app: a
+  // stale library never lists them, and the build check names them and any
+  // folder the catalogue doesn't list.
+  const { libraryProblems } = require("../src/main/reading-library");
+  const staleShelf = await fs.mkdtemp(path.join(os.tmpdir(), "skoura-shelf-"));
+  assert.deepEqual(libraryProblems(staleShelf), [], "an empty folder has nothing wrong");
+  await fs.writeFile(path.join(staleShelf, "catalogue.json"), JSON.stringify([
+    { id: 6447, title: "古い本", level: "S", pages: 2 },
+    { id: 300001, title: "コンビニで あさごはん", level: "S", pages: 2 }
+  ]));
+  for (const id of [6447, 300001, 4155]) await fs.mkdir(path.join(staleShelf, String(id)));
+  assert.deepEqual((await createReadingLibrary(staleShelf).list()).map((book) => book.id), [300001],
+    "a book id under 100000 is never listed");
+  assert.deepEqual(libraryProblems(staleShelf), [
+    "book ids outside 100000–399999: 6447",
+    "folders the catalogue doesn't list: 4155"
+  ]);
+  await fs.writeFile(path.join(staleShelf, "catalogue.json"), JSON.stringify([
+    { id: 300001, title: "コンビニで あさごはん", level: "S", pages: 2 }
+  ]));
+  await fs.rm(path.join(staleShelf, "6447"), { recursive: true });
+  await fs.rm(path.join(staleShelf, "4155"), { recursive: true });
+  assert.deepEqual(libraryProblems(staleShelf), [], "a clean shelf passes");
+  await fs.rm(staleShelf, { recursive: true, force: true });
+
+  // Narration is made ahead of time: Ogg Opus for Skoura Books, WAV for older
+  // ones, the learner's voice when the book has it, and none past the
+  // narrated pages. The reader never says a page live.
+  const voicedShelf = await fs.mkdtemp(path.join(os.tmpdir(), "skoura-shelf-"));
+  await fs.writeFile(path.join(voicedShelf, "catalogue.json"), JSON.stringify([
+    { id: 300011, title: "はじめまして", level: "S", pages: 3, narrationPages: 2, titlePage: true,
+      narrationCredits: { female: "VOICEVOX:四国めたん, VOICEVOX:雨晴はう", male: "VOICEVOX:玄野武宏, VOICEVOX:雨晴はう" } },
+    { id: 300001, title: "コンビニで あさごはん", level: "S", pages: 3, narrationPages: 2,
+      narrationCredits: { female: "VOICEVOX:四国めたん" } }
+  ]));
+  await fs.mkdir(path.join(voicedShelf, "300011"));
+  await fs.mkdir(path.join(voicedShelf, "300001"));
+  for (const name of ["1.ogg", "1-male.ogg", "2.ogg", "3.ogg", "1.wav"]) await fs.writeFile(path.join(voicedShelf, "300011", name), name);
+  await fs.writeFile(path.join(voicedShelf, "300001", "1.wav"), "old");
+  const voiced = createReadingLibrary(voicedShelf);
+  const voicedBooks = await voiced.list();
+  assert.equal(voicedBooks.find((book) => book.id === 300011).titlePage, true, "a book with a title page says so");
+  assert.equal("titlePage" in voicedBooks.find((book) => book.id === 300001), false);
+  const said = async (id, page, voice) => {
+    const clip = await voiced.audio(id, page, voice);
+    return clip && [clip.source.slice(0, clip.source.indexOf(";")), Buffer.from(clip.source.split(",")[1], "base64").toString(), clip.credit];
+  };
+  assert.deepEqual(await said(300011, 1, "female"), ["data:audio/ogg", "1.ogg", "VOICEVOX:四国めたん, VOICEVOX:雨晴はう"], "Ogg before WAV");
+  assert.deepEqual(await said(300011, 1, "male"), ["data:audio/ogg", "1-male.ogg", "VOICEVOX:玄野武宏, VOICEVOX:雨晴はう"]);
+  assert.deepEqual(await said(300011, 2, "male"), ["data:audio/ogg", "2.ogg", "VOICEVOX:四国めたん, VOICEVOX:雨晴はう"], "a missing male clip falls back to the default narrator");
+  assert.equal(await voiced.audio(300011, 3, "female"), null, "no narration past the narrated pages");
+  assert.deepEqual(await said(300001, 1, "male"), ["data:audio/wav", "old", "VOICEVOX:四国めたん"], "an older book's WAV still plays");
+  assert.equal("narrationText" in voiced, false, "there is no page text to say live");
+  await fs.rm(voicedShelf, { recursive: true, force: true });
   process.stdout.write("Main-process integration tests passed (tray preference, startup, notifications, power, persistence, navigation)\n");
 })().catch((error) => {
   process.stderr.write(`${error.stack}\n`);

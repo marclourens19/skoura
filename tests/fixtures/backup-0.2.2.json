@@ -1,0 +1,304 @@
+{
+  "note": "A backup exported by Skoura 0.2.2's own code, for tests/backup-0.2.2-e2e.js. Its certificate is signed with a throwaway key, given here; never Skoura's real key.",
+  "madeWith": "Skoura 0.2.2 (public copy, 76e9374)",
+  "certificateKey": {
+    "kid": "kfixture",
+    "x": "o3S2iVPJ68l63eri81Qfsrl1mriKlCZM-BvHq0akfkY"
+  },
+  "backup": {
+    "format": "japanese-study-desk-backup",
+    "version": 2,
+    "exportedAt": "2026-12-04T10:15:29.579Z",
+    "data": {
+      "kana-game-progress-v1": {
+        "hiragana:あ": {
+          "attempts": 20,
+          "correct": 18,
+          "recent": "1111111111",
+          "totalResponseMs": 18000,
+          "correctDays": [
+            "2026-11-01",
+            "2026-11-05",
+            "2026-11-07",
+            "2026-11-08"
+          ]
+        },
+        "hiragana:い": {
+          "attempts": 6,
+          "correct": 4,
+          "totalResponseMs": 6000
+        }
+      },
+      "japanese-accountability-v1": {
+        "tasks": [],
+        "completions": {},
+        "completionDetails": {},
+        "notified": {},
+        "logs": {},
+        "taskDispositions": {},
+        "onboarded": true,
+        "routine": null
+      },
+      "skoura-certificates-v1": {
+        "version": 1,
+        "certificates": [
+          {
+            "credential": {
+              "distinction": false,
+              "id": "SK-N5-4D7W-K2MP-9QXA-3HTB",
+              "issued": "2026-11-30",
+              "kid": "kfixture",
+              "level": "N5",
+              "name": "Ken Sato",
+              "published": true,
+              "scores": {
+                "knowledge": 95,
+                "listening": 40,
+                "total": 135
+              },
+              "title": "Certificate in Japanese · Beginner · CEFR A1 · JLPT N5 content",
+              "type": "skoura-certificate",
+              "v": 1
+            },
+            "signed": "{\"distinction\":false,\"id\":\"SK-N5-4D7W-K2MP-9QXA-3HTB\",\"issued\":\"2026-11-30\",\"kid\":\"kfixture\",\"level\":\"N5\",\"name\":\"Ken Sato\",\"published\":true,\"scores\":{\"knowledge\":95,\"listening\":40,\"total\":135},\"title\":\"Certificate in Japanese · Beginner · CEFR A1 · JLPT N5 content\",\"type\":\"skoura-certificate\",\"v\":1}",
+            "signature": "dCacg4GobuHv8vv2cGi4wnAHPJ03E3uvpIUoBrnQsqVjF0vUpHm1Pm7oRciTPnhviC0ZRYPVotqQc0dFhWTSDg",
+            "kid": "kfixture",
+            "savedAt": 1795168800000
+          }
+        ]
+      },
+      "skoura-terms-v1": {
+        "version": "alpha-0.3",
+        "acceptedAt": "2026-11-20T10:00:00.000Z"
+      },
+      "skoura-milestones-earned-v1": {
+        "version": 2,
+        "checked": {},
+        "checkedRules": {
+          "consistency-first-five": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "account-1"
+          },
+          "consistency-seven-day-rhythm": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "account-1"
+          },
+          "consistency-thirty-days": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "account-1"
+          },
+          "consistency-hundred-sessions": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "account-1"
+          },
+          "vowel-foundation": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "hiragana-core": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "hiragana-complete": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "kana-katakana-vowels": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "kana-katakana-core": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "katakana-complete": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "kana-both-scripts": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "kana-focus-recovery": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-one-secure": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-ten-secure": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-twenty-five-secure": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-fifty-secure": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-hundred-secure": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-foundation-secure": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "grammar-weak-points-rebuilt": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-first-book": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-five-books": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-ten-books": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-twenty-five-books": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-five-level-s": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-first-level-zero": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-five-level-zero": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "reading-first-level-one": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-first-kana-session": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-first-vocab-session": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-first-kanji-session": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-first-grammar-session": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-four-sections-started": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-study-days-5": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-study-days-15": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-study-days-30": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-study-days-60": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-study-days-100": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-balanced-week": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          },
+          "n5-returned-to-study": {
+            "at": 1794996000000,
+            "ruleVersion": 1,
+            "contentVersion": "n5-1"
+          }
+        },
+        "earned": {
+          "n5-first-kana-session": {
+            "at": 1794996000000,
+            "estimated": true,
+            "basis": "first-check"
+          },
+          "n5-first-vocab-session": {
+            "at": 1794996000000,
+            "estimated": true,
+            "basis": "first-check"
+          },
+          "n5-study-days-5": {
+            "at": 1794996000000,
+            "estimated": true,
+            "basis": "first-check"
+          },
+          "n5-balanced-week": {
+            "at": 1794996000000,
+            "estimated": true,
+            "basis": "first-check"
+          }
+        }
+      },
+      "japanese-anki-stats-v1": {
+        "sessions": [],
+        "totalSessions": 0,
+        "dataVersion": 0
+      }
+    }
+  }
+}

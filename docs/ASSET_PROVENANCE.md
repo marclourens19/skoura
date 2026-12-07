@@ -21,21 +21,33 @@ the work links to <https://apps.ankiweb.net>, makes clear that it is independent
 of Anki, and does not modify the logo. Skoura satisfies those conditions and is
 not affiliated with or endorsed by the Anki project.
 
+## Skoura sounds
+
+`assets/sounds/page-turn.ogg`, the Reading page-turn sound, is Skoura's own:
+it is made by code in this repository (`scripts/lib/page-turn-sound.js`,
+filtered noise from a seeded random source), not recorded or downloaded, and
+is covered by the Skoura project licence.
+
 ## いらすとや illustrations
 
-`assets/illustrations/irasutoya` holds 1,564 unmodified illustrations by Takashi
+`assets/illustrations/irasutoya` holds 1,775 unmodified illustrations by Takashi
 Mifune (みふねたかし) from いらすとや (<https://www.irasutoya.com/>): 136
 downloaded on 20 October 2026, 269 for the Kanji course's kanji and words (in
 `kanji/`) on 17 November 2026, and 1,159 for the vocabulary decks on 26 and 27
-November 2026. The folder is git-ignored and is never committed: the
+November 2026, and 211 for the Skoura Books on 5 and 6 December 2026 (in
+`books/`). The folder is git-ignored and is never committed: the
 files come from private storage through `scripts/pictures.js` (see
 `docs/RELEASING.md`). `assets/illustrations/irasutoya-manifest.json`, which is
 tracked, records each file's source post, source URL, dimensions, SHA-256 hash
 and asset-review decision, and the sync script checks every copied file
-against it. The review accepted 1,479 of them; only accepted files are listed
+against it. The review accepted 1,701 of them; only accepted files are listed
 in `src/shared/illustrations-data.js` and `src/shared/deck-pictures-data.js`
 and shown in the app, and the others wait for review. `src/shared/pictures.js` resolves every picture and returns nothing
-for a missing file, so the app works without the folder. Download new
+for a missing file, so the app works without the folder. Only the pictures
+the app shows go into the installer: the `books/` sources (the Skoura Books'
+pages ship already drawn) and pictures waiting for review stay out
+(`scripts/electron-builder.config.cjs`), and `npm run verify:installer`
+refuses any other. Download new
 pictures from irasutoya.com only, and add each to the manifest.
 
 Copyright stays with the creator. Under the creator's terms

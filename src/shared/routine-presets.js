@@ -20,18 +20,19 @@
   const LEVELS = Object.freeze([
     Object.freeze({
       id: "N5",
-      label: "N5",
-      description: "Foundation",
+      // Learners see the SJP name (jlpt-level.js); the id stays the saved key.
+      label: "SJP-5",
+      description: "Beginner",
       tiers: Object.freeze({
         light: Object.freeze({ kana: 5, vocab: 5, grammar: 0, kanji: 0, anki: 10 }),
         steady: Object.freeze({ kana: 10, vocab: 10, grammar: 1, kanji: 0, anki: 15 }),
         intensive: Object.freeze({ kana: 15, vocab: 15, grammar: 2, kanji: 1, anki: 20 })
       })
     }),
-    Object.freeze({ id: "N4", label: "N4", tiers: null }),
-    Object.freeze({ id: "N3", label: "N3", tiers: null }),
-    Object.freeze({ id: "N2", label: "N2", tiers: null }),
-    Object.freeze({ id: "N1", label: "N1", tiers: null })
+    Object.freeze({ id: "N4", label: "SJP-4", tiers: null }),
+    Object.freeze({ id: "N3", label: "SJP-3", tiers: null }),
+    Object.freeze({ id: "N2", label: "SJP-2", tiers: null }),
+    Object.freeze({ id: "N1", label: "SJP-1", tiers: null })
   ]);
 
   const TIERS = Object.freeze([
@@ -77,7 +78,7 @@
       notes: steps([
         "Start this task to open Grammar Lessons.",
         "Take the next open lesson, or redo one you found hard.",
-        "Read every section, then finish Let's practise.",
+        "Read every section, then try the lesson's Practice.",
         "Read the explanation for anything you miss.",
         `Check this task off when ${lessons === 1 ? "the lesson is" : "the lessons are"} done.`
       ])
@@ -267,8 +268,9 @@
       return { title: "Off", detail: "No routine tasks are added to Today. Choose a level and tier below to set one up." };
     }
     const tier = tierById(choice.tier);
+    const level = LEVELS.find(({ id }) => id === choice.level);
     return {
-      title: `${choice.level} · ${tier.label}, about ${tier.minutes} min a day`,
+      title: `${level?.label || choice.level} · ${tier.label}, about ${tier.minutes} min a day`,
       detail: [
         choice.knowsKana ? "Knows kana, so extra vocab instead of kana drills" : "Kana drills included",
         choice.usesAnki ? "Anki included" : "No Anki task"
@@ -353,6 +355,21 @@
     return true;
   }
 
+  // Whether the learner uses Anki with Skoura (Settings › Connections, or
+  // "I use Anki" in Welcome). A saved answer always wins. Someone set up
+  // before the choice existed is counted as an Anki user when anything shows
+  // they used it: the routine's Anki box, an Anki task still on Today, a
+  // saved or running Anki session, or a review capture that once reached
+  // AnkiConnect. Returns true or false, or null when nothing on this PC can
+  // tell yet (the Anki history database is still to be asked).
+  function resolveUsesAnki({ saved, routine, tasks, sessionCount, captureSeen, activeSession, todayKey } = {}) {
+    if (typeof saved === "boolean") return saved;
+    const ankiTask = (Array.isArray(tasks) ? tasks : []).some((task) => task?.type === "anki"
+      && !(taskEngine.isValidDateKey(task.retiredOn) && task.retiredOn <= todayKey));
+    if (routine?.usesAnki === true || ankiTask || Number(sessionCount) > 0 || captureSeen === true || Boolean(activeSession)) return true;
+    return null;
+  }
+
   return {
     LEVELS,
     TIERS,
@@ -367,6 +384,7 @@
     planRoutineChange,
     describeRoutine,
     upgradeAccountability,
+    resolveUsesAnki,
     retireReadingTasks
   };
 });

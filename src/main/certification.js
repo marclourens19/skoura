@@ -17,6 +17,10 @@ const DEFAULT_URL = "https://skoura-certify.skoura-certify.workers.dev";
 // development turn it on with SKOURA_CERTIFICATION=1.
 const LAUNCHED = true;
 const enabled = (env = process.env) => LAUNCHED || env.SKOURA_CERTIFICATION === "1";
+// The certificate format this version of Skoura understands and asks for:
+// 2, Skoura Japanese Proficiency (SJP-5), with the certificate-2 terms. The
+// service gives apps that don't say (0.2.2 and older) the old format only.
+const CERTIFICATE_FORMAT = require("../shared/certificate.js").FORMAT;
 const TIMEOUT_MS = 15000;
 const MAX_CLIPS = 400;
 const MAX_CLIP_BYTES = 1024 * 1024;
@@ -125,7 +129,12 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
       inSection: data.inSection,
       deadline: data.deadline,
       result: data.result,
-      serverTime: data.serverTime
+      serverTime: data.serverTime,
+      // Times Skoura was left during a section (the second ends the sitting).
+      leaves: Number.isInteger(data.leaves) ? data.leaves : 0,
+      // After a fail: seconds until the next sitting may start.
+      retryAfter: data.status === "failed" && Number.isFinite(data.retryAt) && Number.isFinite(data.serverTime)
+        ? Math.max(0, Math.round((data.retryAt - data.serverTime) / 1000)) : null
     };
   }
 
@@ -146,6 +155,46 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
     if (data?.status === "failed" && Number.isFinite(data.retryAt) && Number.isFinite(data.serverTime)) rememberNextTry(now() + (data.retryAt - data.serverTime));
   };
 
+  // Leaving Skoura during a section (the exam's leave rule): the page says
+  // which leave it is (1 warns, 2 ends the sitting). The number is saved on
+  // disk before it is sent, so a lost connection, a restart or a crash can't
+  // lose it: it is sent again before the section's answers, and before the
+  // sitting is picked up again. The server answers a repeat the same and
+  // never counts one twice. Leaves are sent in order (a 2 needs the 1 first).
+  const RETRY_LEAVE = new Set(["offline", "server-error", "busy", "too-many"]);
+  async function sendLeaves() {
+    for (;;) {
+      const current = sitting();
+      if (!current) return failure("no-sitting");
+      const owed = Number(current.leaveOwed) || 0;
+      const sent = Number(current.leavesSent) || 0;
+      if (sent >= owed) return { ok: true, owed: 0, leaves: sent };
+      const n = sent + 1;
+      const reply = await call("POST", `/v1/sittings/${current.id}/leave`, { token: current.token, body: { leave: n } });
+      if (sitting() !== current) return failure("no-sitting");
+      if (!reply.ok) {
+        if (RETRY_LEAVE.has(reply.error)) return { ...reply, retry: true };
+        // Refused for good (between sections, or the sitting is over):
+        // nothing more is owed.
+        current.leaveOwed = sent;
+        if (reply.sitting && reply.sitting.status !== "open") {
+          if (Number.isFinite(reply.sitting.retryAfter) && reply.sitting.retryAfter > 0) rememberNextTry(now() + reply.sitting.retryAfter * 1000);
+          clearSitting();
+        } else save();
+        return reply;
+      }
+      const data = reply.data;
+      current.leavesSent = Math.max(n, Number.isInteger(data.leaves) ? data.leaves : n);
+      nextTryFrom(data);
+      if (data.status !== "open") {
+        clearSitting();
+        return { ok: true, warning: false, ended: data.ended === true, sitting: sittingView(data) };
+      }
+      save();
+      if (current.leavesSent >= owed) return { ok: true, warning: data.warning === true, ended: false, sitting: sittingView(data) };
+    }
+  }
+
   return {
     baseUrl,
 
@@ -156,7 +205,7 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
     },
 
     async status() {
-      const reply = await call("GET", "/v1/status");
+      const reply = await call("GET", `/v1/status?certificate=${CERTIFICATE_FORMAT}`);
       if (!reply.ok) return reply;
       return { ok: true, open: reply.data.open === true, termsVersion: String(reply.data.termsVersion || ""), inProgress: Boolean(sitting()), claimWaiting: Boolean(this.claimWaiting()) };
     },
@@ -170,7 +219,7 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
       if (sitting()) return failure("sitting-open");
       const turnstile = await challenge("start", baseUrl);
       if (!turnstile) return failure("turnstile-cancelled");
-      const reply = await call("POST", "/v1/sittings", { body: { level: "N5", device: device(), turnstile } });
+      const reply = await call("POST", "/v1/sittings", { body: { level: "N5", device: device(), turnstile, certificate: CERTIFICATE_FORMAT } });
       if (!reply.ok) {
         if (reply.error === "wait-after-fail" && reply.retryAfter) rememberNextTry(now() + reply.retryAfter * 1000);
         return reply;
@@ -184,6 +233,9 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
     },
 
     async state() {
+      if (!sitting()) return failure("no-sitting");
+      // A leave not yet sent goes first (it may have ended the sitting).
+      await sendLeaves();
       const current = sitting();
       if (!current) return failure("no-sitting");
       const reply = await call("GET", `/v1/sittings/${current.id}`, { token: current.token });
@@ -230,10 +282,27 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
       return { ok: true, audio };
     },
 
-    async handIn(sectionId, answers) {
+    // Leaving Skoura during a section: leave 1 or 2 (see sendLeaves).
+    async leave(n) {
       const current = sitting();
       if (!current) return failure("no-sitting");
+      if (n !== 1 && n !== 2) return failure("bad-leave");
+      if (!(Number(current.leaveOwed) >= n)) {
+        current.leaveOwed = n;
+        save();
+      }
+      return sendLeaves();
+    },
+
+    async handIn(sectionId, answers) {
+      if (!sitting()) return failure("no-sitting");
       if (!SECTIONS.includes(sectionId)) return failure("wrong-section");
+      // The section's answers go only once any leave has reached the server.
+      const leaves = await sendLeaves();
+      if (!leaves.ok && leaves.retry) return leaves;
+      if (leaves.ok && leaves.sitting && leaves.sitting.status !== "open") return failure("left", { sitting: leaves.sitting });
+      const current = sitting();
+      if (!current) return failure("no-sitting", leaves.sitting ? { sitting: leaves.sitting } : {});
       const clean = {};
       Object.entries(answers && typeof answers === "object" ? answers : {}).forEach(([key, value]) => {
         if (typeof key === "string" && key.length <= 80 && (value === null || Number.isInteger(value))) clean[key] = value;
@@ -279,7 +348,8 @@ function createCertificationClient({ baseUrl = DEFAULT_URL, fetch, store, challe
         over18: details?.over18 === true,
         publicPage: details?.publicPage === true,
         termsAccepted: details?.termsAccepted === true,
-        termsVersion: String(details?.termsVersion ?? "")
+        termsVersion: String(details?.termsVersion ?? ""),
+        certificate: CERTIFICATE_FORMAT
       };
       const reply = await call("POST", "/v1/credentials", { body });
       if (!reply.ok) {

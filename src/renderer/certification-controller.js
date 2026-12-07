@@ -19,21 +19,36 @@
   const keys = root.CertificateKeys;
   const eligibility = root.CertificationEligibility;
   const service = root.desktop?.certification;
-  if (!exam || !engine || !certificate || !keys || !eligibility) throw new Error("The certification exam did not load.");
+  if (!exam || !engine || !certificate || !keys || !eligibility) throw new Error("The SJP-5 exam did not load.");
   const { make, button, japanese, icon, withIcon } = exam.helpers;
 
   const ANSWERS_KEY = "skoura-certification-answers-v1";
-  const TITLE = "Skoura N5 certification exam";
+  const TITLE = "SJP-5 exam";
+  // The exam's card on the Exam page.
+  const CARD_TITLE = "Skoura Japanese Proficiency Certificate exam";
   const ICON = "../assets/app/app-icon-32.png";
   // Tests sign with a throwaway key and give its public half here.
+  // Never in the app itself (its preload sets desktop.noTestHooks): there,
+  // only Skoura's own keys are ever trusted.
   let testKeys = null;
-  const publicKeys = () => testKeys || keys.KEYS;
+  const testHooksOff = () => Boolean(root.desktop?.noTestHooks);
+  const publicKeys = () => (testKeys && !testHooksOff() ? testKeys : keys.KEYS);
 
   // The certificate's SVG (certificate.js escapes every text in it), parsed
   // as XML and added as nodes; anything that doesn't parse shows nothing.
   function certificateNode(markup) {
     const parsed = new DOMParser().parseFromString(markup, "image/svg+xml").documentElement;
     return parsed?.nodeName === "svg" ? document.importNode(parsed, true) : document.createTextNode("");
+  }
+  // Once a certificate is on the page, its name is measured and made to fit
+  // its line (certificate.fitName), and again once the fonts have loaded.
+  function fitWhenShown(container) {
+    const fit = () => {
+      const drawing = container.querySelector("svg");
+      if (drawing) certificate.fitName(drawing);
+    };
+    requestAnimationFrame(fit);
+    document.fonts?.ready.then(fit).catch(() => {});
   }
 
   // ---- What is known --------------------------------------------------------------
@@ -44,7 +59,8 @@
   let status = null;
   let statusAsked = 0;
   // The certificate terms' version, as the server last gave it.
-  let termsVersion = certificate.TERMS_VERSION;
+  // The certificate terms this app shows, and agrees to when claiming.
+  const termsVersion = certificate.TERMS_VERSION;
 
   function savedCertificates() {
     const value = loadJson(CERTIFICATES_KEY, null);
@@ -71,13 +87,15 @@ ${record.signed}`;
     return changed;
   }
   const savedCertificate = () => savedCertificates().find((record) => checked.get(checkKey(record)) === true) || null;
-  // Once the saved certificates are checked, the Exam card and Profile
+  // Every saved certificate whose signature has checked out, newest first.
+  const trustedCertificates = () => savedCertificates().filter((record) => checked.get(checkKey(record)) === true);
+  // Once the saved certificates are checked, the Exam card and Settings
   // show the ones that passed.
   function recheckSaved() {
     void checkSaved().then((changed) => {
       if (!changed) return;
       exam.refreshHome();
-      if (typeof renderProfileStats === "function" && document.getElementById("profileView")?.hidden === false) renderProfileStats();
+      refreshSjpSettings();
     }).catch(() => {});
   }
 
@@ -91,10 +109,14 @@ ${record.signed}`;
     const ledger = loadJson(MILESTONES_EARNED_KEY, null);
     const store = root.VocabSrs ? root.VocabSrs.normalise(loadJson(VOCAB_SRS_KEY, null)) : null;
     const cards = root.VocabDeckCards?.CARDS || [];
+    const kanaTest = root.KanaTest ? root.KanaTest.normalise(loadJson(KANA_TEST_KEY, null)) : null;
     return eligibility.check({
       earned: (id) => root.MilestoneLedger.earnedOf(ledger, id),
       vocabStore: store,
-      cardIds: cards.map((card) => card.wordId)
+      cardIds: cards.map((card) => card.wordId),
+      testedOut: kanaTest
+        ? { hiragana: root.KanaTest.passed(kanaTest, "hiragana"), katakana: root.KanaTest.passed(kanaTest, "katakana") }
+        : {}
     });
   }
 
@@ -115,10 +137,11 @@ ${record.signed}`;
 
   // ---- The Exam page's parts ------------------------------------------------------------
 
-  // Home's last card, as a Grammar unit: locked (dashed, with the lock) until
-  // the course is finished, then it opens the exam, the claim, or the
-  // certificate. Under the tests, the course as Vocab's Deck Progress: a box
-  // for each part. About's document sets the exam out formally.
+  // Under the tests, the course as Vocab's Deck Progress: a box for each
+  // part. Under that, the exam itself, as a Grammar unit card laid out the
+  // full width of the page: locked (dashed, with the lock) until the course
+  // is finished, then it opens the exam, the claim, or the certificate.
+  // About's document sets the exam out formally.
 
   const COURSE_PARTS = Object.freeze({
     kana: { mark: "あ", colour: "indigo", word: "Complete" },
@@ -181,17 +204,16 @@ ${record.signed}`;
     } else if (!check.eligible) {
       view = { state: "locked", note: "", lock: `Finish the course to unlock: ${done} of ${check.parts.length} parts done` };
     } else if (!open) {
-      view = { state: "open", note: "You've finished the course. The certification exam opens in a coming update.", count: "Course finished", cta: "" };
+      view = { state: "open", note: "You've finished the course. The SJP-5 exam opens in a coming update.", count: "Course finished", cta: "" };
     } else {
-      view = { state: "open", note: "A full N5 test, marked by Skoura's server. Pass it to earn a signed Skoura certificate.", count: "Course finished", cta: "Take the exam", run: () => showRules() };
+      view = { state: "open", note: "A full test in the format of the JLPT N5, marked by Skoura's server. Pass it to earn a signed SJP-5 certificate.", count: "Course finished", cta: "Take the exam", run: () => showRules() };
     }
 
-    const item = make("li", "grammar-unit-item");
     const node = make("article", `grammar-unit-card exam-certification is-${view.state}`);
     node.setAttribute("aria-labelledby", "examCertificationTitle");
     const top = make("div", "grammar-unit-card-top");
     const head = make("div", "grammar-unit-card-head");
-    head.append(make("span", "grammar-pill", "Final exam"));
+    head.append(make("span", "grammar-pill", "SJP-5 exam"));
     if (view.badge) head.append(view.badge[0] === "is-done" ? withIcon("span", `grammar-unit-badge ${view.badge[0]}`, "check", view.badge[1]) : make("span", `grammar-unit-badge ${view.badge[0]}`, view.badge[1]));
     const glyphs = make("div", "grammar-unit-glyphs");
     glyphs.setAttribute("aria-hidden", "true");
@@ -215,21 +237,22 @@ ${record.signed}`;
     const title = make("h3", "grammar-unit-card-title");
     title.id = "examCertificationTitle";
     if (view.run) {
-      const opener = make("button", "grammar-unit-open", "Skoura certification exam");
+      const opener = make("button", "grammar-unit-open", CARD_TITLE);
       opener.type = "button";
       opener.id = "examCertificationAction";
       opener.addEventListener("click", view.run);
       title.append(opener);
     } else {
-      title.textContent = "Skoura certification exam";
+      title.textContent = CARD_TITLE;
       node.setAttribute("aria-disabled", "true");
     }
-    body.append(title);
+    body.append(title, examFacts(), make("p", "grammar-unit-card-description", view.state === "locked"
+      ? "The final exam of the SJP-5 course, in the format of the JLPT N5. Pass it to earn a signed SJP-5 certificate."
+      : view.note));
     const foot = make("div", "grammar-unit-card-foot");
     if (view.state === "locked") {
       foot.append(withIcon("span", "grammar-lock-line", "lock", view.lock));
     } else {
-      body.append(make("p", "grammar-unit-card-description", view.note));
       foot.append(make("span", "grammar-unit-count", view.count));
       if (view.until) foot.append(countdown(view.until));
       if (view.cta) {
@@ -239,6 +262,38 @@ ${record.signed}`;
       }
     }
     body.append(foot);
+    node.append(top, body);
+    return node;
+  }
+
+  // What the exam is, in a line of facts under the card's title.
+  function examFacts() {
+    const facts = make("ul", "exam-certification-facts");
+    facts.setAttribute("aria-label", "About the exam");
+    ["3 sections", "About 90 minutes", "Marked by Skoura's server", "A signed certificate"].forEach((text) => facts.append(make("li", "", text)));
+    return facts;
+  }
+
+  // Where the certification card stood in the grid of tests: more practice
+  // tests, in a coming update. Locked-looking and not a button.
+  function comingSoonCard() {
+    const item = make("li", "grammar-unit-item");
+    const node = make("article", "grammar-unit-card is-locked exam-coming-soon");
+    node.setAttribute("aria-labelledby", "examComingSoonTitle");
+    const top = make("div", "grammar-unit-card-top");
+    const head = make("div", "grammar-unit-card-head");
+    head.append(make("span", "grammar-pill", "Coming soon"));
+    const glyphs = make("div", "grammar-unit-glyphs");
+    glyphs.setAttribute("aria-hidden", "true");
+    [0, 1, 2].forEach(() => glyphs.append(make("span", "grammar-unit-glyph is-empty", "＋")));
+    top.append(head, glyphs);
+    const body = make("div", "grammar-unit-card-body");
+    const title = make("h3", "grammar-unit-card-title", "More practice exams");
+    title.id = "examComingSoonTitle";
+    body.append(title,
+      make("p", "grammar-unit-card-description", "More practice exams are coming soon, in the format of the JLPT N5."),
+      make("div", "grammar-unit-card-foot"));
+    body.lastChild.append(make("span", "grammar-unit-count", "In a coming update"));
     node.append(top, body);
     item.append(node);
     return item;
@@ -266,7 +321,7 @@ ${record.signed}`;
       bar.append(piece);
     });
     const list = make("ul", "vh-spread-list exam-course-list");
-    list.setAttribute("aria-label", "To unlock the certification exam, finish each part of the course");
+    list.setAttribute("aria-label", "To unlock the SJP-5 exam, finish each part of the course");
     check.parts.forEach((part) => {
       const look = COURSE_PARTS[part.id] || { mark: "", colour: "indigo", word: "done" };
       const box = make("li", `vh-stage-box exam-certification-part${part.done ? " is-done" : ""}`);
@@ -291,7 +346,7 @@ ${record.signed}`;
       box.append(top, bottom);
       list.append(box);
     });
-    section.append(head, make("p", "exam-card-note", check.eligible ? "All four done: the Skoura certification exam is unlocked." : "Finish all four to unlock the Skoura certification exam."), bar, list);
+    section.append(head, make("p", "exam-card-note", check.eligible ? "All four done: the SJP-5 exam is unlocked." : "Finish all four to unlock the SJP-5 exam."), bar, list);
     return section;
   }
 
@@ -299,16 +354,16 @@ ${record.signed}`;
   function facts() {
     return {
       rows: [
-        ["Eligibility", "The Skoura N5 course finished: Hiragana and Katakana Complete, every Vocab card Mature, every N5 kanji Known, and all 18 grammar units passed with every lesson completed."],
+        ["Eligibility", "The SJP-5 course finished: Hiragana and Katakana Complete, every Vocab card Mature, every N5 kanji Known, and all 18 grammar units passed with every lesson completed."],
         ["Format", "Vocabulary (20 minutes), grammar and reading (40 minutes), then listening (about 30 minutes). Each section's questions arrive when it begins, and each section must begin within 20 minutes of the last."],
-        ["Rules", "The exam must be your own work: no help from anyone, and no dictionaries, translation tools, notes or AI. Answers are never shown. A learner who doesn't pass may sit again after 24 hours."],
+        ["Rules", "The exam must be your own work: no help from anyone, and no dictionaries, translation tools, notes or AI. Answers are never shown. Screenshots and recordings of the exam show only black, and its text can't be copied. A learner who doesn't pass may sit again after 24 hours."],
         ["The certificate", "A pass may be claimed as a certificate signed by Skoura, in the learner's name, saved as a PDF or printed. With a public page, anyone given its ID can check it online."],
         ["Your data", "Starting sends a check that you're a person and a scrambled ID for this computer. Answers are sent to be marked and are never kept."]
       ]
     };
   }
 
-  const certificationParts = () => ({ card: examCard(), progress: progressCard(), facts: facts() });
+  const certificationParts = () => ({ soon: comingSoonCard(), progress: progressCard(), card: examCard(), facts: facts() });
 
   // A page's buttons: regular size, the first at the left, the last at the right.
   function actions(...nodes) {
@@ -319,17 +374,18 @@ ${record.signed}`;
 
   // ---- Pages ---------------------------------------------------------------------------
 
-  // The Score Reports keep the JLPT paper's look (the N5 band); the other
+  // The Score Reports keep the JLPT paper's look, with the exam's own level
+  // in the band: SJP-5, or N5 for a certificate claimed before SJP. The other
   // pages open in Home's place (exam.showSubpage), with the header's Home
   // button to go back.
-  function page(titleText, ...content) {
+  function page(titleText, band, ...content) {
     const article = make("article", "n5-exam-report certification-page");
     article.setAttribute("aria-labelledby", "certificationPageTitle");
     const head = make("header", "n5-exam-report-head");
     const title = make("h1", "n5-exam-report-title", titleText);
     title.id = "certificationPageTitle";
     title.tabIndex = -1;
-    head.append(make("span", "n5-exam-cover-level", "N5"), title);
+    head.append(make("span", "n5-exam-cover-level", band), title);
     article.append(head, ...content);
     return article;
   }
@@ -344,7 +400,7 @@ ${record.signed}`;
   // rows, each opening its document (settings.css's link rows).
   const LEGAL = Object.freeze([
     ["certificate-terms", "Certificate terms", "What you agree to when you claim a certificate"],
-    ["certificate-privacy", "Privacy: the certification exam", "What is sent to Skoura's server, and what is kept"]
+    ["certificate-privacy", "Privacy: the SJP-5 exam", "What is sent to Skoura's server, and what is kept"]
   ]);
   function chevron() {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -381,14 +437,15 @@ ${record.signed}`;
     const start = button("certificationStart", "Start the exam", "button exam-button-primary", async () => {
       start.disabled = true;
       // The first time Skoura's server is contacted: is the exam open?
-      status_.textContent = "Checking the certification exam is open…";
+      status_.textContent = "Checking the SJP-5 exam is open…";
       const open = await service.status();
-      if (!open?.ok || !open.open) {
+      // The server must offer the terms this app shows (TERMS_VERSION): the
+      // learner never agrees to a version they weren't shown.
+      if (!open?.ok || !open.open || open.termsVersion !== certificate.TERMS_VERSION) {
         start.disabled = false;
-        status_.textContent = open?.ok ? "The certification exam isn't open right now." : startError(open);
+        status_.textContent = open?.ok ? "The SJP-5 exam isn't open right now." : startError(open);
         return;
       }
-      termsVersion = open.termsVersion || termsVersion;
       status_.textContent = "A small window checks you're a person. Then the exam begins.";
       const reply = await service.start();
       if (!reply?.ok) {
@@ -404,6 +461,8 @@ ${record.signed}`;
         "One sitting at a time. If you don't pass, you can sit again after 24 hours.",
         "Begin each section within 20 minutes of the last. A sitting left unfinished counts as not passed.",
         "The exam must be your own work: no help from anyone, no dictionaries, translation tools, notes or AI, and don't copy or share the questions.",
+        "While a section is on screen, screenshots and screen recordings of Skoura show only black, text can't be copied, and Skoura goes black whenever you're away from it.",
+        "Stay in Skoura while a section is on screen. Leaving it (another window, a notification, the tray icon, minimising, the lock screen or sleep) once gives a warning; a second time ends the exam as not passed. The breaks between sections are free. Turn on Do not disturb before you start.",
         "Your answers are never shown, and you get your Score Report at the end. A pass lets you claim a signed certificate."
       ]),
       paragraph("Starting sends Skoura's server a check that you're a person (Cloudflare Turnstile) and a scrambled ID for this computer, made from Windows' own ID for it. Your answers are sent to be marked and are never kept. The documents below say exactly what is sent and kept."),
@@ -420,8 +479,8 @@ ${record.signed}`;
       case "wait-after-fail": return `You can sit the exam again ${later(reply.retryAfter)}.`;
       case "sitting-open": return "You already have a sitting in progress. Go back to Exam to continue it.";
       case "too-many": return `Too many sittings from this computer or network today. Try again ${later(reply.retryAfter)}.`;
-      case "disabled": return "The certification exam isn't available in this version of Skoura.";
-      case "closed": case "not-ready": return "The certification exam isn't open right now.";
+      case "disabled": return "The SJP-5 exam isn't available in this version of Skoura.";
+      case "closed": case "not-ready": return "The SJP-5 exam isn't open right now.";
       case "offline": return "Skoura's server couldn't be reached. Check your connection and try again.";
       default: return "The exam couldn't start. Try again later.";
     }
@@ -445,10 +504,63 @@ ${record.signed}`;
     return `data:audio/ogg;base64,${btoa(text)}`;
   };
 
-  function runSitting(index) {
+  // Leaving Skoura during a section (exam-controller.js): the report is sent
+  // at once and, if Skoura's server can't be reached, again every few
+  // seconds until it gets through. The main process keeps it on disk too, and
+  // sends it before the section's answers or the next start of Skoura.
+  let leaveRetryMs = 5000;
+  let leaveRetry = 0;
+  let leaveRun = 0;
+  const stopLeaveRetry = () => {
+    leaveRun += 1;
+    window.clearTimeout(leaveRetry);
+  };
+  function reportLeave(n, { waiting = () => {}, done = () => {} } = {}) {
+    stopLeaveRetry();
+    const run = leaveRun;
+    const attempt = async () => {
+      const reply = await service.leave(n);
+      if (run !== leaveRun) return;
+      if (!reply?.ok && reply?.retry) {
+        waiting();
+        leaveRetry = window.setTimeout(attempt, leaveRetryMs);
+        return;
+      }
+      if (reply?.ok) {
+        done(reply.sitting && reply.sitting.status !== "open" ? { ok: false, over: true, sitting: reply.sitting } : { ok: true });
+        return;
+      }
+      // Refused: between sections (nothing to report), or the sitting is over.
+      done(reply?.sitting && reply.sitting.status !== "open" ? { ok: false, over: true, sitting: reply.sitting } : { ok: true });
+    };
+    void attempt();
+  }
+
+  // The second leave: the sitting has ended. Shown at once; the server is
+  // told meanwhile, and its answer says exactly when the next sitting opens.
+  function showEndedByLeaving() {
+    status = null;
+    saveJson(ANSWERS_KEY, {});
+    const line = paragraph(endedText(24 * 60 * 60));
+    exam.showPage(page("The exam has ended", "SJP-5", line, actions(back())), "#certificationPageTitle");
+    reportLeave(2, {
+      done: (reply) => {
+        const retryAfter = reply?.sitting?.retryAfter;
+        if (Number.isFinite(retryAfter) && retryAfter > 0 && line.isConnected) line.textContent = endedText(retryAfter);
+        void refreshStatus();
+      }
+    });
+  }
+  const endedText = (retryAfter) => `You left Skoura a second time, so this sitting counts as not passed. You can sit the exam again ${later(retryAfter)}.`;
+
+  function runSitting(index, leaves = 0) {
+    // A report still being retried belongs to the sitting before (the main
+    // process keeps it, and sends it before this sitting's answers).
+    stopLeaveRetry();
     exam.startCertification({
       title: TITLE,
       index,
+      leaves,
       async loadSection(sectionId) {
         const reply = await service.startSection(sectionId);
         if (!reply?.ok) {
@@ -477,8 +589,9 @@ ${record.signed}`;
           if (over) saveJson(ANSWERS_KEY, {});
           return { ok: true, over, sitting: reply.sitting, claim: reply.claim };
         }
-        if (["offline", "server-error", "busy"].includes(reply?.error)) return { ok: false, retry: true };
+        if (["offline", "server-error", "busy", "too-many"].includes(reply?.error)) return { ok: false, retry: true };
         saveJson(ANSWERS_KEY, {});
+        if (reply?.error === "left") return { ok: false, over: true, sitting: reply.sitting || null, message: "You left Skoura a second time, so this sitting counts as not passed." };
         return { ok: false, over: true, sitting: reply?.sitting || null, message: "Your answers reached Skoura's server too late, so this sitting has ended." };
       },
       remember(answers) {
@@ -492,7 +605,9 @@ ${record.signed}`;
       leave() {
         exam.leave();
         void refreshStatus();
-      }
+      },
+      reportLeave,
+      endedByLeaving: showEndedByLeaving
     });
   }
 
@@ -506,7 +621,7 @@ ${record.signed}`;
       showResult(reply.sitting);
       return;
     }
-    runSitting(reply.sitting.sectionsDone);
+    runSitting(reply.sitting.sectionsDone, reply.sitting.leaves);
   }
 
   // ---- The result ------------------------------------------------------------------------
@@ -561,17 +676,16 @@ ${record.signed}`;
     const parts = [verdict, scoreSections(result)];
     if (result) parts.push(reference(result));
     if (passed) {
-      parts.push(paragraph("CEFR A1 (reading and listening; speaking and writing are not tested)."),
-        paragraph("Claim your certificate now: the claim stays open for 30 minutes."),
+      parts.push(paragraph("Claim your certificate now: the claim stays open for 30 minutes."),
         actions(back(), button("certificationClaim", "Claim your certificate", "button exam-button-primary", () => showClaim())));
     } else {
       parts.push(paragraph(result?.complete === false
         ? "A section wasn't finished in time, so this sitting counts as not passed. You can sit the exam again after 24 hours."
-        : "You can sit the certification exam again after 24 hours. The practice tests are there in the meantime."),
+        : "You can sit the SJP-5 exam again after 24 hours. The practice tests are there in the meantime."),
       actions(back()));
     }
-    parts.push(make("p", "exam-disclaimer", "Skoura's certification exam, in the format of the JLPT N5. Not JLPT scores: Skoura converts answers to points with a fixed published rule."));
-    exam.showPage(page("Score Report", ...parts), "#certificationPageTitle");
+    parts.push(make("p", "exam-disclaimer", "The SJP-5 exam, in the format of the JLPT N5. Not JLPT scores: Skoura converts answers to points with a fixed published rule."));
+    exam.showPage(page("Score Report", "SJP-5", ...parts), "#certificationPageTitle");
   }
 
   // ---- The claim --------------------------------------------------------------------------
@@ -623,12 +737,13 @@ ${record.signed}`;
     const draw = () => {
       const clean = certificate.cleanName(name.input.value);
       preview.replaceChildren(certificateNode(certificate.svg({
-        id: "SK-N5-XXXX-XXXX-XXXX-XXXX",
+        id: "SJP5-XXXX-XXXX-XXXX-XXXX",
         name: clean || "Your name",
         issued: new Date().toISOString().slice(0, 10),
         distinction: false,
         published: over18.input.checked && publicPage.input.checked
       }, { iconUrl: ICON, verifyBase: keys.VERIFY_BASE })));
+      fitWhenShown(preview);
     };
     const sync = () => {
       publicPage.input.disabled = !over18.input.checked;
@@ -717,11 +832,15 @@ ${record.signed}`;
   // its public page. Opened in the browser; Skoura sends nothing itself, and
   // the learner's name isn't in the link. Only for a certificate with a
   // public page, so the link on LinkedIn can be checked.
+  // The certificate's name, in its own format's words.
+  function credentialName(credential) {
+    return credential.v === 1 ? `Skoura Certificate in Japanese (${credential.level})` : `Skoura Japanese Proficiency (${credential.level})`;
+  }
   function linkedInUrl(credential) {
     const [year, month] = String(credential.issued).split("-").map(Number);
     const params = new URLSearchParams({
       startTask: "CERTIFICATION_NAME",
-      name: `Skoura Certificate in Japanese (${credential.level})`,
+      name: credentialName(credential),
       organizationName: "Skoura",
       issueYear: String(year),
       issueMonth: String(month),
@@ -770,6 +889,7 @@ ${record.signed}`;
       return;
     }
     checked.set(checkKey(record), true);
+    refreshSjpSettings();
     const art = make("div", "certification-certificate certificate-print");
     art.replaceChildren(certificateNode(certificate.svg(record.credential, { iconUrl: ICON, verifyBase: keys.VERIFY_BASE })));
     const checkLine = make("p", "certification-check-line", "Signature checked: this certificate was signed by Skoura and hasn't been changed.");
@@ -783,8 +903,14 @@ ${record.signed}`;
       message.textContent = reply?.ok ? "Saved." : reply?.canceled ? "" : "The PDF couldn't be saved.";
     });
     const print = button("certificationPrint", "Print", "button button-secondary", async () => {
-      const reply = await service.print();
-      message.textContent = reply?.ok || reply?.error === "cancelled" ? "" : "The certificate couldn't be printed.";
+      // Opens as a PDF in the PDF app, which has a print preview
+      // (main/certificate-print.js).
+      const reply = await service.print(record.credential.id);
+      message.textContent = reply?.ok
+        ? "Opened in your PDF app. Print it from there."
+        : reply?.error === "no-pdf-app"
+          ? "No app for PDF files was found. Use Save as PDF instead."
+          : "The certificate couldn't be printed.";
     });
     const report = button("certificationReport", "Score Report", "button button-secondary", () => showScoreReport(record));
     const where = record.credential.published
@@ -793,6 +919,7 @@ ${record.signed}`;
     const parts = [art, checkLine, where];
     if (record.credential.published) parts.push(linkedInRow(record.credential, message));
     exam.showSubpage("Your certificate", [...parts, message, actions(backToTab(), report, print, pdf)]);
+    fitWhenShown(art);
   }
 
   // The Score Report that goes with the certificate: in the app only.
@@ -801,15 +928,115 @@ ${record.signed}`;
     const result = { scores: { knowledge: scores.knowledge, listening: scores.listening, total: scores.total }, reference: null };
     const verdict = make("div", "n5-exam-verdict is-passed");
     verdict.append(japanese("strong", "n5-exam-verdict-ja", "[合格|ごうかく]"), make("span", "n5-exam-verdict-en", record.credential.distinction ? "Passed with distinction" : "Passed"));
-    exam.showPage(page("Score Report",
+    exam.showPage(page("Score Report", record.credential.v === 1 ? "N5" : "SJP-5",
       paragraph(`Certificate ${record.credential.id} · issued ${certificate.longDate(record.credential.issued)}`),
       verdict,
       scoreSections(result),
-      paragraph("CEFR A1 (reading and listening; speaking and writing are not tested)."),
-      make("p", "exam-disclaimer", "The certificate itself shows no score. Skoura's certification exam, in the format of the JLPT N5. Not JLPT scores."),
+      // A certificate keeps the words it was issued with: CEFR was on the
+      // old "Certificate in Japanese" only.
+      ...(record.credential.v === 1 ? [paragraph("CEFR A1 (reading and listening; speaking and writing are not tested).")] : []),
+      make("p", "exam-disclaimer", "The certificate itself shows no score. Skoura's own exam, in the format of the JLPT N5. Not JLPT scores."),
       actions(button("certificationBackToCertificate", "Back to the certificate", "button button-secondary", () => showCertificate(record)))
     ), "#certificationPageTitle");
   }
+
+  // ---- Settings: SJP certificates ---------------------------------------------------------
+  // Settings › Certificates lists the SJP levels and which of them this
+  // learner has achieved: only certificates whose signature checked out.
+  // SJP-5 is the only level so far. An older "Skoura N5 certificate"
+  // (claimed before SJP, SK-N5- IDs) is listed after them in its own words.
+
+  const SJP_LEVELS = Object.freeze([
+    { level: "SJP-5", title: "SJP-5 · Beginner", jlpt: "N5", open: true },
+    { level: "SJP-4", title: "SJP-4", jlpt: "N4" },
+    { level: "SJP-3", title: "SJP-3", jlpt: "N3" },
+    { level: "SJP-2", title: "SJP-2", jlpt: "N2" },
+    { level: "SJP-1", title: "SJP-1", jlpt: "N1" }
+  ]);
+  const settingsParts = {
+    summary: document.getElementById("sjpCertificatesSummary"),
+    open: document.getElementById("viewSjpCertificates"),
+    dialog: document.getElementById("sjpCertificatesDialog"),
+    list: document.getElementById("sjpCertificatesList"),
+    close: document.getElementById("sjpCertificatesClose"),
+    scrollbar: document.getElementById("sjpCertificatesScrollbar"),
+    thumb: document.getElementById("sjpCertificatesScrollbarThumb")
+  };
+  // The list scrolls with Skoura's own thin bar, like every other page and sheet.
+  const updateSjpScrollbar = settingsParts.list && settingsParts.scrollbar && typeof createScrollbarController === "function"
+    ? createScrollbarController(settingsParts.list, settingsParts.scrollbar, settingsParts.thumb, () => settingsParts.dialog.open, "SJP certificates position")
+    : () => {};
+  const achievedLine = (credential) => `Achieved: ${credential.distinction ? "passed with distinction" : "passed"}, ${certificate.longDate(credential.issued)}.`;
+
+  function sjpRow(title, note, record) {
+    const copy = make("span", "settings-row-copy");
+    copy.append(make("strong", "", title), make("small", "", note));
+    // The ID on its own line, never broken in the middle.
+    if (record) copy.append(make("small", "sjp-certificate-id", `Certificate ID ${record.credential.id}`));
+    if (!record) {
+      const row = make("div", "settings-link-row is-not-achieved");
+      row.append(copy);
+      return row;
+    }
+    const row = make("button", "settings-link-row is-achieved");
+    row.type = "button";
+    row.dataset.certificateId = record.credential.id;
+    row.append(copy, chevron());
+    row.addEventListener("click", async () => {
+      settingsParts.dialog.close();
+      await showView("exam");
+      showCertificate(record);
+    });
+    return row;
+  }
+
+  function sjpRows() {
+    const records = trustedCertificates();
+    const byLevel = (level) => records.find((record) => record.credential.v === 2 && record.credential.level === level) || null;
+    const rows = SJP_LEVELS.map(({ level, title, jlpt, open }) => {
+      const record = byLevel(level);
+      if (record) return sjpRow(title, achievedLine(record.credential), record);
+      return sjpRow(title, open
+        ? `Not yet. Pass the ${level} exam on the Exam page to earn it. Prepares you for the JLPT ${jlpt}.`
+        : "Coming soon");
+    });
+    const older = records.find((record) => record.credential.v === 1);
+    if (older) rows.push(sjpRow("Skoura N5 certificate", `Issued before SJP and still valid. ${achievedLine(older.credential)}`, older));
+    return rows;
+  }
+
+  function refreshSjpSettings() {
+    if (!settingsParts.summary) return;
+    const records = trustedCertificates();
+    const levels = SJP_LEVELS.filter(({ level }) => records.some((record) => record.credential.v === 2 && record.credential.level === level)).map(({ level }) => level);
+    const older = records.some((record) => record.credential.v === 1);
+    settingsParts.summary.textContent = levels.length
+      ? `Achieved: ${levels.join(", ")}${older ? ", and an earlier Skoura N5 certificate" : ""}.`
+      : older
+        ? "You have an earlier Skoura N5 certificate. SJP-5 is next."
+        : "No certificates yet. Pass the SJP-5 exam on the Exam page to earn one.";
+    if (settingsParts.dialog?.open) {
+      settingsParts.list.replaceChildren(...sjpRows());
+      updateSjpScrollbar();
+    }
+  }
+
+  // Settings › Certificates calls these (settings-controller.js), loading
+  // this file first when the Exam page hasn't been opened yet.
+  async function prepareSjpSettings() {
+    await checkSaved().catch(() => {});
+    refreshSjpSettings();
+  }
+  async function openSjpCertificates() {
+    if (!settingsParts.dialog || settingsParts.dialog.open) return;
+    await checkSaved().catch(() => {});
+    settingsParts.list.replaceChildren(...sjpRows());
+    refreshSjpSettings();
+    settingsParts.dialog.showModal();
+    settingsParts.list.scrollTop = 0;
+    updateSjpScrollbar();
+  }
+  settingsParts.close?.addEventListener("click", () => settingsParts.dialog.close());
 
   // ---- Wiring -----------------------------------------------------------------------------
 
@@ -819,8 +1046,19 @@ ${record.signed}`;
   rendererControllers.set("certification", Object.freeze({
     refresh: refreshStatus,
     savedCertificate,
-    setKeysForTests: (list) => { testKeys = Array.isArray(list) ? list : null; checked.clear(); },
+    trustedCertificates,
+    setKeysForTests: (list) => {
+      if (testHooksOff()) return;
+      testKeys = Array.isArray(list) ? list : null;
+      checked.clear();
+      refreshSjpSettings();
+    },
+    // Tests: a shorter wait between leave reports. Never in the app itself.
+    setLeaveRetryForTests: (ms) => { if (!testHooksOff()) leaveRetryMs = Math.max(10, Number(ms) || 5000); },
     checkSaved,
+    refreshSettings: refreshSjpSettings,
+    prepareSettings: prepareSjpSettings,
+    openSettingsList: openSjpCertificates,
     showCertificate: () => {
       const saved = savedCertificate();
       if (saved) showCertificate(saved);

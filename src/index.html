@@ -53,8 +53,8 @@
               <img class="level-mark-icon" src="../assets/icons/japanese-level.png" alt="" />
             </span>
             <span class="level-trigger-copy">
-              <strong id="levelTriggerValue">N5 Foundation</strong>
-              <small id="levelTriggerHint">More levels planned</small>
+              <strong id="levelTriggerValue">SJP-5 Japanese</strong>
+              <small id="levelTriggerHint">For the JLPT N5</small>
             </span>
             <svg class="level-chevron" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 9l6 6 6-6"></path>
@@ -62,7 +62,7 @@
           </button>
           <div id="levelMenu" class="level-menu" role="listbox" aria-labelledby="levelPickerLabel" hidden>
             <div id="levelOptions" class="level-options"></div>
-            <p class="level-menu-note">More levels are planned after the N5 foundation is complete.</p>
+            <p class="level-menu-note">Skoura teaches Japanese all the way to SJP-1 (JLPT N1). SJP-4 to SJP-1 are on the way.</p>
           </div>
         </div>
 
@@ -704,7 +704,7 @@
           <div class="page-heading">
             <span class="eyebrow">Practice</span>
             <h1 id="examTitle" tabindex="-1">Exam</h1>
-            <p>Sit the JLPT N5 under real conditions, then earn your Skoura certificate.</p>
+            <p>Practice tests in the JLPT N5 format, then the SJP-5 exam and its certificate.</p>
           </div>
           <div class="topbar-actions">
             <button id="examHeaderBack" class="button button-secondary kh-header-back" type="button" hidden>
@@ -725,9 +725,7 @@
             <div class="page-heading">
               <span class="eyebrow">Practice</span>
               <h1 id="readingTitle">Reading</h1>
-              <p class="reading-source">
-                Books from <button id="readingSource" class="text-button" type="button">NPO Tadoku Supporters</button>, Storybooks Japan, Aozora Bunko and Skoura Books
-              </p>
+              <p class="reading-source">Books from Skoura Books, Storybooks Japan and Aozora Bunko</p>
             </div>
             <div id="readingShelfActions" class="topbar-actions" hidden>
               <div id="readingFilters" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Reading progress">
@@ -750,9 +748,9 @@
                 <div class="reading-shelf-tools-row">
                   <div id="readingLevels" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Book level">
                     <button class="section-tab" type="button" data-level="all" aria-pressed="true" aria-controls="readingBooks">All levels</button>
-                    <button class="section-tab" type="button" data-level="S" aria-pressed="false" aria-controls="readingBooks">Level S</button>
-                    <button class="section-tab" type="button" data-level="0" aria-pressed="false" aria-controls="readingBooks">Level 0</button>
-                    <button class="section-tab" type="button" data-level="1" aria-pressed="false" aria-controls="readingBooks">Level 1</button>
+                    <button class="section-tab" type="button" data-level="S" aria-pressed="false" aria-controls="readingBooks">Starter</button>
+                    <button class="section-tab" type="button" data-level="0" aria-pressed="false" aria-controls="readingBooks">Level 1</button>
+                    <button class="section-tab" type="button" data-level="1" aria-pressed="false" aria-controls="readingBooks">Level 2</button>
                     <button class="section-tab" type="button" data-level="other" aria-pressed="false" aria-controls="readingBooks" aria-label="Other readers, beginner and ungraded">Other readers</button>
                   </div>
                   <div class="reading-shelf-view-options">
@@ -799,7 +797,7 @@
               </div>
             </div>
           </header>
-          <audio id="readingNarrationAudio" preload="none" hidden></audio>
+          <audio id="readingNarrationAudio" preload="auto" hidden></audio>
           <div class="anki-page-scroll-frame reading-page-frame">
             <div id="readingPageStage" class="anki-page-scroll reading-page-stage" role="region" aria-label="Book page" aria-busy="false" tabindex="0">
               <img id="readingPageImage" hidden alt="" />
@@ -811,6 +809,15 @@
             <div id="readingPageScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden>
               <div id="readingPageScrollbarThumb" class="settings-scrollbar-thumb"></div>
             </div>
+          </div>
+          <!-- The narration player: the speaker button (reading-controller.js), the
+               clip's progress (drag, click, ←/→ 5 s, Home/End) and its time. -->
+          <div id="readingPlayer" class="reading-player" hidden>
+            <div id="readingProgress" class="reading-progress" role="slider" tabindex="0" aria-label="Narration position" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
+              <span class="reading-progress-fill"></span>
+              <span class="reading-progress-handle"></span>
+            </div>
+            <span id="readingTime" class="reading-time" aria-hidden="true">0:00 / 0:00</span>
           </div>
           <footer class="reading-book-footer">
             <button id="readingPrevious" class="button button-secondary button-compact" type="button" aria-disabled="true" aria-keyshortcuts="ArrowLeft">Previous</button>
@@ -873,7 +880,7 @@
       <section id="profileView" class="view-panel study-theme profile-view" aria-labelledby="profileTitle" hidden>
         <header class="topbar page-header grammar-page-header profile-page-header">
           <div class="page-heading">
-            <span id="profileLevelName" class="eyebrow">N5 Foundation</span>
+            <span id="profileLevelName" class="eyebrow">SJP-5 Japanese</span>
             <h1 id="profileTitle" tabindex="-1">Profile</h1>
             <p id="profileSummary">Study activity and progress.</p>
           </div>
@@ -983,7 +990,7 @@
                   <div class="settings-row">
                     <span class="settings-row-copy">
                       <strong>Quit Skoura completely</strong>
-                      <small>Stops reminders and Anki tracking until you open Skoura again.</small>
+                      <small id="quitSkouraDetail">Stops reminders and Anki tracking until you open Skoura again.</small>
                     </span>
                     <button id="quitSkoura" class="button settings-button" type="button">Quit now</button>
                   </div>
@@ -1004,10 +1011,17 @@
                     </span>
                     <input id="hideMasteredFurigana" class="startup-toggle" type="checkbox" role="switch" aria-describedby="hideMasteredFuriganaNote" />
                   </label>
+                  <label class="settings-row" for="pageTurnSound">
+                    <span class="settings-row-copy">
+                      <strong>Page-turn sound</strong>
+                      <small id="pageTurnSoundNote">In Reading, a soft page sound when a page's narration ends, to say it's time to turn.</small>
+                    </span>
+                    <input id="pageTurnSound" class="startup-toggle" type="checkbox" role="switch" aria-describedby="pageTurnSoundNote" />
+                  </label>
                   <div class="settings-row">
                     <span class="settings-row-copy">
                       <strong id="japaneseVoiceLabel">Japanese voice</strong>
-                      <small id="japaneseVoiceNote">Choose a VOICEVOX voice for spoken Japanese.</small>
+                      <small id="japaneseVoiceNote">Choose a VOICEVOX voice for spoken Japanese. Listen to kana always uses the male voice.</small>
                     </span>
                     <span class="settings-voice-controls">
                       <select id="japaneseVoice" class="settings-select" aria-labelledby="japaneseVoiceLabel" aria-describedby="japaneseVoiceNote">
@@ -1016,6 +1030,31 @@
                       </select>
                       <button id="japaneseVoiceTest" class="button settings-button" type="button">Listen</button>
                     </span>
+                  </div>
+                  <label id="settingsShowKanaRow" class="settings-row" for="settingsShowKana" hidden>
+                    <span class="settings-row-copy">
+                      <strong>Show Kana</strong>
+                      <small id="settingsShowKanaDetail" role="status">You've mastered kana, so Kana is hidden. Turn this on to use it for practice.</small>
+                    </span>
+                    <input id="settingsShowKana" class="startup-toggle" type="checkbox" role="switch" aria-describedby="settingsShowKanaDetail" />
+                  </label>
+                </div>
+              </section>
+
+              <section class="settings-group" aria-labelledby="settingsCertificatesTitle">
+                <div class="settings-group-head">
+                  <div>
+                    <h2 id="settingsCertificatesTitle">Certificates</h2>
+                    <p>Skoura teaches Japanese all the way to SJP-1, which prepares you for the JLPT N1. SJP-5 (JLPT N5) is available now; SJP-4 to SJP-1 are on the way.</p>
+                  </div>
+                </div>
+                <div class="settings-card settings-list">
+                  <div class="settings-row">
+                    <span class="settings-row-copy">
+                      <strong>Skoura Japanese Proficiency</strong>
+                      <small id="sjpCertificatesSummary">No certificates yet. Pass the SJP-5 exam on the Exam page to earn one.</small>
+                    </span>
+                    <button id="viewSjpCertificates" class="button settings-button" type="button" aria-haspopup="dialog" aria-describedby="sjpCertificatesSummary">View SJP certificates</button>
                   </div>
                 </div>
               </section>
@@ -1040,6 +1079,13 @@
                       <p id="settingsTestReminderStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true"></p>
                     </div>
                   </div>
+                  <label class="settings-row" for="settingsUseAnki">
+                    <span class="settings-row-copy">
+                      <strong>Use Anki with Skoura</strong>
+                      <small id="settingsUseAnkiDetail" role="status">Shows Anki Stats and Anki tasks, and saves your reviews while Anki is open.</small>
+                    </span>
+                    <input id="settingsUseAnki" class="startup-toggle" type="checkbox" role="switch" aria-describedby="settingsUseAnkiDetail" />
+                  </label>
                   <div id="settingsAnkiDesktopHealth" class="settings-connection">
                     <div class="settings-connection-body">
                       <div class="settings-connection-title">
@@ -1144,6 +1190,10 @@
                 </div>
                 <div class="settings-card settings-list">
                   <h3 class="settings-label">Support</h3>
+                  <button id="openDocs" class="settings-link-row" type="button">
+                    <span class="settings-row-copy"><strong>Docs</strong><small>Opens Skoura's guide and FAQs on skoura.app in your browser</small></span>
+                    <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
+                  </button>
                   <button id="openWebsite" class="settings-link-row" type="button">
                     <span class="settings-row-copy"><strong>Website</strong><small>Opens skoura.app in your browser: downloads, news and certificate checks</small></span>
                     <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"></path></svg>
@@ -1958,7 +2008,7 @@
         <div id="kanaSetupPage" class="practice-setup" data-practice-state="setup">
           <header class="topbar page-header practice-setup-header">
             <div class="page-heading">
-              <span class="eyebrow">Practice</span>
+              <span id="kanaSetupEyebrow" class="eyebrow">Practice</span>
               <h1 id="kanaSetupTitle">Kana</h1>
               <p id="kanaPageDescription">Pick the kana to practice, then press Start.</p>
             </div>
@@ -1969,7 +2019,11 @@
                   <strong id="taskCountdownTime">10:00 remaining</strong>
                 </div>
               </div>
-              <div class="section-tabs kana-section-tabs" role="tablist" aria-label="Kana section">
+              <button id="kanaTestBack" class="button button-secondary kh-header-back kana-test-back" type="button" hidden>
+                <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
+                <span>Back to practice</span>
+              </button>
+              <div id="kanaSectionTabs" class="section-tabs kana-section-tabs" role="tablist" aria-label="Kana section">
                 <button id="kanaPracticeTab" class="section-tab active" type="button" role="tab" aria-selected="true" aria-controls="kanaPracticePanel">Practice</button>
                 <button id="kanaMasteryTab" class="section-tab" type="button" role="tab" aria-selected="false" aria-controls="kanaMasteryPanel">Mastery</button>
                 <button id="kanaHistoryTab" class="section-tab" type="button" role="tab" aria-selected="false" aria-controls="kanaHistoryPanel">History</button>
@@ -2017,6 +2071,12 @@
                     <input id="kanaPressEnter" type="checkbox" />
                     <span>Press Enter to continue after each typed answer</span>
                   </label>
+                  <!-- The Kana Test (kana-test-controller.js): hidden once
+                       both scripts are passed. -->
+                  <div id="kanaKnowSetting" class="kana-know-setting">
+                    <span id="kanaKnowLabel" class="kana-know-label">Already know kana?</span>
+                    <button id="kanaKnowButton" class="button settings-button kana-know-button" type="button" aria-describedby="kanaKnowLabel">Take Kana test</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -2102,6 +2162,42 @@
                 </section>
               </div>
               <div id="kanaHistoryScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanaHistoryScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
+            </div>
+          </div>
+
+          <!-- Test mode (kana-test-controller.js): from "I already know kana"
+               in the settings until Back to practice. -->
+          <div id="kanaTestPanel" class="kana-panel kana-test-panel" hidden>
+            <div class="practice-setup-frame">
+              <div id="kanaTestScroll" class="kana-panel-scroll">
+                <section class="kana-test-home grammar-home" aria-labelledby="kanaTestCardsTitle">
+                  <div class="grammar-home-units-head">
+                    <h2 id="kanaTestCardsTitle" class="grammar-home-units-title">One test for each script</h2>
+                    <p>Pass both and Kana is marked as mastered</p>
+                  </div>
+                  <ul id="kanaTestCards" class="grammar-unit-grid"></ul>
+                  <!-- Laid out as an Exam › About card: the section's icon and
+                       a title, then rows as Settings does, two columns. -->
+                  <section class="profile-subject kh-card exam-about-card is-wide kana-test-rules" aria-labelledby="kanaTestRulesTitle">
+                    <div class="profile-subject-head">
+                      <span class="sidebar-icon kana-blitz-mark" aria-hidden="true"><img class="kana-blitz-icon" src="../assets/icons/kana-blitz.png" alt="" /></span>
+                      <h3 id="kanaTestRulesTitle" class="kh-card-title">Before you start</h3>
+                    </div>
+                    <p class="kh-card-note">The same rules for both tests.</p>
+                    <div class="settings-list exam-about-rows">
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Every kana once</strong><small>Then a few words. Type each one in rōmaji and press Enter.</small></span><span class="settings-card-meta exam-about-meta">114 or 127 items</span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Time</strong><small>A blank or late answer counts as wrong, and there's no going back.</small></span><span class="settings-card-meta exam-about-meta">10 s each</span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>To pass</strong><small>Each script is passed on its own, and a pass is kept for good.</small></span><span class="settings-card-meta exam-about-meta">90%</span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Screen guard</strong><small>While an item is on screen, screenshots and screen recordings of Skoura show only black, text can't be copied, and Skoura goes black whenever you're away from it.</small></span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Leaving Skoura</strong><small>Stay in Skoura while an item is on screen. Leaving it (another window, a notification, the tray icon, minimising, the lock screen or sleep) once gives a warning; a second time ends the test as a fail. Turn on Do not disturb before you start.</small></span><span class="settings-card-meta exam-about-meta">1 warning</span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Ending early</strong><small>Ending the test or closing Skoura counts as a fail.</small></span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>After a fail</strong><small>That test can be taken again after an hour. Practice stays open.</small></span><span class="settings-card-meta exam-about-meta">1 hour</span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Your practice</strong><small>The test never changes your Kana practice, mastery or history.</small></span></div>
+                    </div>
+                  </section>
+                </section>
+              </div>
+              <div id="kanaTestScrollbar" class="settings-scrollbar anki-page-scrollbar" aria-hidden="true" hidden><div id="kanaTestScrollbarThumb" class="settings-scrollbar-thumb"></div></div>
             </div>
           </div>
         </div>
@@ -2201,6 +2297,87 @@
             </div>
           </article>
         </div>
+
+        <!-- A Kana Test running (kana-test-controller.js): its own focus
+             practice, on Kana practice's screen and results (the classes
+             Kanji and Vocab practice reuse). Answers stay in memory; the
+             record keeps only the outcome. -->
+        <div id="kanaTestFlow" class="kana-test-flow" hidden>
+          <div class="kana-test-flow-start" data-practice-state="setup" hidden></div>
+          <div id="kanaTestPage" class="practice-focus kana-focus kana-test-page" data-practice-state="practice" hidden>
+            <header class="kana-focus-header">
+              <div class="practice-focus-bar kana-focus-bar">
+                <button id="kanaTestEnd" class="button button-secondary kana-focus-end" type="button">
+                  <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" /></svg>
+                  <span>End test</span>
+                </button>
+                <div class="kana-focus-title">
+                  <strong class="kana-focus-name">Kana Test</strong>
+                  <span id="kanaTestPill" class="kana-focus-pill">Hiragana</span>
+                </div>
+                <div class="practice-focus-meta">
+                  <span class="practice-timer kana-test-clock"><span class="sr-only">Time left </span><span id="kanaTestClock">0:10</span></span>
+                  <span class="kana-focus-count"><span id="kanaTestProgress">1 of 114</span></span>
+                </div>
+              </div>
+              <div id="kanaTestTrack" class="kana-focus-segments is-continuous" aria-hidden="true"><span class="kana-focus-fill"></span></div>
+            </header>
+            <div class="practice-stage kana-stage">
+              <div class="kana-card">
+                <div class="kana-card-head sr-only">
+                  <p id="kanaTestAsk" class="practice-prompt-label">What sound is this?</p>
+                </div>
+                <div class="kana-card-panel">
+                  <div class="kana-card-top">
+                    <div id="kanaTestPrompt" class="practice-prompt kana-prompt" lang="ja">あ</div>
+                  </div>
+                  <div class="kana-card-bottom">
+                    <form id="kanaTestForm" class="practice-answer" autocomplete="off">
+                      <label for="kanaTestInput" class="sr-only">Type the rōmaji</label>
+                      <input id="kanaTestInput" type="text" inputmode="latin" spellcheck="false" autocapitalize="off" />
+                    </form>
+                    <p id="kanaTestHint" class="practice-hint">Type the rōmaji, then press Enter.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="kanaTestLive" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-practice-live></div>
+          </div>
+
+          <div id="kanaTestResults" class="practice-summary kana-results kana-test-results" data-practice-state="summary" hidden>
+            <article class="practice-summary-card kana-results-card" aria-labelledby="kanaTestResultTitle">
+              <div class="kana-results-hero">
+                <div class="kana-results-copy">
+                  <div class="kana-results-meta">
+                    <span id="kanaTestResultPill" class="kana-results-pill">Hiragana test</span>
+                    <span id="kanaTestResultMeta"></span>
+                  </div>
+                  <h2 id="kanaTestResultTitle">Hiragana passed</h2>
+                  <p id="kanaTestResultRate" class="practice-summary-rate"></p>
+                </div>
+                <div class="kana-results-score">
+                  <strong id="kanaTestResultScore">0 / 0</strong>
+                  <span class="kana-results-score-label">correct</span>
+                </div>
+              </div>
+              <div class="practice-summary-stats kana-results-stats">
+                <div><span>Score</span><strong id="kanaTestResultPercent">0%</strong></div>
+                <div><span>To pass</span><strong id="kanaTestResultNeeded">90%</strong></div>
+                <div><span>Time</span><strong id="kanaTestResultTime">00:00</strong></div>
+              </div>
+              <section class="practice-summary-missed kana-results-missed" aria-labelledby="kanaTestMissedTitle">
+                <h3 id="kanaTestMissedTitle">Missed</h3>
+                <p id="kanaTestNoMisses" hidden>Nothing missed.</p>
+                <ul id="kanaTestMissed" class="practice-missed-list"></ul>
+                <p id="kanaTestUnreached" class="kana-test-unreached" hidden></p>
+              </section>
+              <div class="practice-summary-actions">
+                <button id="kanaTestDone" class="button button-primary" type="button">Done</button>
+                <button id="kanaTestPracticeMissed" class="button button-primary" type="button" hidden>Practice these</button>
+              </div>
+            </article>
+          </div>
+        </div>
       </section>
       </main>
 
@@ -2253,7 +2430,25 @@
       </div>
     </dialog>
 
-    <dialog id="bugReportDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="bugReportTitle" aria-describedby="bugReportIntro">
+    <dialog id="sjpCertificatesDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="sjpCertificatesTitle" aria-describedby="sjpCertificatesIntro">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="sjpCertificatesTitle">SJP certificates</h2>
+          <p id="sjpCertificatesIntro">Skoura Japanese Proficiency, from SJP-5 to SJP-1. Each level prepares you for the matching JLPT level.</p>
+        </div>
+      </div>
+      <div class="sjp-certificates-frame">
+        <div id="sjpCertificatesList" class="backup-auto-list sjp-certificates-list" role="group" aria-label="SJP levels, SJP-5 first"></div>
+        <div id="sjpCertificatesScrollbar" class="settings-scrollbar sjp-certificates-scrollbar" aria-hidden="true" hidden>
+          <div id="sjpCertificatesScrollbarThumb" class="settings-scrollbar-thumb"></div>
+        </div>
+      </div>
+      <div class="settings-sheet-actions">
+        <button id="sjpCertificatesClose" class="button settings-button" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="bugReportDialog"class="settings-dialog settings-sheet is-narrow" aria-labelledby="bugReportTitle" aria-describedby="bugReportIntro">
       <div class="settings-sheet-head">
         <div>
           <h2 id="bugReportTitle">Details for a bug report</h2>
@@ -2264,7 +2459,20 @@
       <p id="bugReportStatus" class="settings-status-line" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       <div class="settings-sheet-actions">
         <button id="bugReportCancel" class="button settings-button" type="button">Close</button>
-        <button id="bugReportCopy" class="button settings-button-primary" type="button">Copy</button>
+        <button id="bugReportCopy" class="button settings-button-primary" type="button" autofocus>Copy</button>
+      </div>
+    </dialog>
+
+    <dialog id="updateCheckDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="updateCheckDialogTitle" aria-describedby="updateCheckDialogText">
+      <div class="settings-sheet-head">
+        <div>
+          <h2 id="updateCheckDialogTitle">Checking for updates…</h2>
+          <p id="updateCheckDialogText" role="status" aria-live="polite" aria-atomic="true">Asking GitHub for the newest Skoura release. Nothing about you or your study is sent.</p>
+        </div>
+      </div>
+      <div class="settings-sheet-actions">
+        <button id="updateCheckDialogClose" class="button settings-button" type="button">OK</button>
+        <button id="updateCheckDialogOpen" class="button settings-button-primary" type="button" hidden>Open release page</button>
       </div>
     </dialog>
 
@@ -2346,7 +2554,7 @@
               <span class="welcome-hero-icon"><img src="../assets/icons/dashboard.png" alt="" /></span>
               <span>
                 <h2 id="welcomeIntroTitle" tabindex="-1" autofocus>Welcome to Skoura Alpha v0.2</h2>
-                <p class="welcome-lead">Skoura is a free Japanese study desk for your PC. It brings a daily study plan and a full JLPT N5 course together, and keeps everything you study on this computer.</p>
+                <p class="welcome-lead">Skoura is a free Japanese study desk for your PC: a daily study plan and a full SJP-5 course, all kept on this computer. Skoura teaches Japanese all the way to SJP-1, which prepares you for the JLPT N1. SJP-5 (JLPT N5) is available now; SJP-4 to SJP-1 are on the way.</p>
               </span>
             </header>
             <h3 class="welcome-label">Ready in this alpha</h3>
@@ -2379,7 +2587,7 @@
               <li class="welcome-feature">
                 <img src="../assets/icons/reading.png" alt="" />
                 <strong>Reading</strong>
-                <small>Free graded readers</small>
+                <small>Short illustrated books</small>
               </li>
               <li class="welcome-feature">
                 <img src="../assets/icons/profile.png" alt="" />
@@ -2389,7 +2597,7 @@
               <li class="welcome-feature">
                 <img src="../assets/icons/exam.png" alt="" />
                 <strong>Exam</strong>
-                <small>N5 practice tests and a certificate</small>
+                <small>N5 practice tests and the SJP-5 exam</small>
               </li>
             </ul>
             <aside class="welcome-notice" aria-labelledby="welcomeNoticeTitle">
@@ -2417,7 +2625,7 @@
                 <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
               </button>
               <button id="welcomeOpenPrivacy" class="settings-link-row" type="button">
-                <span class="settings-row-copy"><strong>Privacy policy</strong><small>Stays on this PC, except the certification exam if you take it. No accounts, ads or tracking.</small></span>
+                <span class="settings-row-copy"><strong>Privacy policy</strong><small>Stays on this PC, except the SJP-5 exam if you take it. No accounts, ads or tracking.</small></span>
                 <svg class="settings-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
               </button>
             </section>
@@ -2458,7 +2666,7 @@
               </li>
               <li class="welcome-guide-row">
                 <span class="welcome-guide-number" aria-hidden="true">5</span>
-                <span class="welcome-guide-copy"><strong>Your data stays on this PC</strong><small>Nothing is sent online, except when you take the certification exam. Change your routine, theme and reminders, or export a backup, in Settings.</small></span>
+                <span class="welcome-guide-copy"><strong>Your data stays on this PC</strong><small>Nothing is sent online, except when you take the SJP-5 exam. Change your routine, theme and reminders, or export a backup, in Settings.</small></span>
               </li>
             </ol>
           </div>
@@ -2471,7 +2679,7 @@
           <div class="routine-setup-content">
             <header class="welcome-head">
               <h2 id="routineSetupIntroTitle" tabindex="-1">Choose your level</h2>
-              <p class="welcome-lead">N5 is the level ready in this alpha. Then choose how to fill Today.</p>
+              <p class="welcome-lead">SJP-5 is the level ready in this alpha: Japanese for beginners, preparing you for the JLPT N5. Then choose how to fill Today.</p>
             </header>
             <div id="routineSetupLevels" class="routine-chooser is-page"></div>
             <p id="routineSetupRetiredNote" class="routine-setup-note" hidden>The 30-day challenge is no longer part of Skoura. Your completed tasks and logged study time stay in your history.</p>
@@ -2481,7 +2689,7 @@
                   <strong>Follow a daily study plan</strong>
                   <small>Preview the tasks before adding them to Today.</small>
                 </span>
-                <button id="routineSetupAccept" class="button settings-button-primary" type="button" aria-describedby="routineSetupPlanHelp">Create an N5 routine</button>
+                <button id="routineSetupAccept" class="button settings-button-primary" type="button" aria-describedby="routineSetupPlanHelp">Create an SJP-5 routine</button>
               </div>
               <div class="settings-row">
                 <span id="routineSetupManualHelp" class="settings-row-copy">
@@ -2503,7 +2711,7 @@
                 <h2 id="routineSetupChoicesTitle" tabindex="-1">Choose your routine</h2>
                 <p>Choose what fits your day. You can change it later in Settings.</p>
               </div>
-              <p class="routine-setup-level"><img src="../assets/icons/japanese-level.png" alt="" /><span id="routineSetupLevelName">N5 Foundation</span></p>
+              <p class="routine-setup-level"><img src="../assets/icons/japanese-level.png" alt="" /><span id="routineSetupLevelName">SJP-5 · Beginner</span></p>
             </div>
             <div class="routine-setup-plan">
               <div class="settings-card">
@@ -3026,6 +3234,8 @@
     <div id="screenReaderStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script src="shared/kana-data.js"></script>
+    <script src="shared/kana-test.js"></script>
+    <script src="shared/leave-watch.js"></script>
     <script src="shared/kana-mastery.js"></script>
     <script src="shared/task-engine.js"></script>
     <script src="shared/routine-presets.js"></script>
@@ -3073,9 +3283,16 @@
     <script src="shared/legal-links.js"></script>
     <script src="renderer/settings-controller.js"></script>
     <script src="renderer/focus-practice.js"></script>
+    <script src="renderer/screen-guard.js"></script>
     <script src="shared/japanese-speech.js"></script>
+    <!-- Pre-made clips (Vocab's, then everything else's), so every speaker button plays on the first click. -->
+    <script src="shared/vocab-audio-data.js"></script>
+    <script src="shared/vocab-audio.js"></script>
+    <script src="shared/speech-audio-data.js"></script>
+    <script src="shared/speech-audio.js"></script>
     <script src="renderer/japanese-voice.js"></script>
     <script src="renderer/kana-controller.js"></script>
+    <script src="renderer/kana-test-controller.js"></script>
     <script src="renderer/today-controller.js"></script>
     <script src="renderer/routine-controller.js"></script>
     <script src="renderer/study-snapshot-recorder.js"></script>

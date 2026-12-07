@@ -8,7 +8,7 @@ let profileMilestoneSubject = "all";
 const PROFILE_MILESTONE_SUBJECTS = [
   ...PROFILE_SUBJECTS,
   PROFILE_READING_SUBJECT,
-  { id: "journey", name: "N5 Journey", colour: "indigo" }
+  { id: "journey", name: "SJP-5 Journey", colour: "indigo" }
 ];
 
 elements.profileMilestoneFilters.addEventListener("click", (event) => {
@@ -22,6 +22,26 @@ elements.profileMilestoneFilters.addEventListener("click", (event) => {
   button.focus({ preventScroll: true });
 });
 
+// The section a milestone belongs to: its group, or for the Journey's
+// "first session" milestones the section they are about.
+function profileMilestoneSection(item) {
+  return item.group === "journey"
+    ? /^first-(kana|vocab|kanji|grammar)-session$/.exec(item.family)?.[1] || "journey"
+    : item.group;
+}
+
+// Sections the learner has put away: Anki while "Use Anki with Skoura" is
+// off, Kana while it is mastered and hidden (Show Kana off).
+function profileHiddenSections() {
+  const hidden = new Set();
+  if (!ankiEnabled()) hidden.add("anki");
+  if (!kanaShown()) hidden.add("kana");
+  return hidden;
+}
+
+// A hidden section's milestones not yet earned leave the totals, In progress
+// and the subject buttons; they come back with the section. Earned ones
+// always stay, and the earned ledger is never changed here.
 function profileMilestoneState(level) {
   const ledger = MilestoneLedger.normalise(loadJson(MILESTONES_EARNED_KEY, null));
   const ready = new Set(achievementGroupsReady());
@@ -34,13 +54,15 @@ function profileMilestoneState(level) {
     const available = ready.has(item.group) && item.target > 0;
     families.get(key).push({ ...item, stamp, available, earned: Boolean(stamp || (available && item.unlocked && !item.requiresProof)) });
   });
+  const hidden = profileHiddenSections();
+  const kept = (item) => item.earned || !hidden.has(profileMilestoneSection(item));
   const items = [];
   const progress = [];
   for (const family of families.values()) {
     family.sort((a, b) => (a.tier || 1) - (b.tier || 1) || a.order - b.order);
-    items.push(...family);
+    items.push(...family.filter(kept));
     const next = family.find((item) => !item.earned && item.available);
-    if (next) progress.push(next);
+    if (next && kept(next)) progress.push(next);
   }
   const earned = items.filter((item) => item.earned)
     .sort((a, b) => (b.stamp?.at || 0) - (a.stamp?.at || 0) || a.order - b.order);
@@ -120,9 +142,7 @@ function makeProfileMilestoneProgress(item, titleId) {
 }
 
 function makeProfileMilestoneActivity(item) {
-  const section = item.group === "journey"
-    ? /^first-(kana|vocab|kanji|grammar)-session$/.exec(item.family)?.[1]
-    : item.group;
+  const section = profileMilestoneSection(item);
   const subject = PROFILE_MILESTONE_SUBJECTS.find(({ id }) => id === section);
   if (!subject) return null;
   const practice = section === "vocab" && ["word-retention", "recovery"].includes(item.family);
@@ -174,6 +194,10 @@ function makeProfileMilestoneEntry(item, offerActivity = false) {
 
 function makeProfileMilestonesPage(data) {
   const { items, earned, progress, history } = profileMilestoneState(data.level);
+  // A subject whose milestones have all left (its section hidden) goes back
+  // to All subjects.
+  if (profileMilestoneSubject !== "all" && !items.some((item) => item.group === profileMilestoneSubject)
+    && !history.some((item) => item.group === profileMilestoneSubject)) profileMilestoneSubject = "all";
   const statusItems = profileMilestoneFilter === "earned" ? earned : profileMilestoneFilter === "progress" ? progress : items;
   const matchesSubject = (item) => profileMilestoneSubject === "all" || item.group === profileMilestoneSubject;
   const shown = statusItems.filter(matchesSubject);

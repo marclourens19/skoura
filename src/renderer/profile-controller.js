@@ -14,7 +14,7 @@ function achievementGroupsReady() {
   if (window.VocabSrs && window.VocabDeckCards?.CARDS?.length) groups.push("vocab");
   if (window.KanjiFoundation?.ENTRIES) groups.push("kanji");
   if (readingShelf.progressSummary()) groups.push("reading");
-  if (ankiPerformanceCache.version >= 0) groups.push("anki");
+  if (ankiPerformanceCache.version >= 0 && ankiEnabled()) groups.push("anki");
   return groups;
 }
 

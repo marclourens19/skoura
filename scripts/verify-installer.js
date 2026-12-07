@@ -108,10 +108,16 @@ if (allowUnsignedTest) {
   }
 }
 
+// Whatever the build, the shipped Reading library holds only the shelf's own
+// sources: no Tadoku book (an id under 100000) and no unlisted folder.
+const { libraryProblems } = require("../src/main/reading-library");
+const shippedShelf = libraryProblems(path.join(releaseDir, "win-unpacked", "resources", "reading-library"));
+if (shippedShelf.length) throw new Error(`The packaged Reading library is wrong: ${shippedShelf.join("; ")}`);
+
 const asarTool = require.resolve("@electron/asar/bin/asar.js");
 const listed = spawnSync(process.execPath, [asarTool, "list", asar], { encoding: "utf8", windowsHide: true });
 if (listed.status !== 0) throw new Error(listed.stderr || "Could not inspect app.asar.");
-for (const forbidden of ["\\tests\\", "\\assets\\source\\", "\\assets\\resources\\", "Start Skoura.bat", "\\scripts\\"]) {
+for (const forbidden of ["\\tests\\", "\\assets\\source\\", "\\assets\\resources\\", "Start Skoura.bat", "\\reading-plan\\", "\\scripts\\"]) {
   if (listed.stdout.includes(forbidden)) throw new Error(`Developer-only content entered app.asar: ${forbidden}`);
 }
 for (const required of [
@@ -122,6 +128,37 @@ for (const required of [
   "\\LICENSE", "\\docs\\SECURITY.md", "\\docs\\PRIVACY.md", "\\docs\\THIRD_PARTY_NOTICES.md", "\\docs\\ASSET_PROVENANCE.md"
 ]) {
   if (!listed.stdout.includes(required)) throw new Error(`Runtime content is missing from app.asar: ${required}`);
+}
+
+// いらすとや pictures: only the ones the app shows may ship (the permission
+// terms want as few handed out as possible). Never _preview/ (scratch) or
+// books/ (the Skoura Books' sources), nor any file the picture lists don't use.
+{
+  const { usedPictures } = require("./pictures");
+  const used = usedPictures();
+  const prefix = "\\assets\\illustrations\\irasutoya\\";
+  const shipped = listed.stdout.split(/\r?\n/)
+    .filter((entry) => entry.startsWith(prefix) && path.extname(entry))
+    .map((entry) => entry.slice(prefix.length).split("\\").join("/"));
+  const extra = shipped.filter((file) => !used.has(file));
+  if (extra.length) {
+    throw new Error(`app.asar carries ${extra.length} いらすとや file(s) the app doesn't show (first: ${extra.slice(0, 5).join(", ")}).`);
+  }
+  process.stdout.write(`Pictures: ${shipped.length} いらすとや pictures in app.asar, all shown by the app.\n`);
+}
+
+// The pre-made voice clips (not in git; npm run vocab-audio and
+// npm run speech-audio make them): every clip the packed lists name is packed.
+if (!allowUnsignedTest) {
+  const { extractFile } = require("@electron/asar");
+  const { clipProblems } = require("./lib/clip-check");
+  const entries = new Set(listed.stdout.split(/\r?\n/).map((entry) => entry.trim()));
+  const problems = clipProblems({
+    hasFile: (relative) => entries.has(`\\${relative.split("/").join("\\")}`),
+    listSource: (set) => extractFile(asar, path.join(...set.list.split("/"))).toString("utf8")
+  });
+  if (problems.length) throw new Error(`The installer is missing voice clips: ${problems.join("; ")}`);
+  process.stdout.write("Voice clips: every Vocab and speech clip is in app.asar.\n");
 }
 
 // The worker runs from app.asar.unpacked and can only require unpacked files.

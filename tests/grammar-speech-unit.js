@@ -16,7 +16,15 @@ assert.deepEqual(speech.speechLines(dialogue), [
   { speaker: "A", text: "はじめまして。私はマイです。", reading: "はじめまして。わたしはマイです。" },
   { speaker: "B", text: "はじめまして。学生です。", reading: "はじめまして。がくせいです。" }
 ]);
-assert.deepEqual(speech.speechLines("C: はい。").map((line) => line.speaker), [null], "only A and B open a dialogue line");
+// Any speaker's label is taken out; the first speaker is A, the second B.
+assert.deepEqual(speech.speechLines("C: はい。").map((line) => [line.speaker, line.text]), [["A", "はい。"]]);
+assert.deepEqual(speech.speechLines("[田中|たなか]：おはよう。\n[店員|てんいん]さん: いらっしゃいませ。").map((line) => [line.speaker, line.text]),
+  [["A", "おはよう。"], ["B", "いらっしゃいませ。"]], "name labels, furigana and all");
+// Full-width colons, and a label in the middle of a line.
+assert.deepEqual(speech.speechLines("Ａ：[雨|あめ]ですか。Ｂ：いいえ。").map((line) => [line.speaker, line.text]), [["A", "雨ですか。"], ["B", "いいえ。"]]);
+assert.deepEqual(speech.speechLines("A: はい B: いいえ").map((line) => line.text), ["はい", "いいえ"]);
+// A say line never says a label either.
+assert.deepEqual(speech.speechLines("A: [何|なん]ですか。", ["A: なんですか。"]).map((line) => line.text), ["なんですか。"]);
 // Exam dialogues: Ａ「...」 and Ｂ「...」, spaces between words dropped.
 assert.deepEqual(speech.speechLines("Ａ「[山田|やまだ]さんは どこですか。」\nＢ「[図書館|としょかん]です。」"), [
   { speaker: "A", text: "山田さんはどこですか。", reading: "やまださんは どこですか。" },

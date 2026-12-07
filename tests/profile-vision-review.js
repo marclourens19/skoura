@@ -122,7 +122,7 @@ async function verifyN5Journey(reopening = null) {
     check(JSON.stringify(stamp("study-days-5")) === JSON.stringify(reopening.stamp) && row("study-days-5")?.classList.contains("is-earned"), "The study-day award retains its original saved date");
     selectedJlptLevel = "N4";
     renderProfileStats();
-    check(!row("study-days-5") && !document.getElementById("profileMilestoneGroup-journey"), "N4 hides the N5 Journey");
+    check(!row("study-days-5") && !document.getElementById("profileMilestoneGroup-journey"), "N4 hides the SJP-5 Journey");
     return { checks };
   }
 
@@ -223,7 +223,8 @@ async function run() {
   await win.webContents.insertCSS("* { transition: none !important; animation: none !important; }");
   await evaluate(`showView("profile")`);
   await frame();
-  assert.equal(await evaluate("document.querySelectorAll('.profile-subject').length"), 4);
+  // Profile's own subject cards (the Kana Test's rules card reuses the class).
+  assert.equal(await evaluate("document.querySelectorAll('#profileView .profile-subject').length"), 4);
   assert.equal(await evaluate("document.querySelector('[data-profile-tab=overview]').getAttribute('aria-selected')"), "true");
   assert.ok(await evaluate("document.querySelector('.profile-journey').textContent.includes('Nothing studied yet')"));
   assert.equal(await evaluate("document.querySelector('.profile-next-milestone-title').textContent"), "Vowel Foundation");
@@ -267,7 +268,7 @@ async function run() {
   assert.equal(await evaluate("document.querySelector('.profile-next-milestone-title').textContent"), "First Five Known");
   assert.equal(await evaluate("document.querySelector('.profile-next-milestone [role=progressbar]').getAttribute('aria-valuetext')"), "4 of 5");
   assert.ok(await evaluate("!document.querySelector('.profile-milestones').textContent.includes('Five Study Days')"), "Account-wide milestones must not enter a level profile");
-  assert.ok(await evaluate("document.querySelector('.profile-subject').textContent.includes('142')"));
+  assert.ok(await evaluate("document.querySelector('#profileView .profile-subject').textContent.includes('142')"));
   await evaluate("elements.profileScroll.scrollTop = 200; document.querySelector('[data-profile-open-milestones]').click()");
   await frame();
   assert.equal(await evaluate("elements.profileTitle.textContent"), "Milestones");
@@ -320,7 +321,7 @@ async function run() {
     ];
     renderProfileStats();
   `);
-  assert.equal(await evaluate("document.querySelector('#profileMilestoneGroup-journey').textContent"), "N5 Journey");
+  assert.equal(await evaluate("document.querySelector('#profileMilestoneGroup-journey').textContent"), "SJP-5 Journey");
   assert.ok(!(await groupIds()).includes("review-planned"));
   await filter("progress");
   assert.ok((await groupIds()).includes("n5-first-kana-session"));

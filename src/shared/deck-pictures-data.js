@@ -64,7 +64,7 @@
     ["sydney-opera-house","landmarks/tatemono2_10.png","The Sydney Opera House","https://www.irasutoya.com/2012/07/blog-post_11.html"],
     ["listening","language_four_skills/study_gogaku_man_listning.png","A man studying a language by listening","https://www.irasutoya.com/2019/01/blog-post_891.html"],
     ["reading-language","language_four_skills/study_gogaku_man_reading.png","A man studying a language by reading","https://www.irasutoya.com/2019/01/blog-post_891.html"],
-    ["speaking","language_four_skills/study_gogaku_man_speaking.png","A man practising speaking a language","https://www.irasutoya.com/2019/01/blog-post_891.html"],
+    ["speaking","language_four_skills/study_gogaku_man_speaking.png","A man practicing speaking a language","https://www.irasutoya.com/2019/01/blog-post_891.html"],
     ["writing-language","language_four_skills/study_gogaku_man_writing.png","A man studying a language by writing","https://www.irasutoya.com/2019/01/blog-post_891.html"],
     ["library","library_building/tatemono_tosyokan.png","A library building","https://www.irasutoya.com/2013/02/blog-post_7440.html"],
     ["japan-map","maps/nihonchizu.png","A map of Japan","https://www.irasutoya.com/2013/02/blog-post_2906.html"],

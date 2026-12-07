@@ -77,7 +77,7 @@
     ["sydney-opera-house", "landmarks/tatemono2_10.png", "The Sydney Opera House", "australia sydney landmark"],
     ["listening", "language_four_skills/study_gogaku_man_listning.png", "A man studying a language by listening", "language study listen"],
     ["reading-language", "language_four_skills/study_gogaku_man_reading.png", "A man studying a language by reading", "language study read book"],
-    ["speaking", "language_four_skills/study_gogaku_man_speaking.png", "A man practising speaking a language", "language study speak say"],
+    ["speaking", "language_four_skills/study_gogaku_man_speaking.png", "A man practicing speaking a language", "language study speak say"],
     ["writing-language", "language_four_skills/study_gogaku_man_writing.png", "A man studying a language by writing", "language study write"],
     ["library", "library_building/tatemono_tosyokan.png", "A library building", "library building book"],
     ["japan-map", "maps/nihonchizu.png", "A map of Japan", "japan map country"],

@@ -176,7 +176,7 @@
               { label: "ケン · Ken", ja: "あ、{こんばんは}。", romaji: "A, konbanwa.", en: "Oh, good evening." }
             ]
           },
-          { type: "tip", title: "No second introduction", text: "Mai doesn't introduce herself again: they already know each other. She adds さん after Ken's name, a courtesy for other people's names that you'll practise in Lesson 3. あ is a small \"oh\" of recognition." },
+          { type: "tip", title: "No second introduction", text: "Mai doesn't introduce herself again: they already know each other. She adds さん after Ken's name, a courtesy for other people's names that you'll practice in Lesson 3. あ is a small \"oh\" of recognition." },
           {
             type: "check",
             prompt: "At an evening reception, you walk up to someone to say hello. Which greeting fits?",
@@ -517,7 +517,7 @@
         ]
       },
       { type: "text", text: "Mai needs a pen to fill in her name card. Yuki is helping at reception and passes her one. Listen to how little they need to say. You'll also learn another reply to thanks and three ways to say goodbye." },
-      { type: "tip", title: "Conversation helpers", text: "ペン means pen. ペン、おねがいします means \"A pen, please\": use the name of what you need, then おねがいします. はい answers a call for attention or means yes. どうぞ means \"here you are\" when handing something over. いえいえ is \"no problem\" after thanks; you'll practise it in Lesson 4." },
+      { type: "tip", title: "Conversation helpers", text: "ペン means pen. ペン、おねがいします means \"A pen, please\": use the name of what you need, then おねがいします. はい answers a call for attention or means yes. どうぞ means \"here you are\" when handing something over. いえいえ is \"no problem\" after thanks; you'll practice it in Lesson 4." },
       {
         type: "list",
         title: "By the end of this lesson you can",
@@ -640,12 +640,12 @@
           },
           {
             type: "check",
-            prompt: "You bring your neighbour a parcel that was left at your door. She thanks you. Practise the full \"you're welcome\" reply.",
+            prompt: "You bring your neighbour a parcel that was left at your door. She thanks you. Practice the full \"you're welcome\" reply.",
             sentence: "Neighbour: ありがとうございます。\nYou: ＿＿。",
             choices: [
               { text: "どういたしまして" },
               { text: "ありがとうございます", feedback: "Your neighbour is thanking you for bringing the parcel. Return her thanks with どういたしまして." },
-              { text: "すみません", feedback: "There's no apology or request here. Practise the full reply to her thanks: どういたしまして." }
+              { text: "すみません", feedback: "There's no apology or request here. Practice the full reply to her thanks: どういたしまして." }
             ],
             answer: 0,
             correct: "どういたしまして, \"You're welcome\", is the one for this moment."
@@ -5258,7 +5258,7 @@
 
   const LANGUAGES = {
     minutes: 8,
-    intro: "Tell a country, a nationality and a language apart. Ask about a language class and its teacher, practise the short exchange, then check yourself and send the lesson to Anki.",
+    intro: "Tell a country, a nationality and a language apart. Ask about a language class and its teacher, practice the short exchange, then check yourself and send the lesson to Anki.",
     lead: [
       {
         "type": "scene",
@@ -7780,7 +7780,7 @@
           {
             "type": "tip",
             "title": "はい with a friend isn't a mistake",
-            "text": "うん practises the familiar style here, but a polite はい to a friend isn't a grammar error. People mix polite and casual for emphasis, humour or a change of tone."
+            "text": "うん practices the familiar style here, but a polite はい to a friend isn't a grammar error. People mix polite and casual for emphasis, humour or a change of tone."
           },
           {
             "type": "check",
@@ -7877,7 +7877,7 @@
           {
             "type": "tip",
             "title": "Answer the question, then add the fact",
-            "text": "Use full replies while you practise: うん、[今日|きょう] if the test is today, ううん、[明日|あした] if it's tomorrow. The information carries the answer, so listen to the question rather than saying ううん automatically."
+            "text": "Use full replies while you practice: うん、[今日|きょう] if the test is today, ううん、[明日|あした] if it's tomorrow. The information carries the answer, so listen to the question rather than saying ううん automatically."
           },
           {
             "type": "check",

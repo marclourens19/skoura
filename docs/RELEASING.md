@@ -57,23 +57,58 @@ many pictures it includes. A signed release stops if any picture is missing;
 set `SKOURA_ALLOW_NO_PICTURES=1` only to ship deliberately with placeholders.
 An unsigned test build always works, with or without pictures.
 
+Only the pictures the app shows ship. `scripts/pictures.js` finds them (a
+manifest file whose path appears in `src/`), and
+`scripts/electron-builder.config.cjs` leaves the rest of the folder out:
+`_preview/` (scratch), `books/` (the Skoura Books' sources; their pages ship
+already drawn in `reading-library/`) and any picture still waiting for
+review. They stay on disk. `npm run verify:installer` fails if `app.asar`
+carries any いらすとや file the app doesn't show.
+
 ## Books
 
 The Reading shelf's books are git-ignored too. Official builds carry them in
 `reading-library/` at the repository root (a `catalogue.json` and one folder
 per book), and they install as `resources/reading-library`. A public release
 stops if the folder is missing; set `SKOURA_ALLOW_NO_BOOKS=1` only to ship an
-empty shelf on purpose.
+empty shelf on purpose. The Skoura Books' sources and the tools that draw and
+voice them are not in this repository: official builds take the finished
+`reading-library/` from the release PC. A source checkout without it still
+works, with an empty shelf.
+
+## Voice clips
+
+Every speaker button plays a pre-made VOICEVOX clip, so it sounds on the
+first click with no engine to wait for. The clips are not in this repository
+(about 131 MB); make them from the pinned engine before a build:
+
+- `npm run vocab-audio`: Vocab's cards and Practice's Listening words, into
+  `assets/vocab-audio` (7,546 clips, about 32 MB).
+- `npm run speech-audio`: Grammar's listen buttons at both speeds, Kanji's
+  words, readings and sentences, Listen to kana and the Settings sample, into
+  `assets/speech-audio` (12,784 clips, about 99 MB; about 7 hours from
+  scratch).
+
+Both need the engine first (`npm run voice:fetch`, then
+`npm run voice:prepare`) and make only what's missing; WAV already said is
+kept in `vendor/voicevox-*-cache`. The clip lists,
+`src/shared/vocab-audio-data.js` and `src/shared/speech-audio-data.js`, are
+in the repository. The installer build stops if any clip on those lists is
+missing (`scripts/lib/clip-check.js`), and `npm run verify:installer` checks
+that every one is inside `app.asar`. A source checkout without the clips
+still works: the app says each line live.
 
 ## Build an unsigned public release
 
 Use this until a code-signing certificate is set up.
 
-1. Prepare the pictures (see Pictures), the books (see Books) and the voice
-   (`npm run voice:fetch`, then `npm run voice:prepare`).
+1. Prepare the pictures (see Pictures), the books (see Books), the voice
+   (`npm run voice:fetch`, then `npm run voice:prepare`) and the voice clips
+   (`npm run vocab-audio`, then `npm run speech-audio`; see Voice clips).
 2. Run `npm run release:win:unsigned`. It checks dependency advisories, runs
-   the full test suite, builds the installer, checks that the voice engine and
-   books are inside it, and writes `release/SHA256SUMS.txt`.
+   the full test suite, builds the installer, checks that the voice engine,
+   the books and every voice clip are inside it (and no いらすとや picture the
+   app doesn't show), and writes `release/SHA256SUMS.txt`.
 3. Install `release/Skoura-Setup-<version>-x64.exe` and try it before
    publishing.
 4. Create the GitHub release from a version tag, mark it as a pre-release, and
@@ -83,7 +118,8 @@ Use this until a code-signing certificate is set up.
 ## Build a signed public release
 
 1. Start from a clean Git checkout.
-2. Run `npm ci`, and set the picture source (see Pictures).
+2. Run `npm ci`, set the picture source (see Pictures), and make the voice
+   clips (see Voice clips).
 3. Run `npm run release:win`.
 4. Install the resulting `release/Skoura-Setup-<version>-x64.exe` on a clean
    Windows test account or virtual machine.
