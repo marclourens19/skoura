@@ -120,6 +120,28 @@ if (listed.status !== 0) throw new Error(listed.stderr || "Could not inspect app
 for (const forbidden of ["\\tests\\", "\\assets\\source\\", "\\assets\\resources\\", "Start Skoura.bat", "\\reading-plan\\", "\\scripts\\"]) {
   if (listed.stdout.includes(forbidden)) throw new Error(`Developer-only content entered app.asar: ${forbidden}`);
 }
+// Nothing private inside: every text file in app.asar passes the same check
+// as src/ (scripts/lib/private-traces.js), except third-party data under
+// assets/third-party, which isn't Skoura's writing.
+{
+  const asarApi = require("@electron/asar");
+  const { findPrivateTraces, TEXT_FILE } = require("./lib/private-traces");
+  const textFiles = listed.stdout.split(/\r?\n/).map((entry) => entry.trim())
+    .filter((entry) => entry && TEXT_FILE.test(entry) && !entry.startsWith("\\assets\\third-party\\") && !entry.startsWith("\\node_modules\\"));
+  const traces = [];
+  for (const entry of textFiles) {
+    let data;
+    try {
+      data = asarApi.extractFile(asar, entry.replace(/^\\/, ""));
+    } catch {
+      continue; // a folder whose name looks like a file
+    }
+    for (const hit of findPrivateTraces(data.toString("utf8"))) traces.push(`${entry}:${hit.line} (${hit.rule}): ${hit.text}`);
+  }
+  if (!textFiles.length) throw new Error("Could not find app.asar's text files to check.");
+  if (traces.length) throw new Error(`app.asar carries private notes:\n${traces.slice(0, 20).join("\n")}`);
+  process.stdout.write(`Private notes: none in ${textFiles.length} text files in app.asar.\n`);
+}
 for (const required of [
   "\\src\\main\\main.js", "\\src\\main\\preload.js", "\\src\\index.html",
   "\\src\\main\\anki\\database.js", "\\src\\main\\anki\\history-worker.js",

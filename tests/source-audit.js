@@ -227,4 +227,27 @@ const collisions = [...declaredBy]
   .map(([name, scripts]) => `${name} (${scripts.join(", ")})`);
 assert.deepEqual(collisions, [], `Renderer scripts share one global scope, so each top-level name needs one owner: ${collisions.join("; ")}`);
 
+// Nothing private ships: no pointers to private plan or notes files, no
+// development-session notes or tool names, no notes about one person's
+// choices, no private paths (scripts/lib/private-traces.js). This covers
+// src/ and the docs that go into the installer; verify-installer checks the
+// built app.asar the same way.
+{
+  const { findPrivateTraces, TEXT_FILE } = require("../scripts/lib/private-traces");
+  const shippedDocs = ["package.json", "LICENSE", "docs/SECURITY.md", "docs/PRIVACY.md", "docs/TERMS.md", "docs/THIRD_PARTY_NOTICES.md", "docs/ASSET_PROVENANCE.md"];
+  const sourceFiles = [];
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (TEXT_FILE.test(entry.name) && !["unpacked-files.json", "build-mode.json"].includes(entry.name)) sourceFiles.push(path.relative(appDir, full));
+    }
+  })(sourceDir);
+  const traces = [...sourceFiles, ...shippedDocs].flatMap((file) => findPrivateTraces(read(file)).map((hit) => `${file}:${hit.line} (${hit.rule}): ${hit.text}`));
+  assert.deepEqual(traces, [], `Shipped files must not carry private notes:\n${traces.join("\n")}`);
+  for (const sample of ["(some-plan/X.md)", "(notes/PLAN-X.md)", "such as Claude", "(Session 3)", "(the user's rule)", "C:\\Users\\someone\\Desktop", "/Users/someone/Desktop"]) {
+    assert.ok(findPrivateTraces(sample).length, `The private-notes check must catch "${sample}".`);
+  }
+}
+
 process.stdout.write(`Source audit passed (${cssClasses.length} CSS classes, ${usedProperties.size} theme properties, ${declaredBy.size} top-level renderer names)\n`);

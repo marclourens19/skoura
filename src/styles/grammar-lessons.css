@@ -733,7 +733,7 @@
 /* Listen buttons: the app's round speaker at the
    right of each sentence, so the text keeps its place. */
 .grammar-listen-slot:empty { display: none; }
-/* Rule (the user's, 29 Nov 2026): a Grammar listen button has no fill of its
+/* Rule: a Grammar listen button has no fill of its
    own. Its inner circle is always the colour of whatever it sits on (the
    sand of an example, the white of a card), at rest and on hover; only the
    blue playing state fills it. */

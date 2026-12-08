@@ -1,4 +1,4 @@
-/* Pictures and icons are never dragged (the user's rule): */
+/* Pictures and icons are never dragged: */
 img, svg, picture, canvas, video { -webkit-user-drag: none; user-select: none; }
 a { -webkit-user-drag: none; }
 
