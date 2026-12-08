@@ -71,7 +71,9 @@ assert.equal(srsApi.isUnlocked(gaku, radicalSrs, 1), false, "a kanji waits for i
 // Everyday answers count, as WaniKani's hidden allowed meanings do, without
 // showing in the lesson.
 const wordItem = (text) => course.items.find((item) => item.type === "word" && item.text === text);
-[["下さい", "please"], ["何～", "how many"], ["十日", "the 10th"], ["二十日", "20th"], ["午前", "a.m."], ["見る", "watch"], ["電話", "phone"], ["大人", "grown-up"]]
+[["下さい", "please"], ["何～", "how many"], ["十日", "the 10th"], ["二十日", "20th"], ["午前", "a.m."], ["見る", "watch"], ["電話", "phone"], ["大人", "grown-up"],
+  // Meanings are shown in British spelling; the American spelling still counts.
+  ["上手", "skilful"], ["上手", "skillful"], ["下手", "unskilful"], ["下手", "unskillful"]]
   .forEach(([text, typed]) => assert.equal(srsApi.checkAnswer(course, wordItem(text), "meaning", typed).verdict, "correct", `${text} accepts "${typed}"`));
 assert.equal(srsApi.checkAnswer(course, wordItem("休む"), "meaning", "tor est").verdict, "close", "a typo in the leading \"to\" still counts");
 assert.equal(srsApi.checkAnswer(course, course.byId.get(srsApi.kanjiItemId("一")), "meaning", "1").verdict, "correct", "a number kanji accepts its digits");

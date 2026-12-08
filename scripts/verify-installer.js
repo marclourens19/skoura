@@ -124,27 +124,57 @@ for (const required of [
   "\\src\\main\\main.js", "\\src\\main\\preload.js", "\\src\\index.html",
   "\\src\\main\\anki\\database.js", "\\src\\main\\anki\\history-worker.js",
   "\\src\\shared\\anki-analysis.js", "\\src\\renderer\\bootstrap.js",
-  "\\src\\renderer\\feature-loader.js", "\\src\\renderer\\virtual-collection.js",
+  "\\src\\renderer\\feature-loader.js",
   "\\LICENSE", "\\docs\\SECURITY.md", "\\docs\\PRIVACY.md", "\\docs\\THIRD_PARTY_NOTICES.md", "\\docs\\ASSET_PROVENANCE.md"
 ]) {
   if (!listed.stdout.includes(required)) throw new Error(`Runtime content is missing from app.asar: ${required}`);
 }
 
-// いらすとや pictures: only the ones the app shows may ship (the permission
-// terms want as few handed out as possible). Never _preview/ (scratch) or
-// books/ (the Skoura Books' sources), nor any file the picture lists don't use.
+// いらすとや pictures: いらすとや's permission holds only while the app can't
+// export or pass them on, so none may ship as an image file. The ones the app
+// shows (and only those) are in the scrambled bundle, which must carry no
+// picture signature and give back every picture exactly as the manifest
+// records it; every Skoura Book page and cover must be scrambled too.
 {
-  const { usedPictures } = require("./pictures");
+  const { usedPictures, readManifest } = require("./pictures");
+  const { openBundle, fileSignatures } = require("../src/main/picture-bundle");
+  const { plainSkouraBookPictures } = require("./lib/protected-assets");
+  const resources = path.join(releaseDir, "win-unpacked", "resources");
+  const loose = listed.stdout.split(/\r?\n/).filter((entry) => entry.startsWith("\\assets\\illustrations\\irasutoya\\") && path.extname(entry));
+  if (loose.length) throw new Error(`app.asar carries ${loose.length} loose いらすとや file(s) (first: ${loose.slice(0, 3).join(", ")}).`);
+  const pictureDir = path.join(resources, "pictures");
+  const besideBundle = fs.existsSync(pictureDir) ? fs.readdirSync(pictureDir).filter((name) => name !== "irasutoya.skp") : [];
+  if (besideBundle.length) throw new Error(`resources/pictures holds more than the bundle: ${besideBundle.join(", ")}`);
+  const bundlePath = path.join(pictureDir, "irasutoya.skp");
+  const allowNoPictures = allowUnsignedTest || process.env.SKOURA_ALLOW_NO_PICTURES === "1";
   const used = usedPictures();
-  const prefix = "\\assets\\illustrations\\irasutoya\\";
-  const shipped = listed.stdout.split(/\r?\n/)
-    .filter((entry) => entry.startsWith(prefix) && path.extname(entry))
-    .map((entry) => entry.slice(prefix.length).split("\\").join("/"));
-  const extra = shipped.filter((file) => !used.has(file));
-  if (extra.length) {
-    throw new Error(`app.asar carries ${extra.length} いらすとや file(s) the app doesn't show (first: ${extra.slice(0, 5).join(", ")}).`);
+  if (fs.existsSync(bundlePath)) {
+    const signatures = fileSignatures(bundlePath);
+    if (signatures.length) throw new Error(`The picture bundle isn't scrambled: it contains ${signatures.join(", ")}.`);
+    const expected = new Map(readManifest().map((entry) => [entry.file.split(path.sep).join("/"), entry.sha256]));
+    const bundle = openBundle(bundlePath);
+    try {
+      const files = bundle.files();
+      const extra = files.filter((file) => !used.has(file));
+      if (extra.length) throw new Error(`The picture bundle carries ${extra.length} picture(s) the app doesn't show (first: ${extra.slice(0, 5).join(", ")}).`);
+      const missing = [...used].filter((file) => !bundle.has(file));
+      if (missing.length && !allowNoPictures) throw new Error(`The picture bundle is missing ${missing.length} picture(s) the app shows (first: ${missing.slice(0, 5).join(", ")}).`);
+      const wrong = files.filter((file) => {
+        const data = bundle.read(file);
+        return !data || createHash("sha256").update(data).digest("hex") !== expected.get(file);
+      });
+      if (wrong.length) throw new Error(`${wrong.length} picture(s) in the bundle don't match the manifest (first: ${wrong.slice(0, 5).join(", ")}).`);
+      process.stdout.write(`Pictures: ${files.length} いらすとや pictures in the scrambled bundle, all shown by the app; no loose picture file.\n`);
+    } finally {
+      bundle.close();
+    }
+  } else if (!allowNoPictures) {
+    throw new Error("The release is missing the picture bundle (resources/pictures/irasutoya.skp).");
+  } else {
+    process.stdout.write("Pictures: no bundle in this build; the app shows placeholders.\n");
   }
-  process.stdout.write(`Pictures: ${shipped.length} いらすとや pictures in app.asar, all shown by the app.\n`);
+  const plainPages = plainSkouraBookPictures(path.join(resources, "reading-library"));
+  if (plainPages.length) throw new Error(`${plainPages.length} Skoura Book picture(s) ship unscrambled (first: ${plainPages.slice(0, 3).join(", ")}).`);
 }
 
 // The pre-made voice clips (not in git; npm run vocab-audio and

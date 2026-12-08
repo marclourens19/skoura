@@ -1086,12 +1086,22 @@ button.kh-dictionary-card:hover { border-color: var(--type-strong); }
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 6px;
 }
-.kanji-practice-grid .kana-cell { min-height: 60px; }
+.kanji-practice-grid .kana-cell { min-width: 0; min-height: 60px; padding-inline: 4px; overflow: hidden; }
 .kanji-practice-grid .kana-cell-glyph { font-size: 24px; }
-.kanji-practice-grid .kana-cell small { max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; }
-/* Words take wider tiles, and a longer word gets a smaller prompt. */
+.kanji-practice-grid .kana-cell small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* Words take wider tiles, and a longer word gets a smaller prompt so it stays
+   inside its tile; seven characters or more (よろしくおねがいします) break
+   onto two even lines. */
 .kanji-practice-grid.is-words { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
-.kanji-practice-grid.is-words .kana-cell-glyph { font-size: 20px; white-space: nowrap; }
+.kanji-practice-grid.is-words .kana-cell-glyph { max-width: 100%; font-size: 20px; white-space: nowrap; }
+.kanji-practice-grid.is-words .kana-cell-glyph[data-length="5"] { font-size: 17px; }
+.kanji-practice-grid.is-words .kana-cell-glyph[data-length="6"] { font-size: 15px; }
+.kanji-practice-grid.is-words .kana-cell-glyph:is([data-length="7"], [data-length="8"], [data-length="9"]) {
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: normal;
+  text-wrap: balance;
+}
 .kanji-practice .kana-prompt[data-length="2"] { font-size: clamp(72px, min(11vw, 15vh), 128px); }
 .kanji-practice .kana-prompt[data-length="3"] { font-size: clamp(58px, min(8.5vw, 12vh), 100px); }
 .kanji-practice .kana-prompt:is([data-length="4"], [data-length="5"]) { font-size: clamp(46px, min(6.5vw, 10vh), 80px); white-space: nowrap; }

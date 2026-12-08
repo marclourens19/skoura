@@ -22,7 +22,6 @@
 
   const SECTIONS = Object.freeze(["kana", "vocab", "kanji", "grammar", "anki", "today"]);
   const ACCOUNT_SECTIONS = Object.freeze(["anki", "today"]);
-  const METRICS = Object.freeze(["minutes", "answers", "accuracy"]);
   // A timer left running is not study.
   const MAX_SESSION_MINUTES = 180;
   // The colour steps for each measure, lowest first; 0 is an empty day.
@@ -172,7 +171,6 @@
   return Object.freeze({
     SECTIONS,
     ACCOUNT_SECTIONS,
-    METRICS,
     STEPS,
     dayTotals,
     valueOf,

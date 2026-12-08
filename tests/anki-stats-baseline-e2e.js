@@ -205,7 +205,6 @@ async function run() {
       && elements.ankiHistoryCount.textContent === "12 sessions";
 
     await showView("vocab");
-    setVocabMode("review");
     vocabDataStore.addRepairSession(fixture.recordedPractice);
     const recovery = {};
     for (const state of ["sameDay", "firstLaterDay", "twoLaterDays", "laterMiss"]) {

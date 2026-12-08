@@ -228,28 +228,6 @@ async function run() {
     await refreshLifetimeAnkiPerformance(true);
   })()`);
 
-  // The vocabulary quick setup is a keyboard-addressable popover, not a hover menu.
-  await window.webContents.executeJavaScript(`(async () => {
-    await showView("vocab");
-    setVocabMode("practice");
-    await new Promise(requestAnimationFrame);
-    if (!foundationSession) startFoundationSession();
-    await new Promise(requestAnimationFrame);
-    document.querySelector("#vocabFoundationQuickToggle").focus();
-  })()`);
-  await sendKey(window, "ArrowDown");
-  state = await window.webContents.executeJavaScript(`({
-    open: !document.querySelector("#vocabFoundationQuickMenu").hidden,
-    focused: document.activeElement === document.querySelector("#vocabFoundationQuickSource"),
-    activeId: document.activeElement?.id,
-    role: document.querySelector("#vocabFoundationQuickMenu").getAttribute("role")
-  })`);
-  assert.deepEqual(state, { open: true, focused: true, activeId: "vocabFoundationQuickSource", role: "dialog" });
-  checks += 3;
-  await sendKey(window, "Escape");
-  assert.equal(await window.webContents.executeJavaScript('document.activeElement === document.querySelector("#vocabFoundationQuickToggle")'), true);
-  checks += 1;
-
   // Every button on Vocab's My decks and Dictionary pages has a name. (The
   // Lessons and Portfolio tabs were removed on 26 November 2026.)
   const unnamedVocabButtons = await window.webContents.executeJavaScript(`(() => {
@@ -836,14 +814,12 @@ async function run() {
   const liveState = await window.webContents.executeJavaScript(`({
     timerIsLive: Boolean(document.querySelector("#ankiSessionTime").closest("[aria-live]")),
     kanaPromptIsLive: document.querySelector("#kanaPrompt").hasAttribute("aria-live"),
-    vocabPromptIsLive: document.querySelector("#vocabFoundationPrompt").hasAttribute("aria-live"),
     atomicStatuses: [...document.querySelectorAll('[role="status"][aria-live]')]
       .every((node) => node.getAttribute("aria-atomic") === "true" || node.id === "ankiConnectionPill")
   })`);
   assert.deepEqual(liveState, {
     timerIsLive: false,
     kanaPromptIsLive: false,
-    vocabPromptIsLive: false,
     atomicStatuses: true
   });
   checks += 4;

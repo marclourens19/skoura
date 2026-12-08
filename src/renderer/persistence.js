@@ -569,7 +569,6 @@ function saveAnkiStats(session = null) {
     ankiStatsVersion += 1;
     saveJson(ANKI_STATS_KEY, ankiStats);
   }
-  refreshVocabFromAnkiIfLoaded();
 }
 
 async function loadAnkiSessionDetail(id) {

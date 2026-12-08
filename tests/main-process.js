@@ -329,13 +329,6 @@ process.on("exit", () => {
   const refused = await createAnkiConnect({ port: transport.port }).ankiConnectRequest("version");
   assert.deepEqual(refused, { error: "unavailable" }, "a closed port reads as AnkiConnect being unavailable");
 
-  // Oversized media becomes an ordinary "too large to preview" answer.
-  const media = await startFakeAnkiConnect((_action, _params, response) => sendResult(response, "A".repeat(4096)));
-  assert.deepEqual(
-    await createAnkiConnect({ port: media.port, maxBytes: 1024 }).ankiMediaData("large.png"),
-    { available: false, reason: "Media file is too large to preview safely." }
-  );
-  await media.close();
 
   // Today's card count: only cards changed since the session start are read,
   // and a card Anki has not touched since the previous poll is not read again.
@@ -468,7 +461,7 @@ assert.equal(navigationPrevented("skoura://settings"), true);
 // startup work of its own. main.js is loaded against a stand-in electron
 // module so the test sees exactly what each launch registers and starts.
 function loadMainProcess({ hasLock }) {
-  const calls = { quit: 0, whenReady: 0, appEvents: [], ipcChannels: [] };
+  const calls = { quit: 0, whenReady: 0, appEvents: [], ipcChannels: [], schemes: [] };
   const app = {
     setPath() {},
     getPath: () => os.tmpdir(),
@@ -493,7 +486,8 @@ function loadMainProcess({ hasLock }) {
   const standIn = new Module(electronPath);
   standIn.filename = electronPath;
   standIn.loaded = true;
-  standIn.exports = { app, ipcMain };
+  const protocol = { registerSchemesAsPrivileged: (schemes) => calls.schemes.push(...schemes) };
+  standIn.exports = { app, ipcMain, protocol };
   require.cache[electronPath] = standIn;
   delete require.cache[mainPath];
   try {
@@ -516,6 +510,8 @@ assert.equal(firstLaunch.whenReady, 1, "The first launch starts the app once Ele
 assert.ok(firstLaunch.appEvents.includes("second-instance"), "The first launch listens for later launches.");
 assert.ok(firstLaunch.ipcChannels.includes("store-hydrate-sync"), "Hydration is registered before any page loads.");
 assert.ok(firstLaunch.ipcChannels.includes("picture-files-sync"), "The picture list is registered before any page loads.");
+// The pictures' own protocol gets its privileges before "ready" (picture-store.js).
+assert.deepEqual(firstLaunch.schemes, [{ scheme: "skoura-picture", privileges: { standard: true, secure: true } }], "The picture protocol is registered before Electron is ready.");
 
 // Persistence: a complete file replaces the temporary file atomically and survives reread.
 (async () => {

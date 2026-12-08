@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:;" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: skoura-picture:; media-src 'self' data:; object-src 'none'; base-uri 'none';" />
     <title>Skoura</title>
     <link rel="icon" href="../assets/app/app-icon-32.png" />
     <script src="renderer/theme-init.js"></script>
@@ -18,12 +18,11 @@
     <link rel="stylesheet" href="styles/profile.css" />
     <link rel="stylesheet" href="styles/settings.css" />
     <link rel="stylesheet" href="styles/kana.css" />
-    <link rel="stylesheet" href="styles/vocab-drill.css" />
+    <link rel="stylesheet" href="styles/vocab.css" />
     <link rel="stylesheet" href="styles/kanji.css" />
     <link rel="stylesheet" href="styles/kanji-home.css" />
     <link rel="stylesheet" href="styles/reading.css" />
     <link rel="stylesheet" href="styles/exam.css" />
-    <link rel="stylesheet" href="styles/anki-repair.css" />
     <link rel="stylesheet" href="styles/grammar.css" />
     <link rel="stylesheet" href="styles/grammar-lessons.css" />
     <link rel="stylesheet" href="styles/vocab-home.css" />
@@ -1282,12 +1281,6 @@
             <p id="vocabPageDescription">Every N5 word in one deck, Skoura N5, with short daily reviews.</p>
           </div>
           <div class="topbar-actions vocab-header-actions">
-            <div id="vocabTaskCountdown" class="task-countdown" hidden>
-              <span>Daily task</span>
-              <strong id="vocabTaskCountdownTime">10:00 remaining</strong>
-            </div>
-            <button id="vocabOpenSettings" class="button button-secondary grammar-lesson-end-compact" type="button">Practice settings</button>
-            <button id="vocabFoundationEnd" class="button button-secondary grammar-lesson-end-compact" type="button" hidden>End session</button>
             <button id="vocabHeaderBack" class="button button-secondary kh-header-back" type="button" hidden>
               <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
               <span>Home</span>
@@ -1369,61 +1362,6 @@
             </div>
           </div>
         </header>
-
-        <section id="vocabPracticeControls" class="controls practice-controls drill-header-controls vocab-practice-controls" aria-label="Practice settings" hidden>
-          <div class="drill-primary-controls">
-
-            <div id="vocabPracticeConfiguration" class="practice-options vocab-practice-configuration">
-            <div id="vocabFoundationQuickPicker" class="vocab-quick-picker">
-              <button
-                id="vocabFoundationQuickToggle"
-                class="vocab-quick-toggle"
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                aria-controls="vocabFoundationQuickMenu"
-              >
-                <span id="vocabFoundationQuickMeta">5-word practice</span>
-                <strong id="vocabFoundationQuickSummary">Core beginner</strong>
-                <span class="vocab-quick-chevron" aria-hidden="true"></span>
-              </button>
-              <div id="vocabFoundationQuickMenu" class="vocab-quick-menu" role="dialog" aria-label="Quick practice setup" hidden>
-                <div class="vocab-quick-menu-heading">
-                  <strong>Quick practice setup</strong>
-                  <span>Choose one category and a word target.</span>
-                </div>
-                <label class="vocab-quick-field" for="vocabFoundationQuickSource">
-                  <span>Category</span>
-                  <select id="vocabFoundationQuickSource"></select>
-                </label>
-                <label class="vocab-quick-field" for="vocabFoundationQuickSize">
-                  <span>Words in this session</span>
-                  <select id="vocabFoundationQuickSize">
-                    <option value="5">5 words</option>
-                    <option value="10">10 words</option>
-                    <option value="15">15 words</option>
-                    <option value="20">20 words</option>
-                  </select>
-                </label>
-                <p id="vocabFoundationQuickAvailability" class="vocab-quick-availability"></p>
-                <button id="vocabFoundationQuickAdvanced" class="text-button" type="button">Combine multiple sets</button>
-              </div>
-            </div>
-
-              <button id="vocabFoundationOpenPicker" class="picker-button" type="button" hidden>
-                <span>Practice set</span>
-                <strong id="vocabFoundationSelectionCount">1 category selected</strong>
-              </button>
-            </div>
-          </div>
-
-            <div id="vocabPracticeStopwatch" class="stopwatch">
-              <span class="stopwatch-label">Optional timer</span>
-              <strong id="vocabFoundationTimerDisplay">00:00</strong>
-              <button id="vocabFoundationTimerToggle" class="icon-button" type="button">Start</button>
-              <button id="vocabFoundationTimerReset" class="icon-button" type="button">Reset</button>
-            </div>
-          </section>
 
         <div id="vocabHomeFrame" class="vocab-home-frame">
           <div id="vocabHomeScroll" class="vocab-home-scroll">
@@ -1558,451 +1496,7 @@
           </div>
         </section>
 
-        <section id="vocabPracticePage" class="vocab-practice-page" aria-labelledby="vocabPracticeTab" hidden>
-          <section id="vocabFoundationDrill" class="practice-layout">
-            <article id="vocabFoundationIntroduce" class="game-card foundation-introduce" aria-label="Meet a new word" hidden>
-              <p class="eyebrow" id="vocabFoundationIntroduceStep">New word</p>
-              <div id="vocabFoundationIntroduceWord" class="kana-prompt vocab-word-prompt" lang="ja"></div>
-              <dl class="foundation-introduce-facts">
-                <div class="foundation-introduce-fact">
-                  <dt>Reading</dt>
-                  <dd id="vocabFoundationIntroduceReading"></dd>
-                </div>
-                <div class="foundation-introduce-fact">
-                  <dt>Meaning</dt>
-                  <dd id="vocabFoundationIntroduceMeaning"></dd>
-                </div>
-              </dl>
-              <button id="vocabFoundationIntroduceNext" class="button button-primary foundation-introduce-next" type="button">Got it</button>
-            </article>
-
-            <article id="vocabFoundationCard" class="game-card">
-              <div class="game-toolbar">
-                <div id="vocabFoundationDirectionOptions" class="direction-tabs" role="group" aria-label="Answer direction">
-                  <button class="direction-option" type="button" data-foundation-direction="meaning">Meaning</button>
-                  <button class="direction-option" type="button" data-foundation-direction="reading">Reading</button>
-                  <button class="direction-option" type="button" data-foundation-direction="mixed">Mixed</button>
-                  <button class="direction-option" type="button" data-foundation-direction="flexible">Either</button>
-                </div>
-                <label id="vocabFoundationInstantCheckLabel" class="auto-advance">
-                  <input id="vocabFoundationInstantCheck" type="checkbox" checked />
-                  <span>Instant check</span>
-                </label>
-                <label id="vocabFoundationAutoAdvanceLabel" class="auto-advance">
-                  <input id="vocabFoundationAutoAdvance" type="checkbox" checked />
-                  <span>Auto advance</span>
-                </label>
-              </div>
-
-              <p id="vocabFoundationPromptMode" class="eyebrow">Meaning recall</p>
-              <div id="vocabFoundationPrompt" class="kana-prompt vocab-word-prompt" lang="ja"></div>
-              <form id="vocabFoundationForm" autocomplete="off">
-                <label id="vocabFoundationInputLabel" for="vocabFoundationInput">Type the English meaning</label>
-                <div class="answer-row">
-                  <input id="vocabFoundationInput" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" spellcheck="false" />
-                  <button id="vocabFoundationCheck" class="button button-primary" type="submit">Check</button>
-                </div>
-              </form>
-              <div id="vocabFoundationFeedback" class="feedback" role="status" aria-live="polite" aria-atomic="true">Checks itself as you type.</div>
-            </article>
-
-            <aside class="stats-panel" aria-label="Vocabulary session statistics">
-              <div class="stat-grid">
-                <div class="stat">
-                  <span>Correct</span>
-                  <strong id="vocabFoundationCorrect">0</strong>
-                </div>
-                <div class="stat">
-                  <span>Incorrect</span>
-                  <strong id="vocabFoundationIncorrect">0</strong>
-                </div>
-                <div class="stat">
-                  <span>Accuracy</span>
-                  <strong id="vocabFoundationAccuracy">—</strong>
-                </div>
-                <div class="stat">
-                  <span>Avg. response</span>
-                  <strong id="vocabFoundationAverage">—</strong>
-                </div>
-              </div>
-
-              <div class="practice-path" aria-label="Collection path progress">
-                <div class="practice-path-head">
-                  <span class="eyebrow">Collection path</span>
-                  <span id="vocabFoundationPathCount" class="practice-path-count"></span>
-                </div>
-                <div class="practice-path-track" aria-hidden="true">
-                  <span id="vocabFoundationPathKnownBar" class="practice-path-seg is-known"></span>
-                  <span id="vocabFoundationPathLearningBar" class="practice-path-seg is-learning"></span>
-                </div>
-                <div class="practice-path-legend">
-                  <span class="practice-path-tag is-known"><strong id="vocabFoundationPathKnownCount">0</strong> known</span>
-                  <span class="practice-path-tag is-learning"><strong id="vocabFoundationPathLearningCount">0</strong> learning</span>
-                  <span class="practice-path-tag is-new"><strong id="vocabFoundationPathNewCount">0</strong> new</span>
-                </div>
-              </div>
-            </aside>
-          </section>
-        </section>
-
-        <section id="vocabLibraryPage" class="vocab-library-frame" aria-labelledby="vocabLibraryHeading" hidden>
-          <div id="vocabLibraryBody" class="vocab-library-body">
-            <section class="vocab-library-shell">
-              <header class="vocab-library-heading">
-                <div>
-                  <button id="vocabLibraryBack" class="vocab-decks-back" type="button">
-                    <svg class="study-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5L8 12l6.5 6.5" /></svg>
-                    <span>My decks</span>
-                  </button>
-                  <span class="eyebrow">N5 Vocabulary</span>
-                  <h2 id="vocabLibraryHeading">Vocabulary categories</h2>
-                  <p>Browse the comprehensive N5 reference, Genki sets, and your own collections. The JLPT does not publish an official vocabulary list.</p>
-                </div>
-                <div class="vocab-library-heading-actions">
-                  <label class="vocab-library-search">
-                    <span class="sr-only">Search vocabulary</span>
-                    <input id="vocabLibrarySearch" type="search" placeholder="Search words" autocomplete="off" />
-                  </label>
-                  <button id="vocabLibraryCreateSet" class="button button-primary" type="button">Create custom set</button>
-                  <div class="vocab-library-total" aria-label="Vocabulary collection size">
-                    <strong id="vocabLibraryTotal">720</strong>
-                    <span>words included</span>
-                  </div>
-                </div>
-              </header>
-
-              <div class="vocab-library-layout">
-                <nav id="vocabLibraryCategories" class="vocab-library-categories" aria-label="Vocabulary categories"></nav>
-
-                <section class="vocab-library-panel">
-                  <header class="vocab-library-panel-heading">
-                    <div>
-                      <span class="eyebrow">Current category</span>
-                      <h3 id="vocabLibraryCategoryTitle" role="status" aria-live="polite" aria-atomic="true">All vocabulary</h3>
-                      <p id="vocabLibraryCategorySummary">Every word currently included in the N5 reference collection.</p>
-                    </div>
-                    <div class="vocab-library-panel-actions">
-                      <button id="vocabLibraryEditSet" class="button button-secondary button-small" type="button" hidden>Edit set</button>
-                      <button id="vocabLibraryDeleteSet" class="button button-danger-soft button-small" type="button" hidden>Delete set</button>
-                      <span id="vocabLibraryCategoryCount" class="vocab-library-count">720 words</span>
-                    </div>
-                  </header>
-                  <div id="vocabLibraryWords" class="vocab-library-words"></div>
-                </section>
-              </div>
-            </section>
-          </div>
-          <div id="vocabLibraryScrollbar" class="settings-scrollbar vocab-page-scrollbar" aria-hidden="true" hidden>
-            <div id="vocabLibraryScrollbarThumb" class="settings-scrollbar-thumb"></div>
-          </div>
-        </section>
-
-        <!-- The Anki repair queue in Vocab. -->
-        <div id="vocabReviewPage" class="vocab-review-frame" aria-label="Anki repair" hidden>
-          <div id="vocabBody" class="vocab-body">
-          <div id="vocabIntro" class="vocab-intro">
-            <section class="vocab-decks-lists" aria-labelledby="vocabDecksListsTitle">
-              <div>
-                <h2 id="vocabDecksListsTitle">Word lists and your own sets</h2>
-                <p>Browse the N5 reference, the Genki sets and the sets you made for Practice.</p>
-              </div>
-              <button id="vocabLibraryOpen" class="button button-secondary" type="button">Browse word lists</button>
-            </section>
-            <section id="vocabStatusCard" class="vocab-status-card">
-              <div class="vocab-status-copy">
-                <span id="vocabStatusEyebrow" class="eyebrow">Repair queue</span>
-                <h2 id="vocabStatusTitle" role="status" aria-live="polite" aria-atomic="true">Checking your vocabulary history…</h2>
-                <p id="vocabStatusBody">The app is loading your saved Anki evidence.</p>
-              </div>
-              <button id="vocabStatusAction" class="button button-secondary" type="button" hidden>Check again</button>
-              <div class="vocab-status-metrics" aria-label="Vocabulary repair summary">
-                <div>
-                  <span>Needs repair</span>
-                  <strong id="vocabWeakCount">0</strong>
-                  <small>action now</small>
-                </div>
-                <div>
-                  <span>Practiced</span>
-                  <strong id="vocabPractisedCount">0</strong>
-                  <small>today</small>
-                </div>
-                <div>
-                  <span>Waiting</span>
-                  <strong id="vocabAwaitingCount">0</strong>
-                  <small>for Anki proof</small>
-                </div>
-                <div>
-                  <span>Recovered</span>
-                  <strong id="vocabRecoveredCount">0</strong>
-                  <small>confirmed</small>
-                </div>
-              </div>
-            </section>
-
-            <section id="vocabReadyContent" class="vocab-queue-card" hidden>
-              <div class="vocab-section-heading">
-                <div>
-                  <span class="eyebrow">Today’s focus</span>
-                  <h2>Words that need repair</h2>
-                </div>
-                <div class="vocab-active-filters" aria-label="Active practice settings">
-                  <span id="vocabDirectionSummary">Mixed recall</span>
-                  <span id="vocabSourceSummary">All compatible sources</span>
-                </div>
-              </div>
-              <div id="vocabCardList" class="vocab-card-list"></div>
-              <div class="vocab-queue-actions">
-                <p id="vocabExcludedSummary"></p>
-                <button id="vocabStartDrill" class="button button-primary" type="button">Start repair practice</button>
-              </div>
-            </section>
-
-            <section id="vocabRecoveryCard" class="vocab-recovery-card" hidden>
-              <div class="vocab-section-heading vocab-recovery-heading">
-                <div>
-                  <span class="eyebrow">Recovery tracker</span>
-                  <h2>What happened after practice</h2>
-                  <p id="vocabRecoverySummary">A word is only recovered after later Anki reviews confirm the repair lasted.</p>
-                </div>
-                <div id="vocabRecoveryFilters" class="vocab-recovery-filters" role="group" aria-label="Filter recovery tracker">
-                  <button type="button" class="active" data-vocab-recovery-filter="all">All</button>
-                  <button type="button" data-vocab-recovery-filter="practised-today">Practiced</button>
-                  <button type="button" data-vocab-recovery-filter="awaiting-confirmation">Waiting</button>
-                  <button type="button" data-vocab-recovery-filter="confirmed-recovered">Recovered</button>
-                </div>
-              </div>
-              <div id="vocabRecoveryList" class="vocab-recovery-list"></div>
-            </section>
-
-            <section id="vocabRecentCard" class="vocab-recent-card" hidden>
-              <div class="vocab-section-heading">
-                <div>
-                  <span class="eyebrow">Saved locally</span>
-                  <h2>Recent repair sessions</h2>
-                </div>
-              </div>
-              <div id="vocabRecentList" class="vocab-recent-list"></div>
-            </section>
-          </div>
-
-          <section id="vocabDrill" class="vocab-drill" hidden aria-labelledby="vocabDrillTerm">
-            <div class="vocab-drill-progress">
-              <span id="vocabDrillProgress">Card 1 of 1</span>
-              <button id="vocabDrillEnd" class="text-button" type="button">End practice</button>
-            </div>
-            <section class="vocab-practice-card">
-              <span id="vocabDrillMode" class="eyebrow">Meaning recall</span>
-              <h2 id="vocabDrillTerm" tabindex="-1"></h2>
-              <p id="vocabDrillPrompt"></p>
-              <div class="vocab-drill-evidence">
-                <span id="vocabDrillSource"></span>
-                <span id="vocabDrillReason"></span>
-              </div>
-              <div id="vocabDrillAnswer" class="vocab-answer-panel" hidden role="status" aria-live="polite" aria-atomic="true">
-                <span id="vocabDrillAnswerLabel" class="eyebrow">Answer</span>
-                <h3 id="vocabDrillAnswerText"></h3>
-                <p id="vocabDrillSupporting"></p>
-                <p id="vocabDrillWhy" class="vocab-drill-why"></p>
-                <div id="vocabDrillJudge" class="vocab-button-row vocab-answer-judge" hidden>
-                  <button id="vocabDrillForgot" class="button button-danger-soft" type="button">Forgot</button>
-                  <button id="vocabDrillSlow" class="button button-secondary" type="button">Recalled slowly</button>
-                  <button id="vocabDrillConfident" class="button button-primary" type="button">Recalled confidently</button>
-                </div>
-                <div id="vocabDrillMedia" class="vocab-media-strip" hidden></div>
-                <section class="vocab-prescription">
-                  <span class="eyebrow">Best next step</span>
-                  <h4 id="vocabDrillPrescriptionTitle"></h4>
-                  <p id="vocabDrillPrescriptionSummary"></p>
-                  <details class="vocab-drill-plan-details">
-                    <summary>Show the full repair steps</summary>
-                    <ol id="vocabDrillPrescriptionSteps"></ol>
-                  </details>
-                </section>
-              </div>
-              <div class="vocab-practice-actions">
-                <button id="vocabDrillReveal" class="button button-primary" type="button">Show answer</button>
-              </div>
-            </section>
-            <p class="vocab-keyboard-hint">Space reveals · 1 forgot · 2 recalled slowly · 3 recalled confidently</p>
-          </section>
-
-          <section id="vocabComplete" class="vocab-complete" hidden>
-            <section class="vocab-complete-card" role="status" aria-live="polite" aria-atomic="true">
-              <span class="eyebrow">Practice complete</span>
-              <h2 id="vocabCompleteHeadline" tabindex="-1"></h2>
-              <p id="vocabCompleteSummary"></p>
-              <div class="vocab-complete-stats">
-                <div><span>Practiced</span><strong id="vocabCompleteCount">0</strong></div>
-                <div><span>Confident</span><strong id="vocabCompleteConfident">0</strong></div>
-                <div><span>Slow</span><strong id="vocabCompleteSlow">0</strong></div>
-                <div><span>Forgot</span><strong id="vocabCompleteForgot">0</strong></div>
-              </div>
-              <div class="vocab-button-row">
-                <button id="vocabPracticeAgain" class="button button-secondary" type="button">Practice another queue</button>
-                <button id="vocabBackToList" class="button button-primary" type="button">Back to repair list</button>
-              </div>
-            </section>
-          </section>
-          </div>
-          <div id="vocabScrollbar" class="settings-scrollbar vocab-page-scrollbar" aria-hidden="true" hidden>
-            <div id="vocabScrollbarThumb" class="settings-scrollbar-thumb"></div>
-          </div>
-        </div>
       </section>
-
-      <dialog id="vocabSettingsDialog" class="settings-dialog vocab-settings-dialog">
-        <div class="settings-shell vocab-settings-shell">
-          <div class="dialog-heading">
-            <div>
-              <span class="eyebrow">Vocab</span>
-              <h2>Practice settings</h2>
-              <p>Choose what counts as vocabulary and how you want to retrieve it.</p>
-            </div>
-            <button id="vocabCloseSettings" class="icon-button" type="button" aria-label="Close">×</button>
-          </div>
-
-          <section class="vocab-settings-section">
-            <div class="settings-copy">
-              <h3>Queue size</h3>
-              <p>A short repair queue is usually more useful than exhausting every weak card.</p>
-            </div>
-            <div id="vocabQueueSizeOptions" class="vocab-option-grid vocab-option-grid-three" role="group" aria-label="Repair queue size">
-              <button class="vocab-setting-option" type="button" data-vocab-queue-size="5"><strong>5 cards</strong><small>Quick repair</small></button>
-              <button class="vocab-setting-option" type="button" data-vocab-queue-size="10"><strong>10 cards</strong><small>Balanced</small></button>
-              <button class="vocab-setting-option" type="button" data-vocab-queue-size="20"><strong>20 cards</strong><small>Deep review</small></button>
-            </div>
-          </section>
-
-          <section class="vocab-settings-section">
-            <div class="settings-copy">
-              <h3>Practice direction</h3>
-              <p>The answer stays hidden until you deliberately reveal it.</p>
-            </div>
-            <div id="vocabDirectionOptions" class="vocab-option-grid" role="group" aria-label="Vocabulary practice direction">
-              <button class="vocab-setting-option" type="button" data-vocab-direction="meaning"><strong>Meaning</strong><small>Japanese → meaning</small></button>
-              <button class="vocab-setting-option" type="button" data-vocab-direction="reading"><strong>Reading</strong><small>Kanji → reading</small></button>
-              <button class="vocab-setting-option" type="button" data-vocab-direction="mixed"><strong>Mixed</strong><small>Meaning and reading</small></button>
-              <button class="vocab-setting-option" type="button" data-vocab-direction="production"><strong>Sentence</strong><small>Use the word in context</small></button>
-            </div>
-          </section>
-
-          <section class="vocab-settings-section">
-            <div class="settings-copy">
-              <h3>Included decks</h3>
-              <p>Leave everything unselected to use every compatible vocabulary deck.</p>
-            </div>
-            <div id="vocabDeckFilters" class="vocab-filter-list"></div>
-          </section>
-
-          <section class="vocab-settings-section">
-            <div class="settings-copy">
-              <h3>Included note types</h3>
-              <p>Grammar, cloze and sentence note types are excluded automatically unless you select them here.</p>
-            </div>
-            <div id="vocabModelFilters" class="vocab-filter-list"></div>
-          </section>
-
-          <section class="vocab-settings-section">
-            <div class="settings-copy">
-              <h3>Tag filters</h3>
-              <p>Optional. Separate tags with commas. Parent tags include their children.</p>
-            </div>
-            <div class="vocab-tag-fields">
-              <label class="field">
-                <span>Include only</span>
-                <input id="vocabIncludeTags" type="text" placeholder="vocab, mining" />
-              </label>
-              <label class="field">
-                <span>Always exclude</span>
-                <input id="vocabExcludeTags" type="text" placeholder="suspend, grammar" />
-              </label>
-            </div>
-          </section>
-
-          <section class="vocab-settings-section">
-            <div class="settings-copy">
-              <h3>Field mapping</h3>
-              <p>Automatic detection works for common decks. Override it only when a note type uses unusual field names.</p>
-            </div>
-            <div id="vocabFieldMappings" class="vocab-field-mappings"></div>
-          </section>
-
-          <div class="vocab-settings-footer">
-            <button id="vocabResetSettings" class="text-button" type="button">Reset defaults</button>
-            <div class="dialog-actions">
-              <button id="vocabCancelSettings" class="button button-secondary" type="button">Cancel</button>
-              <button id="vocabSaveSettings" class="button button-primary" type="button">Save settings</button>
-            </div>
-          </div>
-        </div>
-        <div id="vocabSettingsScrollbar" class="settings-scrollbar" aria-hidden="true" hidden>
-          <div id="vocabSettingsScrollbarThumb" class="settings-scrollbar-thumb"></div>
-        </div>
-      </dialog>
-
-      <dialog id="vocabWordDialog" class="settings-dialog vocab-word-dialog">
-        <div class="settings-shell vocab-word-shell">
-          <div class="dialog-heading vocab-word-heading">
-            <div>
-              <span id="vocabWordState" class="vocab-state-badge">Needs repair</span>
-              <h2 id="vocabWordTerm">Vocabulary word</h2>
-              <p id="vocabWordReading"></p>
-            </div>
-            <button id="vocabCloseWord" class="icon-button" type="button" aria-label="Close">×</button>
-          </div>
-
-          <div class="vocab-word-layout">
-            <div class="vocab-word-main">
-              <section class="vocab-word-section vocab-word-definition">
-                <span class="eyebrow">Meaning</span>
-                <p id="vocabWordMeaning"></p>
-                <p id="vocabWordExample" class="vocab-word-example"></p>
-                <div id="vocabWordMedia" class="vocab-media-strip" hidden></div>
-              </section>
-
-              <section class="vocab-word-section">
-                <span class="eyebrow">Why it is here</span>
-                <h3 id="vocabWordReason"></h3>
-                <div id="vocabWordEvidence" class="vocab-evidence-grid"></div>
-                <div id="vocabWordTimeline" class="vocab-review-timeline"></div>
-              </section>
-
-              <section class="vocab-word-section vocab-word-plan">
-                <span class="eyebrow">Recommended repair</span>
-                <h3 id="vocabWordPlanTitle"></h3>
-                <p id="vocabWordPlanSummary"></p>
-                <ol id="vocabWordPlanSteps"></ol>
-              </section>
-            </div>
-
-            <aside class="vocab-word-aside">
-              <section class="vocab-word-section">
-                <span class="eyebrow">Often confused with</span>
-                <div id="vocabWordConfusions" class="vocab-confusion-list"></div>
-                <label class="field">
-                  <span>Add another word</span>
-                  <select id="vocabWordConfusionSelect"></select>
-                </label>
-                <button id="vocabAddConfusion" class="button button-secondary button-small" type="button">Add confusion</button>
-              </section>
-
-              <section class="vocab-word-section">
-                <span class="eyebrow">Your memory support</span>
-                <label class="field">
-                  <span>Personal mnemonic</span>
-                  <textarea id="vocabWordMnemonic" rows="3" maxlength="600" placeholder="A short personal association that makes this word memorable"></textarea>
-                </label>
-                <label class="field">
-                  <span>Your example sentence</span>
-                  <textarea id="vocabWordSentence" rows="3" maxlength="600" placeholder="Write one short sentence using the word"></textarea>
-                </label>
-                <button id="vocabSaveMemoryAid" class="button button-primary" type="button">Save memory support</button>
-                <p id="vocabMemoryAidStatus" class="vocab-save-status" role="status"></p>
-              </section>
-            </aside>
-          </div>
-        </div>
-      </dialog>
 
       <section id="kanaView" class="view-panel study-theme focus-practice kana-view" hidden>
         <div id="kanaSetupPage" class="practice-setup" data-practice-state="setup">
@@ -2075,7 +1569,7 @@
                        both scripts are passed. -->
                   <div id="kanaKnowSetting" class="kana-know-setting">
                     <span id="kanaKnowLabel" class="kana-know-label">Already know kana?</span>
-                    <button id="kanaKnowButton" class="button settings-button kana-know-button" type="button" aria-describedby="kanaKnowLabel">Take Kana test</button>
+                    <button id="kanaKnowButton" class="button settings-button kana-know-button" type="button" aria-describedby="kanaKnowLabel">Take Kana Test</button>
                   </div>
                 </div>
               </div>
@@ -2476,7 +1970,7 @@
       </div>
     </dialog>
 
-    <dialog id="deleteAllDataDialog"class="settings-dialog settings-sheet is-narrow" aria-labelledby="deleteAllDataTitle">
+    <dialog id="deleteAllDataDialog" class="settings-dialog settings-sheet is-narrow" aria-labelledby="deleteAllDataTitle">
       <div class="settings-sheet-head">
         <div>
           <h2 id="deleteAllDataTitle">Delete all local data?</h2>
@@ -2519,7 +2013,7 @@
       </div>
     </dialog>
 
-    <dialog id="calendarDialog" class="calendar-dialog">
+    <dialog id="calendarDialog" class="calendar-dialog" aria-labelledby="calendarMonthLabel">
       <div class="calendar-header">
         <div>
           <span class="eyebrow">Choose a date</span>
@@ -2749,7 +2243,7 @@
       </div>
     </dialog>
 
-    <dialog id="logDialog" class="settings-dialog log-dialog">
+    <dialog id="logDialog" class="settings-dialog log-dialog" aria-labelledby="logDialogTitle" aria-describedby="logDialogHint">
       <form id="logForm" class="log-form" method="dialog">
         <span class="eyebrow">Log progress</span>
         <h2 id="logDialogTitle">Log progress</h2>
@@ -2932,11 +2426,11 @@
             </div>
             <div id="taskKanjiModeField" class="task-chips" role="radiogroup" aria-labelledby="taskGoalLabel" hidden>
               <button class="task-chip" type="button" role="radio" data-kanji-mode="daily">Reviews and lessons</button>
-              <button class="task-chip" type="button" role="radio" data-kanji-mode="practice">Timed Practice</button>
+              <button class="task-chip" type="button" role="radio" data-kanji-mode="practice">Timed practice</button>
             </div>
             <select id="taskKanjiMode" hidden>
               <option value="daily">Reviews and lessons</option>
-              <option value="practice">Timed Practice</option>
+              <option value="practice">Timed practice</option>
             </select>
             <select id="taskAnkiMode" hidden>
               <option value="open">Until I finish</option>
@@ -3053,7 +2547,7 @@
       </div>
     </dialog>
 
-    <dialog id="ankiPromptDialog">
+    <dialog id="ankiPromptDialog" aria-labelledby="ankiPromptTitle" aria-describedby="ankiPromptBody">
       <div class="dialog-content">
         <span class="dialog-mark anki-dialog-mark anki-brand-mark">
           <img class="anki-app-icon" src="../assets/icons/anki.png" alt="" />
@@ -3072,166 +2566,6 @@
     </dialog>
 
 
-
-    <dialog id="vocabFoundationPickerDialog" class="foundation-picker-dialog">
-      <div class="foundation-picker-shell">
-        <div class="picker-header">
-          <div>
-            <span class="eyebrow">Practice set</span>
-            <h2>Choose today’s vocabulary</h2>
-            <p>The set size controls new words, not how long you can practice.</p>
-          </div>
-          <button id="vocabFoundationClosePicker" class="dialog-close" type="button" aria-label="Close">×</button>
-        </div>
-
-        <div id="vocabFoundationPickerBody" class="foundation-picker-body">
-          <section class="foundation-picker-section">
-            <div class="settings-copy">
-              <h3>New words today</h3>
-              <p>After covering the set, you can continue practicing for as long as you want.</p>
-            </div>
-            <div id="vocabFoundationSizeOptions" class="foundation-size-options" role="group" aria-label="New words today">
-              <button class="foundation-size-option" type="button" data-foundation-size="5">
-                <strong>5 words</strong>
-                <small>Gentle start</small>
-              </button>
-              <button class="foundation-size-option" type="button" data-foundation-size="10">
-                <strong>10 words</strong>
-                <small>Balanced</small>
-              </button>
-              <button class="foundation-size-option" type="button" data-foundation-size="15">
-                <strong>15 words</strong>
-                <small>Focused</small>
-              </button>
-              <button class="foundation-size-option" type="button" data-foundation-size="20">
-                <strong>20 words</strong>
-                <small>Deep practice</small>
-              </button>
-            </div>
-          </section>
-
-          <section class="foundation-picker-section">
-            <div class="foundation-source-heading">
-              <div class="settings-copy">
-                <h3>Vocabulary categories</h3>
-                <p>Select one or more categories. Overlapping words are only included once.</p>
-              </div>
-              <div class="foundation-source-actions">
-                <button id="vocabFoundationSelectAllTopics" class="text-button" type="button">Select all</button>
-                <button id="vocabFoundationClearSources" class="text-button" type="button">Clear</button>
-              </div>
-            </div>
-            <div id="vocabFoundationTopicOptions" class="foundation-source-grid" role="group" aria-label="Vocabulary categories"></div>
-          </section>
-
-          <section class="foundation-picker-section">
-            <div class="settings-copy">
-              <h3>Genki I lesson sets</h3>
-              <p>Practice the N5 words associated with a specific Genki lesson.</p>
-            </div>
-            <div id="vocabFoundationGenkiOptions" class="foundation-source-grid foundation-source-grid-compact" role="group" aria-label="Genki lesson sets"></div>
-          </section>
-
-          <section class="foundation-picker-section">
-            <div class="foundation-source-heading">
-              <div class="settings-copy">
-                <h3>Your custom sets</h3>
-                <p>Build personal sets from any word in the N5 library.</p>
-              </div>
-              <button id="vocabFoundationCreateSet" class="button button-secondary button-small" type="button">Create set</button>
-            </div>
-            <div id="vocabFoundationCustomOptions" class="foundation-source-grid" role="group" aria-label="Custom vocabulary sets"></div>
-          </section>
-        </div>
-
-        <div class="foundation-picker-footer">
-          <p id="vocabFoundationSetNote"></p>
-          <button id="vocabFoundationStart" class="button button-primary" type="button">Start practice</button>
-        </div>
-        <div id="vocabFoundationPickerScrollbar" class="settings-scrollbar foundation-picker-scrollbar" aria-hidden="true" hidden>
-          <div id="vocabFoundationPickerScrollbarThumb" class="settings-scrollbar-thumb"></div>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog id="vocabCustomSetDialog" class="vocab-custom-set-dialog">
-      <div class="vocab-custom-set-shell">
-        <div class="picker-header">
-          <div>
-            <span class="eyebrow">Custom vocabulary</span>
-            <h2 id="vocabCustomSetTitle">Create a custom set</h2>
-            <p>Choose from the words already included in the app.</p>
-          </div>
-          <button id="vocabCustomSetClose" class="dialog-close" type="button" aria-label="Close">×</button>
-        </div>
-
-        <label class="field vocab-custom-set-name">
-          <span>Set name</span>
-          <input id="vocabCustomSetName" type="text" maxlength="60" placeholder="For example: Food I keep forgetting" autocomplete="off" />
-        </label>
-
-        <div class="vocab-custom-set-tools">
-          <label class="field">
-            <span>Browse category</span>
-            <select id="vocabCustomSetSourceFilter"></select>
-          </label>
-          <label class="field">
-            <span>Search vocabulary</span>
-            <input id="vocabCustomSetSearch" type="search" placeholder="Japanese, kana, romaji, or meaning" autocomplete="off" />
-          </label>
-          <div class="vocab-custom-set-selection-actions">
-            <button id="vocabCustomSetSelectShown" class="text-button" type="button">Select shown</button>
-            <button id="vocabCustomSetClear" class="text-button" type="button">Clear selection</button>
-          </div>
-        </div>
-
-        <div id="vocabCustomSetWordScroll" class="vocab-custom-set-word-scroll">
-          <div id="vocabCustomSetWords" class="vocab-custom-set-words"></div>
-        </div>
-
-        <div class="vocab-custom-set-footer">
-          <p><strong id="vocabCustomSetCount">0</strong> words selected</p>
-          <div class="dialog-actions">
-            <button id="vocabCustomSetCancel" class="button button-secondary" type="button">Cancel</button>
-            <button id="vocabCustomSetSave" class="button button-primary" type="button">Save custom set</button>
-          </div>
-        </div>
-        <div id="vocabCustomSetScrollbar" class="settings-scrollbar vocab-custom-set-scrollbar" aria-hidden="true" hidden>
-          <div id="vocabCustomSetScrollbarThumb" class="settings-scrollbar-thumb"></div>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog id="vocabDeleteCustomSetDialog" class="confirm-dialog">
-      <div class="confirm-dialog-content">
-        <span class="eyebrow">Custom vocabulary</span>
-        <h2>Delete this custom set?</h2>
-        <p id="vocabDeleteCustomSetCopy">The included N5 words and your practice progress will not be deleted.</p>
-        <div class="dialog-actions">
-          <button id="vocabDeleteCustomSetCancel" class="button button-secondary" type="button">Keep set</button>
-          <button id="vocabDeleteCustomSetConfirm" class="button button-danger" type="button">Delete set</button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog id="vocabFoundationSummaryDialog">
-      <div class="dialog-content">
-        <h2>Session complete</h2>
-        <p>Your long-term vocabulary progress has been saved on this computer.</p>
-        <div class="summary-stats">
-          <div><span>Answers</span><strong id="vocabFoundationCompleteAnswers">0</strong></div>
-          <div><span>Accuracy</span><strong id="vocabFoundationCompleteAccuracy">—</strong></div>
-          <div><span>Avg. response</span><strong id="vocabFoundationCompleteAverage">—</strong></div>
-          <div><span>Stopwatch</span><strong id="vocabFoundationCompleteTime">00:00</strong></div>
-        </div>
-        <div class="dialog-actions">
-          <button id="vocabFoundationBackToToday" class="button button-secondary" type="button">Go back to Today</button>
-          <button id="vocabFoundationStartAgain" class="button button-primary" type="button">Start another session</button>
-        </div>
-      </div>
-    </dialog>
-
-    <div id="screenReaderStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
     <script src="shared/kana-data.js"></script>
     <script src="shared/kana-test.js"></script>
@@ -3272,7 +2606,6 @@
     <script src="shared/pictures.js"></script>
     <script src="shared/kanji-srs.js"></script>
     <script src="shared/word-progress.js"></script>
-    <script src="renderer/virtual-collection.js"></script>
     <script src="renderer/dom.js"></script>
     <script src="renderer/persistence.js"></script>
     <script src="renderer/state.js"></script>

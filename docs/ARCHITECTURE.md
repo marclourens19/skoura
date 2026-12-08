@@ -22,11 +22,10 @@ not own product behavior:
   (the toggle, Ctrl+B, and the icon rail's tooltips).
 - `src/renderer/scroll-frames.js`: the shared draggable scroll-frame primitive.
 - `src/renderer/feature-loader.js`: on-demand Vocab, Kanji, Anki, and grammar lesson script/data loading.
-- `src/renderer/virtual-collection.js`: fixed-row DOM windowing for long lists and grids.
 - `src/renderer/bootstrap.js`: validates controller registration and starts runtime hydration.
 
 Today, Kana, Grammar, and the shell load eagerly. The N5 vocabulary catalogue,
-Vocab Drill, N5 Kanji Foundation, Anki Repair, Anki Stats, and grammar lesson
+Vocab (Home, Practice and the Dictionary), N5 Kanji Foundation, Anki Stats, and grammar lesson
 controllers load only when their destination needs them. Background Anki capture remains
 lightweight and does not run lifetime interpretation during ordinary Today or
 Kana startup.
@@ -43,8 +42,9 @@ subset, and activation/deactivation hooks:
 | `kanji-controller.js` | The saved Kanji record, the Kanji tabs and the kanji font |
 | `kanji-home-controller.js` | Kanji levels, radical, kanji and word lessons, the lesson quiz, spaced reviews (`shared/kanji-srs.js`), the Kanji dictionary and its entries, with links to the Grammar units and lessons that write each kanji (`shared/kanji-grammar-links.js`) |
 | `kanji-practice-controller.js` | Free practice of learned kanji, on the focus practice structure |
-| `vocab-drill-controller.js` | N5 drill, vocabulary library, source selection, and custom sets |
-| `anki-repair-controller.js` | Evidence-backed repair queue, recovery checks, and memory aids |
+| `vocab-shell-controller.js` | The Vocab tabs (Home, Practice, Dictionary) and which one shows |
+| `vocab-home-controller.js` | Vocab Home (the Skoura N5 deck) and the Dictionary |
+| `vocab-practice-controller.js` | Vocab Practice of learned words, on the focus practice structure |
 | `anki-stats-controller.js` | Anki capture, saved sessions, interpretation, charts, and card evidence |
 | `grammar-controller.js` | Grammar section tabs, the 149-point grammar dictionary, curated resources, personal log, and editor |
 | `grammar-lessons-controller.js` | Lazy-loaded grammar lessons: the lessons home, unit pages, the one-page lesson with its numbered sections, the lesson quiz, unit tests and review runs in focus mode, lesson progress, and grammar evidence |
@@ -71,15 +71,14 @@ a contract. The rules that matter are enforced by `tests/source-audit.js`.
 | Global | Saved under | Written by | Read by |
 | --- | --- | --- | --- |
 | `accountability` | `japanese-accountability-v1` | `today-controller.js` and `routine-controller.js`, through `accountabilityStore`: tasks, completions and their evidence, logs, skip and reschedule dispositions, reminder bookkeeping, the daily routine choice, and the first-run flag | `routine-controller.js` (first-run prompt and Settings), `profile-controller.js`, `profile-progress.js`, `persistence.js` (`saveAccountability`) |
-| `activeKanaTask`, `activeVocabTask`, `activeKanjiTask`, `activeAnkiSession` | `japanese-active-sessions-v1` | `today-controller.js`, through `activeSessionStore`: start, resume, tick, complete, cancel, restore after relaunch, and system suspend or resume | `navigation-controller.js` (pause or resume when leaving a view), `kana-controller.js`, `vocab-drill-controller.js`, `anki-capture.js`, `persistence.js` (`saveActiveSessions`) |
-| `ankiStats` | `japanese-anki-stats-v1`, then the SQLite history | through `ankiStatsStore`: `persistence.js` (hydrate, page, card detail, save and database replies), `anki-capture.js` (captured sessions), `anki-runtime.js` (data version), `anki-stats-controller.js` (rename or delete a session), `today-controller.js` (finished Anki task) | `anki-repair-controller.js`, `profile-controller.js`, `profile-progress.js`, `settings-controller.js` |
-| `vocabData` | `japanese-vocab-practice-v1` | through `vocabDataStore`: `feature-loader.js` (built on first Vocab load), `persistence.js` (`saveVocabData` normalises), `anki-repair-controller.js` (repair round, memory aids, settings, history, Foundations batch size), `vocab-drill-controller.js` (everything under `foundation`) | `profile-controller.js`, `profile-progress.js` |
+| `activeKanaTask`, `activeVocabTask`, `activeKanjiTask`, `activeAnkiSession` | `japanese-active-sessions-v1` | `today-controller.js`, through `activeSessionStore`: start, resume, tick, complete, cancel, restore after relaunch, and system suspend or resume | `navigation-controller.js` (pause or resume when leaving a view), `kana-controller.js`, `anki-capture.js`, `persistence.js` (`saveActiveSessions`) |
+| `ankiStats` | `japanese-anki-stats-v1`, then the SQLite history | through `ankiStatsStore`: `persistence.js` (hydrate, page, card detail, save and database replies), `anki-capture.js` (captured sessions), `anki-runtime.js` (data version), `anki-stats-controller.js` (rename or delete a session), `today-controller.js` (finished Anki task) | `profile-controller.js`, `profile-progress.js`, `settings-controller.js` |
+| `vocabData` | `japanese-vocab-practice-v1` | through `vocabDataStore`: `feature-loader.js` (built on first Vocab load), `persistence.js` (`saveVocabData` normalises), `vocab-practice-controller.js` (Vocab Practice's set up, and word stats and finished rounds under `foundation`) | `profile-controller.js`, `profile-progress.js` |
 | `settings` | `kana-game-settings-v2` | `settings-controller.js` (`saveSettings` rebuilds it from the kana, theme, level, and sidebar globals) | `bootstrap.js`, `kana-controller.js` |
 | `ankiCaptureState` | `japanese-anki-capture-state-v1` | `anki-capture.js`, `today-controller.js` (after a finished Anki task) | `persistence.js` |
 | `selectedDashboardDate`, `calendarViewDate` | not saved | `today-controller.js` (day arrows, midnight rollover), `persistence.js` (the calendar dialog code lives there) | the same two files |
 | `selectedAnkiStatsSessionId` | not saved | `anki-stats-controller.js`, `anki-capture.js`, `persistence.js`, `today-controller.js` | the same four files |
 | `ankiStatsVersion` | not saved | `persistence.js`, `anki-runtime.js`, `anki-stats-controller.js` | the same three files |
-| `foundationPickerStartsTask` | not saved | `today-controller.js`, `vocab-drill-controller.js` | the same two files |
 | `kanjiPickerStartsTask` | not saved | `today-controller.js`, `kanji-controller.js` | the same two files |
 | `selectedDirection` | inside `settings` | `kana-controller.js`, `bootstrap.js` | also `navigation-controller.js`, `settings-controller.js` |
 | `currentKana`, `answered` | not saved | `kana-controller.js` | also `navigation-controller.js`, `settings-controller.js`, `today-controller.js` |
@@ -163,11 +162,10 @@ unit-tested in Node like the other shared engines.
   binding is still null, plus the two normalisers it needs (the Vocab engine's
   settings normaliser, looked up when called, and `normaliseFoundationData`).
   The first Vocab load builds the record through the store, and `saveVocabData`
-  normalises it there. Starting, saving progress on, and finishing a repair
-  round, repair settings, memory aids, and under `foundation` the settings and
-  selected sources, word stats entries, daily word sets, the running drill,
-  finished sessions, and custom sets are named store methods. Callers still
-  call `saveVocabData()` afterwards.
+  normalises it there. Vocab Practice's set up and, under `foundation`, word
+  stats entries and finished rounds are named store methods (older saves keep
+  their other fields as they are). Callers still call `saveVocabData()`
+  afterwards.
 
 `tests/source-audit.js` fails if any renderer file other than `state.js`
 assigns to these globals or their properties, deletes from them, or calls an
@@ -364,7 +362,7 @@ FocusPractice.bindPopover(gearButton, settingsPanel);
 owns the common page header, section tabs, practice workspace, picker dialog,
 library browser, compact scrollbar, and empty-state geometry used across study
 features. Product styling lives in `today.css`, `kana.css`, `kanji.css`,
-`vocab-drill.css`, `anki-repair.css`, `anki-stats.css`, `grammar.css`, `grammar-lessons.css`,
+`vocab.css`, `vocab-home.css`, `anki-stats.css`, `grammar.css`, `grammar-lessons.css`,
 `profile.css`, and `settings.css`. Shell, dashboard layout, and responsive
 overrides remain explicit cross-feature layers.
 

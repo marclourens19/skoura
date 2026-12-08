@@ -1,15 +1,4 @@
 // Shared keyboard, dialog-focus, and assistive-technology behavior.
-let assistiveAnnouncementTimer = null;
-
-function announceForAssistiveTechnology(message) {
-  const status = document.querySelector("#screenReaderStatus");
-  if (!status || !message) return;
-  clearTimeout(assistiveAnnouncementTimer);
-  status.textContent = "";
-  assistiveAnnouncementTimer = window.setTimeout(() => {
-    status.textContent = String(message);
-  }, 24);
-}
 
 function focusableDialogControl(dialog) {
   return dialog.querySelector("[autofocus]:not([disabled])");

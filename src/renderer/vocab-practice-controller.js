@@ -248,7 +248,7 @@
     heading.id = "vocabWordPracticeDeck";
     heading.textContent = "Skoura N5";
     const studied = document.createElement("small");
-    studied.textContent = `${ids.length} studied`;
+    studied.textContent = `${ids.length.toLocaleString("en-GB")} studied`;
     heading.append(studied);
     const actions = document.createElement("div");
     actions.className = "kana-table-actions";
@@ -278,7 +278,7 @@
       toggle.disabled = !stageIds.length;
       const dot = document.createElement("span");
       dot.className = "vh-stage-dot";
-      toggle.append(dot, document.createTextNode(`${name} ${stageIds.length}`));
+      toggle.append(dot, document.createTextNode(`${name} ${stageIds.length.toLocaleString("en-GB")}`));
       toggle.setAttribute("aria-label", `Select the ${stageIds.length} ${name.toLowerCase()} words`);
       stagesRow.append(toggle);
     });
@@ -295,6 +295,8 @@
       cell.dataset.colour = STAGE_COLOUR[stageOf(id)];
       cell.dataset.stage = stageOf(id);
       cell.setAttribute("aria-label", `${text}, ${shortMeaning(id)}`);
+      // The meaning under the word is one line with an ellipsis; the whole of it shows on hover.
+      cell.title = `${text}, ${shortMeaning(id)}`;
       const glyph = document.createElement("span");
       glyph.className = "kana-cell-glyph";
       glyph.lang = "ja";

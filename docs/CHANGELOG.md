@@ -1,5 +1,53 @@
 # Changelog
 
+## 0.2.4
+
+- **Pictures packed for Skoura only:** the いらすとや pictures, and the pages
+  and covers of the Skoura Books, ship in one scrambled bundle that only
+  Skoura reads, instead of as image files that could be copied out of the
+  installed app. You see exactly the same pictures. It keeps them from being
+  handed out; it isn't encryption.
+- **The old Vocab practice sets are gone:** the "Choose today's vocabulary"
+  picker, custom sets, the set drill and its summary, and the timed Vocab
+  task. Decks and Word Practice replace them. Old saves and backups still
+  load; a timed Vocab task that was still running is cleared.
+- **Grammar practice counts in Profile:** Grammar Practice and Review runs
+  now show in Profile's Retention, Answer accuracy and Study activity. Before,
+  only lesson quizzes counted.
+- **Course fixes:**
+  - Grammar: lesson 29 is now "Saying "And" and "With" Using と"; the 何か
+    exercise teaches 何か + adjective + もの; Spot the mistake explanations
+    no longer call the mistake fine; a word written twice in a translation.
+  - Vocab, Kanji and the Exam use British English throughout (primary
+    school, jumper, biscuits, colour, metre); Grammar stays in American
+    English. Kanji reviews still accept "skillful" and "unskillful".
+- **Fit and finish:**
+  - Long words such as よろしくおねがいします fit their Vocab and Kanji
+    Practice tiles, and a long meaning shows in full when you point at it.
+  - Big numbers have a comma everywhere (1,261).
+  - The Exam page's title matches every other page, and the Kana tabs sit
+    at the same height as everyone else's.
+  - The "Milestones earned" note sits above the Start bar instead of
+    covering it.
+  - Reading's In progress and Finished tabs say "No books in progress yet"
+    and "No finished books yet" instead of blaming filters you never set.
+  - Vocab's "Words studied" counts calendar days, like Kanji and Profile (its
+    day started at 4am).
+  - Profile shows "< 1 min" or the real minutes for a short session, not "—"
+    or "0 min".
+  - Kana History never shows a round above 100%.
+  - Anki Stats' Rename and Remove session dialogs have proper spacing, and
+    the "Anki isn't on this computer" buttons fit on one line each.
+  - Today's task line shows its full text when you point at it, if it's cut
+    short.
+  - Wording and capitals match across Kanji, Vocab and Kana; six dialogs
+    have names that screen readers read out; a dialog's heading no longer
+    draws a focus ring when it opens from the keyboard; the main button in
+    a few Vocab dialogs uses the same blue as the rest of Skoura.
+- **Less code:** unused parts are removed, including a Vocab page nothing
+  led to and five requests between Skoura's window and the app that
+  nothing used.
+
 ## 0.2.3
 
 - **Skoura Japanese Proficiency (SJP):**

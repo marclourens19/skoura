@@ -19,7 +19,7 @@
 
   const status = (id) => root.WordProgressView?.status(id) || {};
   const testPassed = (id) => Boolean(savedVocabQuizProgress().units[id]?.passedAt);
-  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const plural = (count, word) => `${Number(count).toLocaleString("en-GB")} ${word}${count === 1 ? "" : "s"}`;
 
   function make(tag, className, text) {
     const node = document.createElement(tag);
@@ -185,7 +185,7 @@
   }
 
   // Today's study, as Kanji's Lessons card: the deck, its New / Learn / Due,
-  // today's new words as tiles, Study Now and Deck options (the cog).
+  // today's new words as tiles, Study Now and Deck Options (the cog).
   function makeDeckCard(queue) {
     const counts = queue.counts;
     const section = card("kh-door-card vh-deck-card");
@@ -206,7 +206,7 @@
     const study = arrowButton("kh-button-primary", "Study Now", startStudy);
     study.id = "vocabDeckStudy";
     study.disabled = !(counts.new + counts.learn + counts.due);
-    const options = arrowButton("kh-button-outline", "Deck options", () => {
+    const options = arrowButton("kh-button-outline", "Deck Options", () => {
       const cog = document.querySelector("#vocabDeckSettingsButton");
       if (cog?.getAttribute("aria-expanded") !== "true") cog?.click();
     });
@@ -274,7 +274,7 @@
       });
       const breakdown = RATINGS.map(([, name], rating) => `${name} ${day.ratings[rating]}`).join(", ");
       row.title = day.answers ? breakdown : "Nothing studied";
-      row.append(make("span", "kh-forecast-day", label), bar, make("strong", "kh-forecast-count", String(day.words)), make("span", "kh-forecast-total", String(day.answers)));
+      row.append(make("span", "kh-forecast-day", label), bar, make("strong", "kh-forecast-count", number(day.words)), make("span", "kh-forecast-total", number(day.answers)));
       row.setAttribute("aria-label", `${label}: ${plural(day.words, "word")} studied${day.answers ? `, ${plural(day.answers, "answer")}: ${breakdown}` : ""}`);
       list.append(row);
     });
@@ -359,7 +359,7 @@
     const section = card("vh-deck-spread");
     section.setAttribute("aria-labelledby", "vocabSpreadTitle");
     const head = make("div", "kh-card-head");
-    const title = make("h2", "kh-card-title", "Deck Progress");
+    const title = make("h2", "kh-card-title", "Deck progress");
     title.id = "vocabSpreadTitle";
     const summary = make("span", "vh-spread-total");
     summary.append(make("strong", "", number(learned)), document.createTextNode(` of ${number(total)} learned`));
@@ -760,12 +760,12 @@
     input.value = dictionary.query;
     label.append(make("span", "sr-only", "Search the vocab dictionary"), input);
     const total = make("p", "grammar-library-total");
-    total.append(make("strong", "", String(learned.length)), document.createTextNode(learned.length === 1 ? " word learned" : " words learned"));
+    total.append(make("strong", "", number(learned.length)), document.createTextNode(learned.length === 1 ? " word learned" : " words learned"));
     searchRow.append(label, total);
     const note = make("p", "grammar-library-note vh-dictionary-note");
     const tick = make("span", "grammar-library-legend-mark");
     tick.append(icon("check"));
-    note.append(`Words join the first time you study them: ${learned.length} of ${course.LESSONS.reduce((sum, lesson) => sum + lesson.words.length, 0)} so far, in their stage's colour. `, tick, " means you know it.");
+    note.append(`Words join the first time you study them: ${number(learned.length)} of ${number(course.LESSONS.reduce((sum, lesson) => sum + lesson.words.length, 0))} so far, in their stage's colour. `, tick, " means you know it.");
     page.append(searchRow, note);
 
     const categories = make("nav", "grammar-library-categories");
@@ -781,7 +781,7 @@
         const active = category.id === dictionary.category;
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
-        button.append(make("span", "", category.label), make("span", "grammar-library-category-count", String(category.count)));
+        button.append(make("span", "", category.label), make("span", "grammar-library-category-count", number(category.count)));
         categories.append(button);
       });
 
@@ -792,7 +792,7 @@
     legend.setAttribute("aria-atomic", "true");
     // Word types on the left and stages on the right, on one line. The legend
     // only shows while searching, with how many words match.
-    legend.textContent = dictionary.query ? `${words.length} matching ${words.length === 1 ? "word" : "words"}.` : "";
+    legend.textContent = dictionary.query ? `${number(words.length)} matching ${words.length === 1 ? "word" : "words"}.` : "";
     legend.hidden = !dictionary.query;
     const filters = make("div", "grammar-segmented");
     filters.setAttribute("role", "group");

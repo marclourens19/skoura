@@ -11,8 +11,6 @@
 /* ---- Header: as Grammar's, with the section tabs at the top right ------------ */
 
 .vocab-view.vocab-view { grid-template-rows: auto auto minmax(0, 1fr); }
-.vocab-view:has(> .vocab-practice-controls[hidden]) { grid-template-rows: auto minmax(0, 1fr); }
-.vocab-practice-controls[hidden] { display: none; }
 /* As Grammar's header computes: centred, 20px apart, wrapping at large text. */
 .vocab-page-header.vocab-page-header { min-height: 55px; align-items: center; flex-wrap: wrap; gap: 20px; }
 .vocab-page-header .page-heading { min-width: 0; flex: 1 1 300px; }
@@ -46,9 +44,6 @@
 /* Header buttons (End session, Practice settings) are Grammar's
    compact header buttons (grammar-lesson-end-compact). */
 .vocab-page-header .topbar-actions > .button[hidden] { display: none; }
-/* With the tabs in the header, the practice set button keeps to the card's
-   right edge on its own, as Kanji's does. */
-.vocab-practice-controls .practice-options { margin-left: auto; }
 
 /* ---- The page ------------------------------------------------------------------- */
 
@@ -116,39 +111,6 @@
 .vh-dictionary .grammar-library-point { grid-template-columns: 108px minmax(0, 1fr); }
 .vh-dictionary .grammar-library-point-pattern[data-length="5"] { font-size: 14px; }
 .vh-dictionary .grammar-library-point-pattern[data-length="6"] { font-size: 13px; }
-
-/* ---- My decks: the way into the word lists ---------------------------------------- */
-
-.vocab-decks-lists {
-  padding: 16px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-}
-.vocab-decks-lists > div { min-width: 0; flex: 1 1 320px; display: grid; gap: 4px; }
-.vocab-decks-lists h2 { margin: 0; font-size: 16px; line-height: 1.3; }
-.vocab-decks-lists p { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.5; }
-.vocab-decks-lists .button { flex: 0 0 auto; }
-.vocab-decks-back {
-  min-height: 32px;
-  margin-bottom: 6px;
-  padding: 2px 4px 2px 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  border: 0;
-  color: var(--accent-strong);
-  background: none;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.vocab-decks-back:hover span { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- Home: the Skoura N5 deck, on Kanji's dashboard --------------------------- */
 /* Kanji's grid and cards (kanji-home.css): the deck and Practice side by
@@ -305,7 +267,6 @@
 @container (max-width: 320px) {
   .vocab-home-page .grammar-unit-glyphs .grammar-unit-glyph[data-length="5"] { font-size: 8.5px; }
 }
-
 
 /* Words studied: each day's bar split by the rating given, in the rating
    buttons' colours, with a key underneath. */

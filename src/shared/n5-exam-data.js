@@ -1717,7 +1717,7 @@
               choices: ["きます", "はきます", "かけます", "ぬぎます"],
               answer: 0,
               words: ["寒い", "セーター", "着る", "はく", "掛ける", "脱ぐ"],
-              explain: "You put on a sweater with きます ([着|き]ます). はきます is for shoes and trousers. \"It's cold, so I'll put on a sweater.\""
+              explain: "You put on a jumper with きます ([着|き]ます). はきます is for shoes and trousers. \"It's cold, so I'll put on a jumper.\""
             },
             {
               id: "p3-v14",
@@ -1811,7 +1811,7 @@
               answer: 1,
               points: ["particle-ya"],
               words: ["机", "上", "本", "ノート", "有る"],
-              explain: "や lists some of the things, often with など: [本|ほん]や ノートなど. \"There are books, notebooks and so on on the desk.\""
+              explain: "や lists some of the things, often with など: [本|ほん]や ノートなど. \"On the desk there are books, notebooks and so on.\""
             },
             {
               id: "p3-g02",

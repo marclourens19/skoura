@@ -45,10 +45,20 @@ in `src/shared/illustrations-data.js` and `src/shared/deck-pictures-data.js`
 and shown in the app, and the others wait for review. `src/shared/pictures.js` resolves every picture and returns nothing
 for a missing file, so the app works without the folder. Only the pictures
 the app shows go into the installer: the `books/` sources (the Skoura Books'
-pages ship already drawn) and pictures waiting for review stay out
-(`scripts/electron-builder.config.cjs`), and `npm run verify:installer`
-refuses any other. Download new
+pages ship already drawn) and pictures waiting for review stay out, and
+`npm run verify:installer` refuses any other. Download new
 pictures from irasutoya.com only, and add each to the manifest.
+
+Since 0.2.4 no いらすとや picture ships as an image file. The installer
+carries the pictures the app shows in one scrambled bundle
+(`resources/pictures/irasutoya.skp`), and each Skoura Book's pages and cover
+scrambled too. Skoura unscrambles them in memory when it shows them, through
+its own `skoura-picture:` protocol, and never writes them to disk
+unscrambled; the app has no way to save, drag or export a picture
+(`src/main/picture-bundle.js`, `src/main/picture-store.js`). This is a
+speed bump, not encryption: the way to unscramble ships inside the app, so a
+determined person could undo it. What it stops is the easy case, opening the
+install folder or unpacking `app.asar` and finding ready-to-use pictures.
 
 Copyright stays with the creator. Under the creator's terms
 (<https://www.irasutoya.com/p/terms.html>) and FAQ

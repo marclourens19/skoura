@@ -132,12 +132,12 @@ function undoTaskCompletion(task, dateKey) {
   renderDashboard();
 }
 
-// A timed Kana, Vocab or Kanji task ticked off before its timer ran out (by
+// A timed Kana or Kanji task ticked off before its timer ran out (by
 // hand, or by a log) ends its session, so the section's Daily task chip stops
 // counting and nothing stays "Busy" behind it. Undo puts the session back,
 // paused, while no other timed task has started meanwhile. A timer that ran
 // out marks its own session complete first, so it is left as it is.
-const TIMED_TASK_KINDS = ["kana", "vocab", "kanji"];
+const TIMED_TASK_KINDS = ["kana", "kanji"];
 const closedTimedSessions = new Map();
 
 function closeTimedSessionFor(taskId, dateKey) {
@@ -171,7 +171,6 @@ function reopenTimedSessionFor(taskId, dateKey) {
   activeSessionStore.start(closed.kind, closed.session);
   activeSessionStore.markPaused(closed.kind, Date.now());
   // A session that had not started yet starts with the next round, as before.
-  if (!closed.session.startedAt && closed.kind === "vocab") foundationPickerStartsTask = true;
   if (!closed.session.startedAt && closed.kind === "kanji") kanjiPickerStartsTask = true;
   saveActiveSessions(true);
 }
@@ -199,7 +198,6 @@ function startTask(task, dateKey) {
 // that is waiting, never a locked lesson. Grammar tasks are ticked off by hand.
 async function startGrammarTask() {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   await showView("grammar");
   try {
     const lessons = await ensureGrammarLessonsFeature();
@@ -214,7 +212,6 @@ async function startGrammarTask() {
 // says what to do first. It ticks itself off from there (see below).
 async function openKanjiDailyTask() {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   await ensureKanjiFeature();
   await showView("kanji");
   rendererControllers.get("kanji")?.setMode("home");
@@ -224,7 +221,6 @@ async function openKanjiDailyTask() {
 // starts today's cards. It ticks itself off from there (see below).
 async function openVocabDeckTask() {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   await showView("vocab");
   setVocabMode("decks");
 }
@@ -343,7 +339,6 @@ function nextHandoffTask(completedTaskId, dateKey) {
     && taskResolution(task, dateKey) === "pending"
     && activeAnkiSession?.taskId !== task.id
     && activeKanaTask?.taskId !== task.id
-    && activeVocabTask?.taskId !== task.id
     && activeKanjiTask?.taskId !== task.id
   )) || null;
 }
@@ -447,17 +442,14 @@ function todayNode(tag, className = "", text = null) {
 function taskRunState(task) {
   const running = task.type === "anki"
     ? activeAnkiSession?.taskId === task.id
-    : task.type === "vocab"
-      ? activeVocabTask?.taskId === task.id
-      : task.type === "kana"
-        ? activeKanaTask?.taskId === task.id
-        : task.type === "kanji"
-          ? activeKanjiTask?.taskId === task.id
-          : false;
+    : task.type === "kana"
+      ? activeKanaTask?.taskId === task.id
+      : task.type === "kanji"
+        ? activeKanjiTask?.taskId === task.id
+        : false;
   const anotherAnkiSessionRunning = Boolean(activeAnkiSession && !running);
   const anotherPracticeTaskRunning = Boolean(
     (task.type !== "kana" && activeKanaTask && !activeKanaTask.completed)
-    || (task.type !== "vocab" && activeVocabTask && !activeVocabTask.completed)
     || (task.type !== "kanji" && activeKanjiTask && !activeKanjiTask.completed)
   );
   return { running, busy: anotherAnkiSessionRunning || anotherPracticeTaskRunning };
@@ -632,6 +624,8 @@ function makeDashboardTask(task, dateKey, options = {}) {
   } else {
     meta.textContent = baseMeta;
   }
+  // The line is one row with an ellipsis, so the full text stays one hover away.
+  if (!meta.title) meta.title = meta.textContent;
   copy.append(title, meta);
 
   // A slim progress bar under the copy for any task carrying a log target, so
@@ -658,8 +652,7 @@ function makeDashboardTask(task, dateKey, options = {}) {
     start.disabled = busy || (running && task.type === "anki");
     start.setAttribute("aria-label", `${start.textContent} ${task.title}`);
     start.addEventListener("click", () => {
-      if (running && task.type === "vocab") resumeVocabAccountabilityTask();
-      else if (running && task.type === "kana") resumeKanaAccountabilityTask();
+      if (running && task.type === "kana") resumeKanaAccountabilityTask();
       else if (running && task.type === "kanji") resumeKanjiAccountabilityTask();
       else startTask(task, dateKey);
     });
@@ -1470,7 +1463,6 @@ function closeDeleteTaskDialog() {
 function stopSessionsForTask(taskId) {
   if (activeAnkiSession?.taskId === taskId) stopAnkiSession();
   if (activeKanaTask?.taskId === taskId) cancelKanaAccountabilityTimer();
-  if (activeVocabTask?.taskId === taskId) cancelVocabAccountabilityTimer();
   if (activeKanjiTask?.taskId === taskId) cancelKanjiAccountabilityTimer();
 }
 
@@ -1597,16 +1589,6 @@ function activeTimerCanAdvance(kind, session, now = Date.now()) {
   if (kind === "anki") {
     if (session.origin === "remote") return true;
     return Number(lastActivityState.idleSeconds) < SYSTEM_IDLE_LIMIT_SECONDS;
-  }
-  if (kind === "vocab") {
-    return (
-      !elements.vocabView.hidden
-      && vocabMode === "practice"
-      && !elements.vocabPracticePage.hidden
-      && document.hasFocus()
-      && !document.querySelector("dialog[open]")
-      && now - Number(session.lastActivityAt || 0) <= KANA_INACTIVITY_LIMIT_MS
-    );
   }
   if (kind === "kanji") {
     return (
@@ -1977,14 +1959,14 @@ elements.ankiLocate.addEventListener("click", async () => {
   refreshAnkiPathStatus();
 });
 
-// Kana, Vocab and Kanji each drive an identically-shaped countdown timer
+// Kana and Kanji each drive an identically-shaped countdown timer
 // against a different running session. Rather than hand-duplicating
 // cancel/update/begin per kind (the shape this had before, and the exact trap
 // that already bit the scrollbar code once), the machinery below is written
 // once. It reaches the session through activeSessionStore and its interval and
 // elements through this small per-kind config, the same "kind" idiom
 // activeTimerCanAdvance/advanceActiveStudyTime already use. Every existing
-// function name (cancelKanaAccountabilityTimer, resumeVocabAccountabilityTask,
+// function name (cancelKanaAccountabilityTimer, resumeKanjiAccountabilityTask,
 // etc.) still exists below as a thin wrapper, so nothing else in the file has
 // to change.
 const ACCOUNTABILITY_TIMER_KINDS = {
@@ -1996,16 +1978,6 @@ const ACCOUNTABILITY_TIMER_KINDS = {
     completeNotification: {
       title: "Kana task complete",
       body: "Your timed Kana Practice goal is complete. You can keep practicing."
-    }
-  },
-  vocab: {
-    getInterval: () => vocabTaskCountdownInterval,
-    setInterval: (id) => { vocabTaskCountdownInterval = id; },
-    countdown: () => elements.vocabTaskCountdown,
-    countdownTime: () => elements.vocabTaskCountdownTime,
-    completeNotification: {
-      title: "Vocab task complete",
-      body: "Your timed Vocab Practice goal is complete. You can keep practicing."
     }
   },
   kanji: {
@@ -2025,7 +1997,6 @@ function cancelAccountabilityTimer(kind) {
   clearInterval(timer.getInterval());
   timer.setInterval(null);
   activeSessionStore.clear(kind);
-  if (kind === "vocab") foundationPickerStartsTask = false;
   if (kind === "kanji") kanjiPickerStartsTask = false;
   saveActiveSessions(true);
   timer.countdown().hidden = true;
@@ -2050,7 +2021,7 @@ function updateAccountabilityTimer(kind) {
     activeSessionStore.markCompleted(kind);
     clearInterval(timer.getInterval());
     timer.setInterval(null);
-    const practiceName = kind === "vocab" ? "Vocab Practice" : kind === "kanji" ? "Kanji Practice" : "Kana Practice";
+    const practiceName = kind === "kanji" ? "Kanji Practice" : "Kana Practice";
     const completedMinutes = Math.max(1, Math.round(Number(task.durationSeconds || 0) / 60));
     setTaskComplete(task.taskId, task.dateKey, true, {
       method: "automatic",
@@ -2135,44 +2106,6 @@ function resumeKanaAccountabilityTask() {
   saveActiveSessions(true);
 }
 
-function cancelVocabAccountabilityTimer() {
-  cancelAccountabilityTimer("vocab");
-}
-
-function updateVocabAccountabilityTimer() {
-  updateAccountabilityTimer("vocab");
-}
-
-function beginVocabAccountabilityTimer() {
-  beginAccountabilityTimer("vocab");
-}
-
-async function startVocabAccountabilityTask(task, dateKey) {
-  await ensureVocabFeature();
-  cancelAccountabilityTimer("vocab");
-  activeSessionStore.start("vocab", studyTimer.createTaskSession(task, dateKey));
-  foundationPickerStartsTask = true;
-  saveActiveSessions(true);
-  await showView("vocab");
-  setVocabMode("practice");
-  openFoundationPicker();
-}
-
-async function resumeVocabAccountabilityTask() {
-  if (!activeVocabTask || activeVocabTask.completed) return;
-  await ensureVocabFeature();
-  activeSessionStore.prepareResume("vocab", Date.now());
-  await showView("vocab");
-  setVocabMode("practice");
-  if (!foundationSession) {
-    foundationPickerStartsTask = true;
-    openFoundationPicker();
-    return;
-  }
-  restartAccountabilityInterval("vocab");
-  saveActiveSessions(true);
-}
-
 function cancelKanjiAccountabilityTimer() {
   cancelAccountabilityTimer("kanji");
 }
@@ -2234,7 +2167,9 @@ async function restorePersistedActiveSessions() {
   }
   // Likewise a saved kana timer while Kana is mastered and hidden.
   if (activeSessionStore.restore("kana", now) && !kanaShown()) cancelAccountabilityTimer("kana");
-  activeSessionStore.restore("vocab", now);
+  // Timed Vocab tasks ran the old Vocab drill, removed on 8 December 2026;
+  // a timer saved from one is dropped. Vocab tasks now open the deck.
+  activeSessionStore.clear("vocab");
   activeSessionStore.restore("kanji", now);
 
   saveActiveSessions(true);
@@ -2259,13 +2194,11 @@ async function runBackgroundWork() {
   await pollAutomaticAnkiReviews();
   if (activeAnkiSession) updateAnkiSession();
   if (activeKanaTask?.startedAt && !activeKanaTask.completed) updateKanaAccountabilityTimer();
-  if (activeVocabTask?.startedAt && !activeVocabTask.completed) updateVocabAccountabilityTimer();
   if (activeKanjiTask?.startedAt && !activeKanjiTask.completed) updateKanjiAccountabilityTimer();
 }
 
 function handleSystemSuspend() {
   systemSuspended = true;
-  rendererControllers.get("vocab-drill")?.deactivate?.();
   rendererControllers.get("kanji")?.deactivate?.();
   activeSessionStore.markSuspended(Date.now());
   saveActiveSessions(true);
@@ -2276,7 +2209,6 @@ function handleSystemResume() {
   activeSessionStore.markResumed(Date.now());
   refreshActivityState();
   saveActiveSessions(true);
-  rendererControllers.get("vocab-drill")?.activate?.();
   if (!elements.kanjiView.hidden) rendererControllers.get("kanji")?.activate?.();
 }
 
@@ -2489,6 +2421,5 @@ registerRendererController("today", {
   activate: renderDashboard,
   deactivate: () => {
     pauseAccountabilityTimer("kana");
-    pauseAccountabilityTimer("vocab");
   }
 });

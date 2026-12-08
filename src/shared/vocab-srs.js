@@ -361,7 +361,9 @@
   // UNTIMED_ANSWER).
   const UNTIMED_ANSWER = 8000;
   function history(store, now, settings = {}, length = 7) {
-    const options = { ...DEFAULTS, ...settings };
+    // Calendar days (midnight to midnight), as Kanji, Profile and the rest of
+    // the app count them; only scheduling keeps Anki's 4am study day.
+    const options = { ...DEFAULTS, ...settings, dayStartsAtHour: 0 };
     const day = dayNumber(now, options);
     const days = Array.from({ length }, (_, index) => ({ at: dayStart(day - index, options), words: 0, answers: 0, ratings: [0, 0, 0, 0], pace: null, time: 0, ids: new Set(), took: [] }));
     store.log.forEach((entry) => {

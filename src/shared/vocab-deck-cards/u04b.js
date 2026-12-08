@@ -47,7 +47,7 @@
       card("vocab-ichigatsu-january", "January", "{[一月|いちがつ]}にお[正月|しょうがつ]があります。", "New Year comes in January.", "deck-syougatsu2_title"),
       card("vocab-nigatsu", "February", "{[二月|にがつ]}に[豆|まめ]をまきます。", "We throw beans in February.", "deck-setsubun_mamemaki"),
       card("vocab-sangatsu", "March", "{[三月|さんがつ]}にひな[祭|まつ]りがあります。", "The Doll Festival is in March.", "deck-hinamatsuri_hishimochi-png"),
-      card("kanji-foundation-shigatsu", "April", "{[四月|しがつ]}に[小学校|しょうがっこう]に[入|はい]ります。", "I start elementary school in April.", "deck-nyugaku_syougakusei"),
+      card("kanji-foundation-shigatsu", "April", "{[四月|しがつ]}に[小学校|しょうがっこう]に[入|はい]ります。", "I start primary school in April.", "deck-nyugaku_syougakusei"),
       card("vocab-gogatsu", "May", "{[五月|ごがつ]}[五日|いつか]はこどもの[日|ひ]です。", "May 5th is Children's Day.", "deck-koinobori"),
       card("vocab-rokugatsu", "June", "{[六月|ろくがつ]}は[雨|あめ]が[多|おお]いです。", "It rains a lot in June.", "deck-_ajisai"),
       card("kanji-foundation-shichigatsu", "July", "{[七月|しちがつ]}[七日|なのか]は[七夕|たなばた]です。", "July 7th is Tanabata.", "deck-tanabata_sasa", { say: { "七夕": "たなばた" } }),

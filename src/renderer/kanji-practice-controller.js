@@ -182,7 +182,7 @@
       start.type = "button";
       start.id = "kanjiPracticeStartLessons";
       start.className = "button grammar-button-primary";
-      start.textContent = "Start lessons";
+      start.textContent = "Start Lessons";
       // Kanji Home, then its own Start Lessons, so today's batch opens.
       start.addEventListener("click", () => {
         toHome();
@@ -252,10 +252,13 @@
       cell.dataset.kanjiId = item.id;
       cell.dataset.colour = colour;
       cell.setAttribute("aria-label", `${textOf(item)}, ${shortMeaning(item)}`);
+      // The meaning under the kanji is one line with an ellipsis; the whole of it shows on hover.
+      cell.title = `${textOf(item)}, ${shortMeaning(item)}`;
       const glyph = document.createElement("span");
       glyph.className = "kana-cell-glyph";
       glyph.lang = "ja";
       glyph.textContent = textOf(item);
+      glyph.dataset.length = String(Math.min(9, [...textOf(item)].length));
       const meaning = document.createElement("small");
       meaning.textContent = shortMeaning(item);
       meaning.setAttribute("aria-hidden", "true");

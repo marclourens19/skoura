@@ -57,13 +57,26 @@ many pictures it includes. A signed release stops if any picture is missing;
 set `SKOURA_ALLOW_NO_PICTURES=1` only to ship deliberately with placeholders.
 An unsigned test build always works, with or without pictures.
 
-Only the pictures the app shows ship. `scripts/pictures.js` finds them (a
-manifest file whose path appears in `src/`), and
-`scripts/electron-builder.config.cjs` leaves the rest of the folder out:
-`_preview/` (scratch), `books/` (the Skoura Books' sources; their pages ship
-already drawn in `reading-library/`) and any picture still waiting for
-review. They stay on disk. `npm run verify:installer` fails if `app.asar`
-carries any いらすとや file the app doesn't show.
+Only the pictures the app shows ship, and never as image files: いらすとや's
+permission holds only while the app can't export or pass them on.
+`scripts/pictures.js` finds them (a manifest file whose path appears in
+`src/`), and the installer build packs them, checked against the manifest,
+into one scrambled bundle, `local-build/pictures/irasutoya.skp`, which installs
+as `resources/pictures/irasutoya.skp` (`scripts/lib/protected-assets.js`,
+`src/main/picture-bundle.js`). The app reads it through its own
+`skoura-picture:` protocol and unscrambles each picture in memory
+(`src/main/picture-store.js`). The rest of the folder stays on disk:
+`_preview/` (scratch), `books/` (the Skoura Books' sources) and any picture
+still waiting for review. `npm run verify:installer` fails if `app.asar`
+carries any いらすとや file, if the bundle has a PNG or JPEG signature in it,
+holds a picture the app doesn't show, misses one it does, or gives back one
+that doesn't match the manifest.
+
+To check the app against a bundle without building the installer: stage one
+with `node -e "require('./scripts/lib/protected-assets').stagePictureBundle()"`
+and set `SKOURA_PICTURE_BUNDLE` to `local-build/pictures/irasutoya.skp` when
+starting Skoura or an Electron test (development runs only; the installed app
+reads only its own bundle).
 
 ## Books
 
@@ -71,7 +84,11 @@ The Reading shelf's books are git-ignored too. Official builds carry them in
 `reading-library/` at the repository root (a `catalogue.json` and one folder
 per book), and they install as `resources/reading-library`. A public release
 stops if the folder is missing; set `SKOURA_ALLOW_NO_BOOKS=1` only to ship an
-empty shelf on purpose. The Skoura Books' sources and the tools that draw and
+empty shelf on purpose. The build copies the library to
+`local-build/reading-library` first and scrambles every Skoura Book's pages
+and cover there, because they have いらすとや pictures drawn in; the app
+unscrambles them in memory (`src/main/reading-library.js`), and
+`npm run verify:installer` fails if one ships plain. The Skoura Books' sources and the tools that draw and
 voice them are not in this repository: official builds take the finished
 `reading-library/` from the release PC. A source checkout without it still
 works, with an empty shelf.
@@ -107,8 +124,8 @@ Use this until a code-signing certificate is set up.
    (`npm run vocab-audio`, then `npm run speech-audio`; see Voice clips).
 2. Run `npm run release:win:unsigned`. It checks dependency advisories, runs
    the full test suite, builds the installer, checks that the voice engine,
-   the books and every voice clip are inside it (and no いらすとや picture the
-   app doesn't show), and writes `release/SHA256SUMS.txt`.
+   the books and every voice clip are inside it (and that the pictures ship
+   only scrambled, see Pictures), and writes `release/SHA256SUMS.txt`.
 3. Install `release/Skoura-Setup-<version>-x64.exe` and try it before
    publishing.
 4. Create the GitHub release from a version tag, mark it as a pre-release, and

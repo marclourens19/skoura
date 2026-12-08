@@ -42,7 +42,7 @@ assert.equal(fs.existsSync(path.join(stylesDir, "study-tools.css")), false, "The
 for (const lazySource of [
   "shared/vocab-presentation.js", "shared/vocab-engine.js", "shared/n5-vocabulary-data.js", "shared/answer-matching.js",
   "shared/vocab-foundations.js",
-  "renderer/vocab-drill-controller.js", "renderer/anki-repair-controller.js",
+  "renderer/vocab-shell-controller.js",
   "renderer/anki-stats-controller.js",
   "shared/grammar-lessons-engine.js", "shared/grammar-lessons-data.js", "shared/kanji-grammar-links.js", "renderer/grammar-lessons-controller.js",
   "shared/kanji-word-notes-data.js", "shared/kanji-extra-data.js",
@@ -53,12 +53,10 @@ for (const lazySource of [
   assert.ok(!indexSource.includes(`<script src="${lazySource}">`), `${lazySource} must not load at startup.`);
   assert.ok(featureLoaderSource.includes(`"${lazySource}"`), `${lazySource} must be routed through the feature loader.`);
 }
-assert.ok(indexSource.includes("renderer/virtual-collection.js"), "The shared list windowing runtime must load before lazy features.");
+assert.equal(fs.existsSync(path.join(sourceDir, "renderer", "vocab-drill-controller.js")), false, "The old Vocab practice-set drill must not return.");
 const requiredControllers = {
   today: "today-controller.js",
   kana: "kana-controller.js",
-  "vocab-drill": "vocab-drill-controller.js",
-  "anki-repair": "anki-repair-controller.js",
   "anki-stats": "anki-stats-controller.js",
   grammar: "grammar-controller.js",
   profile: "profile-controller.js",

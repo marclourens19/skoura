@@ -123,8 +123,8 @@ function ankiSessionRowMeta(session) {
   const cards = Number(session.uniqueCards) || 0;
   const answers = Number(session.attempts) || 0;
   const count = session.tracked
-    ? `${cards.toLocaleString()} card${cards === 1 ? "" : "s"}`
-    : answers ? `${answers.toLocaleString()} answer${answers === 1 ? "" : "s"}` : "";
+    ? `${cards.toLocaleString("en-GB")} card${cards === 1 ? "" : "s"}`
+    : answers ? `${answers.toLocaleString("en-GB")} answer${answers === 1 ? "" : "s"}` : "";
   const date = ankiSessionStart(session);
   const duration = Number(session.durationSeconds) >= 60 ? formatLongDuration(session.durationSeconds) : "";
   return [date ? ankiClock(date) : "", ankiSessionDeck(session), count, duration]
@@ -162,15 +162,15 @@ function renderAnkiActivity(analysis) {
   const reviews = days.reduce((sum, day) => sum + day.count, 0);
   const activeDays = days.filter((day) => day.count > 0).length;
   const recall = Number.isFinite(span.firstPassRate) ? `${span.firstPassRate}%` : "–";
-  const recallSummary = span.reviewed ? ` ${span.passed.toLocaleString()} of ${span.reviewed.toLocaleString()} first answers recalled.` : "";
+  const recallSummary = span.reviewed ? ` ${span.passed.toLocaleString("en-GB")} of ${span.reviewed.toLocaleString("en-GB")} first answers recalled.` : "";
   const result = reviews
-    ? `${reviews.toLocaleString()} reviews on ${activeDays} of ${ankiActivityRange} days.${recallSummary}`
+    ? `${reviews.toLocaleString("en-GB")} reviews on ${activeDays} of ${ankiActivityRange} days.${recallSummary}`
     : "No reviews saved in this period.";
   const format = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
   const toDate = (key) => new Date(`${key}T12:00:00`);
   const { ankiActivityStrip: strip, ankiActivityResult: status } = elements;
   elements.ankiActivityDates.textContent = format.formatRange(toDate(span.startDate), toDate(span.endDate));
-  elements.ankiActivityReviews.textContent = reviews.toLocaleString();
+  elements.ankiActivityReviews.textContent = reviews.toLocaleString("en-GB");
   elements.ankiActivityRecall.textContent = recall;
   elements.ankiActivityDays.textContent = `${activeDays} / ${ankiActivityRange}`;
   if (status.textContent !== result) status.textContent = result;
@@ -188,9 +188,9 @@ function renderAnkiActivity(analysis) {
   strip.toggleAttribute("data-wide-counts", max >= 1000);
   strip.replaceChildren(...days.map(({ date, count }) => {
     const day = toDate(date);
-    const cell = ankiNode("span", "anki-activity-day", count.toLocaleString());
+    const cell = ankiNode("span", "anki-activity-day", count.toLocaleString("en-GB"));
     cell.dataset.level = String(Math.ceil(count / max * 3));
-    const caption = `${format.format(day)}: ${count ? `${count.toLocaleString()} review${count === 1 ? "" : "s"}` : "no reviews"}`;
+    const caption = `${format.format(day)}: ${count ? `${count.toLocaleString("en-GB")} review${count === 1 ? "" : "s"}` : "no reviews"}`;
     captions.push(caption);
     const column = document.createElement("time");
     column.dateTime = date;
@@ -229,8 +229,8 @@ function createAnkiSessionRow(session) {
 function renderAnkiSessionList(sessions, total) {
   const shown = sessions.slice(0, ankiVisibleSessions);
   elements.ankiHistoryCount.textContent = total > shown.length
-    ? `Latest ${shown.length.toLocaleString()} of ${total.toLocaleString()} sessions`
-    : `${shown.length.toLocaleString()} session${shown.length === 1 ? "" : "s"}`;
+    ? `Latest ${shown.length.toLocaleString("en-GB")} of ${total.toLocaleString("en-GB")} sessions`
+    : `${shown.length.toLocaleString("en-GB")} session${shown.length === 1 ? "" : "s"}`;
   const focusedId = document.activeElement?.dataset?.ankiSessionId;
   const groups = new Map();
   shown.forEach((session) => {
@@ -348,7 +348,7 @@ function renderRecapList({ section, count, list, more, items, key, describe, emp
   const shown = expanded ? items : items.slice(0, ANKI_RECAP_LIST_LIMIT);
   list.replaceChildren(...(shown.length ? shown.map(describe) : [ankiNode("li", "anki-recap-empty", emptyText)]));
   more.hidden = items.length <= ANKI_RECAP_LIST_LIMIT;
-  more.textContent = expanded ? "Show fewer" : `Show all ${items.length.toLocaleString()}`;
+  more.textContent = expanded ? "Show fewer" : `Show all ${items.length.toLocaleString("en-GB")}`;
   more.setAttribute("aria-expanded", String(expanded));
 }
 
@@ -369,8 +369,8 @@ function renderAnkiSessionDetail(selected) {
     selected.tracked ? "" : "Summary only"
   ].filter(Boolean).join(" · ");
   elements.ankiDetailAttempts.textContent = selected.tracked || selected.attempts
-    ? (selected.attempts || 0).toLocaleString() : "–";
-  elements.ankiDetailUnique.textContent = selected.tracked ? (selected.uniqueCards || 0).toLocaleString() : "–";
+    ? (selected.attempts || 0).toLocaleString("en-GB") : "–";
+  elements.ankiDetailUnique.textContent = selected.tracked ? (selected.uniqueCards || 0).toLocaleString("en-GB") : "–";
   const rate = selected.tracked ? ankiSessionFirstPassRate(selected) : null;
   elements.ankiDetailSuccess.textContent = Number.isFinite(rate) ? `${rate}%` : "–";
   elements.ankiDetailResponse.textContent = selected.tracked && Number(selected.averageResponseMs) > 0
@@ -394,7 +394,7 @@ function renderAnkiSessionDetail(selected) {
     const key = ["", "again", "hard", "good", "easy"][rating];
     const tile = ankiNode("span", `anki-first-answer rating-${key}`);
     tile.dataset.colour = ANKI_RATING_COLOURS[rating];
-    tile.append(ankiNode("strong", "", review.firstAnswers[key].toLocaleString()), ankiNode("span", "", ANKI_RATING_NAMES[rating]));
+    tile.append(ankiNode("strong", "", review.firstAnswers[key].toLocaleString("en-GB")), ankiNode("span", "", ANKI_RATING_NAMES[rating]));
     return tile;
   }));
 
@@ -413,7 +413,7 @@ function renderAnkiSessionDetail(selected) {
     key: "trouble",
     describe: ({ card, reasons, ratings }) => recapCardRow(card, reasons.join(" · "), ratings),
     emptyText: "Nothing. Every card came back on the first try.",
-    countText: (count) => count ? `${count.toLocaleString()} of ${review.cards.toLocaleString()} cards` : "None this time"
+    countText: (count) => count ? `${count.toLocaleString("en-GB")} of ${review.cards.toLocaleString("en-GB")} cards` : "None this time"
   });
   renderRecapList({
     section: elements.ankiSessionEasy,
@@ -424,7 +424,7 @@ function renderAnkiSessionDetail(selected) {
     key: "easy",
     describe: ({ card, reason, ratings }) => recapCardRow(card, reason, ratings),
     emptyText: "No card was marked Easy or answered quickly this time.",
-    countText: (count) => count ? `${count.toLocaleString()} of ${review.cards.toLocaleString()} cards` : "None this time"
+    countText: (count) => count ? `${count.toLocaleString("en-GB")} of ${review.cards.toLocaleString("en-GB")} cards` : "None this time"
   });
   elements.ankiSessionNext.hidden = !review.tips.length;
   elements.ankiSessionTips.replaceChildren(...review.tips.map((tip) => ankiNode("li", "", tip)));

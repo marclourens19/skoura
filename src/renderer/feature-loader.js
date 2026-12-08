@@ -120,20 +120,17 @@ async function ensureVocabFeature() {
     ]);
     initialiseVocabRuntimeState();
   }
-  if (!rendererControllers.has("vocab-drill")) {
-    await loadFeatureScript("renderer/vocab-drill-controller.js");
+  if (!rendererControllers.has("vocab-shell")) {
+    await loadFeatureScript("renderer/vocab-shell-controller.js");
   }
   await ensureAnkiHistoryReady();
-  if (!rendererControllers.has("anki-repair")) {
-    await loadFeatureScript("renderer/anki-repair-controller.js");
-  }
   if (!rendererControllers.has("vocab-home")) {
     await loadFeatureScript("renderer/vocab-home-controller.js");
   }
   if (!rendererControllers.has("vocab-practice")) {
     await loadFeatureScript("renderer/vocab-practice-controller.js");
   }
-  return rendererControllers.get("vocab-drill");
+  return rendererControllers.get("vocab-shell");
 }
 
 async function ensureKanjiFeature() {

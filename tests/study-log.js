@@ -87,13 +87,6 @@ try {
   assert.ok(kept.gapDays > RAW_DAYS, "the gap still counts from the rolled-up answer");
   assert.equal(reopened.rollUpOldAnswers(clock), 0, "the roll-up runs once a day");
 
-  // Per-item counts for a report: raw rows in the range plus the named
-  // rolled-up weeks, each counted once.
-  const both = reopened.itemCounts({ from: 0, to: clock + 1, weeks: [week.week, "not a week"] });
-  assert.deepEqual(both, { kana: { "hiragana:い": { answers: 3, correct: 2 } } });
-  assert.deepEqual(reopened.itemCounts({ from: clock - DAY, to: clock + 1 }), { kana: { "hiragana:い": { answers: 1, correct: 1 } } },
-    "without weeks, only raw rows in the range count");
-  assert.deepEqual(reopened.itemCounts({ from: 0, to: 1 }), {});
   const restored = evidence.normalise(JSON.parse(JSON.stringify(recovery)));
   assert.ok(evidence.observeRecovery(restored, "kana", "hiragana:い", { recovered: true, at: clock }));
   assert.deepEqual(evidence.measure(restored).kana.recovered, [{ at: clock, estimated: false }],
@@ -128,16 +121,11 @@ try {
   exposed.desktop.logAnswers("not a list");
   exposed.desktop.logAnswers(Array.from({ length: 600 }, () => ({})));
   exposed.desktop.logAnswersOnClose([{ item: "b" }]);
-  exposed.desktop.answerLogCounts();
   exposed.desktop.answerLogTimes("5", undefined);
-  exposed.desktop.answerLogItemCounts(1, 2, ["2026-W47", 5, "a", "b", "c", "d", "e"]);
   assert.deepEqual(invoked[0], ["study-log-add", { answers: [{ item: "a" }] }]);
   assert.deepEqual(invoked[1], ["study-log-add", { answers: [] }]);
   assert.equal(invoked[2][1].answers.length, 500, "the bridge caps a batch");
-  assert.deepEqual(invoked[3], ["study-log-counts", undefined]);
-  assert.deepEqual(invoked[4], ["study-log-answer-times", { from: 5, to: 0 }]);
-  assert.deepEqual(invoked[5], ["study-log-item-counts", { from: 1, to: 2, weeks: ["2026-W47", "5", "a", "b", "c", "d"] }],
-    "at most six weeks are asked for");
+  assert.deepEqual(invoked[3], ["study-log-answer-times", { from: 5, to: 0 }]);
   assert.deepEqual(sent, [["study-log-add-now", { answers: [{ item: "b" }] }]], "the closing batch uses the one-way channel");
 }
 

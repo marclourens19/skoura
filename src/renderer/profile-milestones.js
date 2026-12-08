@@ -98,6 +98,8 @@ function showMilestoneEarned(titles) {
   close.setAttribute("aria-label", "Close");
   close.addEventListener("click", () => { note.hidden = true; });
   note.replaceChildren(copy, see, close);
+  // Above a practice page's Start bar, so the note never covers Start.
+  note.classList.toggle("is-above-bar", [...document.querySelectorAll(".practice-setup-footer")].some((bar) => bar.getClientRects().length > 0));
   note.hidden = false;
   clearTimeout(milestoneNoteTimer);
   milestoneNoteTimer = setTimeout(() => { note.hidden = true; }, 8000);
@@ -151,7 +153,7 @@ function makeProfileMilestoneActivity(item) {
   button.type = "button";
   button.addEventListener("click", async () => {
     await showView(section);
-    if (practice) setVocabMode("practice");
+    if (practice) setVocabMode("word-practice");
     document.getElementById(`${section}Nav`)?.focus({ preventScroll: true });
   });
   return button;

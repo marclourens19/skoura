@@ -78,8 +78,6 @@ async function run() {
     { name: "privacy", open: 'document.querySelector("#openPrivacy").click()' },
     { name: "task editor", open: 'showView("dashboard"); document.querySelector("#addTask").click()' },
     { name: "kanji detail", open: 'showView("kanji"); rendererControllers.get("kanji").setMode("library"); KanjiHome.openItemDetail(KanjiHome.course.byId.get(KanjiSrs.kanjiItemId("日")))' },
-    { name: "vocab settings", open: 'showView("vocab"); setVocabMode("review"); document.querySelector("#vocabOpenSettings").click()' },
-    { name: "vocab set picker", open: 'showView("vocab"); setVocabMode("practice"); openFoundationPicker()' },
     { name: "grammar dictionary entry", open: 'showView("grammar"); setGrammarMode("library"); openGrammarDetail("kono")' }
   ];
   // Grammar lessons: the lessons home with a locked unit, a unit page with
@@ -996,70 +994,9 @@ async function run() {
   assert.equal(emptyState.headerHidden, true, "an empty day hides the progress header");
   checks += 4;
 
-  const practiceParity = await window.webContents.executeJavaScript(`(async () => {
-    const read = (view) => {
-      const panel = document.querySelector(".view-panel:not([hidden])");
-      const card = panel.querySelector(".game-card:not([hidden])");
-      const stats = panel.querySelector(".stats-panel");
-      const picker = [...panel.querySelectorAll(".picker-button, .vocab-quick-toggle")]
-        .find((node) => !node.hidden && node.getClientRects().length);
-      const options = panel.querySelector(".practice-options");
-      const cardRect = card.getBoundingClientRect();
-      const statsRect = stats.getBoundingClientRect();
-      const optionsRect = options.getBoundingClientRect();
-      const cardStyle = getComputedStyle(card);
-      const statsStyle = getComputedStyle(stats);
-      const statsLastChildRect = stats.lastElementChild.getBoundingClientRect();
-      const legendTags = [...stats.querySelectorAll(".practice-path-tag")];
-      return {
-        view,
-        card: { left: cardRect.left, right: cardRect.right, radius: cardStyle.borderRadius, shadow: cardStyle.boxShadow },
-        stats: {
-          left: statsRect.left,
-          right: statsRect.right,
-          width: statsRect.width,
-          height: statsRect.height,
-          trailingSpace: statsRect.bottom - statsLastChildRect.bottom,
-          paddingBottom: parseFloat(statsStyle.paddingBottom),
-          alignSelf: statsStyle.alignSelf,
-          radius: statsStyle.borderRadius,
-          shadow: statsStyle.boxShadow,
-          legendRows: new Set(legendTags.map((tag) => Math.round(tag.getBoundingClientRect().top))).size
-        },
-        controls: [picker].map((node) => ({ height: node.getBoundingClientRect().height, radius: getComputedStyle(node).borderRadius })),
-        optionLeft: optionsRect.left,
-        optionRight: optionsRect.right
-      };
-    };
-    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
-    await showView("vocab");
-    setVocabMode("practice");
-    await new Promise((resolve) => setTimeout(resolve, 40));
-    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
-    // Kanji Practice is laid out like Kana's now; its round has its own check above.
-    return [read("vocab")];
-  })()`);
-  const baselinePractice = practiceParity[0];
-  for (const practice of practiceParity) {
-    assert.equal(practice.card.radius, "22px", `${practice.view}: practice card radius drifted`);
-    assert.equal(practice.stats.radius, "22px", `${practice.view}: stats panel radius drifted`);
-    assert.equal(practice.card.shadow, "none", `${practice.view}: practice card must not use a glow or shadow`);
-    assert.equal(practice.stats.shadow, "none", `${practice.view}: stats panel must not use a glow or shadow`);
-    assert.ok(Math.abs(practice.stats.width - baselinePractice.stats.width) <= 1, `${practice.view}: stats rail width differs from Vocab`);
-    assert.equal(practice.stats.alignSelf, "flex-start", `${practice.view}: stats rail must remain content-sized`);
-    assert.ok(practice.stats.trailingSpace <= practice.stats.paddingBottom + 2, `${practice.view}: stats rail has unused lower space ${JSON.stringify(practiceParity)}`);
-    assert.equal(practice.stats.legendRows, 1, `${practice.view}: progress legend must stay on one row ${JSON.stringify(practiceParity)}`);
-    assert.ok(Math.abs(practice.card.left - baselinePractice.card.left) <= 1, `${practice.view}: practice card left edge differs from Vocab ${JSON.stringify(practiceParity)}`);
-    assert.ok(Math.abs(practice.card.right - baselinePractice.card.right) <= 1, `${practice.view}: practice card right edge differs from Vocab ${JSON.stringify(practiceParity)}`);
-    const controlsAligned = Math.abs(practice.optionRight - practice.card.right) <= 1;
-    assert.ok(controlsAligned, `${practice.view}: practice controls do not align to the intended card edge ${JSON.stringify(practiceParity)}`);
-    assert.ok(practice.controls.every((control) => Math.abs(control.height - 49) <= 1 && control.radius === "11px"), `${practice.view}: the picker control does not use the shared size`);
-    checks += 12;
-  }
-
   const sectionTabParity = await window.webContents.executeJavaScript(`(async () => {
     const cases = [
-      ["vocab", async () => { await showView("vocab"); setVocabMode("review"); }],
+      ["vocab", async () => { await showView("vocab"); setVocabMode("decks"); }],
       ["kanji", async () => { await showView("kanji"); rendererControllers.get("kanji").setMode("library"); }],
       ["grammar", async () => { await showView("grammar"); setGrammarMode("resources"); }]
     ];
@@ -1174,39 +1111,6 @@ async function run() {
     assert.equal(profileLayout.heatmapInside, true, `${size.name}: Profile heatmap left its card`);
     checks += 9;
   }
-
-  const libraryParity = await window.webContents.executeJavaScript(`(async () => {
-    const read = (prefix) => {
-      const heading = document.querySelector("." + prefix + "-library-heading");
-      const categories = document.querySelector("." + prefix + "-library-categories");
-      const panel = document.querySelector("." + prefix + "-library-panel");
-      const category = categories.querySelector("." + prefix + "-library-category");
-      const panelStyle = getComputedStyle(panel);
-      return {
-        prefix,
-        headingRadius: getComputedStyle(heading).borderRadius,
-        categoriesRadius: getComputedStyle(categories).borderRadius,
-        panelRadius: panelStyle.borderRadius,
-        panelPadding: panelStyle.padding,
-        categoryHeight: category.getBoundingClientRect().height,
-        categoryRadius: getComputedStyle(category).borderRadius,
-        categoryLabel: category.textContent.trim(),
-        categoryFont: getComputedStyle(category).fontFamily,
-        fontsStatus: document.fonts.status
-      };
-    };
-    await showView("vocab"); setVocabMode("library");
-    return [read("vocab")];
-  })()`);
-  libraryParity.forEach((library) => {
-    assert.equal(library.headingRadius, "18px", `${library.prefix}: library heading radius drifted`);
-    assert.equal(library.categoriesRadius, "18px", `${library.prefix}: library category panel radius drifted`);
-    assert.equal(library.panelRadius, "18px", `${library.prefix}: library content panel radius drifted`);
-    assert.equal(library.panelPadding, "22px 24px 24px", `${library.prefix}: library panel padding drifted`);
-    assert.ok(Math.abs(library.categoryHeight - 48) <= 1, `${library.prefix}: library category height drifted ${JSON.stringify(library)}`);
-    assert.equal(library.categoryRadius, "10px", `${library.prefix}: library category radius drifted`);
-    checks += 6;
-  });
 
   // Kanji's Dictionary follows Grammar's: the same search box and category
   // chips (grammar.css .grammar-search and .grammar-library-category).

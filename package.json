@@ -1,7 +1,7 @@
 {
   "name": "skoura",
   "productName": "Skoura",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "license": "MIT",
   "description": "Skoura: a local-first Japanese learning accountability and practice app.",
@@ -19,7 +19,7 @@
     "test:content": "node tests/content-integrity.js && node scripts/check-grammar-content.js && node scripts/check-scene-lessons.js",
     "test:source": "node tests/source-audit.js",
     "test:renderer-logic": "node tests/renderer-logic.js",
-    "test:main": "node tests/main-process.js && node tests/study-log.js && node tests/certification-client.js && node tests/exam-shield-unit.js && node tests/certificate-print-unit.js && node tests/launch-guard-unit.js && node tests/release-keys-unit.js && node tests/tray-menu-unit.js && node tests/notification-hold-unit.js && node tests/storage-growth.js && node tests/auto-backups-unit.js && node tests/auto-backups-robustness.js && node tests/update-check-unit.js && node tests/bug-report-unit.js && node tests/contact-unit.js",
+    "test:main": "node tests/main-process.js && node tests/picture-bundle-unit.js && node tests/study-log.js && node tests/certification-client.js && node tests/exam-shield-unit.js && node tests/certificate-print-unit.js && node tests/launch-guard-unit.js && node tests/release-keys-unit.js && node tests/tray-menu-unit.js && node tests/notification-hold-unit.js && node tests/storage-growth.js && node tests/auto-backups-unit.js && node tests/auto-backups-robustness.js && node tests/update-check-unit.js && node tests/bug-report-unit.js && node tests/contact-unit.js",
     "test:anki-db": "node tests/anki-database.js",
     "test:anki-worker": "node tests/anki-worker.js",
     "test:release-config": "node tests/release-config.js",

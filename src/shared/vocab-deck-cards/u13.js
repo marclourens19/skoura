@@ -82,7 +82,7 @@
       card("n5-kamera", "camera", "{カメラ}で[景色|けしき]を[撮|と]ります。", "I take pictures of the scenery with my camera.", "deck-sankyaku_camera"),
       card("n5-teepu", "tape", "[字|じ]を[修正|しゅうせい]{テープ}で[消|け]します。", "I cover the writing with correction tape.", "deck-bunbougu_syusei_tape"),
       card("n5-nyuusu", "news", "[毎晩|まいばん]テレビで{ニュース}を[見|み]ます。", "I watch the news on TV every evening.", "deck-job_news_caster_woman"),
-      card("n5-firumu", "film (roll)", "[古|ふる]い[映画|えいが]の{フィルム}です。", "This is old movie film.", "deck-eiga_film"),
+      card("n5-firumu", "film (roll)", "[古|ふる]い[映画|えいが]の{フィルム}です。", "This is old cine film.", "deck-eiga_film"),
       card("n5-dekakeru", "to go out", "[日曜日|にちようび]は[家族|かぞく]で{[出|で]かけます}。", "On Sundays we go out as a family.", "deck-family_odekake"),
       card("n5-shashin", "photo", "[机|つくえ]の[上|うえ]に[家族|かぞく]の{[写真|しゃしん]}があります。", "There's a family photo on the desk.", "deck-syashin_tate"),
       card("n5-toru-2", "to take (a photo)", "[犬|いぬ]の[写真|しゃしん]を{[撮|と]ります}。", "I take a photo of the dog.", "deck-camera_dog"),

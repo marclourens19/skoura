@@ -78,7 +78,7 @@ async function run() {
   let state = await page();
   assert.deepEqual(
     { testMode: state.testMode, title: state.title, tabs: state.tabs, back: state.back, testPanel: state.testPanel, practicePanel: state.practicePanel, knowShown: state.knowShown, knowDisabled: state.knowDisabled, knowText: state.knowText },
-    { testMode: "off", title: "Kana", tabs: true, back: false, testPanel: false, practicePanel: true, knowShown: true, knowDisabled: false, knowText: "Take Kana test" },
+    { testMode: "off", title: "Kana", tabs: true, back: false, testPanel: false, practicePanel: true, knowShown: true, knowDisabled: false, knowText: "Take Kana Test" },
     "never taken"
   );
   assert.equal(await evaluate(visible("elements.kanaKnowButton")), true, "the button is in the open gear");
@@ -191,7 +191,7 @@ async function run() {
   assert.deepEqual([state.cards[1].status, state.cards[1].disabled], ["Not taken", false]);
   await evaluate("elements.kanaTestBack.click(); true");
   state = await page();
-  assert.deepEqual([state.knowShown, state.knowDisabled, state.knowText], [true, false, "Take Kana test"], "one script left to take");
+  assert.deepEqual([state.knowShown, state.knowDisabled, state.knowText], [true, false, "Take Kana Test"], "one script left to take");
 
   // 6. Both cooling: the button is disabled with the soonest countdown, and
   //    it ticks.
@@ -214,7 +214,7 @@ async function run() {
   assert.deepEqual([state.knowDisabled, /Try again in 0:0[1-3]$/.test(state.knowText)], [true, true], "seconds left");
   await wait(3600);
   state = await page();
-  assert.deepEqual([state.knowDisabled, state.knowText], [false, "Take Kana test"], "the wait is over");
+  assert.deepEqual([state.knowDisabled, state.knowText], [false, "Take Kana Test"], "the wait is over");
   await evaluate("elements.kanaKnowButton.click(); true");
   state = await page();
   assert.deepEqual(state.cards.map((card) => [card.status.replace(/ · .*/, ""), card.disabled]), [["Not taken", false], ["Passed", true]], "hiragana ready, katakana passed");

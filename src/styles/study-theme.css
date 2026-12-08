@@ -99,7 +99,6 @@
   --study-locked-glyph: #7d786d;
 }
 
-
 /* Lesson colours: Grammar gives one to each lesson and Kana one to each row
    of the gojuon table. An element picks one with data-colour, which sets
    --lesson (text) and --lesson-tint (its background). */
@@ -183,6 +182,14 @@ body:has(.view-panel.study-theme:not([hidden])) { background: var(--study-bg); }
 /* The shared filled button darkens to --accent-strong on hover, which is a
    text blue here; the study blue lightens instead and keeps its dark text. */
 .study-theme .button-primary:hover { background: var(--study-primary-hover); }
+
+/* The Anki prompt opens outside any themed page, so its filled button takes
+   the study blue here instead of the darker default accent. */
+#ankiPromptDialog .button-primary {
+  color: var(--study-primary-contrast);
+  background: var(--study-primary);
+}
+#ankiPromptDialog .button-primary:hover { background: var(--study-primary-hover); }
 
 /* A small line icon drawn with the text colour. */
 .study-icon {

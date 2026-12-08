@@ -124,17 +124,6 @@
     return "learning";
   }
 
-  function weaknessScore(value) {
-    const stats = normaliseStats(value);
-    if (!stats.shown) return 0;
-    const firstPassError = 1 - stats.firstPassCorrect / stats.shown;
-    const accuracy = stats.correct + stats.incorrect
-      ? stats.correct / (stats.correct + stats.incorrect)
-      : 0;
-    const averageMs = stats.shown ? stats.totalResponseMs / stats.shown : 0;
-    return firstPassError * 70 + (1 - accuracy) * 30 + Math.min(20, averageMs / 500);
-  }
-
   // A point is weak while a lesson mistake is unrepaired, or while its latest
   // first-try answer was a miss and its record is shaky. One right first try
   // clears it, as the review card promises.
@@ -197,7 +186,6 @@
     recordAnswer,
     masteryState,
     masteryCounts,
-    weaknessScore,
     isWeak
   });
 });

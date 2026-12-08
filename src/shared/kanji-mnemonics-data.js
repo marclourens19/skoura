@@ -394,7 +394,7 @@
       readingMnemonic: "Your team scores {k:five} {rd:go}als (ご) in one match. Think 五 (ご), five."
     },
     "六": {
-      meaning: "Put a {r:lid} on a box of {r:eight} cookies, come back later, and two are gone: {k:six} left.",
+      meaning: "Put a {r:lid} on a box of {r:eight} biscuits, come back later, and two are gone: {k:six} left.",
       reading: "ろく",
       readingMnemonic: "Stack {k:six} {rd:rock}s (ろく) into a tower. Think 六 (ろく), six."
     },

@@ -226,32 +226,6 @@ class StudyLog {
       .map((row) => ({ ...row }));
   }
 
-  // Per-item answers and right answers for a report's period: raw rows
-  // between two times, plus the weekly counts of rows already rolled up for
-  // the given ISO weeks. A row is either raw or rolled up, never both, so
-  // nothing is counted twice. Returns { section: { item: { answers, correct } } }.
-  itemCounts({ from = 0, to = 0, weeks = [] } = {}) {
-    const result = {};
-    const add = (section, item, answers, correct) => {
-      result[section] = result[section] || {};
-      const row = result[section][item] || (result[section][item] = { answers: 0, correct: 0 });
-      row.answers += Number(answers) || 0;
-      row.correct += Number(correct) || 0;
-    };
-    this.db.prepare(`SELECT section, item, COUNT(*) AS answers, SUM(ok) AS correct FROM answers
-      WHERE at >= ? AND at < ? GROUP BY section, item`)
-      .all(Math.round(Number(from) || 0), Math.round(Number(to) || 0))
-      .forEach((row) => add(row.section, row.item, row.answers, row.correct));
-    const weekKeys = (Array.isArray(weeks) ? weeks : []).filter((week) => /^\d{4}-W\d{2}$/.test(String(week))).slice(0, 6);
-    if (weekKeys.length) {
-      this.db.prepare(`SELECT section, item, SUM(answers) AS answers, SUM(correct) AS correct FROM item_weeks
-        WHERE week IN (${weekKeys.map(() => "?").join(", ")}) GROUP BY section, item`)
-        .all(...weekKeys)
-        .forEach((row) => add(row.section, row.item, row.answers, row.correct));
-    }
-    return result;
-  }
-
   clear() {
     this.db.exec("DELETE FROM answers; DELETE FROM items; DELETE FROM item_weeks; DELETE FROM metadata WHERE key = 'rolledOn';");
   }

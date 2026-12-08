@@ -792,7 +792,6 @@ let ankiStatsVersion = 0;
 let selectedAnkiStatsSessionId = null;
 const loadAnkiSessionDetail = async () => null;
 const refreshLifetimeAnkiPerformance = async () => {};
-const refreshVocabFromAnkiIfLoaded = () => {};
 ${grab("showAnkiPersistenceError")}
 ${grab("saveAnkiStats")}
 ${grab("hydrateAnkiHistory")}

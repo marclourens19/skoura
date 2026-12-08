@@ -520,3 +520,12 @@
   .anki-recap-card { grid-template-columns: minmax(0, 1fr); }
   .anki-recap-answers { justify-content: flex-start; }
 }
+
+/* Rename and delete a saved session: a small sheet with its own padding, the
+   same frame as the other short confirmations. */
+.settings-dialog.anki-session-editor { width: min(480px, calc(100% - 44px)); padding: 22px 24px; border: 1px solid var(--border); border-radius: 16px; }
+.anki-session-editor > form { display: grid; gap: 16px; }
+.anki-session-editor .dialog-heading h2 { font-size: 20px; }
+.anki-session-editor .dialog-description { margin: 12px 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.anki-session-editor .field { display: grid; gap: 6px; }
+.anki-session-editor .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }

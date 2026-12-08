@@ -153,14 +153,6 @@ const updateTaskScrollbar = createScrollbarController(
   "Task editor position"
 );
 
-const updateVocabScrollbar = createScrollbarController(
-  elements.vocabBody,
-  elements.vocabScrollbar,
-  elements.vocabScrollbarThumb,
-  () => !elements.vocabView.hidden && vocabMode === "review",
-  "Vocab Review position"
-);
-
 const updateVocabHomeScrollbar = createScrollbarController(
   elements.vocabHomeScroll,
   elements.vocabHomeScrollbar,
@@ -169,38 +161,6 @@ const updateVocabHomeScrollbar = createScrollbarController(
   "Vocab position"
 );
 window.updateVocabHomeScrollbar = updateVocabHomeScrollbar;
-
-const updateVocabLibraryScrollbar = createScrollbarController(
-  elements.vocabLibraryBody,
-  elements.vocabLibraryScrollbar,
-  elements.vocabLibraryScrollbarThumb,
-  () => !elements.vocabView.hidden && vocabMode === "library",
-  "Vocab Library position"
-);
-
-const updateFoundationPickerScrollbar = createScrollbarController(
-  elements.vocabFoundationPickerBody,
-  elements.vocabFoundationPickerScrollbar,
-  elements.vocabFoundationPickerScrollbarThumb,
-  () => elements.vocabFoundationPickerDialog.open,
-  "Vocabulary practice set position"
-);
-
-const updateVocabCustomSetScrollbar = createScrollbarController(
-  elements.vocabCustomSetWordScroll,
-  elements.vocabCustomSetScrollbar,
-  elements.vocabCustomSetScrollbarThumb,
-  () => elements.vocabCustomSetDialog.open,
-  "Custom vocabulary set position"
-);
-
-const updateVocabSettingsScrollbar = createScrollbarController(
-  elements.vocabSettingsShell,
-  elements.vocabSettingsScrollbar,
-  elements.vocabSettingsScrollbarThumb,
-  () => elements.vocabSettingsDialog.open,
-  "Vocab settings position"
-);
 
 const updateKanjiLibraryScrollbar = createScrollbarController(
   elements.kanjiLibraryScroll,

@@ -73,9 +73,23 @@ function useIsolatedProfile(app, label, { acceptTerms = true } = {}) {
   // Test pages never need spell checking, and Chromium's Windows spell checker
   // is the component that writes outside the profile in restricted hosts.
   app.on("session-created", (session) => session.setSpellCheckerEnabled(false));
+  // The pictures reach pages through Skoura's skoura-picture: protocol, as in
+  // the app (src/main/picture-store.js): from the bundle SKOURA_PICTURE_BUNDLE
+  // names, or else the git-ignored picture folder.
+  const { protocol } = require("electron");
+  const { SCHEME, createPictureStore, pictureResponder } = require("../../src/main/picture-store");
+  protocol.registerSchemesAsPrivileged([{ scheme: SCHEME, privileges: { standard: true, secure: true } }]);
   app.whenReady().then(() => {
     const { session } = require("electron");
     session.defaultSession.setSpellCheckerEnabled(false);
+    const pictures = require("../../src/shared/pictures");
+    const store = createPictureStore({
+      bundlePath: process.env.SKOURA_PICTURE_BUNDLE ? path.resolve(process.env.SKOURA_PICTURE_BUNDLE) : "",
+      folder: path.join(appDir, pictures.FOLDER),
+      folderFiles: pictures.availableFiles(),
+      useFolder: true
+    });
+    session.defaultSession.protocol.handle(SCHEME, pictureResponder(store));
   });
   return directory;
 }

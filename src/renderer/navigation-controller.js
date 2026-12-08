@@ -58,11 +58,6 @@ async function showView(view) {
     if (active) elements[ref].setAttribute("aria-current", "page");
     else elements[ref].removeAttribute("aria-current");
   });
-  if (view !== "vocab" && rendererControllers.has("vocab-drill")) {
-    const vocabController = rendererControllers.get("vocab-drill");
-    vocabController.deactivate?.();
-    vocabController.pauseTimer?.();
-  }
   if (view !== "kanji" && rendererControllers.has("kanji")) {
     rendererControllers.get("kanji").deactivate?.();
   }
@@ -130,15 +125,6 @@ function leaveKanaSession() {
   }
 }
 
-function leaveVocabAccountabilityTask() {
-  if (elements.vocabView.hidden || !activeVocabTask) return;
-  if (!activeVocabTask.completed) {
-    pauseAccountabilityTimer("vocab");
-  } else {
-    cancelVocabAccountabilityTimer();
-  }
-}
-
 function leaveKanjiAccountabilityTask() {
   if (elements.kanjiView.hidden || !activeKanjiTask) return;
   if (!activeKanjiTask.startedAt && !rendererControllers.get("kanji")?.hasSession?.()) {
@@ -153,14 +139,12 @@ function leaveKanjiAccountabilityTask() {
 
 elements.dashboardNav.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("dashboard");
 });
 
 elements.ankiStatsNav.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("anki-stats");
 });
@@ -168,15 +152,10 @@ elements.ankiStatsNav.addEventListener("click", () => {
 elements.vocabNav.addEventListener("click", () => {
   leaveKanaSession();
   leaveKanjiAccountabilityTask();
-  if (activeVocabTask?.startedAt && !activeVocabTask.completed) {
-    resumeVocabAccountabilityTask();
-  } else {
-    showView("vocab");
-  }
+  showView("vocab");
 });
 
 elements.kanaNav.addEventListener("click", () => {
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   if (activeKanaTask?.startedAt && !activeKanaTask.completed) {
     resumeKanaAccountabilityTask();
@@ -187,7 +166,6 @@ elements.kanaNav.addEventListener("click", () => {
 
 elements.kanjiNav.addEventListener("click", async () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   if (activeKanjiTask?.startedAt && !activeKanjiTask.completed) {
     resumeKanjiAccountabilityTask();
   } else {
@@ -197,35 +175,30 @@ elements.kanjiNav.addEventListener("click", async () => {
 
 elements.readingNav.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("reading");
 });
 
 elements.examNav.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("exam");
 });
 
 elements.grammarNav.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("grammar");
 });
 
 elements.profileNav.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("profile");
 });
 
 elements.openSettings.addEventListener("click", () => {
   leaveKanaSession();
-  leaveVocabAccountabilityTask();
   leaveKanjiAccountabilityTask();
   showView("settings");
 });

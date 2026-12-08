@@ -1679,12 +1679,18 @@
     finishQuiz();
   }
 
-  // A finished quiz is saved as a grammar session, so Profile and milestones
-  // count lessons the way they counted grammar rounds.
-  function recordSession(score, endedAt) {
+  // A finished quiz, unit test, practice or review is saved as a grammar
+  // session, so Profile and milestones count every Grammar answer (a learner
+  // who has passed every lesson and only reviews still shows up in Profile).
+  // A practice or review run keeps its first tries as the score and the
+  // misses put right on a second try as repaired.
+  function recordSession(score, endedAt, { repaired = 0 } = {}) {
     const totalResponseMs = quiz.answers.reduce((sum, answer) => sum + (Number(answer.responseMs) || 0), 0);
+    const practiceRun = isPracticeRun(quiz.kind);
     const session = {
-      id: quiz.kind === "unit" ? `unit-test-${quiz.unit.id}-${endedAt}` : `lesson-${quiz.lesson.id}-${endedAt}`,
+      id: quiz.kind === "unit" ? `unit-test-${quiz.unit.id}-${endedAt}`
+        : practiceRun ? `${quiz.kind}-${quiz.lesson?.id || "points"}-${endedAt}`
+          : `lesson-${quiz.lesson.id}-${endedAt}`,
       level: JlptLevel.sectionLevel("grammar"),
       startedAt: quiz.startedAt,
       endedAt,
@@ -1694,15 +1700,17 @@
       firstPassCorrect: score.correct,
       firstPassTotal: score.total,
       totalResponseMs,
-      repaired: 0,
-      mode: "lesson",
+      repaired,
+      mode: practiceRun ? quiz.kind : "lesson",
       categories: [],
       setSize: score.total,
       stopwatchMs: Math.max(0, endedAt - quiz.startedAt),
       cancelled: false
     };
+    // Practice and reviews are finished runs too (n5-journey reads this).
+    if (practiceRun) session.completed = true;
     if (quiz.kind === "unit") session.unitId = quiz.unit.id;
-    else session.lessonId = quiz.lesson.id;
+    else if (quiz.lesson) session.lessonId = quiz.lesson.id;
     grammarPracticeData.sessions.unshift(session);
     grammarPracticeData.sessions = grammarPracticeData.sessions.slice(0, 200);
     saveJson(GRAMMAR_PRACTICE_KEY, grammarPracticeData);
@@ -2277,7 +2285,8 @@
       progress = engine.recordPractice(progress, quiz.lesson.id, { correct, total: firsts.length }, { now: endedAt });
       saveProgress();
     }
-    recordN5StudySession("grammar", endedAt, firsts.length);
+    // Also records the study day (recordN5StudySession).
+    if (firsts.length) recordSession({ correct, total: firsts.length }, endedAt, { repaired: fixed });
     quiz.result = { practice: true, correct, total: firsts.length, fixed, retries: retries.length, missed };
     updateQuizTimer();
     renderPracticeResults();

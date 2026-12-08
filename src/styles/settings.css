@@ -7,18 +7,6 @@
   max-height: min(720px, calc(100vh - 32px));
   overflow: hidden;
 }
-.settings-shell {
-  max-height: min(720px, calc(100vh - 32px));
-  padding: 28px 30px 30px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-.settings-shell::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
 .settings-scrollbar {
   position: absolute;
   z-index: 3;
@@ -44,15 +32,6 @@
 }
 .settings-scrollbar-thumb:active {
   cursor: grabbing;
-}
-.settings-copy h3 {
-  margin: 0;
-  font-size: 15px;
-}
-.settings-copy p {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 13px;
 }
 
 /* ---- Dialogs opened from Settings ----------------------------------------
@@ -648,7 +627,6 @@ label.settings-row { cursor: pointer; }
   .routine-chooser.is-page .routine-level-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .theme-options { grid-template-columns: 1fr; }
 }
-
 
 /* Delete all local data: the warning when a Skoura certificate is saved. */
 .delete-data-certificate { color: var(--danger); font-weight: 600; }

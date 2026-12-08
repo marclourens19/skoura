@@ -241,7 +241,7 @@ function describeBackup(payload, restore, { automatic = false } = {}) {
     ? restore[VOCAB_PRACTICE_KEY].sessions.length
     : 0;
   const stamp = new Date(payload.exportedAt);
-  const when = Number.isNaN(stamp.getTime()) ? "an unknown date" : stamp.toLocaleString();
+  const when = Number.isNaN(stamp.getTime()) ? "an unknown date" : stamp.toLocaleString("en-GB");
   if (automatic) {
     return [
       `This automatic backup holds your data as it was on ${when}.`,

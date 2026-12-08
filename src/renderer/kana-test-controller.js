@@ -1,6 +1,6 @@
 // The Kana Test's pages. The rules and the saved
 // record are in src/shared/kana-test.js; this file shows them:
-// - "Already know kana? [Take Kana test]", one line at the foot of Kana's
+// - "Already know kana? [Take Kana Test]", one line at the foot of Kana's
 //   settings (the gear), the button counting down while every script still
 //   to pass is cooling down after a fail;
 // - test mode: the Kana page becomes "Take the Kana Test", with a card for
@@ -146,7 +146,7 @@ function renderKanaKnowButton(record = loadKanaTestRecord(), now = Date.now()) {
   elements.kanaKnowButton.disabled = state.disabled;
   elements.kanaKnowButton.textContent = state.until
     ? `Try again in ${kanaTestRules.countdown(state.until, now)}`
-    : "Take Kana test";
+    : "Take Kana Test";
 }
 
 // Shows test mode or normal practice on the Kana setup page.

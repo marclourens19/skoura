@@ -158,6 +158,10 @@ input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* An opening dialog moves focus to its heading so screen readers read it
+   first. The heading isn't a control, so it gets no focus ring. */
+dialog :is(h1, h2, h3)[tabindex="-1"]:focus-visible,
+dialog[tabindex="-1"]:focus-visible { outline: none; }
 
 .desktop-shell {
   position: fixed;

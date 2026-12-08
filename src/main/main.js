@@ -13,7 +13,8 @@ const {
   clipboard,
   session,
   screen,
-  net
+  net,
+  protocol
 } = require("electron");
 const crypto = require("crypto");
 const path = require("path");
@@ -55,6 +56,24 @@ const { readAnkiPathsFromRegistry } = require("./anki/registry");
 const { AnkiStoreClient } = require("./anki/store-client");
 const { StudyLog } = require("./study-log");
 const pictures = require("../shared/pictures");
+const { SCHEME: PICTURE_SCHEME, bundlePathFor, createPictureStore, pictureResponder } = require("./picture-store");
+// The いらすとや pictures reach the page through Skoura's own protocol
+// (picture-store.js), never as files: the installed app reads them from a
+// scrambled bundle. A scheme's privileges must be set before "ready".
+protocol.registerSchemesAsPrivileged([{ scheme: PICTURE_SCHEME, privileges: { standard: true, secure: true } }]);
+// Opened on first use, so a second launch (which only hands over and quits)
+// never touches the bundle.
+let openedPictureStore = null;
+function pictureStore() {
+  openedPictureStore ??= createPictureStore({
+    bundlePath: bundlePathFor({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath }),
+    folder: path.join(__dirname, "..", "..", pictures.FOLDER),
+    folderFiles: pictures.availableFiles(),
+    useFolder: !app.isPackaged,
+    warn: (message) => console.warn(message)
+  });
+  return openedPictureStore;
+}
 const { hrefFor: legalHrefFor, referencedUrls } = require("../shared/legal-links");
 const { createVoicevoxEngine, engineDirectory } = require("./voicevox");
 const { createReadingLibrary } = require("./reading-library");
@@ -329,8 +348,7 @@ function windowBackgroundColor() {
 const {
   ankiConnectRequest,
   ankiSessionReviews,
-  ankiUniqueCardsReviewed,
-  ankiMediaData
+  ankiUniqueCardsReviewed
 } = createAnkiConnect();
 // Skoura N5 Vocab in Anki: adds notes, never changes or deletes any.
 // Its cards' audio is VOICEVOX's, made here.
@@ -777,6 +795,8 @@ async function startApplication() {
   // future UI change cannot accidentally expose a new device capability.
   session.defaultSession.setPermissionCheckHandler(() => false);
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  // The pictures, for the main window's session only (picture-store.js).
+  session.defaultSession.protocol.handle(PICTURE_SCHEME, pictureResponder(pictureStore()));
 
   ankiStore = new AnkiStoreClient({
     databasePath: ANKI_DATABASE_FILE(),
@@ -808,15 +828,6 @@ async function startApplication() {
       return { ok: false, answers: [] };
     }
   });
-  handleTrusted("study-log-item-counts", (_event, payload) => {
-    if (!studyLog) return { ok: false, items: {} };
-    try {
-      return { ok: true, items: studyLog.itemCounts(payload) };
-    } catch {
-      return { ok: false, items: {} };
-    }
-  });
-  handleTrusted("study-log-counts", () => (studyLog ? { ok: true, ...studyLog.counts() } : { ok: false }));
   ankiStore.request("initialise", {}, 15000).catch(async (error) => {
     console.error("Anki history could not be initialised; starting Skoura without it.", error);
     await ankiStore.close().catch(() => {});
@@ -1074,7 +1085,6 @@ async function startApplication() {
     }
   });
 
-  handleTrusted("diagnostics-get", async () => ({ ok: true, text: await diagnosticsText() }));
   // The page passes only its theme choice and level; the rest is read here.
   handleTrusted("bug-report-details", async (_event, choices) => {
     try {
@@ -1184,16 +1194,6 @@ async function startApplication() {
   });
   handleTrusted("auto-backup-read", async (_event, date) => autoBackups.read(date));
 
-  handleTrusted("store-status", async () => {
-    const snapshot = readDataFile();
-    return {
-      path: DATA_FILE(),
-      schema: DATA_SCHEMA,
-      savedAt: snapshot?.savedAt || null,
-      keys: snapshot ? Object.keys(snapshot.data).length : 0
-    };
-  });
-
   handleTrusted("anki-connect-probe", async () => {
     const reply = await ankiConnectRequest("version");
     if (reply.error) return { available: false, reason: reply.error };
@@ -1230,10 +1230,6 @@ async function startApplication() {
     }
     return ankiUniqueCardsReviewed(startedAt, endedAt, { newWords: range?.newWords === true });
   });
-
-  handleTrusted("anki-connect-media", async (_event, filename) => (
-    ankiMediaData(filename)
-  ));
 
   handleTrusted("anki-locate", async (event) => {
     const parent = BrowserWindow.fromWebContents(event.sender);
@@ -1304,10 +1300,10 @@ if (!singleInstance) {
   // Registered before startApplication rather than inside it: the preload
   // script asks for this before the page runs, so the handler has to exist.
   onTrusted("store-hydrate-sync", restoreDurableData);
-  // The picture files present in this install, listed once when the module
-  // loaded. The folder is git-ignored, so it may be empty or missing.
+  // The pictures this install has: the bundle's (installed app) or the
+  // git-ignored folder's (development), so it may be empty.
   onTrusted("picture-files-sync", (event) => {
-    event.returnValue = pictures.availableFiles();
+    event.returnValue = pictureStore().files();
   });
 
   app.on("second-instance", (_event, _argv, _workingDirectory, additionalData) => {
@@ -1334,7 +1330,6 @@ module.exports = {
   ankiConnectRequest,
   ankiSessionReviews,
   ankiUniqueCardsReviewed,
-  ankiMediaData,
   cardMediaReferences,
   startupStatus,
   setStartupEnabled

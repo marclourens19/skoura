@@ -2,6 +2,7 @@
 
 const fs = require("node:fs/promises");
 const path = require("node:path");
+const { readableFile } = require("./picture-bundle");
 const READING_LEVELS = new Set(["S", "0", "1", "beginner", "ungraded"]);
 // Skoura Books (ids 300000 to 399999) are illustrated with いらすとや pictures.
 // いらすとや allows them in the app but not exported or passed on, so these
@@ -85,9 +86,13 @@ function createReadingLibrary(directory) {
     return books;
   }
 
+  // A book file's contents. The installer scrambles the Skoura Books' pages
+  // and covers, which have いらすとや pictures drawn in (picture-bundle.js);
+  // they are unscrambled here, in memory, and a damaged one reads as missing.
   async function readBookFile(id, filename, encoding) {
     try {
-      return await fs.readFile(path.join(directory, String(id), filename), encoding);
+      const contents = await fs.readFile(path.join(directory, String(id), filename), encoding);
+      return encoding ? contents : readableFile(contents);
     } catch (error) {
       if (error.code === "ENOENT") return null;
       throw error;

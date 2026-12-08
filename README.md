@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://skoura.app"><strong>skoura.app</strong></a> ·
   <a href="#get-skoura"><strong>Download</strong></a> ·
-  <a href="#whats-new-in-023">What's new in 0.2.3</a> ·
+  <a href="#whats-new-in-024">What's new in 0.2.4</a> ·
   <a href="#a-look-inside">Take a look</a> ·
   <a href="#your-privacy">Privacy</a> ·
   <a href="#help-shape-skoura">Help shape Skoura</a>
@@ -56,27 +56,20 @@ Skoura is a free study desk for learning Japanese on Windows. Kana, grammar, voc
 | <img src="./.github/readme/profile.png" width="26" height="26" alt=""><br>**Profile** | See your study days on a calendar, your statistics for each section, and the milestones you've reached. |
 | <img src="./.github/readme/anki.png" width="26" height="26" alt=""><br>**Anki&nbsp;Stats** | Already use Anki? You can connect Anki Desktop to see your review sessions and the cards you struggle with. Anki still does the scheduling. Don't use Anki? Switch it off in **Settings → Connections** and it disappears. |
 
-## What's new in 0.2.3
+## What's new in 0.2.4
 
-Skoura's levels have a name of their own: **Skoura Japanese Proficiency (SJP)**.
+A tidy-up and polish update.
 
-- **SJP-5 to SJP-1.** Skoura's levels count down like the JLPT, and each one prepares you for the matching JLPT level. SJP-5 (JLPT N5) is ready now; SJP-4 to SJP-1 are on the way. Your progress, milestones and backups carry over unchanged.
-- **The SJP-5 exam and certificate.** The certification exam is now the **SJP-5 exam**. Pass it to earn an **SJP-5 certificate**, with a new design and an ID that starts `SJP5-`. Certificates issued before keep their own wording and stay valid.
-- **Certificates live in Settings.** **Settings → Certificates → View SJP certificates** lists every SJP level and the certificates you've earned.
-- **A fairer exam.** During the SJP-5 exam only, screenshots and screen recordings show black, and copying is switched off. The practice tests are unchanged.
-- **Updated terms.** The terms of use and privacy notice are updated for SJP and the SJP-5 exam, so when you first open 0.2.3, Skoura asks you to agree to them again. Your study and settings stay as they are. The updated certificate terms appear before the SJP-5 exam and again when you claim.
-- **Leaving during the exam.** While a section's questions are on screen, leaving Skoura once gives a warning; a second time ends the sitting as not passed. The breaks between sections are free.
-- **The Kana Test.** Already know kana? Choose **Take Kana test** in Kana's settings to take a typed test for hiragana and katakana. Pass both and Kana counts as mastered.
-- **New Skoura Books.** NPO Tadoku's graded readers (56 books) are removed at the publisher's request. Skoura's own books take their place: short narrated picture books written for SJP-5, with furigana on every kanji.
-- **Every speaker button plays on the first click.** Everything Skoura says in Vocab, Grammar, Kanji and Kana is recorded ahead of time, in both voices, so it plays the moment you click, in the voice you choose in **Settings → Reading & audio**. Speaker labels such as A: and B: are never read aloud.
-- **Use Anki with Skoura.** A new switch in **Settings → Connections**. Turn it off and Anki Stats, Anki tasks and Anki settings are hidden; turn it on and they all come back.
-- **A tray menu.** Right-click Skoura's tray icon for Check for Updates…, Acknowledgements and Quit Skoura.
-- **No menu bar.** Alt no longer opens a File/Edit/View menu, and reload and developer keys do nothing, so a page can't be reloaded by accident. F11 still goes full screen.
+- **Pictures packed for Skoura only.** The いらすとや pictures, and the pages and covers of the Skoura Books, ship in one scrambled bundle that only Skoura reads, instead of as image files that could be copied out of the installed app. You see exactly the same pictures.
+- **The old Vocab practice sets are gone.** The practice-set picker, custom sets, the set drill and the timed Vocab task are removed; Decks and Word Practice replace them. Old saves and backups still load.
+- **Grammar practice counts in Profile.** Grammar Practice and Review runs now show in Profile's statistics, not only lesson quizzes.
+- **Course fixes and polish.** A few Grammar items are corrected, Vocab, Kanji and the Exam use British English throughout, long words fit their Practice tiles, big numbers have commas, and the headers, notes and empty pages across the app line up and make sense.
 
-To claim a certificate, update to 0.2.3: older versions are asked to update first. The full list of changes is in the [changelog](docs/CHANGELOG.md).
+The full list of changes is in the [changelog](docs/CHANGELOG.md).
 
 ## Earlier releases
 
+- **0.2.3** gave Skoura's levels a name of their own, **Skoura Japanese Proficiency (SJP)**: the SJP-5 exam and certificate (IDs start `SJP5-`; older certificates stay valid), the Kana Test, 66 narrated Skoura Books in place of NPO Tadoku's readers, every speaker button playing on the first click, a switch for Anki, a tray menu and no menu bar. To claim a certificate you need 0.2.3 or later.
 - **0.2.2**, a trust update: automatic daily backups, a note when something can't be saved, an opt-in update check, easier bug reports, and the skoura.app website.
 - **0.2** added **Exam**: three practice tests shaped like the real JLPT N5 paper, and the optional certification exam.
 
@@ -116,11 +109,11 @@ You can skip the routine and add your own tasks, or simply open any section from
 
 **You'll need** Windows 10 or 11 (64-bit). The installer is about 1.1 GB, and Skoura takes about 1.6 GB once installed. Everything is included: the pictures, the Japanese voices and all 84 books.
 
-1. Download **`Skoura-Setup-0.2.3-x64.exe`** from [skoura.app](https://skoura.app/download) or the [latest release](https://github.com/marclourens19/skoura/releases/latest).
+1. Download **`Skoura-Setup-0.2.4-x64.exe`** from [skoura.app](https://skoura.app/download) or the [latest release](https://github.com/marclourens19/skoura/releases/latest).
 2. Open it. Skoura isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Choose **More info**, then **Run anyway**.
 3. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
 
-Already using an earlier alpha? Install 0.2.3 over it. Your progress is kept.
+Already using an earlier version? Install 0.2.4 over it. Your progress is kept.
 
 <details>
 <summary><strong>Check your download</strong> (optional)</summary>
@@ -130,7 +123,7 @@ Already using an earlier alpha? Install 0.2.3 over it. Your progress is kept.
 Each release has a `SHA256SUMS.txt` file with the installer's checksum. To check that your download matches, run this in PowerShell from your Downloads folder:
 
 ```powershell
-Get-FileHash .\Skoura-Setup-0.2.3-x64.exe -Algorithm SHA256
+Get-FileHash .\Skoura-Setup-0.2.4-x64.exe -Algorithm SHA256
 ```
 
 The `Hash` it shows should match the one in `SHA256SUMS.txt`. If it doesn't, delete the file and download it again from the Releases page.

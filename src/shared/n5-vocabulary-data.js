@@ -2006,7 +2006,7 @@
       "iro"
     ],
     "meanings": [
-      "color"
+      "colour"
     ],
     "partOfSpeech": "Noun",
     "categoryIds": [
@@ -2413,7 +2413,6 @@
       "eigakan"
     ],
     "meanings": [
-      "movie theater",
       "cinema"
     ],
     "partOfSpeech": "Noun",
@@ -2547,7 +2546,7 @@
       "en"
     ],
     "meanings": [
-      "Yen"
+      "yen"
     ],
     "partOfSpeech": "Number / counter",
     "categoryIds": [
@@ -3626,7 +3625,7 @@
       "to learn",
       "to commit to memory",
       "to remember",
-      "to memorize"
+      "to memorise"
     ],
     "partOfSpeech": "Verb",
     "categoryIds": [
@@ -3809,7 +3808,7 @@
       "ongaku"
     ],
     "meanings": [
-      "Music"
+      "music"
     ],
     "partOfSpeech": "Noun",
     "categoryIds": [
@@ -5828,7 +5827,7 @@
       "kirometoru"
     ],
     "meanings": [
-      "(abbr.) kilo (kilometer)"
+      "(abbr.) kilo (kilometre)"
     ],
     "partOfSpeech": "Noun",
     "categoryIds": [
@@ -8715,7 +8714,7 @@
     ],
     "meanings": [
       "be good at",
-      "skillful"
+      "skilful"
     ],
     "partOfSpeech": "な-adjective",
     "categoryIds": [
@@ -10183,7 +10182,7 @@
       "daijobu"
     ],
     "meanings": [
-      "It's ok (all right)",
+      "It's OK (all right)",
       "No need to worry",
       "Everything is under control"
     ],
@@ -10973,7 +10972,7 @@
     ],
     "meanings": [
       "nearby",
-      "in the neighborhood"
+      "in the neighbourhood"
     ],
     "partOfSpeech": "Adverb",
     "categoryIds": [
@@ -16066,7 +16065,7 @@
       "heta"
     ],
     "meanings": [
-      "unskillful",
+      "unskilful",
       "poor"
     ],
     "partOfSpeech": "な-adjective",
@@ -17600,7 +17599,7 @@
     ],
     "meanings": [
       "six days",
-      "sixth day of month"
+      "sixth day of the month"
     ],
     "partOfSpeech": "Time expression",
     "categoryIds": [
@@ -17764,7 +17763,7 @@
       "metoru"
     ],
     "meanings": [
-      "meter"
+      "metre"
     ],
     "partOfSpeech": "Noun",
     "categoryIds": [
@@ -18553,7 +18552,7 @@
       "frequently",
       "often (much)",
       "well",
-      "skillfully"
+      "skilfully"
     ],
     "partOfSpeech": "Adverb",
     "categoryIds": [

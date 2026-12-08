@@ -831,7 +831,7 @@
       "百": ["100"], "千": ["1000"], "万": ["10000"], "千円": ["1000 yen"], "一万円": ["10000 yen"], "百円": ["100 yen"],
       "二日": dateWords(2), "三日": dateWords(3), "四日": dateWords(4), "五日": dateWords(5), "六日": dateWords(6),
       "七日": dateWords(7), "八日": dateWords(8), "九日": dateWords(9), "十日": dateWords(10), "二十日": dateWords(20),
-      "上": ["up", "top", "over"], "下": ["down", "bottom"], "上手": ["good at", "skilled"], "下手": ["bad at", "not good at", "unskilled"],
+      "上": ["up", "top", "over"], "下": ["down", "bottom"], "上手": ["good at", "skilled", "skillful"], "下手": ["bad at", "not good at", "unskilled", "unskillful"],
       "一人": ["alone", "by yourself", "on your own"], "二人": ["couple", "pair", "two persons"], "一生": ["life", "whole life", "all your life"],
       "入る": ["go in", "come in", "get in"], "出る": ["exit", "get out"], "出す": ["submit", "put out", "send"], "入れる": ["insert", "put into"],
       "休み": ["break", "rest", "vacation", "time off"], "休む": ["be absent", "take a day off", "take a break", "take time off"],

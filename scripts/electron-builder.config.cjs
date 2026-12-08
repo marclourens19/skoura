@@ -2,7 +2,6 @@
 
 const path = require("path");
 const { signingConfiguration } = require("./signing-readiness");
-const { unusedPictureFiles } = require("./pictures");
 
 const unsignedTest = process.env.SKOURA_UNSIGNED_TEST === "1";
 // A public build without a code-signing certificate: named like a release,
@@ -52,22 +51,13 @@ module.exports = {
     "docs/TERMS.md",
     "docs/THIRD_PARTY_NOTICES.md",
     "docs/ASSET_PROVENANCE.md",
-    // The いらすとや pictures in assets/illustrations/irasutoya are included
-    // when the folder is present (scripts/pictures.js copies them in from
-    // private storage). The folder is git-ignored; without it the build still
-    // works and the app shows placeholders.
     "assets/**/*",
     "!assets/source/**/*",
     "!assets/illustrations/irasutoya-manifest.json",
-    // Only the pictures the app shows ship (scripts/pictures.js
-    // usedPictures): the permission terms want as few handed out as
-    // possible. _preview/ (scratch) and books/ (the Skoura Books' sources;
-    // their pages ship already drawn in reading-library) stay on disk.
-    "!assets/illustrations/irasutoya/_preview/**/*",
-    "!assets/illustrations/irasutoya/books/**/*",
-    ...unusedPictureFiles()
-      .filter((file) => !/^(_preview|books)\//.test(file))
-      .map((file) => `!assets/illustrations/irasutoya/${file}`)
+    // No いらすとや picture is packed as a file: the ones the app shows ship
+    // scrambled in resources/pictures (below), because the permission holds
+    // only while the app can't export or pass them on.
+    "!assets/illustrations/irasutoya/**/*"
   ],
   // The VOICEVOX engine, Skoura's Japanese voice: a separate program (LGPL
   // v3) installed beside the app in resources/voicevox, never inside
@@ -76,10 +66,14 @@ module.exports = {
   // folder the build still works and the app uses the system's voice.
   //
   // The Reading shelf's books (the git-ignored reading-library folder, see
-  // docs/RELEASING.md) install as resources/reading-library.
+  // docs/RELEASING.md) install as resources/reading-library, and the いらすとや
+  // pictures the app shows as resources/pictures/irasutoya.skp. Both come
+  // from local-build, where scripts/build-installer.js stages them scrambled
+  // (scripts/lib/protected-assets.js): the bundle, and the Skoura Books' pages.
   extraResources: [
     { from: "vendor/voicevox", to: "voicevox", filter: ["**/*"] },
-    { from: "reading-library", to: "reading-library", filter: ["**/*"] }
+    { from: "local-build/reading-library", to: "reading-library", filter: ["**/*"] },
+    { from: "local-build/pictures", to: "pictures", filter: ["irasutoya.skp"] }
   ],
   win: {
     icon: path.join("assets", "app", "app-icon.ico"),

@@ -11,7 +11,7 @@ const PROFILE_HEATMAP_MIN_CELL = 10;
 const PROFILE_SVG_NS = "http://www.w3.org/2000/svg";
 let selectedProfileDate = null;
 
-const profileNumber = new Intl.NumberFormat();
+const profileNumber = new Intl.NumberFormat("en-GB");
 const PROFILE_SECTION_NAMES = Object.freeze({ kana: "Kana", vocab: "Vocab", kanji: "Kanji", grammar: "Grammar" });
 const PROFILE_STATE_NAMES = Object.freeze({ notStarted: "Not started", learning: "Learning", developing: "Developing", known: "Known" });
 const PROFILE_RANGE_OPTIONS = Object.freeze([
@@ -55,7 +55,10 @@ function profilePlural(count, word, plural = `${word}s`) {
 }
 
 function formatProfileStudyTime(seconds) {
-  const minutes = Math.round(Math.max(0, Number(seconds) || 0) / 60);
+  const total = Math.max(0, Number(seconds) || 0);
+  const minutes = Math.round(total / 60);
+  // A few seconds of study is still study: "< 1 min", never "0 min".
+  if (total > 0 && minutes === 0) return "< 1 min";
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
@@ -78,7 +81,7 @@ function profileMonthName(year, month, style = "short") {
 }
 
 const profilePercent = (rate) => (rate === null || rate === undefined ? "–" : `${Math.round(rate * 100)}%`);
-const profileDecimal = (value) => (Math.round(value * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
+const profileDecimal = (value) => (Math.round(value * 10) / 10).toLocaleString("en-GB", { maximumFractionDigits: 1 });
 
 // ---- Where the figures come from ---------------------------------------------------
 
@@ -429,7 +432,7 @@ PROFILE_CARD_BUILDERS.profileTodayCard = function makeProfileTodayCard(data) {
   const tiles = profileNode("dl", "profile-today-tiles");
   [
     [profileNumber.format(today.answers), today.answers === 1 ? "answer" : "answers"],
-    [formatProfileStudyTime(today.seconds), "studied"],
+    [today.seconds ? formatProfileStudyTime(today.seconds) : "–", "studied"],
     [today.answers ? profilePercent(today.accuracy) : "–", "right"],
     [today.answers && today.seconds ? `${profileDecimal(today.seconds / today.answers)} s` : "–", "per answer"]
   ].forEach(([value, label]) => {

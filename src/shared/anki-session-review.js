@@ -40,7 +40,7 @@
   }
 
   function plural(count, one, many = `${one}s`) {
-    return `${count.toLocaleString()} ${count === 1 ? one : many}`;
+    return `${count.toLocaleString("en-GB")} ${count === 1 ? one : many}`;
   }
 
   // Why a card was hard this session, strongest reason first.

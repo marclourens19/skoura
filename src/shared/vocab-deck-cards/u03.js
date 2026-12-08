@@ -17,7 +17,7 @@
       card("n5-san-2", "three", "この[女|おんな]の[子|こ]は{[三|さん]}[歳|さい]です。", "This girl is three years old.", "deck-shichigosan3"),
       card("n5-shi", "four", "うちの[猫|ねこ]は{[四|よん]}[歳|さい]です。", "Our cat is four years old.", "deck-pet_cat_birthday_cake"),
       card("n5-go", "five", "[弟|おとうと]は{[五|ご]}[歳|さい]です。", "My little brother is five.", "deck-shichigosan5"),
-      card("n5-roku", "six", "[小学校|しょうがっこう]は{[六|ろく]}[年生|ねんせい]までです。", "Elementary school goes up to sixth grade.", "deck-thumbnail_gakunen"),
+      card("n5-roku", "six", "[小学校|しょうがっこう]は{[六|ろく]}[年生|ねんせい]までです。", "Primary school goes up to year six.", "deck-thumbnail_gakunen"),
       card("n5-shichi", "seven", "[今日|きょう]は{[七|しち]}[五|ご][三|さん]です。", "Today is Shichi-Go-San, the festival for children of seven, five and three.", "deck-shichigosan7", { wordSay: "しち", say: { "七": "しち", "五": "ご", "三": "さん" } }),
       card("n5-hachi", "eight", "[毎朝|まいあさ]{[八|はち]}[時|じ]に[起|お]きます。", "I get up at eight every morning.", "deck-mezamashidokei"),
       card("n5-kyuu", "nine", "[野球|やきゅう]は{[九|きゅう]}[人|にん]でします。", "Baseball is played with nine players.", "deck-thumbnail_sports_baseball_man"),

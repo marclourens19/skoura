@@ -328,8 +328,7 @@ async function run() {
   await new Promise((resolve) => setTimeout(resolve, 120));
   const vocabScreens = [
     ["my decks", 'setVocabMode("decks");', "#vocabDecksPage"],
-    ["dictionary", 'setVocabMode("dictionary");', "#vocabDictionaryPage"],
-    ["anki repair word lists", 'setVocabMode("review");', ".vocab-decks-lists"]
+    ["dictionary", 'setVocabMode("dictionary");', "#vocabDictionaryPage"]
   ];
   await window.webContents.executeJavaScript(`(async () => {
     document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());

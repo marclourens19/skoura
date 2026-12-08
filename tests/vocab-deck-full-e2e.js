@@ -74,6 +74,8 @@ app.whenReady().then(async () => {
       const image = face.querySelector(".vh-card-image");
       if (!image) issues.push("no picture");
       else {
+        // Through Skoura's own protocol, never a file path (src/main/picture-store.js).
+        if (!image.getAttribute("src").startsWith("skoura-picture://pictures/")) issues.push("picture not served by Skoura's protocol: " + image.getAttribute("src"));
         try { await image.decode(); } catch { /* checked below */ }
         if (!image.complete || !image.naturalWidth) issues.push("picture did not load: " + image.getAttribute("src"));
       }

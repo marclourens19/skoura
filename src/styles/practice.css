@@ -90,117 +90,10 @@
   box-shadow: none;
 }
 
-.practice-controls {
-  min-height: var(--control-height);
-}
-
-.controls.drill-header-controls {
-  display: grid;
-  column-gap: 22px;
-  row-gap: 0;
-}
-
-.drill-primary-controls {
-  grid-column: 1;
-  grid-row: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.drill-header-controls .section-tabs {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.drill-header-controls .section-tab {
-  min-width: 0;
-  flex: 1 1 0;
-}
-
-.drill-header-controls .practice-options {
-  flex: 0 0 auto;
-}
-
-.picker-button,
-.vocab-quick-toggle {
-  height: var(--control-height);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-}
-
-.picker-button:hover {
-  border-color: var(--border-strong);
-}
-
 .icon-button {
   min-height: 36px;
   border-radius: 9px;
   background: var(--surface);
-}
-
-.practice-layout {
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  align-items: stretch;
-  gap: 22px;
-  overflow: hidden;
-}
-
-.game-card,
-.stats-panel {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-practice);
-  background: var(--surface-translucent);
-  box-shadow: none;
-}
-
-.vocab-practice-page .game-card,
-.vocab-practice-page .stats-panel {
-  box-shadow: none;
-}
-
-.game-card {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  padding: clamp(22px, 4vh, 38px) 52px;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  overflow: hidden;
-}
-
-/* Kanji has five direction controls, so its toolbar participates in layout
-   instead of floating over the prompt like the compact Kana toolbar. The
-   active practice body receives the remaining height and centres within it. */
-
-.stats-panel {
-  flex: 0 0 330px;
-  width: 330px;
-  min-width: 0;
-  min-height: 0;
-  /* Keep the shared Kana, Vocabulary, and Kanji rail only as tall as its
-     statistics and progress content. The practice card may use the available
-     height, but the rail should not create a large empty lower panel. */
-  align-self: flex-start;
-  padding: var(--space-card);
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  overflow: hidden;
-}
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
 }
 
 .stat {
@@ -227,74 +120,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Shared long-term progression used by Kana, Vocabulary, and Kanji. */
-.practice-path {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  display: grid;
-  gap: 10px;
-}
-
-.practice-path-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.practice-path-count {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.practice-path-track {
-  display: flex;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--surface-muted);
-}
-
-.practice-path-seg {
-  height: 100%;
-  transition: width .25s ease;
-}
-
-.practice-path-seg.is-known { background: var(--success); }
-.practice-path-seg.is-learning { background: var(--accent); }
-
-.practice-path-legend {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: nowrap;
-  gap: 6px;
-}
-
-.practice-path-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.practice-path-tag::before {
-  content: "";
-  width: 9px;
-  height: 9px;
-  flex: 0 0 9px;
-  border-radius: 50%;
-  background: var(--border-strong);
-}
-
-.practice-path-tag.is-known::before { background: var(--success); }
-.practice-path-tag.is-learning::before { background: var(--accent); }
-.practice-path-tag strong { color: var(--text); }
-
 .kanji-practice-page {
   grid-template-rows: minmax(0, 1fr);
   gap: var(--page-gap);
@@ -317,27 +142,23 @@
 }
 
 /* Dialog headings and close buttons use one target size and typography. */
-.dialog-heading,
-.picker-header {
+.dialog-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
 }
 
-.dialog-heading > div,
-.picker-header > div {
+.dialog-heading > div {
   min-width: 0;
 }
 
-.dialog-heading h2,
-.picker-header h2 {
+.dialog-heading h2 {
   margin-top: 4px;
   font-size: 23px;
 }
 
-.dialog-heading p,
-.picker-header p {
+.dialog-heading p {
   margin-top: 6px;
   color: var(--muted);
   font-size: 13px;
@@ -370,79 +191,10 @@
   background: var(--surface-soft);
 }
 
-.foundation-picker-dialog {
-  width: min(840px, calc(100% - 44px));
-  height: min(760px, calc(100vh - 32px));
-  max-height: none;
-}
-
-.foundation-picker-shell {
-  position: relative;
-  height: 100%;
-  padding: 26px 28px 24px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 0;
-  overflow: hidden;
-}
-
-.foundation-picker-body {
-  min-height: 0;
-  margin-top: 4px;
-  padding-right: 15px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-}
-
-.foundation-picker-body::-webkit-scrollbar {
-  width: 0;
-  height: 0;
-  display: none;
-}
-
-.foundation-picker-section {
-  margin-top: 24px;
-  padding-top: 21px;
-  border-top: 1px solid var(--border);
-}
-
-.foundation-picker-section:first-child {
-  margin-top: 16px;
-}
-
-.foundation-picker-footer {
-  margin-top: 20px;
-  padding-top: 18px;
-  position: static;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.foundation-picker-scrollbar,
-#kanjiPickerScrollbar {
+#kanjiPickerScrollbar  {
   top: 104px;
   right: 8px;
   bottom: 92px;
-}
-
-/* Vocab and Kanji libraries are parallel collection browsers. */
-.vocab-library-heading,
-.vocab-library-categories,
-.vocab-library-panel {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-.vocab-library-search input {
-  width: min(260px, 26vw);
-  min-height: 42px;
-  border-radius: var(--radius-control);
 }
 
 /* Same fixed line boxes as the Vocab library rows, so both stay 48px tall. */
@@ -451,124 +203,14 @@
    and actions can still sit inside this common shell. */
 .dashboard-empty,
 .anki-stats-empty,
-.grammar-log-empty,
-.vocab-library-empty {
+.grammar-log-empty {
   color: var(--muted);
   text-align: center;
-}
-
-.vocab-library-empty {
-  min-height: 180px;
-  padding: 30px;
-  display: grid;
-  place-content: center;
-}
-
-/* Compact lists that scroll inside a larger dialog keep the same slim track
-   as the application's custom scroll frames and never expose native arrows. */
-.vocab-filter-list,
-.vocab-word-shell {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-.vocab-filter-list::-webkit-scrollbar,
-.vocab-word-shell::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.vocab-filter-list::-webkit-scrollbar-button,
-.vocab-word-shell::-webkit-scrollbar-button {
-  width: 0;
-  height: 0;
-  display: none;
-}
-
-.vocab-filter-list::-webkit-scrollbar-track,
-.vocab-word-shell::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.vocab-filter-list::-webkit-scrollbar-thumb,
-.vocab-word-shell::-webkit-scrollbar-thumb {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--border-strong);
-}
-
-.vocab-filter-list::-webkit-scrollbar-thumb:hover,
-.vocab-word-shell::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
-}
-
-@media (max-width: 1200px) {
-  .stats-panel {
-    flex-basis: 270px;
-    width: 270px;
-  }
-}
-
-@media (max-width: 1050px) {
-  .drill-primary-controls {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .drill-header-controls .section-tabs {
-    width: 100%;
-  }
-
-  .drill-header-controls .practice-options {
-    align-self: flex-end;
-  }
-
-  .drill-header-controls > .stopwatch,
-  .drill-header-controls > .timer {
-    align-self: end;
-  }
-
-}
-
-@media (max-width: 960px) {
-
-  .practice-controls,
-  .controls.drill-header-controls {
-    column-gap: 12px;
-  }
-
-  .practice-layout {
-    gap: 12px;
-  }
-
-  .stats-panel {
-    flex-basis: 240px;
-    width: 240px;
-    display: flex;
-  }
 }
 
 @media (max-width: 760px) {
   .section-tabs { width: 100%; }
   .section-tab { flex: 1; min-width: 0; }
-}
-
-@media (max-height: 700px) {
-  .foundation-picker-dialog {
-    height: calc(100vh - 26px);
-  }
-
-  .foundation-picker-shell {
-    padding-top: 18px;
-    padding-bottom: 16px;
-  }
-}
-
-@media (max-height: 620px) {
-  .game-card {
-    padding-top: 44px;
-  }
 }
 
 /* ==========================================================================

@@ -632,4 +632,61 @@ let vocabCourseLessonCount = 0;
   });
 }
 
+// English in Vocab, Kanji and Exam. These parts of the
+// app are written in British English (Grammar alone is American, checked by
+// scripts/check-grammar-content.js). Mistakes the content pass found, so they
+// can't come back:
+//   - a word written twice ("and so on on the desk");
+//   - an American spelling (color, memorize, kilometer, skillful) or, in a
+//     sentence or explanation, an American word (elementary school, sweater,
+//     movie). A card's meaning may still list both, as in "lift, elevator";
+//   - a word-list meaning capitalised like a name ("Music", "Yen"), written
+//     "ok", or "day of month" without "the".
+{
+  const deckCards = require("../src/shared/vocab-deck-cards");
+  const kanjiExtra = require("../src/shared/kanji-extra-data");
+  const examData = require("../src/shared/n5-exam-data");
+  const SKIP_KEYS = new Set(["id", "wordId", "picture", "imageSource", "learnMore", "url", "audio", "group", "markup"]);
+  const texts = [];
+  const collect = (area, value, where, sentence) => {
+    if (typeof value === "string") texts.push({ area, where, text: value, sentence });
+    else if (Array.isArray(value)) value.forEach((item, index) => collect(area, item, `${where}[${index}]`, sentence));
+    else if (value && typeof value === "object") {
+      for (const [key, item] of Object.entries(value)) if (!SKIP_KEYS.has(key)) collect(area, item, `${where}.${key}`, sentence);
+    }
+  };
+  for (const card of deckCards.CARDS) {
+    texts.push({ area: "Vocab", where: `${card.wordId} meaning`, text: card.meaning, sentence: false });
+    texts.push({ area: "Vocab", where: `${card.wordId} English`, text: card.english, sentence: true });
+  }
+  for (const word of vocabulary.WORDS) word.meanings.forEach((meaning) => texts.push({ area: "Word list", where: word.id, text: meaning, sentence: false }));
+  for (const entry of [...kanji.ENTRIES, ...kanjiExtra.ENTRIES]) collect("Kanji", entry.meanings, entry.character, false);
+  collect("Kanji", kanjiMnemonics.KANJI, "mnemonics", true);
+  collect("Kanji", kanjiWordNotes.NOTES, "word notes", true);
+  collect("Exam", examData.PAPERS, "papers", true);
+
+  const REPEAT_ALLOWED = new Set(["that that", "had had", "ha ha"]);
+  const AMERICAN_SPELLING = /\b(?:colors?|colored|favorites?|centers?|theaters?|neighbors?|neighborhoods?|traveling|traveled|traveler|canceled|canceling|gray|mom|recogniz\w*|organiz\w*|realiz\w*|apologiz\w*|memoriz\w*|skillful\w*|unskillful|(?:kilo|centi)?meters?|liters?)\b/i;
+  const AMERICAN_WORD = /\b(?:elementary school|sixth grade|sweaters?|movies?|apartments?|elevators?|subway|eggplants?|cookies?|vacation|parking lot|sidewalk|trash|garbage|candy)\b/i;
+  const NAMES = new Set(["Japan", "Japanese", "English", "Chinese", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+  const problems = [];
+  for (const { area, where, text, sentence } of texts) {
+    const english = text.replace(/\[[^\]|]+\|[^\]]+\]/g, "§").replace(/[　-ヿ一-鿿＀-￯]+/g, "§");
+    if (!/[A-Za-z]{2}/.test(english)) continue;
+    for (const match of english.matchAll(/\b([A-Za-z]+) \1\b/gi)) {
+      if (!REPEAT_ALLOWED.has(match[0].toLowerCase())) problems.push(`${area} ${where}: "${match[0]}" (a word written twice)`);
+    }
+    const spelling = english.match(AMERICAN_SPELLING);
+    if (spelling) problems.push(`${area} ${where}: "${spelling[0]}" (write British spelling here)`);
+    const word = sentence && english.match(AMERICAN_WORD);
+    if (word) problems.push(`${area} ${where}: "${word[0]}" (use the British word here)`);
+    if (area === "Word list") {
+      if (/^[A-Z][a-z]+$/.test(text) && !NAMES.has(text)) problems.push(`${area} ${where}: "${text}" is capitalised like a name`);
+      if (/\bok\b/.test(text)) problems.push(`${area} ${where}: write "OK", not "ok"`);
+      if (/\bday of month\b/.test(text)) problems.push(`${area} ${where}: write "day of the month"`);
+    }
+  }
+  assert.deepEqual(problems, [], `English in Vocab, Kanji and Exam:\n  ${problems.join("\n  ")}`);
+}
+
 process.stdout.write(`Content integrity tests passed (720 vocabulary, ${vocabCourseLessonCount} Vocab lessons, ${kanji.ENTRIES.length} kanji, 149 grammar points, ${lessons.length} grammar lessons)\n`);

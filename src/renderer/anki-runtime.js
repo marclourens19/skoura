@@ -18,10 +18,6 @@ function renderAnkiStatsIfLoaded() {
   rendererControllers.get("anki-stats")?.render?.();
 }
 
-function refreshVocabFromAnkiIfLoaded() {
-  rendererControllers.get("anki-repair")?.refresh?.();
-}
-
 async function refreshLifetimeAnkiPerformance(force = false) {
   if (!force && ankiPerformanceCache.version === ankiStatsVersion) return ankiPerformanceCache.result;
   if (ankiAnalysisRequest) {
@@ -54,7 +50,6 @@ async function refreshLifetimeAnkiPerformance(force = false) {
   });
   const result = await ankiAnalysisRequest;
   if (!elements.ankiStatsView.hidden) rendererControllers.get("anki-stats")?.render?.();
-  refreshVocabFromAnkiIfLoaded();
   if (!elements.profileView.hidden) rendererControllers.get("profile")?.render?.();
   return result;
 }

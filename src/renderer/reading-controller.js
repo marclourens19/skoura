@@ -295,6 +295,7 @@ const readingShelf = (() => {
       ? (visibleBooks === 1 ? "book" : "books")
       : "of " + books.length + " books";
     if (visibleBooks) setShelfFeedback("ready");
+    else if (books.length && !query && level === "all" && filter !== "all") setShelfFeedback("no-books", filter === "finished" ? "No finished books yet. Books you read to the end show here." : "No books in progress yet. Open a book and it shows here.");
     else if (books.length) setShelfFeedback("no-results", "No books match these filters.");
     else setShelfFeedback("empty", "No books are installed.");
   }

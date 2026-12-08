@@ -629,37 +629,11 @@ assert.equal(studyTimer.remaining(timedSession, 1), 599);
   assert.deepEqual(binding.settings, vocabEngine.normaliseSettings({ queueSize: 10 }));
   assert.equal(foundationInputs.length, 3, "every save rebuilds the foundation data");
 
-  vocab.setFoundationSettings({ newWords: 5, selectedSources: ["topic:a", "custom:gone"] });
-  vocab.setFoundationSelectedSources(["topic:a"]);
-  assert.deepEqual(binding.foundation.settings, { newWords: 5, selectedSources: ["topic:a"] });
   vocab.setFoundationWord("w1", { shown: 1 });
   assert.deepEqual(binding.foundation.words, { w1: { shown: 1 } });
-  binding.foundation.dailySets["2026-10-13"] = ["legacy"];
-  vocab.ensureFoundationDay("2026-10-13");
-  vocab.ensureFoundationDay("2026-10-14");
-  vocab.setFoundationDailySet("2026-10-14", "topic:a", ["w1"]);
-  vocab.ensureFoundationDay("2026-10-14");
-  assert.deepEqual(
-    binding.foundation.dailySets,
-    { "2026-10-13": {}, "2026-10-14": { "topic:a": ["w1"] } },
-    "a legacy day list starts again and an existing day is kept"
-  );
-
-  const drill = { id: "f1" };
-  vocab.setFoundationActive(drill);
-  assert.equal(binding.foundation.active, drill, "the running drill object itself is saved");
   vocab.addFoundationSession({ id: "f0" });
   vocab.addFoundationSession({ id: "f1" });
-  vocab.clearFoundationActive();
-  assert.deepEqual([binding.foundation.active, binding.foundation.sessions.map((session) => session.id)], [null, ["f1", "f0"]]);
-
-  vocab.addCustomSet({ id: "set-a", name: "A", wordIds: ["w1"], createdAt: 1, updatedAt: 1 });
-  assert.equal(vocab.updateCustomSet("missing", { name: "X", wordIds: [] }, 2), null);
-  const edited = vocab.updateCustomSet("set-a", { name: "B", wordIds: ["w1", "w2"] }, 3);
-  assert.deepEqual(edited, { id: "set-a", name: "B", wordIds: ["w1", "w2"], createdAt: 1, updatedAt: 3 });
-  assert.equal(binding.foundation.customSets[0], edited, "an edit changes the saved set in place");
-  vocab.deleteCustomSet("set-a");
-  assert.deepEqual(binding.foundation.customSets, []);
+  assert.deepEqual(binding.foundation.sessions.map((session) => session.id), ["f1", "f0"], "the newest practice session comes first");
 }
 
 const kanjiWord = vocabFoundations.ALL_WORDS.find((word) =>
@@ -759,15 +733,15 @@ assert.equal(packageJson.productName, "Skoura");
 assert.ok(fs.existsSync(path.join(appDir, "src", "styles", "shell.css")));
 assert.ok(fs.existsSync(path.join(appDir, "src", "styles", "dashboard.css")));
 for (const stylesheet of [
-  "primitives.css", "today.css", "kana.css", "vocab-drill.css", "anki-repair.css",
+  "primitives.css", "today.css", "kana.css", "vocab.css",
   "anki-stats.css", "grammar.css", "profile.css", "settings.css"
 ]) {
   assert.ok(fs.existsSync(path.join(appDir, "src", "styles", stylesheet)), `${stylesheet} must exist.`);
 }
 assert.ok(fs.existsSync(path.join(appDir, "src", "styles", "responsive.css")));
 for (const controller of [
-  "today-controller.js", "kana-controller.js", "vocab-drill-controller.js",
-  "anki-repair-controller.js", "anki-stats-controller.js", "grammar-controller.js",
+  "today-controller.js", "kana-controller.js", "vocab-shell-controller.js",
+  "anki-stats-controller.js", "grammar-controller.js",
   "profile-controller.js", "settings-controller.js"
 ]) {
   assert.ok(fs.existsSync(path.join(appDir, "src", "renderer", controller)), `${controller} must exist.`);

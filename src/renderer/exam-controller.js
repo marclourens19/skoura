@@ -338,7 +338,6 @@
   const TABS = Object.freeze(["home", "about"]);
   const SECTION_GLYPH = Object.freeze({ vocabulary: "[語彙|ごい]", "grammar-reading": "[文法|ぶんぽう]", listening: "[聴解|ちょうかい]" });
   const SECTION_COLOUR = Object.freeze({ vocabulary: "indigo", "grammar-reading": "teal", listening: "amber" });
-  const SECTION_NAME = Object.freeze({ vocabulary: "Vocabulary", "grammar-reading": "Grammar and reading", listening: "Listening" });
   const SVG_NS = "http://www.w3.org/2000/svg";
   const ICON_PATHS = Object.freeze({
     check: "M5 12.5l4.5 4.5L19 7.5",

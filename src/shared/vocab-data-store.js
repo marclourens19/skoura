@@ -16,8 +16,8 @@
   }
 
   // The single writer for the saved Vocab record (`vocabData`): the Anki repair
-  // round, its settings, history and memory aids, and everything under
-  // `foundation` that N5 Foundations practice keeps. The record stays in a
+  // round, its settings, history and memory aids, and the word progress and
+  // sessions under `foundation` that Vocab Practice keeps. The record stays in a
   // plain renderer global so every reader keeps working unchanged. It is null
   // until the Vocab feature first loads, so `read` and `assign`, supplied by
   // state.js, are the only code that touches the binding. The two normalisers
@@ -94,37 +94,8 @@
       read().memoryAids[key] = aid;
     }
 
-    function setFoundationSettings(settings) {
-      foundation().settings = settings;
-    }
-
-    function setFoundationSelectedSources(sourceIds) {
-      foundation().settings.selectedSources = sourceIds;
-    }
-
     function setFoundationWord(id, stats) {
       foundation().words[id] = stats;
-    }
-
-    // Daily word sets are keyed by date, then by the selected-source signature.
-    // An older save stored a plain list per date, which starts again here.
-    function ensureFoundationDay(dateKey) {
-      const dailySets = foundation().dailySets;
-      if (!dailySets[dateKey] || Array.isArray(dailySets[dateKey])) dailySets[dateKey] = {};
-    }
-
-    function setFoundationDailySet(dateKey, signature, wordIds) {
-      foundation().dailySets[dateKey][signature] = wordIds;
-    }
-
-    // The running drill keeps working on the session object it was given, so
-    // each save hands the same object back here first.
-    function setFoundationActive(session) {
-      foundation().active = session;
-    }
-
-    function clearFoundationActive() {
-      foundation().active = null;
     }
 
     function addFoundationSession(summary) {
@@ -137,23 +108,6 @@
       read().wordPractice = settings;
     }
 
-    function addCustomSet(set) {
-      foundation().customSets.push(set);
-    }
-
-    function updateCustomSet(id, { name, wordIds }, now = Date.now()) {
-      const set = foundation().customSets.find((saved) => saved.id === id) || null;
-      if (!set) return null;
-      set.name = name;
-      set.wordIds = wordIds;
-      set.updatedAt = now;
-      return set;
-    }
-
-    function deleteCustomSet(id) {
-      foundation().customSets = foundation().customSets.filter((saved) => saved.id !== id);
-    }
-
     return Object.freeze({
       load,
       prepareForSave,
@@ -164,18 +118,9 @@
       clearRepairRound,
       setMemoryAid,
       updateMemoryAid,
-      setFoundationSettings,
-      setFoundationSelectedSources,
       setFoundationWord,
-      ensureFoundationDay,
-      setFoundationDailySet,
-      setFoundationActive,
-      clearFoundationActive,
       addFoundationSession,
-      setWordPractice,
-      addCustomSet,
-      updateCustomSet,
-      deleteCustomSet
+      setWordPractice
     });
   }
 

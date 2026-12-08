@@ -734,33 +734,6 @@
     }));
   }
 
-  function collectSourceOptions(sessions) {
-    const decks = new Set();
-    const models = new Set();
-    const tags = new Set();
-    const fieldsByModel = {};
-    (Array.isArray(sessions) ? sessions : []).forEach((session) => {
-      (Array.isArray(session?.cards) ? session.cards : []).forEach((card) => {
-        const deck = cleanText(card?.deckName, 160);
-        const model = cleanText(card?.modelName, 120) || "Unknown note type";
-        if (deck) decks.add(deck);
-        models.add(model);
-        normaliseStringList(card?.tags, 50).forEach((tag) => tags.add(tag));
-        if (!fieldsByModel[model]) fieldsByModel[model] = new Set();
-        Object.keys(cardFields(card)).forEach((field) => fieldsByModel[model].add(field));
-      });
-    });
-    return {
-      decks: [...decks].sort((left, right) => left.localeCompare(right)),
-      models: [...models].sort((left, right) => left.localeCompare(right)),
-      tags: [...tags].sort((left, right) => left.localeCompare(right)).slice(0, 200),
-      fieldsByModel: Object.fromEntries(Object.entries(fieldsByModel).map(([model, fields]) => [
-        model,
-        [...fields].sort((left, right) => left.localeCompare(right))
-      ]))
-    };
-  }
-
   return {
     DEFAULT_SETTINGS,
     FIELD_ALIASES,
@@ -780,7 +753,6 @@
     resolveDirection,
     practiceCopy,
     buildPracticeQueue,
-    summarisePracticeResults,
-    collectSourceOptions
+    summarisePracticeResults
   };
 });

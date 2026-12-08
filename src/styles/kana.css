@@ -1,3 +1,6 @@
+/* Kana-specific prompts, selection grid, mastery map, and session summary.
+   Shared practice geometry lives in practice.css. */
+
 /* The kana font, chosen in the practice settings. The rounded font is
    bundled; the others are Windows fonts, each with a fallback. */
 .kana-view { --kana-font: "Zen Maru Gothic", "DM Sans", sans-serif; }
@@ -14,38 +17,6 @@
 .kana-view[data-kana-ink="black"] .kana-results-missed .practice-missed-list small { color: var(--text); }
 .kana-font-preview { font-family: var(--kana-font); font-size: 20px; font-weight: 700; color: var(--text); }
 
-/* Kana-specific prompts, selection grid, mastery map, and session summary.
-   Shared practice geometry lives in practice.css. */
-.picker-button {
-  height: 49px;
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  background: var(--surface-translucent);
-}
-.picker-button {
-  min-width: 132px;
-  padding: 7px 13px;
-  text-align: left;
-}
-.picker-button span {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-.picker-button strong { display: block; margin-top: 3px; color: var(--text-soft); font-size: 13px; }
-
-.stopwatch {
-  grid-column: 2;
-  grid-row: 1;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.stopwatch-label { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; }
 .icon-button {
   padding: 7px 10px;
   border: 1px solid var(--border);
@@ -56,32 +27,6 @@
   font-weight: 650;
 }
 
-.practice-layout { align-items: stretch; gap: 22px; min-height: 0; }
-.game-card, .stats-panel {
-  border: 1px solid var(--border);
-  background: var(--surface-translucent);
-}
-.game-card {
-  flex: 1;
-  min-height: 0;
-  padding: clamp(22px, 4vh, 38px) 52px;
-  border-radius: 22px;
-  position: relative;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.game-toolbar {
-  position: absolute;
-  top: 18px;
-  left: 20px;
-  right: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
 .direction-tabs {
   display: inline-flex;
   padding: 3px;
@@ -103,22 +48,6 @@
   background: var(--surface);
   box-shadow: 0 2px 8px var(--shadow);
 }
-.auto-advance {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.auto-advance input {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  accent-color: var(--accent);
-}
 .kana-prompt {
   margin: clamp(20px, 5vh, 42px) 0 clamp(20px, 4vh, 34px);
   font-size: clamp(86px, min(14vw, 19vh), 158px);
@@ -126,21 +55,18 @@
   color: var(--text);
 }
 
-#vocabFoundationForm,
-#kanjiAnswerForm {
+#kanjiAnswerForm  {
   width: min(440px, 100%);
   margin: 0 auto;
   text-align: left;
 }
-#vocabFoundationForm > label,
-#kanjiAnswerForm > label {
+#kanjiAnswerForm > label  {
   display: block;
   margin: 0 0 9px 3px;
   color: var(--text-soft);
   font-size: 13px;
   font-weight: 600;
 }
-.answer-row { gap: 10px; }
 input {
   flex: 1;
   min-width: 0;
@@ -168,26 +94,12 @@ input.input-wrong:focus {
 .feedback.correct { color: var(--success); }
 .feedback.incorrect { color: var(--danger); }
 
-.stats-panel {
-  width: 330px;
-  align-self: flex-start;
-  padding: clamp(18px, 2.8vh, 24px);
-  border-radius: 22px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.stat-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
 .stat {
   padding: 15px;
   border-radius: 13px;
   background: var(--surface-soft);
 }
-.stat span, .summary-stats span {
+.stat span {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -196,13 +108,6 @@ input.input-wrong:focus {
   letter-spacing: .07em;
 }
 .stat strong { display: block; margin-top: 5px; font-size: 24px; }
-.picker-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.picker-header h2 { margin-top: 4px; font-size: 24px; }
-.picker-header p { margin-top: 5px; color: var(--muted); font-size: 13px; }
 .dialog-close {
   width: 36px;
   height: 36px;
@@ -376,15 +281,11 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 }
 .dialog-content h2 { margin-top: 8px; font-size: 28px; }
 .dialog-content > p { margin-top: 9px; color: var(--muted); font-size: 14px; }
-.summary-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin: 28px 0;
-}
-.summary-stats div { padding: 14px 8px; border-radius: 12px; background: var(--surface-soft); }
-.summary-stats strong { display: block; margin-top: 5px; font-size: 20px; }
 .dialog-actions { justify-content: center; gap: 10px; }
+/* Three buttons share the Anki prompt: keep each label on one line and wrap
+   the row instead, with room between the message and the buttons. */
+#ankiPromptDialog .dialog-actions { margin-top: 24px; flex-wrap: wrap; }
+#ankiPromptDialog .dialog-actions .button { white-space: nowrap; }
 
 .kana-mastery-grid[data-category="combinations"] {
   grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
@@ -852,7 +753,7 @@ dialog::backdrop { background: var(--backdrop); backdrop-filter: blur(4px); }
 
 /* As Kanji's and Vocab's headers: the tabs and the gear stay together, and
    move to their own row, right-aligned, when the window is narrow. */
-.kana-view .practice-setup-header { flex-wrap: wrap; gap: 12px 16px; }
+.kana-view .practice-setup-header { align-items: center; flex-wrap: wrap; gap: 12px 16px; }
 .kana-view .practice-setup-header .page-heading { min-width: 0; flex: 1 1 300px; }
 .kana-view .practice-setup-header .topbar-actions { flex: 0 0 auto; flex-wrap: nowrap; margin-left: auto; }
 

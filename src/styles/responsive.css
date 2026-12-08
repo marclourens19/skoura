@@ -1,11 +1,6 @@
 @media (max-width: 1200px) {
   .app-shell { padding: 18px 22px; }
-  .game-card { padding: 24px; }
-  .stats-panel { width: 270px; }
   .controls { grid-template-columns: minmax(0, 1fr) 270px; }
-  .stopwatch-label { display: none; }
-  .vocab-quick-toggle { width: 156px; }
-  .picker-button { min-width: 110px; }
 }
 
 @media (max-width: 900px) {
@@ -13,22 +8,10 @@
     grid-template-columns: minmax(0, 1fr) 190px;
   }
 
-  .game-toolbar {
-    gap: 6px;
-  }
   .direction-option {
     padding-right: 7px;
     padding-left: 7px;
     font-size: 10px;
-  }
-  .stats-panel {
-    flex-basis: 190px;
-    width: 190px;
-    padding: 14px;
-  }
-  .stat-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
   }
   .stat {
     min-width: 0;
@@ -42,68 +25,6 @@
   .stat strong {
     margin-top: 2px;
     font-size: 18px;
-  }
-  .practice-path-legend { gap: 3px; }
-  .practice-path-tag { gap: 2px; }
-  .practice-path-tag::before {
-    width: 7px;
-    height: 7px;
-    flex-basis: 7px;
-  }
-  .vocab-library-heading {
-    align-items: flex-start;
-  }
-  .vocab-library-heading-actions {
-    flex-wrap: wrap;
-  }
-  .vocab-library-search input {
-    width: 210px;
-  }
-  .vocab-library-layout {
-    grid-template-columns: 1fr;
-  }
-  .vocab-library-categories {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vocab-status-card {
-    grid-template-columns: 1fr;
-  }
-  .vocab-status-card > .button {
-    justify-self: start;
-  }
-  .vocab-section-heading,
-  .vocab-queue-actions {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .vocab-active-filters {
-    justify-content: flex-start;
-  }
-  .vocab-recovery-filters {
-    justify-content: flex-start;
-  }
-  .vocab-recovery-row {
-    grid-template-columns: minmax(150px, 1fr) auto;
-  }
-  .vocab-recovery-note {
-    grid-column: 1 / -1;
-  }
-  .vocab-word-layout {
-    grid-template-columns: 1fr;
-  }
-  .vocab-filter-list,
-  .vocab-tag-fields,
-  .vocab-mapping-grid {
-    grid-template-columns: 1fr;
-  }
-  .vocab-custom-set-tools {
-    grid-template-columns: 1fr 1fr;
-  }
-  .vocab-custom-set-selection-actions {
-    grid-column: 1 / -1;
-  }
-  .vocab-custom-set-words {
-    grid-template-columns: 1fr;
   }
   /* Large text: Today and the task editor give each choice more room. */
   .dashboard-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -119,69 +40,6 @@
   .vocab-mode-tab {
     min-width: 0;
     flex: 1;
-  }
-  .vocab-library-heading,
-  .vocab-library-panel-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .vocab-library-heading-actions,
-  .vocab-library-search,
-  .vocab-library-search input {
-    width: 100%;
-  }
-  .vocab-library-panel-actions {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
-  .vocab-library-total {
-    width: 100%;
-  }
-  .vocab-library-categories {
-    grid-template-columns: 1fr;
-  }
-  .vocab-library-panel {
-    padding: 20px;
-  }
-  .vocab-status-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vocab-status-metrics > div:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .vocab-card-row {
-    grid-template-columns: 34px minmax(0, 1fr);
-  }
-  .vocab-card-disclosure {
-    grid-column: 2;
-  }
-  .vocab-complete-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vocab-evidence-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .vocab-word-shell {
-    padding: 22px 20px 24px;
-  }
-  .foundation-source-heading,
-  .foundation-picker-footer,
-  .vocab-custom-set-footer {
-    align-items: stretch;
-    flex-direction: column;
-  }
-  .foundation-source-grid,
-  .foundation-source-grid-compact,
-  .vocab-custom-set-tools {
-    grid-template-columns: 1fr;
-  }
-  .vocab-custom-set-selection-actions {
-    grid-column: auto;
-  }
-  .vocab-custom-set-footer .dialog-actions {
-    width: 100%;
   }
 }
 
@@ -211,16 +69,9 @@
   .accountability-task { min-height: 54px; padding-top: 7px; padding-bottom: 7px; }
   .task-type-tile { padding-top: 7px; padding-bottom: 7px; }
   .kana-prompt { margin: 14px 0 18px; }
-  .game-toolbar { top: 12px; }
   .direction-option { padding: 5px 7px; }
   .stat { padding: 10px 13px; }
   .stat strong { font-size: 20px; }
-  .foundation-picker-shell,
-  .vocab-custom-set-shell {
-    height: calc(100vh - 26px);
-    padding-top: 18px;
-    padding-bottom: 16px;
-  }
 }
 
 /* Shorter windows keep the same sidebar with slightly smaller rows, so every
@@ -291,12 +142,7 @@
   :root[data-sidebar="collapsed"] .level-trigger { padding-right: 13px; padding-left: 13px; }
   :root[data-sidebar="collapsed"] .sidebar-label { margin: 3px 8px; }
   :root[data-sidebar="collapsed"] .sidebar-item { padding-right: 13px; padding-left: 13px; }
-  .stats-panel { padding: 8px 10px; }
-  .stat-grid { gap: 6px; }
   .stat { padding: 6px 8px; }
   .stat span { font-size: 9px; }
   .stat strong { margin-top: 1px; font-size: 16px; }
-  .practice-path { margin-top: 8px; padding-top: 8px; gap: 6px; }
-  .practice-path-count,
-  .practice-path-tag { font-size: 10px; }
 }

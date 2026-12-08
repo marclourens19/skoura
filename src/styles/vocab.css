@@ -1,0 +1,63 @@
+/* Section tabs shared by Vocab, Kanji, Grammar and the Exam (the class names
+   keep their old vocab- prefix), the Vocab header, and Vocab Practice. */
+.settings-scrollbar.vocab-page-scrollbar {
+  top: 4px;
+  right: 1px;
+  bottom: 10px;
+}
+
+.vocab-mode-tabs {
+  width: max-content;
+  padding: 4px;
+  display: inline-flex;
+  border-radius: 13px;
+  background: var(--surface-muted);
+}
+
+.vocab-mode-tab {
+  min-width: 140px;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--muted);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.vocab-mode-tab:hover {
+  color: var(--text);
+}
+
+.vocab-mode-tab.active {
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.vocab-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Practice tab -----------------------------------------------------------------
+   Laid out by Kanji Practice's styles (kana.css and kanji-home.css, through
+   .kanji-practice), word tiles included. Vocab words use the rounded font of
+   the Vocab cards unless the cog picks another, and longer words and phrases
+   take smaller prompts. While a round runs, the Vocab header and tabs step
+   aside, as Kanji's do. */
+#vocabView.is-practice-focus { grid-template-rows: minmax(0, 1fr); }
+.vocab-view.is-practice-focus > :not(#vocabWordPracticePage) { display: none; }
+.vocab-word-practice.kanji-practice { --kana-font: "Zen Maru Gothic", "DM Sans", "Yu Gothic UI", sans-serif; }
+/* The cog's Japanese font: Kanji's four, as kanji-home.css sets them. */
+.vocab-word-practice[data-vocab-font="gothic"] { --kana-font: "Yu Gothic UI", "Yu Gothic", "Meiryo", sans-serif; }
+.vocab-word-practice[data-vocab-font="ud"] { --kana-font: "BIZ UDPGothic", "BIZ UDGothic", "Meiryo", sans-serif; }
+.vocab-word-practice[data-vocab-font="mincho"] { --kana-font: "Yu Mincho", "MS Mincho", serif; }
+.vocab-word-practice[data-vocab-font="textbook"] { --kana-font: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "Yu Mincho", serif; }
+.vocab-word-practice .kanji-font-preview { font-family: var(--kana-font); }
+.vocab-word-practice [lang="ja"] { font-family: var(--kana-font); }
+.vocab-word-practice .kana-prompt:is([data-length="6"], [data-length="7"]) { font-size: clamp(38px, min(5vw, 8vh), 64px); white-space: nowrap; }
+.vocab-word-practice .kana-prompt:is([data-length="8"], [data-length="9"]) { font-size: clamp(30px, min(4vw, 7vh), 52px); white-space: normal; text-align: center; }
+.vocab-word-practice .kana-card .practice-prompt.is-text-prompt { max-width: 100%; font-size: clamp(32px, 7vh, 60px); text-align: center; white-space: normal; }
+.vocab-word-practice .kana-prompt rt { color: var(--muted); font-size: .34em; font-weight: 600; }

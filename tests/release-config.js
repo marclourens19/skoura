@@ -37,19 +37,12 @@ try {
   assert.equal(release.nsis.allowElevation, false, "The installer must not request unnecessary administrator access.");
   assert.equal(release.nsis.deleteAppDataOnUninstall, false);
   assert.ok(release.asarUnpack.includes("src/main/anki/**/*"), "The Anki worker runtime must be unpacked for worker_threads.");
-  // The git-ignored いらすとや folder ships when present; the build never
-  // requires it, and the manifest stays out of the app.
-  assert.ok(release.files.includes("assets/**/*"), "Builds include the picture folder when it is present.");
+  // No いらすとや picture is packed as a file: the whole folder stays out of
+  // app.asar, and the ones the app shows ship scrambled in resources/pictures
+  // (scripts/lib/protected-assets.js, src/main/picture-bundle.js).
+  assert.ok(release.files.includes("assets/**/*"), "The app's own assets ship.");
   assert.ok(!release.files.some((pattern) => pattern.includes("illustrations/irasutoya/") && !pattern.startsWith("!")), "No build rule may require the picture folder.");
-  // Only the pictures the app shows ship: scratch and the books' sources stay out.
-  assert.ok(release.files.includes("!assets/illustrations/irasutoya/_preview/**/*"), "The picture scratch folder stays out.");
-  assert.ok(release.files.includes("!assets/illustrations/irasutoya/books/**/*"), "The Skoura Books' source pictures stay out.");
-  {
-    const { usedPictures } = require("../scripts/pictures");
-    const used = usedPictures();
-    const left = release.files.filter((pattern) => pattern.startsWith("!assets/illustrations/irasutoya/")).map((pattern) => pattern.slice("!assets/illustrations/irasutoya/".length));
-    assert.deepEqual(left.filter((file) => used.has(file)), [], "A picture the app shows is left out of the build.");
-  }
+  assert.ok(release.files.includes("!assets/illustrations/irasutoya/**/*"), "No いらすとや picture is packed into app.asar.");
   assert.ok(release.files.includes("!assets/illustrations/irasutoya-manifest.json"), "The picture manifest is not shipped.");
   // The history worker runs from app.asar.unpacked, where Node can only load
   // files that were unpacked as well. Every file it reaches through relative
@@ -92,8 +85,10 @@ try {
   // where src/main/voicevox.js looks for it. It is prepared locally, never in git.
   assert.deepEqual(release.extraResources, [
     { from: "vendor/voicevox", to: "voicevox", filter: ["**/*"] },
-    { from: "reading-library", to: "reading-library", filter: ["**/*"] }
-  ], "The VOICEVOX engine and the Reading books install beside the app.");
+    { from: "local-build/reading-library", to: "reading-library", filter: ["**/*"] },
+    { from: "local-build/pictures", to: "pictures", filter: ["irasutoya.skp"] }
+  ], "The VOICEVOX engine, the Reading books (Skoura Books scrambled) and the scrambled picture bundle install beside the app.");
+  assert.ok(fs.readFileSync(path.resolve(__dirname, "..", ".gitignore"), "utf8").split(/\r?\n/).includes("local-build/"), "The staged, scrambled copies stay out of git.");
   assert.ok(fs.readFileSync(path.resolve(__dirname, "..", ".gitignore"), "utf8").split(/\r?\n/).includes("reading-library/"), "The books stay out of git.");
   assert.ok(!release.files.some((pattern) => pattern.includes("vendor")), "The engine must not be packed into app.asar.");
   assert.ok(fs.readFileSync(path.resolve(__dirname, "..", ".gitignore"), "utf8").split(/\r?\n/).includes("vendor/voicevox*/"), "The engine and its download must be git-ignored.");

@@ -509,6 +509,10 @@
 .task-chip:hover { color: var(--text); background: var(--study-sand-strong); }
 .task-chip.is-selected { color: var(--accent-contrast); background: var(--accent); font-weight: 700; }
 .task-goal-field .task-chips + .task-chips { margin-top: 2px; }
+/* Goal and Session choices fill their tray, with no empty sand after them:
+   Kanji's two split the row, and Anki's four sit two by two. */
+.task-goal-field .task-chip { flex: 1 1 auto; }
+#taskAnkiModeField:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .task-chip-input {
   display: inline-flex;
   align-items: center;

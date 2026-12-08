@@ -19,7 +19,11 @@
   // treated as present and image() removes itself if the file fails to load.
 
   const FOLDER = "assets/illustrations/irasutoya";
-  const BASE = `../${FOLDER}/`;
+  // Pages get the pictures through Skoura's own protocol
+  // (src/main/picture-store.js; the Electron tests register it too, in
+  // tests/support/electron-profile.js): the installed app keeps them only in
+  // a scrambled bundle. Node (tests, scripts) names the folder's files.
+  const BASE = isNode ? `../${FOLDER}/` : "skoura-picture://pictures/";
 
   function load(nodePath, globalName) {
     if (isNode) return require(nodePath);
@@ -72,7 +76,7 @@
 
   function fromEntry(entry) {
     if (!entry || !hasFile(entry.file)) return null;
-    return Object.freeze({ id: entry.id, file: entry.file, src: BASE + entry.file, alt: entry.alt });
+    return Object.freeze({ id: entry.id, file: entry.file, src: BASE + encodeURI(entry.file), alt: entry.alt });
   }
 
   // An illustration by its id in illustrations-data.js, or, for a Skoura N5

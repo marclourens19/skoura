@@ -1275,7 +1275,7 @@
           blocks: [
             {
               type: "list",
-              items: ["Put です after the noun in a polite statement (section 1).", "Use です for any person, and let the conversation say who (section 2).", "Put a name, job, age or description before です (section 3).", "Say what something isn't with じゃないです (section 4).", "Recognise だ and short noun replies in casual speech, and use a word + です for a polite reply (sections 5 and 6)."]
+              items: ["Put です after the noun in a polite statement (section 1).", "Use です for any person, and let the conversation say who (section 2).", "Put a name, job, age or description before です (section 3).", "Say what something isn't with じゃないです (section 4).", "Recognize だ and short noun replies in casual speech, and use a word + です for a polite reply (sections 5 and 6)."]
             },
             {
               type: "tip",
@@ -8744,10 +8744,10 @@
               items: [
                 { wrong: "がっこうでいきます。", fix: "がっこう{に}いきます。", why: "School is where you go: に." },
                 {
-                  wrong: "うちにいきます。",
+                  wrong: "うちをかえります。",
                   meaning: "Meaning \"I go home\" (your own home)",
-                  fix: "うちに{かえります}。",
-                  why: "Not wrong, but for your own home Japanese says かえります."
+                  fix: "うち{に}かえります。",
+                  why: "Going home is movement to a place: に (or へ), never を."
                 },
                 { wrong: "７[時|じ]へおきます。", fix: "７[時|じ]{に}おきます。", why: "へ marks direction, never a time." },
                 { wrong: "がっこうへべんきょうします。", fix: "がっこう{で}べんきょうします。", why: "Studying happens at a place: で." }
@@ -14458,10 +14458,10 @@
       order: 29,
       unit: "the-past",
       level: "N5",
-      title: "And and With Using と",
+      title: "Saying \"And\" and \"With\" Using と",
       glyph: "と",
       romaji: "to",
-      cardTitle: "And and With",
+      cardTitle: "And, With",
       description: "Join nouns with と, say who you did something with, and tell と from で and や.",
       minutes: 5,
       pointIds: ["to-and", "to-with", "ka-or", "particle-ya"],
@@ -40591,10 +40591,10 @@
                 { wrong: "[学生|がくせい]なから、べんきょうします。", fix: "[学生|がくせい]{だから}、べんきょうします。", why: "Use だ before から." },
                 { wrong: "[学生|がくせい]だので", fix: "[学生|がくせい]{なので}", why: "Before ので, use な." },
                 {
-                  wrong: "[帰|かえ]ります、[寒|さむ]いから。",
+                  wrong: "[帰|かえ]ります。[寒|さむ]いからだです。",
                   meaning: "Giving the reason second, as a complete polite answer",
                   fix: "[帰|かえ]ります。[寒|さむ]い{からです}。",
-                  why: "A complete polite answer ends with からです. (In speech, a trailing から is also heard.)"
+                  why: "から already closes the reason: add only です, never だです."
                 }
               ]
             }
@@ -50629,7 +50629,7 @@
                 { wrong: "[静|しず]かけど、せまいです。", fix: "[静|しず]か{だけど}、せまいです。", why: "な-adjectives need だ before けど." },
                 { wrong: "[高|たか]いだけど、おいしいです。", fix: "[高|たか]い{けど}、おいしいです。", why: "い-adjectives take no だ." },
                 { wrong: "[高|たか]いでも、おいしいです。", fix: "[高|たか]い{けど}、おいしいです。", why: "でも starts a new sentence." },
-                { wrong: "しつもんがあるですが…。", meaning: "Politely opening a question to a teacher", fix: "しつもんがある{んですが}…。", why: "Add ん: あるんですが. (しつもんがあります。 is also fine, just more direct.)" }
+                { wrong: "しつもんがあるですが…。", meaning: "Politely opening a question to a teacher", fix: "しつもんがある{んですが}…。", why: "Add ん: あるんですが opens a question softly. (しつもんがあります。 says the same thing more directly.)" }
               ]
             }
           ]
@@ -55291,7 +55291,7 @@
           type: "order",
           translation: "I want to drink something cold.",
           tiles: ["[何|なに]か", "つめたいものを", "[飲|の]みたいです。"],
-          decoys: ["つめたい[何|なに]かを"],
+          decoys: ["[何|なに]も"],
           explain: "For an everyday request, [何|なに]か comes first.",
           correct: "[何|なに]かつめたいものを[飲|の]みたいです。",
           rule: "Something cold, something cheap.",
@@ -55340,15 +55340,15 @@
           id: "nanika-x9",
           type: "fix",
           translation: "I want to eat something sweet.",
-          parts: ["あまい[何|なに]かを", "[食|た]べたいです。"],
+          parts: ["[何|なに]かあまいを", "[食|た]べたいです。"],
           wrong: 0,
           choices: [
             { text: "[何|なに]かあまいものを" },
             { text: "[何|なに]もあまいものを", feedback: "[何|なに]も goes with a negative." },
-            { text: "[何|なに]かあまいを", feedback: "Add もの." }
+            { text: "[何|なに]があまいものを", feedback: "[何|なに]が asks what; \"something\" is [何|なに]か." }
           ],
           answer: 0,
-          correct: "[何|なに]か + adjective + もの.",
+          correct: "Add もの: [何|なに]か + adjective + もの.",
           rule: "Something cold, something cheap.",
           pointIds: ["nanika"]
         },
@@ -55373,7 +55373,7 @@
               items: [
                 { wrong: "[何|なに]も[食|た]べました。", meaning: "Meaning \"I ate something\"", fix: "{[何|なに]か}[食|た]べました。", why: "Something is [何|なに]か." },
                 { wrong: "[何|なに]か[食|た]べませんでした。", meaning: "Meaning \"I didn't eat anything\"", fix: "{[何|なに]も}[食|た]べませんでした。", why: "Nothing is [何|なに]も + negative." },
-                { wrong: "つめたい[何|なに]かを[飲|の]みたい。", fix: "{[何|なに]か}つめたいものを[飲|の]みたい。", why: "For an everyday request, [何|なに]か comes first, then the description and もの." },
+                { wrong: "[何|なに]かつめたいを[飲|の]みたい。", fix: "[何|なに]かつめたい{もの}を[飲|の]みたい。", why: "Add もの (thing) after the adjective: [何|なに]か + adjective + もの." },
                 { wrong: "[何|なに]か[飲|の]みますか。いいえ、コーヒーです。", meaning: "Answering a yes-or-no offer", fix: "{はい}、コーヒーをおねがいします。", why: "[何|なに]か…か is yes or no." }
               ]
             }

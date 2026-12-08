@@ -76,10 +76,6 @@
     return SJP_NAMES[normaliseLevel(level)];
   }
 
-  function isPlanned(level) {
-    return isLevel(level) && sectionsAt(level).length === 0;
-  }
-
   return Object.freeze({
     LEVELS,
     DEFAULT_LEVEL,
@@ -93,7 +89,6 @@
     sectionAllowsLevel,
     taughtLevels,
     SJP_NAMES,
-    sjpName,
-    isPlanned
+    sjpName
   });
 });

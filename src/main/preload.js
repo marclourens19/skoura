@@ -36,7 +36,6 @@ contextBridge.exposeInMainWorld("desktop", {
   hydration: hydrated,
   pictureFiles,
   persistStore: (payload) => ipcRenderer.invoke("store-persist", payload),
-  storeStatus: () => ipcRenderer.invoke("store-status"),
   platform: process.platform,
   // The pages' test hooks (setKeysForTests and the like) do nothing in the
   // app itself: only the tests' own pages, which have no preload, use them.
@@ -77,7 +76,6 @@ contextBridge.exposeInMainWorld("desktop", {
     ipcRenderer.invoke("anki-connect-session-reviews", { startedAt, endedAt }),
   ankiConnectSessionUniqueCards: (startedAt, endedAt, newWords = false) =>
     ipcRenderer.invoke("anki-connect-session-unique-cards", { startedAt, endedAt, newWords }),
-  ankiConnectMedia: (filename) => ipcRenderer.invoke("anki-connect-media", filename),
   loadAnkiHistory: (options) => ipcRenderer.invoke("anki-history-load", options),
   loadAnkiSession: (id) => ipcRenderer.invoke("anki-history-session", id),
   upsertAnkiSession: (session, { nameNewSession = false } = {}) =>
@@ -123,7 +121,6 @@ contextBridge.exposeInMainWorld("desktop", {
   setUpdateWeekly: (enabled) => ipcRenderer.invoke("update-settings-set", enabled === true),
   legalDocument: (name) => ipcRenderer.invoke("legal-document", name),
   openLegalLink: (url) => ipcRenderer.invoke("open-legal-link", url),
-  getDiagnostics: () => ipcRenderer.invoke("diagnostics-get"),
   copyDiagnostics: () => ipcRenderer.invoke("diagnostics-copy"),
   getBugReportDetails: (choices) => ipcRenderer.invoke("bug-report-details", { theme: String(choices?.theme ?? ""), level: String(choices?.level ?? "") }),
   copyText: (value) => ipcRenderer.invoke("copy-text", value),
@@ -131,12 +128,6 @@ contextBridge.exposeInMainWorld("desktop", {
   // The answer log (main/study-log.js): batches of answers, at most 500.
   logAnswers: (answers) => ipcRenderer.invoke("study-log-add", { answers: Array.isArray(answers) ? answers.slice(0, 500) : [] }),
   logAnswersOnClose: (answers) => ipcRenderer.send("study-log-add-now", { answers: Array.isArray(answers) ? answers.slice(0, 500) : [] }),
-  answerLogCounts: () => ipcRenderer.invoke("study-log-counts"),
-  answerLogItemCounts: (from, to, weeks) => ipcRenderer.invoke("study-log-item-counts", {
-    from: Number(from) || 0,
-    to: Number(to) || 0,
-    weeks: Array.isArray(weeks) ? weeks.slice(0, 6).map(String) : []
-  }),
   answerLogTimes: (from, to) => ipcRenderer.invoke("study-log-answer-times", { from: Number(from) || 0, to: Number(to) || 0 }),
   onBackgroundTick: (callback) => {
     ipcRenderer.on("background-tick", (_event, now) => callback(now));

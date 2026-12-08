@@ -126,20 +126,6 @@ function cardMemoryMetric(card, shortName, longName) {
   return Number.isFinite(value) ? value : null;
 }
 
-const ANKI_MEDIA_MIME = Object.freeze({
-  ".mp3": "audio/mpeg",
-  ".ogg": "audio/ogg",
-  ".wav": "audio/wav",
-  ".m4a": "audio/mp4",
-  ".aac": "audio/aac",
-  ".flac": "audio/flac",
-  ".png": "image/png",
-  ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".gif": "image/gif",
-  ".webp": "image/webp"
-});
-
 // Options exist so tests can point the client at a fake AnkiConnect with small
 // limits. The app uses the defaults.
 function createAnkiConnect(options = {}) {
@@ -403,37 +389,6 @@ function createAnkiConnect(options = {}) {
     };
   }
 
-  async function ankiMediaData(filenameValue) {
-    const filename = String(filenameValue || "").trim();
-    const extension = path.extname(filename).toLowerCase();
-    if (
-      !filename
-      || filename.length > 240
-      || filename.includes("/")
-      || filename.includes("\\")
-      || filename.includes("..")
-      || !ANKI_MEDIA_MIME[extension]
-    ) return { available: false, reason: "Unsupported media file." };
-    const reply = await ankiConnectRequest("retrieveMediaFile", { filename });
-    if (reply.error === ANKI_CONNECT_TOO_LARGE) {
-      return { available: false, reason: "Media file is too large to preview safely." };
-    }
-    if (reply.error) return { available: false, reason: reply.error };
-    if (typeof reply.result !== "string" || !reply.result) {
-      return { available: false, reason: "Media was not available from Anki." };
-    }
-    const estimatedBytes = Math.floor(reply.result.length * 0.75);
-    if (estimatedBytes > 3 * 1024 * 1024) {
-      return { available: false, reason: "Media file is too large to preview safely." };
-    }
-    return {
-      available: true,
-      filename,
-      type: ANKI_MEDIA_MIME[extension],
-      dataUrl: `data:${ANKI_MEDIA_MIME[extension]};base64,${reply.result}`
-    };
-  }
-
   // The Today card count polls every few seconds while an Anki task runs, and
   // AnkiConnect answers on Anki's interface thread. Each card's in-session
   // review ids are remembered against its modification time, so a poll only
@@ -543,7 +498,7 @@ function createAnkiConnect(options = {}) {
     };
   }
 
-  return { ankiConnectRequest, ankiSessionReviews, ankiUniqueCardsReviewed, ankiMediaData };
+  return { ankiConnectRequest, ankiSessionReviews, ankiUniqueCardsReviewed };
 }
 
 module.exports = { createAnkiConnect, cardMediaReferences, ANKI_CONNECT_TOO_LARGE };

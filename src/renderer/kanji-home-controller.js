@@ -100,7 +100,7 @@
   }
 
   function plural(count, one, many = `${one}s`) {
-    return `${count} ${count === 1 ? one : many}`;
+    return `${Number(count).toLocaleString("en-GB")} ${count === 1 ? one : many}`;
   }
 
   function timeLabel(at) {
@@ -356,7 +356,7 @@
     const stats = make("dl", "kh-finish-stats");
     [
       ["Days", Number.isFinite(first) ? String(Math.max(1, Math.round((time - first) / srsApi.DAY))) : "–"],
-      ["Reviews", String(reviews)],
+      ["Reviews", reviews.toLocaleString("en-GB")],
       ["Items", String(status.total)]
     ].forEach(([label, value]) => {
       const cell = make("div");
@@ -550,7 +550,7 @@
     const stats = srsApi.reviewStats(srs(), time);
     const share = stats.week.share;
     const percent = (value) => value === null ? "None yet" : `${Math.round(value * 100)}%`;
-    const title = make("h2", "kh-card-title", "Correct Reviews");
+    const title = make("h2", "kh-card-title", "Correct reviews");
     title.id = "kanjiHomeAccuracyTitle";
     const body = make("div", "kh-accuracy-body");
     const zone = share === null ? "No reviews yet" : share < .75 ? "Slow down a little" : share <= .9 ? "In the learning zone" : "Ready for more";
@@ -597,7 +597,7 @@
     const section = card("kh-level-card");
     section.setAttribute("aria-labelledby", "kanjiHomeLevelTitle");
     const head = make("div", "kh-card-head");
-    const title = make("h2", "kh-card-title", "Level Progress");
+    const title = make("h2", "kh-card-title", "Level progress");
     title.id = "kanjiHomeLevelTitle";
     const levelLink = button("kh-link-button", "", () => openLevel(level, "kanji"));
     levelLink.append(make("span", "", `Level ${level}`), arrowIcon());

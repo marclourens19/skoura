@@ -118,7 +118,6 @@ function currentResponseTime() {
 function suspendPractice() {
   stopAudio();
   pausePromptTiming();
-  rendererControllers.get("vocab-drill")?.deactivate?.();
 }
 
 function adaptiveWeight(kana) {
@@ -945,11 +944,11 @@ const KANA_HISTORY_LIMIT = 50;
 function renderKanaHistory() {
   const sessions = Array.isArray(kanaHistory.sessions) ? kanaHistory.sessions : [];
   const answers = sessions.reduce((total, row) => total + (Number(row.answers) || 0), 0);
-  const correct = sessions.reduce((total, row) => total + (Number(row.correct) || 0), 0);
+  const correct = sessions.reduce((total, row) => total + Math.min(Number(row.answers) || 0, Number(row.correct) || 0), 0);
   const responseMs = sessions.reduce((total, row) => total + (Number(row.totalResponseMs) || 0), 0);
   elements.kanaHistoryStats.replaceChildren(
-    kanaHistoryStat("Rounds", String(sessions.length)),
-    kanaHistoryStat("Answers", String(answers)),
+    kanaHistoryStat("Rounds", sessions.length.toLocaleString("en-GB")),
+    kanaHistoryStat("Answers", answers.toLocaleString("en-GB")),
     kanaHistoryStat("Accuracy", answers ? `${Math.round(correct / answers * 100)}%` : "None yet"),
     kanaHistoryStat("Avg. answer", answers ? formatResponse(responseMs / answers) : "None yet")
   );
@@ -959,7 +958,7 @@ function renderKanaHistory() {
   elements.kanaHistoryMore.textContent = `Showing your latest ${KANA_HISTORY_LIMIT} of ${sessions.length} rounds. The rest are kept, and count in the figures above and in Profile.`;
   elements.kanaHistoryList.replaceChildren(...sessions.slice(0, KANA_HISTORY_LIMIT).map((row) => {
     const total = Number(row.answers) || 0;
-    const right = Number(row.correct) || 0;
+    const right = Math.min(total, Number(row.correct) || 0);
     const item = document.createElement("li");
     item.className = "kana-history-row";
     const date = document.createElement("span");

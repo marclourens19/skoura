@@ -1,5 +1,5 @@
 /* Shared UI primitives only: buttons, fields, cards, tabs, dialogs, and scroll frames. */
-.topbar, .controls, .practice-layout, .answer-row, .dialog-actions {
+.topbar, .controls, .dialog-actions {
   display: flex;
   align-items: center;
 }
@@ -69,26 +69,6 @@ h1 { font-size: 21px; letter-spacing: -0.02em; }
   background: var(--surface);
   box-shadow: 0 2px 8px var(--shadow);
 }
-.is-virtualised {
-  position: relative;
-  display: block;
-}
-
-.virtual-collection-canvas {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-}
-
-.virtual-scroll-viewport {
-  contain: size layout paint;
-}
-
-.virtual-collection-item {
-  box-sizing: border-box;
-  margin: 0 !important;
-}
-
 /* Info tip: a small (i) button that shows help text on hover, focus or click
    (see renderer/info-tips.js for the markup). The panel is fixed so it is
    never clipped by a scroll frame. */

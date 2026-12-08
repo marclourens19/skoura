@@ -63,8 +63,7 @@ async function run() {
       result.modulesLoaded = Boolean(
         window.TaskEngine
         && !window.VocabPresentation
-        && !rendererControllers.has("vocab-drill")
-        && !rendererControllers.has("anki-repair")
+        && !rendererControllers.has("vocab-shell")
         && !rendererControllers.has("anki-stats")
         && !window.GrammarLessonsController
         && !window.GrammarLessonsData
@@ -189,7 +188,7 @@ async function run() {
       result.settingsWorksBeforeVocabLoad = document.querySelector("#dashboardView").hidden
         && document.querySelector("#openSettings").getAttribute("aria-current") === "page"
         && !document.querySelector("dialog[open]")
-        && !rendererControllers.has("vocab-drill");
+        && !rendererControllers.has("vocab-shell");
       result.settingsPageHasEverySection = [...document.querySelectorAll("#settingsView .settings-group h2")]
         .map((heading) => heading.textContent.trim()).join("|")
         === "Daily routine|Appearance & startup|Reading & audio|Certificates|Connections|Data & backup|Help & about";
@@ -1763,6 +1762,15 @@ async function run() {
         && practiceRecord().practiceBestCorrect === practiceLength - 3
         && practiceRecord().attempts === 2
         && !appShell().classList.contains("is-focus-practice");
+      // A finished practice is a Grammar session too, so Profile counts it.
+      const practiceSession = JSON.parse(localStorage.getItem("japanese-grammar-practice-v1") || "{}").sessions?.[0];
+      result.grammarPracticeSavesSession = practiceSession?.mode === "practice"
+        && practiceSession.lessonId === "ko-so-a-do"
+        && practiceSession.correct === practiceLength - 3
+        && practiceSession.firstPassTotal === practiceLength
+        && practiceSession.repaired === 3
+        && practiceSession.completed === true
+        && practiceSession.cancelled === false;
       document.querySelector("#grammarQuizDone").click();
       await waitFor(() => document.activeElement?.id === "grammarLessonPracticeStart", "Back to lesson did not return to Practice");
       result.grammarPracticeIsRemembered = document.activeElement.textContent === "Practice again"
@@ -1880,7 +1888,7 @@ async function run() {
 
       document.querySelector("#vocabNav").click();
       await waitFor(
-        () => Boolean(window.VocabFoundations) && typeof foundationSession !== "undefined",
+        () => Boolean(window.VocabFoundations) && rendererControllers.has("vocab-shell"),
         "Vocabulary feature did not load on demand."
       );
       // Opening the page finishes by showing My decks; on a busy machine that
@@ -1901,9 +1909,7 @@ async function run() {
       result.vocabSidebarDefaultsToDecks = document.querySelector("#vocabReviewTab").getAttribute("aria-selected") === "true"
         && !document.querySelector("#vocabHomeFrame").hidden
         && !document.querySelector("#vocabDecksPage").hidden
-        && !document.querySelector("#vocabUnitsTab, #vocabPortfolioTab, #vocabUnitsPage, #vocabPortfolioPage")
-        && document.querySelector("#vocabPracticePage").hidden
-        && document.querySelector("#vocabReviewPage").hidden;
+        && !document.querySelector("#vocabUnitsTab, #vocabPortfolioTab, #vocabUnitsPage, #vocabPortfolioPage");
       result.vocabTabsInOrder = [...document.querySelectorAll('#vocabView [role="tablist"] [role="tab"]')]
         .map((tab) => tab.textContent.trim()).join("|") === "Home|Practice|Dictionary";
 
@@ -2052,141 +2058,17 @@ async function run() {
       result.vocabPracticeTabOpensPractice = document.querySelector("#vocabPracticeTab").getAttribute("aria-selected") === "true"
         && !document.querySelector("#vocabWordPracticePage").hidden
         && rendererControllers.get("vocab-practice").state() === "setup"
-        && document.querySelector("#vocabPracticePage").hidden
-        && document.querySelector("#vocabPracticeControls").hidden
         && document.querySelector("#vocabHomeFrame").hidden;
-      setVocabMode("practice");
-      await waitFor(() => !document.querySelector("#vocabPracticePage").hidden, "The drill did not open.");
-      result.vocabDrillStillOpens = document.querySelector("#vocabPracticeTab").getAttribute("aria-selected") === "true"
-        && !document.querySelector("#vocabPracticeControls").hidden;
-      // Vocab's progress panel; Kanji Practice is laid out like Kana's now and
-      // has none.
-      const practicePath = document.querySelector("#vocabView .practice-path");
-      result.practiceProgressPanelsMatchAcrossDrills = Boolean(practicePath)
-        && practicePath.querySelectorAll(".practice-path-seg").length === 2
-        && practicePath.querySelectorAll(".practice-path-tag").length === 3
-        && !document.querySelector("#kanjiView .practice-path");
-      const kanaDirectionBeforeVocabTab = selectedDirection;
-      document.querySelector('[data-foundation-direction="reading"]').click();
-      await tick();
-      document.querySelector('[data-foundation-direction="meaning"]').click();
-      await tick();
-      result.vocabDirectionDoesNotTriggerKanaListening = selectedDirection === kanaDirectionBeforeVocabTab
-        && document.querySelectorAll('#kanaView [data-direction].active').length === 1
-        && document.querySelector('#kanaView [data-direction].active').dataset.direction === kanaDirectionBeforeVocabTab;
-      if (!foundationSession) {
-        document.querySelector("#vocabFoundationStart").click();
-        await tick();
-      } else if (document.querySelector("#vocabFoundationPickerDialog").open) {
-        document.querySelector("#vocabFoundationStart").click();
-        await tick();
-      }
-
-      const word = window.VocabFoundations.ALL_WORDS.find((candidate) =>
-        candidate.segments.some((segment) => typeof segment === "object")
-      );
-      foundationSession.currentWordId = word.id;
-      foundationCurrentWord = word;
-      foundationSession.currentCardWrong = false;
-      foundationSession.currentAnswered = false;
-      foundationAnswered = false;
-      foundationInstantCardWrong = false;
-
-      foundationSession.currentDirection = "reading";
-      renderFoundationQuestion();
-      result.readingHidesFurigana = document.querySelectorAll("#vocabFoundationPrompt rt").length === 0;
-      result.promptDoesNotExposeAnswer = document.querySelector("#vocabFoundationPrompt")
-        .getAttribute("aria-label") === window.VocabPresentation.visibleText(word);
-
-      foundationSession.currentAnswered = true;
-      foundationAnswered = true;
-      renderFoundationQuestion();
-      result.feedbackRevealsFurigana = document.querySelectorAll("#vocabFoundationPrompt rt").length > 0;
-
-      foundationSession.currentDirection = "meaning";
-      foundationSession.currentAnswered = false;
-      foundationAnswered = false;
-      renderFoundationQuestion();
-      result.meaningShowsFurigana = document.querySelectorAll("#vocabFoundationPrompt rt").length > 0;
-
-      foundationSession.currentDirection = "flexible";
-      renderFoundationQuestion();
-      result.flexibleHidesFurigana = document.querySelectorAll("#vocabFoundationPrompt rt").length === 0;
-
-      // The word lists open from the Anki repair page, which Anki Stats links to.
-      setVocabMode("review");
-      document.querySelector("#vocabLibraryOpen").click();
-      await waitFor(() => document.querySelectorAll(".vocab-library-word").length > 0,
-        "Virtual vocabulary library did not render.");
-      result.vocabLibraryVirtualised = document.querySelectorAll(".vocab-library-word").length
-        < window.VocabFoundations.ALL_WORDS.length
-        && Boolean(document.querySelector("#vocabLibraryWords .virtual-collection-canvas"));
-      document.querySelector("#vocabLibraryCreateSet").click();
-      await waitFor(() => document.querySelectorAll(".vocab-custom-set-word").length > 0,
-        "Virtual custom-set vocabulary list did not render.");
-      result.vocabCustomSetVirtualised = document.querySelectorAll(".vocab-custom-set-word").length
-        < vocabCustomVisibleWordIds.length
-        && Boolean(document.querySelector("#vocabCustomSetWords .virtual-collection-canvas"));
-      document.querySelector("#vocabCustomSetCancel").click();
+      // The old N5 Foundations drill, its practice-set picker and custom sets
+      // were removed on 8 December 2026; anything still asking for the old
+      // "practice" mode gets Vocab Practice.
       setVocabMode("practice");
       await tick();
-
-      // A set created from the practice picker is selected when the picker
-      // reopens. Deleting it afterwards restores the earlier selection.
-      openFoundationPicker();
-      document.querySelector("#vocabFoundationCreateSet").click();
-      document.querySelector("#vocabCustomSetName").value = "Picker set";
-      document.querySelector("#vocabCustomSetName").dispatchEvent(new Event("input", { bubbles: true }));
-      await waitFor(() => Boolean(document.querySelector("[data-vocab-custom-word]")),
-        "Custom-set word list did not render from the picker.");
-      const pickerWord = document.querySelector("[data-vocab-custom-word]");
-      pickerWord.checked = true;
-      pickerWord.dispatchEvent(new Event("change", { bubbles: true }));
-      document.querySelector("#vocabCustomSetSave").click();
-      await tick();
-      const pickerSet = vocabData.foundation.customSets.find((set) => set.name === "Picker set");
-      const pickerSourceId = pickerSet ? customSetSourceId(pickerSet) : "";
-      result.customSetFromPickerIsSelected = Boolean(pickerSet)
-        && document.querySelector("#vocabFoundationPickerDialog").open
-        && vocabData.foundation.settings.selectedSources.includes(pickerSourceId)
-        && document.querySelector("#vocabFoundationCustomOptions input[value='" + pickerSourceId + "']")?.checked === true;
-      if (pickerSet) {
-        openDeleteVocabCustomSet(pickerSet.id);
-        document.querySelector("#vocabDeleteCustomSetConfirm").click();
-      }
-      result.deletedPickerSetIsUnselected = Boolean(pickerSet)
-        && !vocabData.foundation.customSets.some((set) => set.id === pickerSet.id)
-        && !vocabData.foundation.settings.selectedSources.includes(pickerSourceId);
-      document.querySelector("#vocabFoundationClosePicker").click();
-      await tick();
-
-      // Removing a confusion in the word dialog keeps a mnemonic saved after
-      // the dialog opened. The record stands in for one built from Anki data.
-      const aidKey = "e2e-memory-aid-word";
-      vocabDataStore.setMemoryAid(aidKey, {
-        mnemonic: "Old mnemonic",
-        sentence: "",
-        confusionKeys: ["e2e-confused-word"],
-        updatedAt: 1
-      });
-      vocabRecoveryRecords = [{
-        key: aidKey,
-        recovery: { state: "needs-repair" },
-        study: { term: "見る", reading: "みる", meaning: "to see" },
-        reason: "Stand-in record for the memory aid check.",
-        source: {},
-        prescription: { title: "Repair", summary: "", steps: [] },
-        confusions: [{ key: "e2e-confused-word", term: "見せる", reading: "みせる", reason: "Added by you" }]
-      }];
-      openVocabWord(aidKey);
-      document.querySelector("#vocabWordMnemonic").value = "New mnemonic";
-      document.querySelector("#vocabSaveMemoryAid").click();
-      [...document.querySelectorAll("#vocabWordConfusions button")]
-        .find((button) => button.textContent.trim() === "Remove")
-        ?.click();
-      result.removingConfusionKeepsNewMnemonic = vocabData.memoryAids[aidKey]?.mnemonic === "New mnemonic"
-        && vocabData.memoryAids[aidKey].confusionKeys.length === 0;
-      document.querySelector("#vocabCloseWord").click();
+      result.oldVocabDrillIsGone = vocabMode === "word-practice"
+        && !document.querySelector("#vocabWordPracticePage").hidden
+        && !document.querySelector("#vocabPracticePage, #vocabPracticeControls, #vocabFoundationPickerDialog, #vocabCustomSetDialog, #vocabFoundationSummaryDialog, #vocabTaskCountdown")
+        && typeof openFoundationPicker === "undefined"
+        && !rendererControllers.has("vocab-drill");
 
       document.querySelector("#dashboardNav").click();
       await tick();
@@ -2629,8 +2511,12 @@ async function run() {
       brandedAfterReload: document.title === "Skoura",
       grammarLessonsPersisted: JSON.parse(localStorage.getItem(GRAMMAR_LESSONS_KEY)).lessons["ko-so-a-do"].bestCorrect === 10
         && JSON.parse(localStorage.getItem(GRAMMAR_LESSONS_KEY)).units["first-sentences"].passed === true
-        && grammarPracticeData.sessions.length === 7
-        && grammarPracticeData.sessions.every((session) => session.mode === "lesson")
+        // Seven lesson quizzes and tests, and the practice and review runs
+        // (each a finished session of its own since 8 Dec 2026).
+        && grammarPracticeData.sessions.filter((session) => session.mode === "lesson").length === 7
+        && grammarPracticeData.sessions.some((session) => session.mode === "practice")
+        && grammarPracticeData.sessions.every((session) => session.mode === "lesson"
+          || (["practice", "review"].includes(session.mode) && session.completed === true))
         && grammarPracticeData.progress.sore.modes.lesson.shown >= 2,
       taskPersisted: Array.from(document.querySelectorAll(".accountability-copy strong"))
         .some((node) => node.textContent.includes("Vocabulary accountability")),
@@ -3484,7 +3370,6 @@ async function run() {
       document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
       stopAnkiSession();
       cancelKanaAccountabilityTimer();
-      cancelVocabAccountabilityTimer();
       cancelKanjiAccountabilityTimer();
       // This learner uses Anki: the list below has an Anki task.
       decideAnkiInUse(true);

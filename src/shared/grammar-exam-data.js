@@ -502,7 +502,7 @@
           choices: ["を", "や", "で", "も"],
           answer: 1,
           pointIds: ["particle-ya"],
-          translation: "There are books, notebooks and so on on the desk.",
+          translation: "On the desk there are books, notebooks and so on.",
           explain: "や lists a few things as examples, often with など at the end."
         },
         {

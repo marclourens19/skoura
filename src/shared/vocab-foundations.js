@@ -50,9 +50,6 @@
     ...GENKI_SOURCES
   ]);
   const SOURCES_BY_ID = new Map(BUILT_IN_SOURCES.map((source) => [source.id, source]));
-  const CORE_BEGINNER_WORDS = Object.freeze(ALL_WORDS.filter((word) => (
-    word.categoryIds.includes("core-beginner")
-  )));
 
   // These are deliberately word-specific. A global synonym such as
   // fall = autumn would incorrectly accept "autumn" for 降る, the verb used
@@ -232,14 +229,6 @@
     return [];
   }
 
-  function wordsForSources(sourceIds) {
-    const selected = [...new Set((Array.isArray(sourceIds) ? sourceIds : []).map(String))];
-    const ids = new Set(selected.flatMap((sourceId) => (
-      wordsForSource(sourceId).map((word) => word.id)
-    )));
-    return ALL_WORDS.filter((word) => ids.has(word.id));
-  }
-
   function vocabularyCategories() {
     return BUILT_IN_SOURCES.map((source) => ({
       ...source,
@@ -247,23 +236,12 @@
     }));
   }
 
-  function wordsInCategory(sourceId) {
-    if (sourceId === "all") return [...ALL_WORDS];
-    if (sourceId && !String(sourceId).includes(":")) {
-      return wordsForSource(`category:${sourceId}`);
-    }
-    return wordsForSource(sourceId);
-  }
-
   return Object.freeze({
     ALL_WORDS,
     BUILT_IN_SOURCES,
     COMPLETE_SOURCE,
-    CORE_BEGINNER_WORDS,
     DEFAULT_SETTINGS,
     GENKI_SOURCES,
-    SOURCE_INFO: Object.freeze({ ...data.SOURCE, title: "Skoura vocabulary collection", wordCount: ALL_WORDS.length,
-      note: "Includes the N5 study reference and reviewed beginner additions. Genki associations include phrases and counter forms; this is not an official publisher vocabulary list." }),
     TOPIC_SOURCES,
     answerMatches,
     answerVerdict,
@@ -274,12 +252,9 @@
     normaliseMeaning,
     normaliseSettings,
     normaliseWordStats,
-    readingOptions: matching.romajiReadings,
     sourceById,
     vocabularyCategories,
     wordById,
-    wordsForSource,
-    wordsForSources,
-    wordsInCategory
+    wordsForSource
   });
 });

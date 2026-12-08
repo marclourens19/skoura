@@ -150,11 +150,29 @@ if (clipCheck.length && !unsignedTest) {
   process.exit(1);
 }
 
-// Only the いらすとや pictures the app shows ship (electron-builder.config.cjs);
-// the rest of the folder stays on disk.
+// The いらすとや pictures ship scrambled, never as image files: the ones the
+// app shows go into one bundle (resources/pictures/irasutoya.skp), and each
+// Skoura Book's pages and cover, which have them drawn in, are scrambled in a
+// staged copy of the library (scripts/lib/protected-assets.js). The rest of
+// the picture folder stays on disk.
+const protectedAssets = require("./lib/protected-assets");
 const shownPictures = pictures.usedPictures().size;
 const unusedPictures = pictures.unusedPictureFiles();
-process.stdout.write(`Pictures: the ${shownPictures} the app shows will be included; ${unusedPictures.length} other file(s) stay out.\n`);
+let pictureBundle;
+let stagedLibrary;
+try {
+  pictureBundle = protectedAssets.stagePictureBundle();
+  stagedLibrary = protectedAssets.stageReadingLibrary();
+} catch (error) {
+  process.stderr.write(`The pictures could not be scrambled: ${error.message}\n`);
+  process.exit(1);
+}
+process.stdout.write(`Pictures: ${pictureBundle.count} of the ${shownPictures} the app shows packed into the scrambled bundle; ${unusedPictures.length} other file(s) stay out.\n`);
+process.stdout.write(`Books: ${stagedLibrary.books} staged, ${stagedLibrary.scrambled} Skoura Book picture(s) scrambled.\n`);
+if ((pictureBundle.missing.length || pictureBundle.changed.length) && !unsignedTest && environment.SKOURA_ALLOW_NO_PICTURES !== "1") {
+  process.stderr.write(`A release needs every picture the app shows: ${pictureBundle.missing.length} missing, ${pictureBundle.changed.length} not matching the manifest.\n`);
+  process.exit(1);
+}
 
 resetReleaseDirectory();
 
