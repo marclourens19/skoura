@@ -288,10 +288,14 @@ async function run() {
     `"/" opens the menu of every block, Text first (${JSON.stringify(now)})`);
   now = await js(`const menu = document.querySelector(".notes-slash"); const box = menu.getBoundingClientRect(); const caret = getSelection().getRangeAt(0).getBoundingClientRect();
     return { label: [...menu.querySelectorAll(".notes-slash-label")].map((label) => label.textContent).join("|"), foot: menu.querySelector(".notes-slash-foot").textContent,
-      below: Math.round(box.top - caret.bottom), expanded: t.editor().getAttribute("aria-expanded"), controls: t.editor().getAttribute("aria-controls") === menu.id,
+      below: Math.round(box.top - caret.bottom), above: Math.round(caret.top - box.bottom), top: Math.round(box.top), room: innerHeight - caret.bottom >= box.height + 14, roomAbove: caret.top >= box.height + 14, expanded: t.editor().getAttribute("aria-expanded"), controls: t.editor().getAttribute("aria-controls") === menu.id,
       focusStays: document.activeElement === t.editor() };`);
-  check(now.label === "Basic blocks|Skoura" && now.foot === "Type to filter · Esc to close" && now.below >= 0 && now.below < 30 && now.expanded === "true" && now.controls && now.focusStays,
-    `it opens just under the caret, in groups, says how to use it, and the caret stays in the page (${JSON.stringify(now)})`);
+  // Just under the caret; just over it when the window has no room below;
+  // at the window's top when it has room on neither side (a smaller screen
+  // shrinks the test's window).
+  const placed = now.room ? now.below >= 0 && now.below < 30 : now.roomAbove ? now.above >= 0 && now.above < 30 : now.top === 8;
+  check(now.label === "Basic blocks|Skoura" && now.foot === "Type to filter · Esc to close" && placed && now.expanded === "true" && now.controls && now.focusStays,
+    `it opens just under the caret (over it, or at the top, without room), in groups, says how to use it, and the caret stays in the page (${JSON.stringify(now)})`);
   await key("ArrowDown");
   await key("ArrowDown");
   now = await slash();

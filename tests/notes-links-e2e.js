@@ -75,8 +75,12 @@ const PAGE_HELPERS = `
       const depth = (list) => { let d = 0; for (let node = list.parentElement; node; node = node.parentElement) if (/^(UL|OL)$/.test(node.tagName)) d += 1; return d; };
       return [...this.editor().querySelectorAll("ul, ol")].map((list) => list.tagName + depth(list) + ":" + getComputedStyle(list).listStyleType).join(" ");
     },
+    // Where to click: scrolled into view first when it is off screen (a
+    // smaller screen shrinks the test's window).
     center(selector, index = 0) {
-      const box = this.editor().querySelectorAll(selector)[index].getBoundingClientRect();
+      const target = this.editor().querySelectorAll(selector)[index];
+      target.scrollIntoView({ block: "nearest" });
+      const box = target.getBoundingClientRect();
       return { x: Math.round(box.left + box.width / 2), y: Math.round(box.top + box.height / 2) };
     },
     // Pastes HTML into the page, as from another note.

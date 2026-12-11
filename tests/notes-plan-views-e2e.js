@@ -188,7 +188,9 @@ async function openSkoura(root, problems) {
     for (const char of value) await send("Input.insertText", { text: char });
     await frame();
   }
-  const at = async (code) => js(`const box = (${code}).getBoundingClientRect(); return { x: Math.round(box.left + Math.min(40, box.width / 2)), y: Math.round(box.top + box.height / 2) };`);
+  // Where to click: scrolled into view first when it is off screen (a
+  // smaller screen shrinks the test's window).
+  const at = async (code) => js(`const target = (${code}); target.scrollIntoView({ block: "nearest" }); const box = target.getBoundingClientRect(); return { x: Math.round(box.left + Math.min(40, box.width / 2)), y: Math.round(box.top + box.height / 2) };`);
   return { win, js, click, key, typeText, at };
 }
 
