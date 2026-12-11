@@ -12,7 +12,8 @@ permissions:
 jobs:
   test:
     runs-on: windows-latest
-    timeout-minutes: 20
+    # The whole suite, Notes and the speed audit included, takes about half an hour here.
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v7
