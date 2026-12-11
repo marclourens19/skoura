@@ -22,9 +22,27 @@ function achievementGroupsReady() {
 // a synthetic score: each number is a direct count of a genuine capability.
 // A group whose data has not loaded scores zero against a zero target, so none
 // of its milestones count as earned.
+//
+// Opening Profile asks twice in a row (to save milestones earned, then to
+// draw them); withAchievementFacts gathers them once for both.
+let achievementFactsNow = null;
 function gatherAchievementFacts() {
+  return achievementFactsNow || measureAchievementFacts();
+}
+
+function withAchievementFacts(work) {
+  if (achievementFactsNow) return work();
+  achievementFactsNow = measureAchievementFacts();
+  try {
+    return work();
+  } finally {
+    achievementFactsNow = null;
+  }
+}
+
+function measureAchievementFacts() {
   const ready = new Set(achievementGroupsReady());
-  const savedKanji = loadJson(KANJI_PRACTICE_KEY, null);
+  const savedKanji = readRecord(KANJI_PRACTICE_KEY);
   const kanjiSrs = savedKanjiSrs(savedKanji);
   const kanjiCourse = ready.has("kanji") ? KanjiSrs.courseFor(window.KanjiFoundation.ENTRIES) : null;
 

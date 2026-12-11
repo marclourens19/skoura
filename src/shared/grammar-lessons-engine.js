@@ -487,25 +487,47 @@
 
   // Valid lessons in unlock order. A malformed lesson, or one whose id or
   // order repeats an earlier lesson, is skipped with a warning so one bad
-  // entry never takes the rest of Grammar down with it.
-  function loadLessons(source, { warn = () => {}, knownPoint, knownUnit } = {}) {
+  // entry never takes the rest of Grammar down with it. With checked: true
+  // (data from grammar-lessons-checked.js, which
+  // scripts/build-grammar-lessons.js has already checked in full) each
+  // lesson's fields aren't checked again; repeated ids and orders still are.
+  function loadLessons(source, options = {}) {
+    const loader = lessonLoader(options);
+    (Array.isArray(source) ? source : []).forEach(loader.add);
+    return loader.done();
+  }
+
+  // The same, a few lessons at a time, giving the page back in between:
+  // for building something in the background while the learner works.
+  async function loadLessonsInSteps(source, options = {}, step = 20) {
+    const loader = lessonLoader(options);
     const list = Array.isArray(source) ? source : [];
+    for (let index = 0; index < list.length; index += 1) {
+      loader.add(list[index], index);
+      if (index % step === step - 1) await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    return loader.done();
+  }
+
+  function lessonLoader({ warn = () => {}, knownPoint, knownUnit, checked = false } = {}) {
     const valid = [];
     const ids = new Set();
     const orders = new Set();
-    list.forEach((lesson, index) => {
-      const errors = validateLesson(lesson, { ...(knownPoint ? { knownPoint } : {}), ...(knownUnit ? { knownUnit } : {}) });
-      if (!errors.length && ids.has(lesson.id)) errors.push(`lesson id "${lesson.id}" is already used`);
-      if (!errors.length && orders.has(lesson.order)) errors.push(`lesson order ${lesson.order} is already used`);
-      if (errors.length) {
-        warn(`Skipped grammar lesson ${lesson?.id ? `"${lesson.id}"` : `at position ${index + 1}`}: ${errors.join("; ")}`);
-        return;
-      }
-      ids.add(lesson.id);
-      orders.add(lesson.order);
-      valid.push(lesson);
-    });
-    return Object.freeze(valid.sort((left, right) => left.order - right.order));
+    return {
+      add(lesson, index) {
+        const errors = checked ? [] : validateLesson(lesson, { ...(knownPoint ? { knownPoint } : {}), ...(knownUnit ? { knownUnit } : {}) });
+        if (!errors.length && ids.has(lesson.id)) errors.push(`lesson id "${lesson.id}" is already used`);
+        if (!errors.length && orders.has(lesson.order)) errors.push(`lesson order ${lesson.order} is already used`);
+        if (errors.length) {
+          warn(`Skipped grammar lesson ${lesson?.id ? `"${lesson.id}"` : `at position ${index + 1}`}: ${errors.join("; ")}`);
+          return;
+        }
+        ids.add(lesson.id);
+        orders.add(lesson.order);
+        valid.push(lesson);
+      },
+      done: () => Object.freeze(valid.sort((left, right) => left.order - right.order))
+    };
   }
 
   // ---- Saved progress ---------------------------------------------------------
@@ -888,7 +910,8 @@
   // question bank. Unit test questions are lesson questions with one more
   // field, lesson: the id of the lesson in the unit whose grammar they test.
 
-  function loadUnitTests(source, lessons, { warn = () => {}, knownPoint = (id) => Boolean(grammar.pointById(id)) } = {}) {
+  // checked: true, as for loadLessons, leaves out each question's own checks.
+  function loadUnitTests(source, lessons, { warn = () => {}, knownPoint = (id) => Boolean(grammar.pointById(id)), checked = false } = {}) {
     const tests = new Map();
     const ids = new Set(lessons.flatMap((lesson) => lesson.practice.questions.map((question) => question.id)));
     (Array.isArray(source) ? source : []).forEach((test, index) => {
@@ -903,7 +926,7 @@
       const questions = [];
       (Array.isArray(test.questions) ? test.questions : []).forEach((question, questionIndex) => {
         const label = `unit test "${test.unit}" question ${questionIndex + 1}`;
-        const errors = validateQuestion(question, label, knownPoint);
+        const errors = checked ? [] : validateQuestion(question, label, knownPoint);
         const lesson = unitLessons.find((row) => row.id === question?.lesson);
         if (!lesson) errors.push(`${label} must name a lesson in its unit`);
         else if (!lesson.pointIds.includes(question.pointIds?.[0])) errors.push(`${label} must test a point its lesson teaches`);
@@ -1114,6 +1137,7 @@
     highlightedText,
     validateLesson,
     loadLessons,
+    loadLessonsInSteps,
     normaliseProgress,
     recordFor,
     completedCount,

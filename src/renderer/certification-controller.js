@@ -107,7 +107,7 @@ ${record.signed}`;
 
   function courseCheck() {
     const ledger = loadJson(MILESTONES_EARNED_KEY, null);
-    const store = root.VocabSrs ? root.VocabSrs.normalise(loadJson(VOCAB_SRS_KEY, null)) : null;
+    const store = root.VocabSrs ? readRecord(VOCAB_SRS_KEY, root.VocabSrs.normalise) : null;
     const cards = root.VocabDeckCards?.CARDS || [];
     const kanaTest = root.KanaTest ? root.KanaTest.normalise(loadJson(KANA_TEST_KEY, null)) : null;
     return eligibility.check({

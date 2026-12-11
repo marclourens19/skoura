@@ -26,4 +26,10 @@ for (const file of files) {
   }
 }
 
-process.stdout.write(`Syntax check passed (${files.length} JavaScript files)\n`);
+// src/vendor holds third-party code, bundled into one file each: it must
+// parse like the rest, but it is checked for its licence header and rebuilt
+// from its pinned packages (npm run test:licenses), not held to Skoura's own
+// style rules.
+const vendorDir = path.join(appDir, "src", "vendor");
+const vendored = files.filter((file) => file.startsWith(vendorDir + path.sep)).length;
+process.stdout.write(`Syntax check passed (${files.length} JavaScript files, ${vendored} of them third-party in src/vendor)\n`);

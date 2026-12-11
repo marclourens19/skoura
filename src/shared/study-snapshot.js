@@ -133,7 +133,17 @@
     return days;
   }
 
+  // Records this file made (normalise, record) are already in their saved
+  // shape, so normalising one again only copies its list of days. Profile
+  // reads ten years of rows several times a visit.
+  const clean = new WeakSet();
+
   function normalise(value) {
+    if (clean.has(value)) {
+      const copy = { version: VERSION, days: { ...value.days } };
+      clean.add(copy);
+      return copy;
+    }
     const record = emptyRecord();
     const source = isPlainObject(value) && isPlainObject(value.days) ? value.days : {};
     Object.keys(source).sort().forEach((dateKey) => {
@@ -142,6 +152,7 @@
       if (day) record.days[dateKey] = day;
     });
     trim(record.days);
+    clean.add(record);
     return record;
   }
 
@@ -162,7 +173,9 @@
       .map(([section, value]) => [section, stamp(value)])));
     if (!Object.keys(freshLevels).length && !Object.keys(freshAccount).length) return next;
 
-    const day = next.days[dateKey] || { levels: {}, account: {} };
+    // A copy of the day, so the record passed in stays as it was.
+    const saved = next.days[dateKey];
+    const day = saved ? { levels: { ...saved.levels }, account: { ...saved.account } } : { levels: {}, account: {} };
     Object.entries(freshLevels).forEach(([level, row]) => {
       day.levels[level] = { ...(day.levels[level] || {}), ...row };
     });
@@ -195,6 +208,27 @@
       Object.entries(day.account).forEach(([section, value]) => { result.account[section] = { ...value, from: key }; });
     });
     return result;
+  }
+
+  // Every saved date's row, oldest first: [{ dateKey, row }] with each row
+  // exactly as rowOn(record, dateKey) gives it. One pass, carrying each
+  // section's latest figures forward, so ten years of rows take as long as
+  // reading the record once (rowOn for each day took the square of that).
+  function rows(recordValue) {
+    const days = normalise(recordValue).days;
+    const latestLevels = {};
+    const latestAccount = {};
+    return Object.keys(days).sort().map((key) => {
+      const day = days[key];
+      Object.entries(day.levels).forEach(([level, row]) => {
+        latestLevels[level] = { ...(latestLevels[level] || {}) };
+        Object.entries(row).forEach(([section, value]) => { latestLevels[level][section] = { ...value, from: key }; });
+      });
+      Object.entries(day.account).forEach(([section, value]) => { latestAccount[section] = { ...value, from: key }; });
+      const levelsNow = {};
+      Object.entries(latestLevels).forEach(([level, row]) => { levelsNow[level] = { ...row }; });
+      return { dateKey: key, row: { date: key, levels: levelsNow, account: { ...latestAccount } } };
+    });
   }
 
   // ---- Building a section's figures ---------------------------------------------
@@ -252,6 +286,7 @@
     record,
     dates,
     rowOn,
+    rows,
     kanaFigures,
     kanjiFigures,
     quizFigures

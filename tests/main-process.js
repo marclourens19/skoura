@@ -97,8 +97,8 @@ const foregroundLifecycle = createWindowLifecycle({
   shouldKeepRunning: () => false,
   onQuitFromClose: () => { foregroundCloseQuit += 1; }
 });
-assert.equal(foregroundLifecycle.close(activeWindow, { preventDefault: () => { foregroundClosePrevented = true; } }), false);
-assert.equal(foregroundClosePrevented, false, "Background-off close must not hide the window.");
+assert.equal(foregroundLifecycle.close(activeWindow, { preventDefault: () => { foregroundClosePrevented = true; } }), true);
+assert.equal(foregroundClosePrevented, true, "Background-off close waits for the quit, so the page can save first.");
 assert.equal(activeWindow.hidden, false);
 assert.equal(foregroundCloseQuit, 1);
 
@@ -510,8 +510,13 @@ assert.equal(firstLaunch.whenReady, 1, "The first launch starts the app once Ele
 assert.ok(firstLaunch.appEvents.includes("second-instance"), "The first launch listens for later launches.");
 assert.ok(firstLaunch.ipcChannels.includes("store-hydrate-sync"), "Hydration is registered before any page loads.");
 assert.ok(firstLaunch.ipcChannels.includes("picture-files-sync"), "The picture list is registered before any page loads.");
-// The pictures' own protocol gets its privileges before "ready" (picture-store.js).
-assert.deepEqual(firstLaunch.schemes, [{ scheme: "skoura-picture", privileges: { standard: true, secure: true } }], "The picture protocol is registered before Electron is ready.");
+// The pictures' own protocols get their privileges before "ready": the
+// lesson pictures (picture-store.js) and the learner's own in notes
+// (notes-pictures.js).
+assert.deepEqual(firstLaunch.schemes, [
+  { scheme: "skoura-picture", privileges: { standard: true, secure: true } },
+  { scheme: "skoura-note-file", privileges: { standard: true, secure: true } }
+], "The picture protocols are registered before Electron is ready.");
 
 // Persistence: a complete file replaces the temporary file atomically and survives reread.
 (async () => {
@@ -683,6 +688,23 @@ assert.deepEqual(firstLaunch.schemes, [{ scheme: "skoura-picture", privileges: {
   maximized = true;
   watched.emit("close");
   assert.deepEqual(readWindowState(windowFile), { x: 300, y: 200, width: 1250, height: 820, maximized: true }, "closing saves at once, maximized with the normal size");
+  // Notes' window: its own smallest size, and the size it was opened at kept
+  // when Windows' scaling rounds it a few pixels, so it never creeps.
+  const small = { width: 420, height: 520 };
+  assert.equal(windowOptionsFor({ x: 10, y: 10, width: 300, height: 300 }, screens, { minSize: small }).width, 420, "a second window has its own smallest size");
+  assert.deepEqual(windowOptionsFor(null, screens, { minSize: small, defaultSize: { width: 760, height: 860 } }).width, 760, "and its own first size");
+  const rounded = new EventEmitter();
+  let roundedBounds = { x: 40, y: 30, width: 640, height: 706 };
+  Object.assign(rounded, { isDestroyed: () => false, isMinimized: () => false, isMaximized: () => false, getNormalBounds: () => roundedBounds });
+  rememberWindowState(rounded, windowFile, { minSize: small, placed: { x: 40, y: 30, width: 640, height: 700 } });
+  rounded.emit("close");
+  assert.equal(readWindowState(windowFile, undefined, small).height, 700, "a few pixels of rounding keep the size it was opened at");
+  roundedBounds = { x: 40, y: 30, width: 640, height: 760 };
+  rounded.emit("close");
+  assert.equal(readWindowState(windowFile, undefined, small).height, 760, "a real resize is kept");
+  roundedBounds = { x: 40, y: 30, width: 640, height: 703 };
+  rounded.emit("close");
+  assert.equal(readWindowState(windowFile, undefined, small).height, 703, "after a real resize, every size is its own");
   await fs.rm(directory, { recursive: true, force: true });
 
   // Skoura Books carry いらすとや pictures, which may not be exported: no EPUB,

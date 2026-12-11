@@ -131,25 +131,12 @@ function grammarLessonsApi(redraw) {
 
 const grammarPatternCore = (text) => String(text || "").replace(/[〜～~]/g, "").trim();
 
-// The dictionary point a learner's pattern names, if any.
+// The dictionary point a learner's pattern names, if any (the Grammar log
+// move links a pattern learned in a lesson to that lesson).
 function grammarPointForPattern(pattern) {
   const core = grammarPatternCore(pattern);
   if (!core) return null;
   return n5Grammar.POINTS.find((point) => grammarPatternCore(point.pattern) === core) || null;
-}
-
-// The learner's example with the pattern picked out, as text nodes.
-function grammarHighlightedExample(element, example, pattern) {
-  const core = grammarPatternCore(pattern);
-  const text = String(example || "");
-  const at = core ? text.indexOf(core) : -1;
-  if (at < 0) {
-    element.textContent = text;
-    return element;
-  }
-  const mark = grammarNode("mark", "grammar-log-mark", core);
-  element.replaceChildren(text.slice(0, at), mark, text.slice(at + core.length));
-  return element;
 }
 
 async function openGrammarResource(url) {
@@ -222,7 +209,7 @@ const GRAMMAR_GUIDE_KINDS = Object.freeze([
 
 const GRAMMAR_TOOLS = Object.freeze([
   { id: "jisho", mark: "辞", reading: "じ", title: "Jisho", text: "Look up any word you meet in an example.", url: "https://jisho.org/" },
-  { id: "keyboard", mark: "あ", title: "Set up a Japanese keyboard", text: "So you can type your own examples in My log. A short Skoura guide." },
+  { id: "keyboard", mark: "あ", title: "Set up a Japanese keyboard", text: "So you can type your own examples in Notes. A short Skoura guide." },
   { id: "tatoeba", mark: "例", reading: "れい", title: "Tatoeba", text: "Search real sentences that use a pattern.", url: "https://tatoeba.org/en/" }
 ]);
 
@@ -332,12 +319,12 @@ function renderGrammarResources() {
   const studyTitle = grammarNode("h2", "", "One point at a time, then make it yours");
   studyTitle.id = "grammarStudyTitle";
   studyCopy.append(grammarNode("span", "grammar-study-eyebrow", "How to study from a guide"), studyTitle);
-  studyHead.append(studyCopy, grammarButton("button grammar-button-highlight", "Open my log", () => setGrammarMode("log")));
+  studyHead.append(studyCopy, grammarButton("button grammar-button-highlight", "Open Grammar log", () => openNotesGrammarLog()));
   const steps = grammarNode("ol", "grammar-study-steps");
   [
     ["Pick one point", "Every dictionary entry has links to look it up in each guide."],
     ["Read or watch it", "Stop when you can explain it to yourself."],
-    ["Write your own example", "Save it to My log, with the guide you used."]
+    ["Write your own example", "Keep it in Notes' Grammar log, with the guide you used."]
   ].forEach(([title, text], index) => {
     const step = grammarNode("li", "grammar-study-step");
     step.append(grammarNode("span", "grammar-study-number", String(index + 1)), grammarNode("strong", "", title), grammarNode("span", "", text));
@@ -349,327 +336,38 @@ function renderGrammarResources() {
   elements.grammarResources.replaceChildren(...sections);
 }
 
-// ---- The personal grammar log -----------------------------------------------
+// ---- The learner's own notes live in Notes ----------------------------------
+//
+// My log (before 0.3.0) moved into Notes (feature-loader.js): each pattern
+// the learner keeps is a page in Notes' Grammar log page. The Dictionary
+// adds one there, and knows which patterns have one from the saved notes.
 
-let grammarSearchQuery = "";
-let grammarLogFilter = "all";
-let editingGrammarId = null;
-let grammarEntryConfidence = "fuzzy";
-let grammarFuzzyQueue = [];
-let grammarFuzzyTotal = 0;
+let grammarNotesPatterns = new Set();
+let grammarNotesPatternsLoading = null;
 
-function saveGrammarEntries() {
-  saveJson(GRAMMAR_LOG_KEY, { entries: grammarEntries });
-}
+// Patterns compare as the Grammar log page compares them: without 〜 or spaces.
+const grammarNotesCore = (text) => grammarPatternCore(text).replace(/\s+/g, "");
 
-function setGrammarConfidence(value) {
-  grammarEntryConfidence = value === "solid" ? "solid" : "fuzzy";
-  elements.grammarEntryFuzzy.classList.toggle("active", grammarEntryConfidence === "fuzzy");
-  elements.grammarEntrySolid.classList.toggle("active", grammarEntryConfidence === "solid");
-  elements.grammarEntryFuzzy.setAttribute("aria-pressed", String(grammarEntryConfidence === "fuzzy"));
-  elements.grammarEntrySolid.setAttribute("aria-pressed", String(grammarEntryConfidence === "solid"));
-  updateGrammarEntryPreview();
-}
-
-function setGrammarEntrySource(id) {
-  elements.grammarEntrySource.value = grammarLog.SOURCES.some((source) => source.id === id) ? id : "other";
-  elements.grammarEntrySources.querySelectorAll("[data-source]").forEach((chip) => {
-    const on = chip.dataset.source === elements.grammarEntrySource.value;
-    chip.classList.toggle("active", on);
-    chip.setAttribute("aria-checked", String(on));
-    chip.tabIndex = on ? 0 : -1;
+function refreshGrammarNotesPatterns() {
+  if (grammarNotesPatternsLoading) return grammarNotesPatternsLoading;
+  grammarNotesPatternsLoading = (async () => {
+    const store = window.desktop?.notes;
+    if (!store) return;
+    await moveGrammarLogIntoNotes();
+    await loadFeatureScripts(["shared/notes-model.js", "shared/notes-grammar-log.js"]);
+    const loaded = await store.loadNotebook();
+    if (!loaded?.ok) return;
+    const notebook = NotesModel.normaliseNotebook(loaded.notebook, { withoutDocs: true }).notebook;
+    const next = NotesGrammarLog.patterns(notebook);
+    const changed = next.size !== grammarNotesPatterns.size || [...next].some((core) => !grammarNotesPatterns.has(core));
+    grammarNotesPatterns = next;
+    if (changed && grammarMode === "library" && !elements.grammarLibraryPage.hidden) {
+      grammarRedrawKeepingFocus(renderGrammarLibrary);
+    }
+  })().catch(() => {}).finally(() => {
+    grammarNotesPatternsLoading = null;
   });
-  updateGrammarEntryPreview();
-}
-
-// A log tile: the pattern on the left (in its lesson's colour when a lesson
-// teaches it), the learner's example, note and source on the right.
-function makeGrammarLogCard(entry, { preview = false, lessons = null } = {}) {
-  const card = grammarNode(preview ? "div" : "article", `grammar-log-card is-${entry.confidence}`);
-  const point = grammarPointForPattern(entry.pattern);
-  const lesson = point && lessons ? lessons.pointLesson(point.id) : null;
-  const side = grammarNode("div", "grammar-log-side");
-  if (lesson) side.dataset.colour = lesson.colour;
-  const pattern = grammarNode("strong", "grammar-log-pattern", entry.pattern);
-  pattern.lang = "ja";
-  pattern.dataset.length = String(Math.min(5, [...entry.pattern].length || 1));
-  side.append(pattern);
-  if (lesson && entry.source === "skoura-lesson") side.append(grammarNode("span", "grammar-log-lesson", `Lesson ${lesson.position}`));
-  const body = grammarNode("div", "grammar-log-body");
-  if (entry.example) {
-    const example = grammarHighlightedExample(grammarNode("p", "grammar-log-example"), entry.example, entry.pattern);
-    example.lang = "ja";
-    body.append(example);
-  }
-  if (entry.note) body.append(grammarNode("p", "grammar-log-note", entry.note));
-  const foot = grammarNode("div", "grammar-log-foot");
-  foot.append(grammarNode("span", "grammar-log-source", grammarLog.sourceLabel(entry.source)));
-  if (preview) {
-    foot.append(grammarNode("span", `grammar-log-confidence is-${entry.confidence}`, entry.confidence === "solid" ? "Feels solid" : "Still fuzzy"));
-  } else {
-    const toggle = grammarNode("div", "grammar-log-toggle");
-    toggle.setAttribute("role", "group");
-    toggle.setAttribute("aria-label", `How ${entry.pattern} feels`);
-    [["fuzzy", "Fuzzy"], ["solid", "Solid"]].forEach(([value, label]) => {
-      const button = grammarButton(`grammar-log-toggle-option is-${value}`, label, () => {
-        if (entry.confidence === value) return;
-        grammarEntries = grammarLog.upsertEntry(grammarEntries, { ...entry, confidence: value });
-        saveGrammarEntries();
-        // A card filtered out by its new state hands focus to the filters.
-        grammarRedrawKeepingFocus(renderGrammarLog, "[data-focus-key^='log-filter-'][aria-pressed='true']");
-      });
-      button.dataset.focusKey = `log-toggle-${entry.id}-${value}`;
-      button.setAttribute("aria-pressed", String(entry.confidence === value));
-      toggle.append(button);
-    });
-    foot.append(toggle);
-    const edit = grammarButton("grammar-log-edit", "", () => openGrammarEntry(entry));
-    edit.setAttribute("aria-label", `Edit ${entry.pattern}`);
-    edit.append(grammarIcon("edit"));
-    card.append(edit);
-  }
-  body.append(foot);
-  card.prepend(side, body);
-  return card;
-}
-
-function updateGrammarEntryPreview() {
-  const draft = {
-    pattern: elements.grammarEntryPattern.value.trim() || "〜",
-    example: elements.grammarEntryExample.value.trim(),
-    note: elements.grammarEntryNote.value.trim(),
-    source: elements.grammarEntrySource.value,
-    confidence: grammarEntryConfidence
-  };
-  const card = makeGrammarLogCard(draft, { preview: true, lessons: grammarLessonsApi() });
-  card.classList.add("is-preview");
-  elements.grammarEntryPreview.replaceWith(card);
-  card.id = "grammarEntryPreview";
-  elements.grammarEntryPreview = card;
-  elements.grammarEntryNoteCount.textContent = `${elements.grammarEntryNote.value.length} / ${elements.grammarEntryNote.maxLength}`;
-  if (elements.grammarEntryPattern.value.trim()) hideGrammarPatternError();
-  const point = grammarPointForPattern(elements.grammarEntryPattern.value);
-  // A pattern already in the log is fine to add again; the hint just says so.
-  const typed = elements.grammarEntryPattern.value.trim();
-  // Patterns compare without 〜 and spaces, as the Dictionary does: 〜たい and たい are one.
-  const twin = typed && grammarEntries.find((item) => item.id !== editingGrammarId && grammarPatternCore(item.pattern) === grammarPatternCore(typed));
-  elements.grammarEntryMatch.hidden = !point && !twin;
-  if (twin && !point) {
-    const strong = grammarNode("strong", "", typed);
-    strong.lang = "ja";
-    elements.grammarEntryMatch.replaceChildren("You already have ", strong, " in your log.");
-  }
-  if (point) {
-    const link = grammarButton("grammar-entry-match-link", "", () => openGrammarDetail(point.id));
-    const pattern = grammarNode("strong");
-    pattern.lang = "ja";
-    renderGrammarFurigana(pattern, point.furigana.pattern);
-    link.append(pattern, ` · ${point.meaning}`);
-    elements.grammarEntryMatch.replaceChildren("Matches ", link, " in the dictionary", twin ? ", and it's already in your log." : "");
-  }
-}
-
-function openGrammarEntry(entry, { title = "" } = {}) {
-  editingGrammarId = entry?.id || null;
-  elements.grammarEntryTitle.textContent = title || (entry?.id ? "Edit grammar point" : "Add a grammar point");
-  elements.grammarEntryPattern.value = entry?.pattern || "";
-  elements.grammarEntryExample.value = entry?.example || "";
-  elements.grammarEntryNote.value = entry?.note || "";
-  setGrammarEntrySource(entry?.source || "other");
-  setGrammarConfidence(entry?.confidence || "fuzzy");
-  elements.grammarEntryDelete.hidden = !entry?.id;
-  hideGrammarPatternError();
-  resetGrammarEntryDelete();
-  updateGrammarEntryPreview();
-  if (typeof elements.grammarEntryDialog.showModal === "function" && !elements.grammarEntryDialog.open) elements.grammarEntryDialog.showModal();
-  requestAnimationFrame(() => (entry?.id ? elements.grammarEntryExample : elements.grammarEntryPattern).focus());
-}
-
-function saveGrammarEntryFromDialog() {
-  const pattern = elements.grammarEntryPattern.value.trim();
-  if (!pattern) {
-    elements.grammarEntryPatternError.hidden = false;
-    elements.grammarEntryPattern.setAttribute("aria-describedby", "grammarEntryPatternError");
-    elements.grammarEntryPattern.focus();
-    return false;
-  }
-  const draft = {
-    id: editingGrammarId || undefined,
-    pattern,
-    example: elements.grammarEntryExample.value,
-    note: elements.grammarEntryNote.value,
-    source: elements.grammarEntrySource.value,
-    confidence: grammarEntryConfidence
-  };
-  const entry = editingGrammarId
-    ? { ...grammarEntries.find((item) => item.id === editingGrammarId), ...draft }
-    : grammarLog.makeEntry(draft);
-  // Never let a normalisation-rejected entry close the dialog as if it saved.
-  if (!grammarLog.normaliseEntry(entry)) {
-    elements.grammarEntryPattern.focus();
-    return false;
-  }
-  grammarEntries = grammarLog.upsertEntry(grammarEntries, entry);
-  editingGrammarId = null;
-  saveGrammarEntries();
-  renderGrammarLog();
-  return true;
-}
-
-function deleteGrammarEntry() {
-  if (!editingGrammarId) return;
-  grammarEntries = grammarLog.removeEntry(grammarEntries, editingGrammarId);
-  editingGrammarId = null;
-  saveGrammarEntries();
-  renderGrammarLog();
-}
-
-// Review fuzzy ones: each fuzzy entry opens in turn for a fresh example.
-function reviewNextFuzzy() {
-  const next = grammarFuzzyQueue.shift();
-  const entry = next && grammarEntries.find((item) => item.id === next);
-  if (!entry) {
-    grammarFuzzyQueue = [];
-    return false;
-  }
-  // Counted against the review as it started, so marking one solid doesn't
-  // shrink the total: 1 of 3, 2 of 3, 3 of 3.
-  const done = grammarFuzzyTotal - grammarFuzzyQueue.length;
-  openGrammarEntry(entry, { title: `Fuzzy ${done} of ${grammarFuzzyTotal}: write a fresh example` });
-  return true;
-}
-
-function startFuzzyReview() {
-  grammarFuzzyQueue = grammarEntries.filter((entry) => entry.confidence === "fuzzy").map((entry) => entry.id);
-  grammarFuzzyTotal = grammarFuzzyQueue.length;
-  reviewNextFuzzy();
-}
-
-function makeGrammarLogEmpty(lessons) {
-  const empty = grammarNode("section", "grammar-log-empty");
-  empty.setAttribute("aria-labelledby", "grammarLogEmptyTitle");
-  const art = grammarNode("div", "grammar-log-empty-art");
-  art.setAttribute("aria-hidden", "true");
-  art.append(grammarNode("span", "is-ghost", "は"), grammarNode("span", "is-add"), grammarNode("span", "is-ghost", "も"));
-  art.children[1].append(grammarIcon("plus"));
-  const title = grammarNode("strong", "", "Start your grammar log");
-  title.id = "grammarLogEmptyTitle";
-  const copy = grammarNode("p", "", "Each pattern you save becomes a tile with your own example sentence. Mark it fuzzy or solid, and come back to the fuzzy ones.");
-  const actions = grammarNode("div", "grammar-log-empty-actions");
-  const fromDictionary = grammarButton("button grammar-button-primary", "Save from the dictionary", () => setGrammarMode("library"));
-  fromDictionary.id = "grammarLogFromDictionary";
-  const write = grammarButton("button grammar-button-outline", "Write one yourself", () => openGrammarEntry(null));
-  write.id = "grammarLogWrite";
-  actions.append(fromDictionary, write);
-  empty.append(art, title, copy, actions);
-  const sections = [empty];
-  const done = lessons ? lessons.completedLessons().slice(0, 4) : [];
-  if (done.length) {
-    const firsts = grammarNode("section", "grammar-log-firsts");
-    firsts.setAttribute("aria-labelledby", "grammarLogFirstsTitle");
-    const head = grammarNode("h3", "grammar-group-title", "Good first ones to save");
-    head.id = "grammarLogFirstsTitle";
-    const list = grammarNode("div", "grammar-log-first-list");
-    done.forEach((lesson) => {
-      const point = n5Grammar.pointById(lesson.pointId);
-      if (!point) return;
-      const button = grammarButton("grammar-log-first", "", () => openGrammarEntry({
-        pattern: point.pattern, example: point.example.japanese, note: point.meaning, source: "skoura-lesson", confidence: "fuzzy"
-      }));
-      const glyph = grammarNode("span", "grammar-log-first-glyph");
-      glyph.dataset.colour = lesson.colour;
-      glyph.lang = "ja";
-      lessons.renderMarkup(glyph, lesson.glyph);
-      button.append(glyph, grammarNode("span", "", `From Lesson ${lesson.position}`), grammarIcon("plus"));
-      button.setAttribute("aria-label", `Save ${point.pattern} from Lesson ${lesson.position}`);
-      list.append(button);
-    });
-    firsts.append(head, list, grammarNode("p", "grammar-group-note", "You've finished these lessons. Adding one opens it with the dictionary's example filled in, ready for your own."));
-    sections.push(firsts);
-  }
-  return sections;
-}
-
-function renderGrammarLog() {
-  const content = elements.grammarLogContent;
-  const lessons = grammarLessonsApi(() => { if (grammarMode === "log") renderGrammarLog(); });
-  if (!grammarEntries.length) {
-    content.replaceChildren(...makeGrammarLogEmpty(lessons));
-    return;
-  }
-  const fuzzy = grammarEntries.filter((entry) => entry.confidence === "fuzzy");
-  const sections = [];
-  const banner = grammarNode("section", "grammar-log-banner");
-  banner.setAttribute("aria-labelledby", "grammarLogBannerTitle");
-  const bannerCopy = grammarNode("div", "grammar-log-banner-copy");
-  const chips = grammarNode("div", "grammar-log-banner-chips");
-  chips.setAttribute("aria-hidden", "true");
-  fuzzy.slice(0, 5).forEach((entry) => {
-    const chip = grammarNode("span", "", entry.pattern);
-    chip.lang = "ja";
-    chips.append(chip);
-  });
-  const bannerTitle = grammarNode("h2", "", fuzzy.length
-    ? `${fuzzy.length} ${fuzzy.length === 1 ? "pattern still feels" : "patterns still feel"} fuzzy`
-    : "Everything in your log feels solid");
-  bannerTitle.id = "grammarLogBannerTitle";
-  bannerCopy.append(...(fuzzy.length ? [chips] : []), bannerTitle, grammarNode("p", "", fuzzy.length
-    ? "Go through them one at a time and write a fresh example for each."
-    : "Add a new pattern when you meet one, or mark one fuzzy again if it slips."));
-  banner.append(bannerCopy);
-  if (fuzzy.length) {
-    const review = grammarButton("button grammar-button-highlight", "Review fuzzy ones", startFuzzyReview);
-    review.id = "grammarLogReviewFuzzy";
-    banner.append(review);
-  }
-  sections.push(banner);
-
-  const bar = grammarNode("div", "grammar-log-bar");
-  const searchLabel = grammarNode("label", "grammar-search");
-  const search = grammarNode("input", "grammar-log-search");
-  search.type = "search";
-  search.placeholder = "Search patterns, examples or notes";
-  search.setAttribute("aria-label", "Search my log");
-  search.value = grammarSearchQuery;
-  search.addEventListener("input", () => {
-    grammarSearchQuery = search.value;
-    renderGrammarResultList();
-  });
-  searchLabel.append(search);
-  const filters = grammarNode("div", "grammar-segmented");
-  filters.setAttribute("role", "group");
-  filters.setAttribute("aria-label", "Show");
-  [["all", "All", grammarEntries.length], ["fuzzy", "Still fuzzy", fuzzy.length], ["solid", "Feels solid", grammarEntries.length - fuzzy.length]].forEach(([id, label, count]) => {
-    const button = grammarButton("grammar-segment", "", () => { grammarLogFilter = id; grammarRedrawKeepingFocus(renderGrammarLog); });
-    button.dataset.filter = id;
-    button.dataset.focusKey = `log-filter-${id}`;
-    button.setAttribute("aria-pressed", String(grammarLogFilter === id));
-    button.append(label, grammarNode("span", "grammar-segment-count", String(count)));
-    filters.append(button);
-  });
-  const add = grammarButton("button grammar-button-primary grammar-log-add", "", () => openGrammarEntry(null));
-  add.append(grammarIcon("plus"), grammarNode("span", "", "Add a point"));
-  bar.append(searchLabel, filters, add);
-  sections.push(bar);
-
-  const listWrap = grammarNode("div", "grammar-log-list");
-  listWrap.id = "grammarResultList";
-  sections.push(listWrap);
-  content.replaceChildren(...sections);
-  renderGrammarResultList();
-}
-
-function renderGrammarResultList() {
-  const listWrap = document.querySelector("#grammarResultList");
-  if (!listWrap) return;
-  const lessons = grammarLessonsApi();
-  const matches = grammarLog.searchEntries(grammarEntries, grammarSearchQuery)
-    .filter((entry) => grammarLogFilter === "all" || entry.confidence === grammarLogFilter);
-  if (!matches.length) {
-    listWrap.replaceChildren(grammarNode("p", "grammar-log-none", "No grammar points match that search."));
-    return;
-  }
-  listWrap.replaceChildren(...matches.map((entry) => makeGrammarLogCard(entry, { lessons })));
+  return grammarNotesPatternsLoading;
 }
 
 // ---- N5 Grammar Foundation dictionary ---------------------------------------
@@ -681,7 +379,7 @@ let grammarLibraryShow = "everything";
 let grammarLibraryLimit = GRAMMAR_LIBRARY_PAGE;
 let grammarDetailPointId = "";
 
-const grammarLoggedPatterns = () => new Set(grammarEntries.map((entry) => grammarPatternCore(entry.pattern)));
+const grammarLoggedPatterns = () => grammarNotesPatterns;
 
 // Only points from completed lessons appear, so the dictionary fills up as
 // lessons are completed.
@@ -748,7 +446,7 @@ function renderGrammarLibrary() {
   const allowed = new Set(learned.map((point) => point.id));
   const points = n5Grammar.pointsForCategory(grammarLibraryCategory, grammarLibraryQuery)
     .filter((point) => allowed.has(point.id))
-    .filter((point) => grammarLibraryShow !== "log" || logged.has(grammarPatternCore(point.pattern)));
+    .filter((point) => grammarLibraryShow !== "log" || logged.has(grammarNotesCore(point.pattern)));
   renderGrammarLibraryNavigation(learned);
   elements.grammarLibraryTotal.textContent = String(learned.length);
   elements.grammarLibraryDescription.replaceChildren();
@@ -759,7 +457,7 @@ function renderGrammarLibrary() {
     mark.append(grammarIcon("bookmark"));
     elements.grammarLibraryDescription.append(`Points from the lessons you've completed, ${learned.length} of ${n5Grammar.POINTS.length}. `, mark, " means it's in your log.");
   }
-  elements.grammarLibraryFilters.replaceChildren(...[["everything", "Everything"], ["log", "In my log"]].map(([id, label]) => {
+  elements.grammarLibraryFilters.replaceChildren(...[["everything", "Everything"], ["log", "In Grammar log"]].map(([id, label]) => {
     const button = grammarButton("grammar-segment", label, () => {
       grammarLibraryShow = id;
       grammarLibraryLimit = GRAMMAR_LIBRARY_PAGE;
@@ -833,7 +531,7 @@ function openGrammarDetail(pointId) {
   if (!point) return;
   grammarDetailPointId = point.id;
   const category = n5Grammar.categoryById(point.categoryId);
-  const existing = grammarEntries.find((entry) => grammarPatternCore(entry.pattern) === grammarPatternCore(point.pattern));
+  const existing = grammarNotesPatterns.has(grammarNotesCore(point.pattern));
 
   elements.grammarDetailCategory.textContent = category?.label || n5Grammar.SYLLABUS_NAME;
   elements.grammarDetailNumber.textContent = `N5 · ${String(point.order).padStart(3, "0")}`;
@@ -863,10 +561,8 @@ function openGrammarDetail(pointId) {
   updateGrammarDetailLayout();
   renderGrammarDetailLessons(point.id);
   elements.grammarDetailLogState.hidden = !existing;
-  if (existing) {
-    elements.grammarDetailLogState.replaceChildren(grammarIcon("bookmark"), `In my log · ${existing.confidence === "solid" ? "feels solid" : "still fuzzy"}`);
-  }
-  elements.grammarDetailSave.textContent = existing ? "Open in my log" : "Save to my log";
+  if (existing) elements.grammarDetailLogState.replaceChildren(grammarIcon("bookmark"), "In your Grammar log");
+  elements.grammarDetailSave.textContent = existing ? "Open in Grammar log" : "Add to Grammar log";
   if (!elements.grammarDetailDialog.open) elements.grammarDetailDialog.showModal();
   fitGrammarPatternTitle();
   placeGrammarDetailGuides();
@@ -905,7 +601,8 @@ function grammarRelatedPointIds(pointId) {
   GRAMMAR_RELATED_GROUPS.filter((group) => group.includes(pointId)).forEach((group) => group.forEach(add));
   // Points taught together in one focused lesson (four points or fewer) are
   // related too; an overview lesson teaching a whole family would list it all.
-  window.GrammarLessonsData?.LESSONS?.filter((lesson) => lesson.pointIds.includes(pointId) && lesson.pointIds.length <= 4)
+  // The course's summary has the lessons' points and loads first.
+  (window.GrammarLessonsSummary || window.GrammarLessonsData)?.LESSONS?.filter((lesson) => lesson.pointIds.includes(pointId) && lesson.pointIds.length <= 4)
     .forEach((lesson) => lesson.pointIds.forEach(add));
   return related.slice(0, 8);
 }
@@ -1067,18 +764,19 @@ async function renderGrammarLessons() {
   requestAnimationFrame(updateGrammarScrollbar);
 }
 
-function saveGrammarDetailToLog() {
+// The point's page in Notes' Grammar log page: opened when there is one,
+// else made with the Dictionary's example and meaning to start from.
+function addGrammarDetailToNotes() {
   const point = n5Grammar.pointById(grammarDetailPointId);
   if (!point) return;
-  // The same match the entry uses for "In my log", so "Open in my log" opens it.
-  const existing = grammarEntries.find((entry) => grammarPatternCore(entry.pattern) === grammarPatternCore(point.pattern));
+  const taught = grammarLessonsApi()?.pointLesson(point.id);
   if (elements.grammarDetailDialog.open) elements.grammarDetailDialog.close();
-  openGrammarEntry(existing || {
+  openNotesGrammarPoint({
     pattern: point.pattern,
     example: point.example.japanese,
-    note: `${point.meaning}. ${point.note}`,
-    source: "skoura-library",
-    confidence: "fuzzy"
+    meaning: point.meaning,
+    note: point.note,
+    lesson: taught ? { type: "grammar-lesson", id: taught.id, label: `Lesson ${taught.position}` } : null
   });
 }
 
@@ -1096,11 +794,10 @@ function rememberGrammarLessonsPlace() {
 
 function setGrammarMode(mode) {
   rememberGrammarLessonsPlace();
-  grammarMode = ["lessons", "resources", "log", "library"].includes(mode) ? mode : "lessons";
+  grammarMode = ["lessons", "resources", "library"].includes(mode) ? mode : "lessons";
   const views = [
     ["lessons", elements.grammarLessonsTab, elements.grammarLessonsPage],
     ["resources", elements.grammarResourcesTab, elements.grammarResourcesPage],
-    ["log", elements.grammarLogTab, elements.grammarLogPage],
     ["library", elements.grammarLibraryTab, elements.grammarLibraryPage]
   ];
   views.forEach(([id, tab, page]) => {
@@ -1121,30 +818,15 @@ function setGrammarMode(mode) {
   }
   if (grammarMode === "lessons") ready = renderGrammarLessons();
   else if (grammarMode === "resources") renderGrammarResources();
-  else if (grammarMode === "log") renderGrammarLog();
-  else renderGrammarLibrary();
+  else {
+    renderGrammarLibrary();
+    refreshGrammarNotesPatterns();
+  }
   elements.grammarScroll.scrollTop = 0;
   requestAnimationFrame(updateGrammarScrollbar);
   return ready || Promise.resolve();
 }
 
-// Where from: one chip per source, chosen like radio buttons.
-elements.grammarEntrySources.replaceChildren(...grammarLog.SOURCES.map((source) => {
-  const chip = grammarButton("grammar-chip", source.label, () => setGrammarEntrySource(source.id));
-  chip.dataset.source = source.id;
-  chip.setAttribute("role", "radio");
-  return chip;
-}));
-elements.grammarEntrySources.addEventListener("keydown", (event) => {
-  if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) return;
-  const chips = [...elements.grammarEntrySources.querySelectorAll("[data-source]")];
-  const index = chips.findIndex((chip) => chip.dataset.source === elements.grammarEntrySource.value);
-  const next = chips[(index + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : chips.length - 1)) % chips.length];
-  event.preventDefault();
-  setGrammarEntrySource(next.dataset.source);
-  next.focus();
-});
-[elements.grammarEntryPattern, elements.grammarEntryExample, elements.grammarEntryNote].forEach((field) => field.addEventListener("input", updateGrammarEntryPreview));
 elements.grammarLibraryMore.addEventListener("click", () => {
   grammarLibraryLimit += GRAMMAR_LIBRARY_PAGE;
   renderGrammarLibrary();
@@ -1154,7 +836,6 @@ elements.grammarKeyboardHelp.addEventListener("click", () => openGrammarResource
 
 elements.grammarResourcesTab.addEventListener("click", () => setGrammarMode("resources"));
 elements.grammarLessonsTab.addEventListener("click", () => setGrammarMode("lessons"));
-elements.grammarLogTab.addEventListener("click", () => setGrammarMode("log"));
 elements.grammarLibraryTab.addEventListener("click", () => setGrammarMode("library"));
 elements.grammarLibrarySearch.addEventListener("input", () => {
   grammarLibraryQuery = elements.grammarLibrarySearch.value.trim();
@@ -1162,56 +843,7 @@ elements.grammarLibrarySearch.addEventListener("input", () => {
   renderGrammarLibrary();
 });
 elements.grammarDetailClose.addEventListener("click", () => elements.grammarDetailDialog.close());
-elements.grammarDetailSave.addEventListener("click", saveGrammarDetailToLog);
-elements.grammarEntryFuzzy.addEventListener("click", () => setGrammarConfidence("fuzzy"));
-elements.grammarEntrySolid.addEventListener("click", () => setGrammarConfidence("solid"));
-elements.grammarEntryForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  if (!saveGrammarEntryFromDialog()) return;
-  elements.grammarEntryDialog.close();
-  if (grammarFuzzyQueue.length) reviewNextFuzzy();
-});
-elements.grammarEntryCancel.addEventListener("click", () => {
-  editingGrammarId = null;
-  grammarFuzzyQueue = [];
-  elements.grammarEntryDialog.close();
-});
-function hideGrammarPatternError() {
-  elements.grammarEntryPatternError.hidden = true;
-  elements.grammarEntryPattern.removeAttribute("aria-describedby");
-}
-
-// Delete asks once: the first click turns the button into a confirmation.
-function resetGrammarEntryDelete() {
-  delete elements.grammarEntryDelete.dataset.confirm;
-  elements.grammarEntryDelete.textContent = "Delete";
-}
-elements.grammarEntryDelete.addEventListener("click", () => {
-  if (!elements.grammarEntryDelete.dataset.confirm) {
-    elements.grammarEntryDelete.dataset.confirm = "true";
-    elements.grammarEntryDelete.textContent = "Delete this point?";
-    return;
-  }
-  resetGrammarEntryDelete();
-  deleteGrammarEntry();
-  elements.grammarEntryDialog.close();
-});
-elements.grammarEntryDialog.addEventListener("cancel", () => {
-  editingGrammarId = null;
-  grammarFuzzyQueue = [];
-});
-// The dialog hands focus back to the button that opened it. When the log was
-// redrawn meanwhile (the fuzzy review's button goes once nothing is fuzzy),
-// focus lands on My log's Review or Add button instead of the page.
-elements.grammarEntryDialog.addEventListener("close", () => {
-  requestAnimationFrame(() => {
-    if (elements.grammarEntryDialog.open || grammarMode !== "log") return;
-    const active = document.activeElement;
-    if (active && active !== document.body && active.isConnected) return;
-    document.querySelector("#grammarLogReviewFuzzy, .grammar-log-add")?.focus({ preventScroll: true });
-  });
-});
-
+elements.grammarDetailSave.addEventListener("click", addGrammarDetailToNotes);
 registerRendererController("grammar", {
   elements: ownRendererElements({ prefixes: ["grammar"] }),
   render: () => setGrammarMode(grammarMode),

@@ -8,10 +8,11 @@
 // is caught here instead of years later on a learner's computer.
 
 const assert = require("node:assert/strict");
-const VocabSrs = require("../src/shared/vocab-srs.js");
-const { createAccountabilityStore } = require("../src/shared/accountability-store.js");
 const StudySnapshot = require("../src/shared/study-snapshot.js");
-const KanjiSrs = require("../src/shared/kanji-srs.js");
+const NotesModel = require("../src/shared/notes-model.js");
+const { MAX_NOTEBOOK_BYTES, MAX_PAGE_BYTES } = require("../src/main/notes-store.js");
+const { blocks: noteBlocks, sequence } = require("./support/notes-big.js");
+const { studyYears } = require("./support/ten-year-learner.js");
 
 const STORAGE_CHARS = 50 * 1000 * 1000;
 const BUDGET = STORAGE_CHARS / 4;
@@ -22,86 +23,8 @@ const START = Date.parse("2027-01-04T08:00:00Z");
 const size = (value) => JSON.stringify(value).length;
 const dateKeyOf = (time) => new Date(time).toISOString().slice(0, 10);
 
-// A fixed sequence, so every run measures the same ten years.
-let seed = 7;
-const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-
-// ---- Vocab: the whole N5 deck, ten new words a day, every due review -----------
-const deck = Array.from({ length: 1261 }, (_, index) => `n5-w${String(index).padStart(4, "0")}`);
-const vocab = VocabSrs.normalise(null);
-let nextNew = 0;
-// ---- Today: the Intensive routine, five tasks finished every day ----------------
-const accountability = { tasks: [], completions: {}, completionDetails: {}, logs: {}, notified: {}, taskDispositions: {} };
-const today = createAccountabilityStore(accountability);
-const sections = ["Kana drills", "the Vocab deck", "Kanji", "Grammar", "Reading"];
-// ---- The daily snapshot, every figure filled in ---------------------------------
-let snapshot = StudySnapshot.emptyRecord();
-// ---- Kanji's daily log, and every course item learned -----------------------------
-const kanji = KanjiSrs.emptySrs();
-
-for (let day = 0; day < DAYS + 30; day += 1) {
-  const morning = START + day * DAY;
-  let now = morning;
-  const dateKey = dateKeyOf(morning);
-  const studied = random() >= 0.12;
-
-  if (studied && day < DAYS) {
-    const due = Object.entries(vocab.cards).filter(([, card]) => card.due <= morning + 6 * 60 * 60 * 1000).map(([id]) => id).slice(0, 200);
-    const fresh = [];
-    for (let count = 0; count < 10 && nextNew < deck.length; count += 1) fresh.push(deck[nextNew++]);
-    const queue = [...due, ...fresh];
-    for (let guard = 0; queue.length && guard < 2000; guard += 1) {
-      const id = queue.shift();
-      const roll = random();
-      const rating = roll < 0.1 ? "again" : roll < 0.18 ? "hard" : roll < 0.23 ? "easy" : "good";
-      now += 8000;
-      VocabSrs.record(vocab, id, rating, now, {}, 3000 + Math.round(random() * 9000));
-      const card = vocab.cards[id];
-      if (card.state !== "review" && card.due < morning + 20 * 60 * 60 * 1000) queue.push(id);
-    }
-
-    sections.forEach((section, index) => {
-      today.markComplete(`routine-task-${index}-1767600000000::${dateKey}`, {
-        method: "automatic",
-        source: "session",
-        evidence: `${20 + index} active minutes completed in ${section}. Inactive and sleeping time was excluded.`,
-        completedAt: now,
-        minutes: 20 + index
-      }, now);
-    });
-
-    if (day < 40) KanjiSrs.learnItems(kanji, Array.from({ length: 10 }, (_, index) => `n5-k${day * 10 + index}`), now);
-    KanjiSrs.addStudyTime(kanji, 15 * 60 * 1000, now, 15 * 60 * 1000);
-  }
-
-  // The snapshot is written through the store once (below); every other
-  // day gets a copy of that row, which is quicker than re-saving 3,680 times.
-  if (day === 0) snapshot = StudySnapshot.record(snapshot, {
-    dateKey,
-    now: morning + 20 * 60 * 60 * 1000,
-    measured: {
-      levels: {
-        N5: {
-          kana: { total: 208, mastered: 188, developing: 12, learning: 6, seen: 208, avgMs: 1432 },
-          vocab: { total: 1261, met: 1261, strong: 1104, lessonsPassed: 0, unitsPassed: 0, new: 0, learning: 21, young: 136, mature: 412, known: 692 },
-          kanji: { total: 103, known: 96, learning: 7, notStarted: 0, levelReached: 3, stages: [0, 1, 2, 2, 2, 5, 31, 60, 0] },
-          grammar: { total: 125, new: 0, learning: 4, developing: 19, secure: 102 }
-        }
-      },
-      account: {
-        anki: { totalSessions: 1460, reviewedCards: 104332, firstPassRate: 91, weakCards: 37, recovered: 412 },
-        today: { planned: 5, done: 5, plannedMinutes: 110, minutes: 112 }
-      }
-    }
-  });
-  else snapshot.days[dateKey] = snapshot.days[dateKeyOf(START)];
-}
-// One more save through the store trims the record to its cap, as every save does.
-snapshot = StudySnapshot.record(JSON.parse(JSON.stringify(snapshot)), {
-  dateKey: dateKeyOf(START + (DAYS + 30) * DAY),
-  now: START + (DAYS + 30) * DAY,
-  measured: { account: { today: { planned: 5, done: 5, plannedMinutes: 110, minutes: 112 } } }
-});
+// Ten years of daily study, the same every run (support/ten-year-learner.js).
+const { vocab, accountability, snapshot, kanji } = studyYears({ start: START, days: DAYS });
 
 const sizes = {
   vocab: size(vocab),
@@ -121,5 +44,108 @@ assert.ok(sizes.kanji < 1e6, `Kanji's record is ${millions(sizes.kanji)} charact
 assert.ok(total < BUDGET,
   `${YEARS} years of study come to ${millions(total)} characters, over a quarter of Skoura's storage (${millions(BUDGET)})`);
 
+// ---- Notes: its own folder, outside the page's storage ---------------------------
+// Ten years of a keen learner: a journal entry most days, a page every few
+// days (most in sections, some tagged), a study plan of 30 tasks a month,
+// old pages put in Trash now and then. notebook.json holds every page's
+// details and must stay far inside what the store will save; each page's
+// text has its own file. Each year is written from the same start (a model
+// call copies the notebook, so one notebook of ten years would take long),
+// then the years are put together and read back as the store reads them.
+const notes = (() => {
+  const bytes = (value) => Buffer.byteLength(JSON.stringify(value), "utf8");
+  const noteRandom = sequence(23);
+  let base = NotesModel.createNotebook();
+  const sectionIds = [];
+  for (const name of ["Grammar", "Vocab", "Kanji", "Reading", "Listening", "Exam"]) {
+    const made = NotesModel.addSection(base, name);
+    base = made.notebook;
+    sectionIds.push(made.id);
+  }
+  const years = [];
+  let notebook = base;
+  let pageBytes = 0;
+  let largestPage = 0;
+  const keepText = (id, doc) => {
+    const size = bytes({ ...NotesModel.pageDetails(notebook.pages[id]), doc });
+    pageBytes += size;
+    largestPage = Math.max(largestPage, size);
+  };
+  const ordinary = [];
+  for (let day = 0; day < DAYS; day += 1) {
+    const now = START + day * DAY;
+    if (day && day % 365 === 0) {
+      years.push(notebook);
+      notebook = base;
+    }
+    if (noteRandom() < 0.8) {
+      const made = NotesModel.journalPage(notebook, dateKeyOf(now), { now });
+      notebook = made.notebook;
+      keepText(made.id, noteBlocks(3 + Math.floor(noteRandom() * 8), noteRandom));
+    }
+    if (day % 3 === 0) {
+      const number = ordinary.length;
+      const made = NotesModel.addPage(notebook, {
+        title: `${["Notes on", "Words from", "Questions about", "練習:"][number % 4]} lesson ${number % 120} の まとめ`,
+        parentId: number % 5 ? sectionIds[number % sectionIds.length] : null,
+        now
+      });
+      notebook = made.notebook;
+      if (number % 4 === 0) notebook = NotesModel.setTags(notebook, made.id, ["grammar", "復習", `week ${number % 52}`], { now });
+      ordinary.push(made.id);
+      keepText(made.id, noteBlocks(8 + Math.floor(noteRandom() * 30), noteRandom));
+    }
+    if (day % 30 === 0) {
+      const made = NotesModel.addPage(notebook, { title: `Plan for month ${day / 30 + 1}`, kind: "plan", now });
+      notebook = made.notebook;
+      for (let row = 0; row < 30; row += 1) {
+        notebook = NotesModel.addTask(notebook, made.id, {
+          task: `${["Lesson", "Word list", "Kanji set", "Book"][row % 4]} ${row + 1}: 「${["食べる", "飲む", "見る"][row % 3]}」 and its forms`,
+          section: NotesModel.PLAN_SECTIONS[row % NotesModel.PLAN_SECTIONS.length],
+          due: dateKeyOf(now + row * DAY),
+          status: row < 25 ? "done" : "todo"
+        }, { now }).notebook;
+      }
+    }
+    if (day % 90 === 89 && notebook.pages[ordinary[ordinary.length - 10]]) notebook = NotesModel.trash(notebook, ordinary[ordinary.length - 10], { now });
+  }
+  years.push(notebook);
+  const joined = { ...base, pages: {}, order: {}, journal: {}, trash: [] };
+  for (const year of years) {
+    Object.assign(joined.pages, year.pages);
+    Object.assign(joined.journal, year.journal);
+    joined.trash.push(...year.trash);
+    for (const [key, ids] of Object.entries(year.order)) joined.order[key] = [...(joined.order[key] || []), ...ids];
+  }
+  const read = NotesModel.normaliseNotebook(joined, { now: START + DAYS * DAY, withoutDocs: true });
+  assert.deepEqual(read.repairs, [], "ten years of notes read back as written");
+  notebook = read.notebook;
+  const notebookBytes = bytes(notebook);
+
+  // As many pages as a notebook may hold, each with a title and a few tags
+  // in Japanese: still inside the cap.
+  const full = NotesModel.createNotebook();
+  const many = {};
+  for (let index = 0; index < NotesModel.LIMITS.pages; index += 1) {
+    const id = NotesModel.newId();
+    many[id] = {
+      id, kind: "page", title: `第${index}課のノート: 食べ物と飲み物の言葉`, icon: null, links: {},
+      tags: ["文法", "復習", "N5"], parentId: null, trashedAt: null, createdAt: START, editedAt: START, blank: false
+    };
+  }
+  const filled = NotesModel.normaliseNotebook({ ...full, pages: many, order: { ...full.order, root: Object.keys(many) } }, { now: START, withoutDocs: true });
+  return { pages: NotesModel.pageCount(notebook), notebookBytes, pageBytes, largestPage, fullBytes: bytes(filled.notebook), fullPages: Object.keys(filled.notebook.pages).length };
+})();
+const megabytes = (value) => `${(value / 1024 / 1024).toFixed(2)} MB`;
+assert.ok(notes.pages > 3500, `the notes simulation really wrote for ten years (${notes.pages} pages)`);
+assert.ok(notes.notebookBytes < MAX_NOTEBOOK_BYTES / 4,
+  `Notes' notebook.json after ${YEARS} years is ${megabytes(notes.notebookBytes)}, over a quarter of what it may be (${megabytes(MAX_NOTEBOOK_BYTES)})`);
+assert.ok(notes.largestPage < MAX_PAGE_BYTES, `a page's file is ${megabytes(notes.largestPage)}`);
+assert.equal(notes.fullPages, NotesModel.LIMITS.pages, "a notebook with every page it may hold keeps them all");
+assert.ok(notes.fullBytes < MAX_NOTEBOOK_BYTES,
+  `a notebook of ${NotesModel.LIMITS.pages} pages is ${megabytes(notes.fullBytes)}, over what the store saves (${megabytes(MAX_NOTEBOOK_BYTES)})`);
+
 console.log(`Storage growth test passed (${YEARS} years: ${millions(total)} of ${millions(STORAGE_CHARS)} characters; `
-  + `Vocab ${millions(sizes.vocab)}, Today ${millions(sizes.today)}, snapshot ${millions(sizes.snapshot)}, Kanji ${millions(sizes.kanji)})`);
+  + `Vocab ${millions(sizes.vocab)}, Today ${millions(sizes.today)}, snapshot ${millions(sizes.snapshot)}, Kanji ${millions(sizes.kanji)}; `
+  + `Notes ${notes.pages} pages: notebook.json ${megabytes(notes.notebookBytes)} of ${megabytes(MAX_NOTEBOOK_BYTES)}, page files ${megabytes(notes.pageBytes)}, `
+  + `${NotesModel.LIMITS.pages} pages ${megabytes(notes.fullBytes)})`);

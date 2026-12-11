@@ -1,9 +1,11 @@
 "use strict";
 
-// The main window opens where and how big the learner left it: its size and
-// position (and whether it was maximized) are saved to window-state.json in
-// the data folder as it changes, and read when the window is next created,
-// after a restart too. A saved place that no longer fits any screen (a
+// A window opens where and how big the learner left it: its size and
+// position (and whether it was maximized) are saved to a file in the data
+// folder as it changes (window-state.json for the main window,
+// notes-window-state.json for Notes' own window, each with its own smallest
+// and first size), and read when the window is next created, after a
+// restart too. A saved place that no longer fits any screen (a
 // monitor unplugged, the resolution lowered) falls back to the default size,
 // centred on the main screen.
 
@@ -16,7 +18,7 @@ const MIN_WINDOW_SIZE = Object.freeze({ width: 1000, height: 640 });
 const whole = (value) => (Number.isFinite(Number(value)) ? Math.round(Number(value)) : null);
 
 // A saved state, made safe: numbers only, never below the minimum size.
-function normaliseWindowState(value) {
+function normaliseWindowState(value, minSize = MIN_WINDOW_SIZE) {
   if (!value || typeof value !== "object") return null;
   const width = whole(value.width);
   const height = whole(value.height);
@@ -26,8 +28,8 @@ function normaliseWindowState(value) {
   return {
     x,
     y,
-    width: Math.max(MIN_WINDOW_SIZE.width, width),
-    height: Math.max(MIN_WINDOW_SIZE.height, height),
+    width: Math.max(minSize.width, width),
+    height: Math.max(minSize.height, height),
     maximized: value.maximized === true
   };
 }
@@ -44,15 +46,15 @@ function overlap(rect, area) {
 // 200 × 40 strip of the top), so the window can always be moved; its size
 // is trimmed to that screen. Otherwise the size is kept if it fits the
 // main screen, and the window is centred there.
-function windowOptionsFor(saved, workAreas) {
-  const state = normaliseWindowState(saved);
+function windowOptionsFor(saved, workAreas, { minSize = MIN_WINDOW_SIZE, defaultSize = DEFAULT_WINDOW_SIZE } = {}) {
+  const state = normaliseWindowState(saved, minSize);
   const areas = (Array.isArray(workAreas) ? workAreas : []).filter((area) => area && area.width > 0 && area.height > 0);
   const primary = areas[0] || null;
   const fit = (size, area) => ({
-    width: area ? Math.max(MIN_WINDOW_SIZE.width, Math.min(size.width, area.width)) : size.width,
-    height: area ? Math.max(MIN_WINDOW_SIZE.height, Math.min(size.height, area.height)) : size.height
+    width: area ? Math.max(minSize.width, Math.min(size.width, area.width)) : size.width,
+    height: area ? Math.max(minSize.height, Math.min(size.height, area.height)) : size.height
   });
-  if (!state) return { ...fit(DEFAULT_WINDOW_SIZE, primary), maximized: false };
+  if (!state) return { ...fit(defaultSize, primary), maximized: false };
   if (state.x !== null && state.y !== null) {
     const titleBar = { x: state.x, y: state.y, width: state.width, height: 40 };
     const screen = areas
@@ -69,16 +71,16 @@ function windowOptionsFor(saved, workAreas) {
   return { ...fit(state, primary), maximized: state.maximized };
 }
 
-function readWindowState(filePath, io = fs) {
+function readWindowState(filePath, io = fs, minSize = MIN_WINDOW_SIZE) {
   try {
-    return normaliseWindowState(JSON.parse(io.readFileSync(filePath, "utf8")));
+    return normaliseWindowState(JSON.parse(io.readFileSync(filePath, "utf8")), minSize);
   } catch {
     return null;
   }
 }
 
-function writeWindowState(filePath, value, io = fs) {
-  const state = normaliseWindowState(value);
+function writeWindowState(filePath, value, io = fs, minSize = MIN_WINDOW_SIZE) {
+  const state = normaliseWindowState(value, minSize);
   if (!state) return null;
   const temporary = `${filePath}.tmp`;
   io.mkdirSync(path.dirname(filePath), { recursive: true });
@@ -90,15 +92,26 @@ function writeWindowState(filePath, value, io = fs) {
 // Watches a window and saves its state shortly after each move or resize,
 // and at once when it closes. The size saved is the normal (unmaximized) one,
 // so leaving maximized later goes back to the learner's own size.
-function rememberWindowState(window, filePath, { io = fs, delay = 400, setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
+// placed: the bounds the window was opened at. Windows' display scaling can
+// round a new window a few pixels off what was asked for; until the learner
+// moves or sizes it further than that, the asked-for bounds are kept, so it
+// never creeps a little each time it opens.
+const SETTLE_PIXELS = 8;
+function rememberWindowState(window, filePath, { io = fs, delay = 400, setTimer = setTimeout, clearTimer = clearTimeout, minSize = MIN_WINDOW_SIZE, placed = null } = {}) {
   let timer = null;
+  let paused = false;
+  let asked = placed && ["x", "y", "width", "height"].every((key) => Number.isFinite(placed[key])) ? { ...placed } : null;
+  const near = (bounds) => asked && ["x", "y", "width", "height"].every((key) => Math.abs(bounds[key] - asked[key]) <= SETTLE_PIXELS);
   const save = () => {
     timer = null;
+    if (paused) return;
     if (!window || window.isDestroyed?.()) return;
     if (window.isMinimized?.()) return;
-    const bounds = window.getNormalBounds ? window.getNormalBounds() : window.getBounds();
+    let bounds = window.getNormalBounds ? window.getNormalBounds() : window.getBounds();
+    if (near(bounds)) bounds = { x: asked.x, y: asked.y, width: asked.width, height: asked.height };
+    else asked = null;
     try {
-      writeWindowState(filePath, { ...bounds, maximized: Boolean(window.isMaximized?.()) }, io);
+      writeWindowState(filePath, { ...bounds, maximized: Boolean(window.isMaximized?.()) }, io, minSize);
     } catch {
       // A state that can't be saved only means the next start uses the last one.
     }
@@ -112,7 +125,16 @@ function rememberWindowState(window, filePath, { io = fs, delay = 400, setTimer 
     if (timer) clearTimer(timer);
     save();
   });
-  return { save };
+  // While paused nothing is kept: a place the window is only lent for a
+  // while (half the screen beside Notes) never becomes its own.
+  const pause = (on) => {
+    paused = Boolean(on);
+    if (paused && timer) {
+      clearTimer(timer);
+      timer = null;
+    }
+  };
+  return { save, pause };
 }
 
 module.exports = {

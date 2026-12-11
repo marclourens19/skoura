@@ -227,6 +227,37 @@ async function runWorker() {
     assert.equal(metrics.clipped, false, `Dialog clipped at ${scale * 100}%.`);
   }
 
+  // Half the screen beside Notes' window: Skoura may be as narrow as 640,
+  // where its sidebar folds to the rail and every section still fits.
+  document: {
+    const half = { width: 640, height: 680 };
+    await window.webContents.executeJavaScript("setNotesBeside(true)");
+    window.webContents.enableDeviceEmulation({ screenPosition: "desktop", screenSize: half, viewPosition: { x: 0, y: 0 }, viewSize: half, deviceScaleFactor: 0, scale: 1 });
+    for (let attempt = 1; attempt <= 120; attempt += 1) {
+      await wait(50);
+      if (await window.webContents.executeJavaScript("innerWidth === 640 && document.documentElement.dataset.sidebar === 'collapsed'")) break;
+    }
+    for (const view of ["dashboard", "kana", "grammar", "grammar-lessons", "grammar-lesson-1", "vocab-decks", "vocab-dictionary", "kanji", "reading", "exam", "profile", "settings"]) {
+      await window.webContents.executeJavaScript(viewScripts[view] || `showView(${JSON.stringify(view)})`);
+      await wait(60);
+      const fit = await window.webContents.executeJavaScript(`(() => {
+        const panel = document.querySelector(".view-panel:not([hidden])");
+        const frame = panel.id === "grammarView" ? document.querySelector("#grammarScroll") : panel.id === "vocabView" ? document.querySelector("#vocabHomeScroll") : null;
+        return {
+          width: innerWidth,
+          rail: document.documentElement.dataset.sidebar === "collapsed",
+          body: document.body.scrollWidth,
+          right: panel.getBoundingClientRect().right,
+          panel: panel.scrollWidth - panel.clientWidth,
+          frame: frame ? frame.scrollWidth - frame.clientWidth : 0
+        };
+      })()`);
+      const context = `${view} at half the screen (640) at ${scale * 100}%: ${JSON.stringify(fit)}`;
+      assert.equal(fit.width, half.width, context);
+      assert.equal(fit.rail, true, context);
+      assert.ok(fit.body <= fit.width && fit.right <= fit.width + .5 && fit.panel <= 0 && fit.frame <= 1, context);
+    }
+  }
   process.stdout.write(`${scale * 100}% display scale passed (devicePixelRatio ${runtimeScale})\n`);
   window.destroy();
 }

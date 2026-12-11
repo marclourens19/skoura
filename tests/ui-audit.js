@@ -73,7 +73,7 @@ async function run() {
   ];
   // "anki-stats-setup" is Anki Stats with nothing saved: the first-run setup
   // card and checklist instead of the weekly picture.
-  const views = ["dashboard", "anki-stats", "anki-stats-sessions", "anki-stats-setup", "kana", "vocab", "grammar", "kanji", "profile", "settings"];
+  const views = ["dashboard", "notes", "anki-stats", "anki-stats-sessions", "anki-stats-setup", "kana", "vocab", "grammar", "kanji", "profile", "settings"];
   const dialogs = [
     { name: "privacy", open: 'document.querySelector("#openPrivacy").click()' },
     { name: "task editor", open: 'showView("dashboard"); document.querySelector("#addTask").click()' },
@@ -186,9 +186,13 @@ async function run() {
           await showView("anki-stats");
           document.querySelector("#ankiSessionList .anki-history-item").click();
         } else {
+          if (view === "notes" && !window.desktop?.notes) {
+            const ok = async () => ({ ok: true });
+            window.desktop = { ...(window.desktop || {}), notes: Object.fromEntries(["loadNotebook", "saveNotebook", "loadPage", "savePage", "deletePage", "restoreBegin", "restoreEnd", "exportMarkdown"].map((name) => [name, ok])) };
+          }
           await showView(view);
         }
-        if (view === "grammar") setGrammarMode("log");
+        if (view === "grammar") setGrammarMode("library");
       })()`);
       await new Promise((resolve) => setTimeout(resolve, 80));
       if (view === "kanji") {

@@ -76,13 +76,16 @@ assert.match(voiceSource, /const RATE = 0\.9;/);
 const speedFor = vm.runInNewContext(`const RATE = 0.9; ${/const speedFor = [^\n]+/.exec(voiceSource)[0]}; speedFor`);
 assert.equal(speedFor(0.81), lines.CARD.speed);
 assert.equal(speedFor(0.9), lines.PRACTICE.speed);
-// The clip lists load at startup (Kanji and Grammar use Vocab's clips too),
-// before the voice that plays them.
+// The clip lists load before a section that speaks is shown (Kanji and
+// Grammar use Vocab's clips too): Vocab's list, then everyone else's, each
+// before the code that reads it, once, and never with Today at start-up.
 const page = read("src/index.html");
-const loadsAt = (file) => page.indexOf(`<script src="${file}"></script>`);
-assert.ok(loadsAt("shared/vocab-audio-data.js") > 0 && loadsAt("shared/vocab-audio-data.js") < loadsAt("shared/vocab-audio.js"), "the app loads Vocab's clip list");
-assert.ok(loadsAt("shared/vocab-audio.js") < loadsAt("shared/speech-audio.js") && loadsAt("shared/speech-audio.js") < loadsAt("renderer/japanese-voice.js"), "before the voice");
-assert.ok(!read("src/renderer/feature-loader.js").includes('"shared/vocab-audio.js"'), "and only once");
+const loader = read("src/renderer/feature-loader.js");
+const clipScripts = /const SPEECH_CLIP_SCRIPTS = \[([^\]]+)\]/.exec(loader)?.[1].match(/"[^"]+"/g).map((file) => JSON.parse(file)) || [];
+assert.deepEqual(clipScripts, ["shared/vocab-audio-data.js", "shared/vocab-audio.js", "shared/speech-audio-data.js", "shared/speech-audio.js"], "the app loads the clip lists in order");
+assert.deepEqual(JSON.parse(/const SPEAKING_VIEWS = (\[[^\]]+\])/.exec(loader)[1]), ["kana", "vocab", "kanji", "grammar", "exam", "settings"], "with every section that speaks");
+assert.ok(clipScripts.every((file) => !page.includes(file)) && page.includes('<script src="renderer/japanese-voice.js"></script>'), "not at start-up");
+assert.ok(loader.split('"shared/vocab-audio.js"').length === 2, "and only once");
 
 // The installer carries them.
 const builder = read("scripts/electron-builder.config.cjs");

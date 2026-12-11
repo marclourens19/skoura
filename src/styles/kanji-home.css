@@ -585,9 +585,11 @@
 .button.kh-pinned-back .study-icon { width: 15px; height: 15px; }
 /* Pinned: the header goes and the lesson's scroll area fills the page, so
    the bar sits where the header was. */
-.kanji-view.is-lesson-pinned:not(:has(#kanjiHomePage[hidden])) { grid-template-rows: minmax(0, 1fr); }
-.kanji-view.is-lesson-pinned:not(:has(#kanjiHomePage[hidden])) .kanji-header { display: none; }
-.kanji-view.is-lesson-pinned:not(:has(#kanjiHomePage[hidden])) .button.kh-pinned-back { display: inline-flex; }
+/* Home as a child of the view: a :has() that looks anywhere below makes
+   the whole window restyle each time anything is added. */
+.kanji-view.is-lesson-pinned:not(:has(> #kanjiHomePage[hidden])) { grid-template-rows: minmax(0, 1fr); }
+.kanji-view.is-lesson-pinned:not(:has(> #kanjiHomePage[hidden])) .kanji-header { display: none; }
+.kanji-view.is-lesson-pinned:not(:has(> #kanjiHomePage[hidden])) .button.kh-pinned-back { display: inline-flex; }
 .kh-lesson-steps { margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; list-style: none; }
 .kh-lesson-step {
   min-width: 30px;

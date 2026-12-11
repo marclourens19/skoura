@@ -3,7 +3,7 @@
     <source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="./.github/readme/skoura-banner-mobile-dark.png">
     <source media="(max-width: 620px) and (prefers-color-scheme: light)" srcset="./.github/readme/skoura-banner-mobile.png">
     <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/skoura-banner-dark.png">
-    <img src="./.github/readme/skoura-banner.png" width="1400" alt="Skoura, Windows Alpha. Make Japanese part of your day. A study desk for learning Japanese, with Kana, Grammar, Vocab, Kanji, Reading and Exam.">
+    <img src="./.github/readme/skoura-banner.png" width="1400" alt="Skoura, Windows Alpha. Make Japanese part of your day. A study desk for learning Japanese, with Kana, Grammar, Vocab, Kanji, Reading, Exam, Notes and Anki Stats.">
   </picture>
 </p>
 
@@ -19,7 +19,7 @@
 <p align="center">
   <a href="https://skoura.app"><strong>skoura.app</strong></a> ·
   <a href="#get-skoura"><strong>Download</strong></a> ·
-  <a href="#whats-new-in-024">What's new in 0.2.4</a> ·
+  <a href="#whats-new-in-030">What's new in 0.3.0</a> ·
   <a href="#a-look-inside">Take a look</a> ·
   <a href="#your-privacy">Privacy</a> ·
   <a href="#help-shape-skoura">Help shape Skoura</a>
@@ -42,33 +42,38 @@ Skoura is a free study desk for learning Japanese on Windows. Kana, grammar, voc
   </tr>
 </table>
 
-## Inside Skoura Alpha V0.2
+## Inside Skoura Alpha V0.3
 
 | Section | What you can do |
 | :---: | --- |
 | <img src="./.github/readme/today.png" width="26" height="26" alt=""><br>**Today** | Pick a Light, Steady or Intensive routine, or plan your own tasks with reminders and timers. Tasks tick themselves off as you study, so the day's list always shows what's left. |
+| <img src="./assets/icons/notes.png" width="26" height="26" alt=""><br>**Notes**<br><sub>new in 0.3</sub> | Keep your own study notebook beside the course. Write pages with headings, lists, to-dos and furigana, link any lesson, word, kanji or book with **@**, and open a page from the lesson you're on. A **journal** records each day, **study plans** count down to your exam, and Notes can open in its own window beside Skoura. Everything stays on your computer and is in your backups. |
 | <img src="./.github/readme/kana.png" width="26" height="26" alt=""><br>**Kana** | Type, choose or listen to all the hiragana and katakana. The kana you miss come back sooner, and **Mastery** shows which ones have stuck. Already know them? Take the **Kana Test** to skip ahead. |
-| <img src="./.github/readme/grammar.png" width="26" height="26" alt=""><br>**Grammar** | Work through **115 lessons across 18 units**. Each is one page that ends in a quiz explaining every answer, and each unit ends in a test. Every example has a listen button. You can also try exam-style practice, look up **149 grammar points**, or keep your own sentences in **My log**. |
+| <img src="./.github/readme/grammar.png" width="26" height="26" alt=""><br>**Grammar** | Work through **115 lessons across 18 units**. Each is one page that ends in a quiz explaining every answer, and each unit ends in a test. Every example has a listen button. You can also try exam-style practice and look up **149 grammar points**. Keep your own sentences in the **Grammar log** in Notes. |
 | <img src="./.github/readme/vocab.png" width="26" height="26" alt=""><br>**Vocab** | Study the **Skoura N5 deck**: 1,261 cards with furigana, an example sentence, word and sentence audio and a picture. Answer **Again, Hard, Good or Easy**, and spaced repetition (FSRS) brings each card back just before you'd forget it. |
 | <img src="./.github/readme/kanji.png" width="26" height="26" alt=""><br>**Kanji** | Learn **104 kanji across five levels**, starting from their radicals. Lessons cover mnemonics, readings, useful words and stroke order, and reviews keep them fresh. |
 | <img src="./.github/readme/reading.png" width="26" height="26" alt=""><br>**Reading** | Pick a short illustrated book, read a page at your own pace and carry on where you stopped. **84 books** come with Skoura, including **66 Skoura Books**: picture books written for SJP-5, with furigana on every kanji and a narrator who reads each page aloud. Picture books from Storybooks Japan and African Storybook and short stories from Aozora Bunko fill the rest of the shelf. Some can be saved as an EPUB. |
-| <img src="./assets/icons/exam.png" width="26" height="26" alt=""><br>**Exam**<br><sub>new in 0.2</sub> | Sit **three N5 practice tests** shaped like the real JLPT N5 paper, each with a cover page, an answer sheet, timed sections, listening and a **Score Report**. They run and are marked on your computer. Finish the SJP-5 course to unlock the optional **SJP-5 exam**: pass it to earn an **SJP-5 certificate** signed by Skoura that you can save or print and, if you're 18 or over, add to LinkedIn. It is a Skoura Japanese Proficiency certificate, not the JLPT. |
+| <img src="./assets/icons/exam.png" width="26" height="26" alt=""><br>**Exam** | Sit **three N5 practice tests** shaped like the real JLPT N5 paper, each with a cover page, an answer sheet, timed sections, listening and a **Score Report**. They run and are marked on your computer. Finish the SJP-5 course to unlock the optional **SJP-5 exam**: pass it to earn an **SJP-5 certificate** signed by Skoura that you can save or print and, if you're 18 or over, add to LinkedIn. It is a Skoura Japanese Proficiency certificate, not the JLPT. |
 | <img src="./.github/readme/profile.png" width="26" height="26" alt=""><br>**Profile** | See your study days on a calendar, your statistics for each section, and the milestones you've reached. |
 | <img src="./.github/readme/anki.png" width="26" height="26" alt=""><br>**Anki&nbsp;Stats** | Already use Anki? You can connect Anki Desktop to see your review sessions and the cards you struggle with. Anki still does the scheduling. Don't use Anki? Switch it off in **Settings → Connections** and it disappears. |
 
-## What's new in 0.2.4
+## What's new in 0.3.0
 
-A tidy-up and polish update.
+**Notes**, a study notebook inside Skoura.
 
-- **Pictures packed for Skoura only.** The いらすとや pictures, and the pages and covers of the Skoura Books, ship in one scrambled bundle that only Skoura reads, instead of as image files that could be copied out of the installed app. You see exactly the same pictures.
-- **The old Vocab practice sets are gone.** The practice-set picker, custom sets, the set drill and the timed Vocab task are removed; Decks and Word Practice replace them. Old saves and backups still load.
-- **Grammar practice counts in Profile.** Grammar Practice and Review runs now show in Profile's statistics, not only lesson quizzes.
-- **Course fixes and polish.** A few Grammar items are corrected, Vocab, Kanji and the Exam use British English throughout, long words fit their Practice tiles, big numbers have commas, and the headers, notes and empty pages across the app line up and make sense.
+- **Pages of your own.** Headings, lists, to-dos, callouts, toggles, pictures and furigana, from the `/` menu or Markdown shortcuts, in sections and pages of your own. Search finds readings too: たべる finds 食べる.
+- **Linked to the course.** Type **@** to link any lesson, kanji, word or book, or add a Lesson, Word or Kanji card. Each lesson, Vocab card, Kanji entry and book has a **Notes** button that opens your page about it.
+- **A journal and study plans.** One page for each day, with what you studied that day. Plans with an exam date, tasks for each section, Table, Board and Calendar views, and **Fill from my progress**.
+- **Beside Skoura.** Open Notes in its own window, sharing the screen with Skoura while you study.
+- **Safe on your PC.** Saved as you type, in every backup and daily automatic backup, and closed during marked tests.
+- **Grammar's My log moved into Notes** as the **Grammar log**. Every point you kept is there.
+- **Faster after a long history.** Profile opens at once, Skoura starts with about a third of the code it loaded before, and saving an answer writes only what changed.
 
 The full list of changes is in the [changelog](docs/CHANGELOG.md).
 
 ## Earlier releases
 
+- **0.2.4**, a tidy-up: the pictures and Skoura Books packed for Skoura only, the old Vocab practice sets replaced by Decks and Word Practice, Grammar practice counted in Profile, and course fixes.
 - **0.2.3** gave Skoura's levels a name of their own, **Skoura Japanese Proficiency (SJP)**: the SJP-5 exam and certificate (IDs start `SJP5-`; older certificates stay valid), the Kana Test, 66 narrated Skoura Books in place of NPO Tadoku's readers, every speaker button playing on the first click, a switch for Anki, a tray menu and no menu bar. To claim a certificate you need 0.2.3 or later.
 - **0.2.2**, a trust update: automatic daily backups, a note when something can't be saved, an opt-in update check, easier bug reports, and the skoura.app website.
 - **0.2** added **Exam**: three practice tests shaped like the real JLPT N5 paper, and the optional certification exam.
@@ -91,11 +96,13 @@ Every screen below is taken from the app itself.
 
 <img src="./.github/readme/skoura-reading.png" width="1440" alt="Reading. Read your first real story. A page of the Skoura Book コンビニで 朝ご飯, with furigana over the kanji and its narration player below.">
 
-<img src="./.github/readme/skoura-exam.png" width="1440" alt="Exam, new. Get ready for the JLPT N5. Three practice tests shaped like the real JLPT N5 paper, and the SJP-5 exam on Skoura's server that earns an SJP-5 certificate. Shown: a timed practice test with a bubble answer sheet.">
+<img src="./.github/readme/skoura-exam.png" width="1440" alt="Exam. Get ready for the JLPT N5. Three practice tests shaped like the real JLPT N5 paper, and the SJP-5 exam on Skoura's server that earns an SJP-5 certificate. Shown: a timed practice test with a bubble answer sheet.">
 
 <img src="./.github/readme/skoura-profile.png" width="1440" alt="Profile. Watch your Japanese grow. The Statistics page over 3 months: today's answers and accuracy, study activity by section and upcoming reviews. Figures shown are sample data.">
 
 <sub>The Profile figures above are sample data.</sub>
+
+<img src="./.github/readme/skoura-notes.png" width="1440" alt="Notes, new. Notes that know what you study. Write pages with headings, lists, to-dos and furigana, link any lesson, word, kanji or book with @, keep a journal and plan your way to the exam. Shown: a page about the て-form, linked to Grammar Lesson 43, with furigana, a list and a callout.">
 
 ## How a day with Skoura works
 
@@ -109,11 +116,11 @@ You can skip the routine and add your own tasks, or simply open any section from
 
 **You'll need** Windows 10 or 11 (64-bit). The installer is about 1.1 GB, and Skoura takes about 1.6 GB once installed. Everything is included: the pictures, the Japanese voices and all 84 books.
 
-1. Download **`Skoura-Setup-0.2.4-x64.exe`** from [skoura.app](https://skoura.app/download) or the [latest release](https://github.com/marclourens19/skoura/releases/latest).
+1. Download **`Skoura-Setup-0.3.0-x64.exe`** from [skoura.app](https://skoura.app/download) or the [latest release](https://github.com/marclourens19/skoura/releases/latest).
 2. Open it. Skoura isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Choose **More info**, then **Run anyway**.
 3. Open Skoura, choose your level and pick a routine, or skip it and add your own tasks.
 
-Already using an earlier version? Install 0.2.4 over it. Your progress is kept.
+Already using an earlier version? Install 0.3.0 over it. Your progress is kept.
 
 <details>
 <summary><strong>Check your download</strong> (optional)</summary>
@@ -123,7 +130,7 @@ Already using an earlier version? Install 0.2.4 over it. Your progress is kept.
 Each release has a `SHA256SUMS.txt` file with the installer's checksum. To check that your download matches, run this in PowerShell from your Downloads folder:
 
 ```powershell
-Get-FileHash .\Skoura-Setup-0.2.4-x64.exe -Algorithm SHA256
+Get-FileHash .\Skoura-Setup-0.3.0-x64.exe -Algorithm SHA256
 ```
 
 The `Hash` it shows should match the one in `SHA256SUMS.txt`. If it doesn't, delete the file and download it again from the Releases page.

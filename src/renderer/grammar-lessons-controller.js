@@ -25,7 +25,7 @@
     if (source !== lessonSource) {
       lessonSource = source;
       const unitIds = new Set((root.GrammarLessonsData?.UNITS || []).map((unit) => unit.id));
-      lessons = engine.loadLessons(source, { warn: (message) => console.warn(message), knownUnit: (id) => unitIds.has(id) });
+      lessons = engine.loadLessons(source, { warn: (message) => console.warn(message), knownUnit: (id) => unitIds.has(id), checked: root.GrammarLessonsData?.CHECKED === true });
     }
     return lessons;
   }
@@ -1174,7 +1174,7 @@
     if (source !== unitTestSource || list !== unitTestLessons) {
       unitTestSource = source;
       unitTestLessons = list;
-      unitTests = engine.loadUnitTests(source, list, { warn: (message) => console.warn(message) });
+      unitTests = engine.loadUnitTests(source, list, { warn: (message) => console.warn(message), checked: root.GrammarLessonsData?.CHECKED === true });
     }
     return unitTests;
   }
@@ -1237,6 +1237,9 @@
       onStateChange: (state) => {
         quizRoot.hidden = state === "setup";
         elements.grammarView.classList.toggle("is-quiz", state !== "setup");
+        // A lesson quiz or unit test closes Notes until its results show;
+        // practice and review runs don't (notes-lock.js).
+        void window.NotesLock?.set("grammar-quiz", state === "practice" && Boolean(quiz) && !isPracticeRun(quiz.kind));
       },
       onSummaryEscape: () => leaveQuiz()
     });
@@ -2591,7 +2594,12 @@
     crumb.append(icon("back"));
     if (unitRow) crumb.append(make("span", "grammar-pill", unitLabel(unitRow)), make("span", "grammar-lesson-crumb-name", unitName(unitRow)));
     crumb.addEventListener("click", () => showLibrary(lesson.id));
-    bar.append(crumb, makeButton("grammarLessonEnd", "End lesson", "button button-secondary grammar-lesson-end", () => showLibrary(lesson.id)));
+    // The learner's page about this lesson in Notes, left of End lesson.
+    const actions = make("div", "grammar-lesson-actions");
+    const notes = notesSectionButton({ type: "grammar-lesson", id: lesson.id, label: `Lesson ${position}` }, { tooltip: "Open this lesson's page in Notes" });
+    notes.id = "grammarLessonNotes";
+    actions.append(notes, makeButton("grammarLessonEnd", "End lesson", "button button-secondary grammar-lesson-end", () => showLibrary(lesson.id)));
+    bar.append(crumb, actions);
 
     // The hero: the lesson's glyph and colour, its title, intro and overview.
     const hero = make("section", "grammar-lesson-hero");

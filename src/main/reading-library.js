@@ -111,6 +111,12 @@ function createReadingLibrary(directory) {
   }
 
   return {
+    // The shelf's books without their covers: what's there and how long.
+    async books() {
+      catalogue = await readCatalogue();
+      return [...catalogue.values()].map(({ id, level, pages, titlePage }) => ({ id, level, pages, titlePage: titlePage === true }));
+    },
+
     async list() {
       catalogue = await readCatalogue();
       return Promise.all([...catalogue.values()].map(async (book) => ({

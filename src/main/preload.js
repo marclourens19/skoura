@@ -4,17 +4,25 @@ const { contextBridge, ipcRenderer } = require("electron");
 // This is what makes an update, a profile reset or a storage eviction survivable:
 // the JSON file on disk is the durable copy, local storage is just the working one.
 // Existing values always win, so a live profile is never overwritten by an older
-// snapshot.
-let hydrated = { restored: 0, available: false, error: null };
+// snapshot. The page is told which records the disk holds (onDisk) and which
+// of those local storage now matches (matching), so its first save sends only
+// the records that differ.
+let hydrated = { restored: 0, available: false, error: null, onDisk: [], matching: [] };
 try {
   const snapshot = ipcRenderer.sendSync("store-hydrate-sync");
   hydrated.available = Boolean(snapshot);
   if (snapshot && typeof snapshot === "object") {
     Object.entries(snapshot).forEach(([key, value]) => {
       if (typeof key !== "string" || typeof value !== "string") return;
-      if (window.localStorage.getItem(key) !== null) return;
-      window.localStorage.setItem(key, value);
-      hydrated.restored += 1;
+      hydrated.onDisk.push(key);
+      const existing = window.localStorage.getItem(key);
+      if (existing === null) {
+        window.localStorage.setItem(key, value);
+        hydrated.restored += 1;
+        hydrated.matching.push(key);
+      } else if (existing === value) {
+        hydrated.matching.push(key);
+      }
     });
   }
 } catch (error) {
@@ -31,6 +39,15 @@ try {
 } catch {
   pictureFiles = [];
 }
+
+// Notes waiting to be saved: Skoura asks before it quits, sleeps or hides the
+// window. Every handler the page added saves first; the answer goes back at
+// once when there are none (Notes not opened yet).
+const notesSaveHandlers = new Set();
+ipcRenderer.on("notes-save-now", async (_event, ticket) => {
+  await Promise.allSettled([...notesSaveHandlers].map((handler) => Promise.resolve().then(handler)));
+  ipcRenderer.send("notes-save-now-done", ticket);
+});
 
 contextBridge.exposeInMainWorld("desktop", {
   hydration: hydrated,
@@ -129,6 +146,83 @@ contextBridge.exposeInMainWorld("desktop", {
   logAnswers: (answers) => ipcRenderer.invoke("study-log-add", { answers: Array.isArray(answers) ? answers.slice(0, 500) : [] }),
   logAnswersOnClose: (answers) => ipcRenderer.send("study-log-add-now", { answers: Array.isArray(answers) ? answers.slice(0, 500) : [] }),
   answerLogTimes: (from, to) => ipcRenderer.invoke("study-log-answer-times", { from: Number(from) || 0, to: Number(to) || 0 }),
+  // Notes (main/notes-store.js): the notebook and one file per page. Every
+  // call answers { ok, ... }; the main process checks every argument.
+  notes: Object.freeze({
+    // handler() saves what the page hasn't saved yet; Skoura asks before it
+    // quits, sleeps or hides the window. Returns a call that stops it.
+    onSaveNow: (handler) => {
+      if (typeof handler !== "function") return () => {};
+      notesSaveHandlers.add(handler);
+      return () => { notesSaveHandlers.delete(handler); };
+    },
+    loadNotebook: () => ipcRenderer.invoke("notes-load-notebook"),
+    saveNotebook: (notebook) => ipcRenderer.invoke("notes-save-notebook", notebook),
+    loadPage: (id) => ipcRenderer.invoke("notes-load-page", String(id)),
+    savePage: (page) => ipcRenderer.invoke("notes-save-page", page),
+    deletePage: (id) => ipcRenderer.invoke("notes-delete-page", String(id)),
+    // A picture's bytes (an ArrayBuffer or Uint8Array): { ok, name, width,
+    // height } once the main process has cleaned it and kept it.
+    addPicture: (bytes) => ipcRenderer.invoke("notes-add-picture", bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes),
+    // A journal day's study: minutes and what was practiced. Read-only.
+    studyDay: (date) => ipcRenderer.invoke("notes-study-day", String(date)),
+    studyProgress: () => ipcRenderer.invoke("notes-study-progress"),
+    // Restoring a backup: swap the notes in, then keep them or put the old
+    // ones back once the rest of the restore has worked or failed.
+    restoreBegin: (from) => ipcRenderer.invoke("notes-restore-begin", from),
+    restoreEnd: (keep) => ipcRenderer.invoke("notes-restore-end", keep === true),
+    // Markdown: one page, or with no page the whole notebook.
+    exportMarkdown: (pageId) => ipcRenderer.invoke("notes-export-markdown", pageId ? { pageId: String(pageId) } : {})
+  }),
+  // Notes beside Skoura: its own window. onChange(listener) hears
+  // { open } when it opens or closes; answerCatalogue(handler) gives it what
+  // can be linked; onOpenLink(handler) opens a link clicked there.
+  // Notes is closed while a marked test runs (main/notes-lock.js). set(owner,
+  // on) answers { ok, locked }; onChange(listener) hears { locked }.
+  notesLock: Object.freeze({
+    set: (owner, on) => ipcRenderer.invoke("notes-lock", String(owner), on === true),
+    settle: () => ipcRenderer.invoke("notes-lock-settle"),
+    state: () => ipcRenderer.invoke("notes-lock-state"),
+    onChange: (listener) => {
+      if (typeof listener !== "function") return () => {};
+      const heard = (_event, value) => listener({ locked: value?.locked === true });
+      ipcRenderer.on("notes-lock-changed", heard);
+      return () => { ipcRenderer.removeListener("notes-lock-changed", heard); };
+    }
+  }),
+  notesWindow: Object.freeze({
+    open: () => ipcRenderer.invoke("notes-window-open"),
+    close: () => ipcRenderer.invoke("notes-window-close"),
+    state: () => ipcRenderer.invoke("notes-window-state"),
+    // A section's Notes button while it is open: "openFor" (a Skoura link),
+    // "addGrammarPoint" or "openGrammarLog" opens that page there.
+    relay: (kind, value) => ipcRenderer.invoke("notes-window-relay", String(kind), value ?? null),
+    onChange: (listener) => {
+      if (typeof listener !== "function") return () => {};
+      const heard = (_event, value) => listener({ open: value?.open === true });
+      ipcRenderer.on("notes-window-changed", heard);
+      return () => { ipcRenderer.removeListener("notes-window-changed", heard); };
+    },
+    answerCatalogue: (handler) => {
+      if (typeof handler !== "function") return () => {};
+      const heard = async (_event, ticket) => {
+        try {
+          const entries = await handler();
+          ipcRenderer.send("notes-catalogue-answer", ticket, { ok: true, entries });
+        } catch {
+          ipcRenderer.send("notes-catalogue-answer", ticket, { ok: false });
+        }
+      };
+      ipcRenderer.on("notes-catalogue-request", heard);
+      return () => { ipcRenderer.removeListener("notes-catalogue-request", heard); };
+    },
+    onOpenLink: (handler) => {
+      if (typeof handler !== "function") return () => {};
+      const heard = (_event, ref) => handler(ref);
+      ipcRenderer.on("notes-open-link", heard);
+      return () => { ipcRenderer.removeListener("notes-open-link", heard); };
+    }
+  }),
   onBackgroundTick: (callback) => {
     ipcRenderer.on("background-tick", (_event, now) => callback(now));
   },

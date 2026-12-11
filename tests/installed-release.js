@@ -197,11 +197,11 @@ async function main() {
   process.stdout.write("  Normal installed launch verified.\n");
   const persisted = await debuggerClient.evaluate(`(() => {
     localStorage.setItem(${JSON.stringify(persistedKey)}, ${JSON.stringify(persistedValue)});
-    return window.desktop.persistStore({data:{${JSON.stringify(persistedKey)}:${JSON.stringify(persistedValue)}}});
+    return window.desktop.persistStore({changes:{${JSON.stringify(persistedKey)}:${JSON.stringify(persistedValue)}}});
   })()`);
   assert.equal(persisted?.ok, true, "Installed app could not persist study data.");
-  const dataFile = path.join(userDataDir, "study-desk-data.json");
-  await waitFor(() => fs.existsSync(dataFile), "Installed app did not create its durable data file.");
+  const dataFile = path.join(userDataDir, "study-data", "index.json");
+  await waitFor(() => fs.existsSync(dataFile), "Installed app did not create its study records.");
   process.stdout.write("  Durable installed-app persistence verified.\n");
   const installerSession = {
     id: "installed-sqlite-session",

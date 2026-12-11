@@ -68,9 +68,12 @@ function createWindowLifecycle({
 
   function close(window, event) {
     if (isQuitting()) return false;
+    // Quitting from the window's X: the window stays until Skoura has
+    // finished quitting (before-quit), so the page can still save its work.
     if (!shouldKeepRunning()) {
+      event.preventDefault();
       onQuitFromClose();
-      return false;
+      return true;
     }
     event.preventDefault();
     window.hide();
@@ -255,6 +258,8 @@ module.exports = {
   createQuitHandler,
   createGracefulBeforeQuit,
   writeAtomicJsonFile,
+  renameWithRetry,
+  RENAME_RETRY_DELAYS_MS,
   removeTemporaryFiles,
   createSnapshotWriter
 };

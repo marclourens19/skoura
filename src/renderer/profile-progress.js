@@ -65,10 +65,19 @@ function formatProfileStudyTime(seconds) {
   return rest ? `${profileNumber.format(hours)} h ${rest} min` : `${profileNumber.format(hours)} h`;
 }
 
+// One formatter for each set of options: making one is slow, and Profile
+// writes hundreds of dates a visit (the calendar, the charts' labels).
+const profileFormats = new Map();
+function profileDateFormat(options) {
+  const key = JSON.stringify(options);
+  if (!profileFormats.has(key)) profileFormats.set(key, new Intl.DateTimeFormat(undefined, options));
+  return profileFormats.get(key);
+}
+
 function profileDateLabel(dateKey, options = {}) {
   if (!profileInsights.validDateKey(dateKey)) return "Unknown date";
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat(undefined, {
+  return profileDateFormat({
     weekday: options.weekday || "short",
     day: "numeric",
     month: options.month || "short",
@@ -77,7 +86,7 @@ function profileDateLabel(dateKey, options = {}) {
 }
 
 function profileMonthName(year, month, style = "short") {
-  return new Intl.DateTimeFormat(undefined, { month: style }).format(new Date(year, month - 1, 1, 12));
+  return profileDateFormat({ month: style }).format(new Date(year, month - 1, 1, 12));
 }
 
 const profilePercent = (rate) => (rate === null || rate === undefined ? "–" : `${Math.round(rate * 100)}%`);
@@ -96,7 +105,7 @@ function profileLevelName(level) {
 // Every levelled section's sessions under its id. Kanji's lesson and review
 // days count as Kanji sessions.
 function profileStatPractices() {
-  const savedKanji = loadJson(KANJI_PRACTICE_KEY, null);
+  const savedKanji = readRecord(KANJI_PRACTICE_KEY);
   const vocabSessions = vocabRuntimeReady && vocabData?.foundation
     ? vocabData.foundation.sessions
     : loadJson(VOCAB_PRACTICE_KEY, null)?.foundation?.sessions || [];
@@ -114,7 +123,7 @@ function profileStatPractices() {
 // The daily snapshot with today measured now, so the counts never wait for
 // the next write. Nothing is saved here.
 function profileSnapshotNow(todayKey) {
-  const saved = loadJson(STUDY_SNAPSHOT_KEY, null);
+  const saved = readRecord(STUDY_SNAPSHOT_KEY, StudySnapshot.normalise);
   try {
     return StudySnapshot.record(saved, { dateKey: todayKey, now: Date.now(), measured: measureStudySnapshot(todayKey) });
   } catch {
@@ -130,7 +139,7 @@ function profileReviewDues(level) {
   const deck = JlptLevel.sectionsAt(level).includes("vocab") ? savedVocabDeck() : null;
   if (deck) dues.push(...VocabSrs.dues(deck));
   if (!JlptLevel.sectionsAt(level).includes("kanji")) return dues;
-  const srs = savedKanjiSrs(loadJson(KANJI_PRACTICE_KEY, null));
+  const srs = savedKanjiSrs(readRecord(KANJI_PRACTICE_KEY));
   if (srs.vacationSince) return dues;
   return dues.concat(Object.entries(srs.items || {})
     .filter(([, record]) => record && record.stage > 0 && record.stage < 9 && Number(record.dueAt) > 0)
@@ -164,8 +173,9 @@ function gatherProfileData() {
   const level = profileStatsLevel();
   const rows = ProfileStats.studyRows({ practices: profileStatPractices(), level });
   const snapshot = profileSnapshotNow(todayKey);
-  const levelRow = StudySnapshot.rowOn(snapshot, todayKey)?.levels?.[level] || null;
-  const snapshots = StudySnapshot.dates(snapshot).map((dateKey) => ({ dateKey, row: StudySnapshot.rowOn(snapshot, dateKey) }));
+  const snapshots = StudySnapshot.rows(snapshot);
+  // Where things stand today: the last row on or before today.
+  const levelRow = snapshots.filter((entry) => entry.dateKey <= todayKey).at(-1)?.row.levels?.[level] || null;
   return { todayKey, now: Date.now(), level, rows, levelRow, snapshots, dues: profileReviewDues(level) };
 }
 
@@ -403,7 +413,7 @@ function profilePeriodLabel(group, size) {
 
 const profileShortDate = (dateKey) => {
   const [year, month, day] = dateKey.split("-").map(Number);
-  return new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" }).format(new Date(year, month - 1, day, 12));
+  return profileDateFormat({ day: "numeric", month: "short" }).format(new Date(year, month - 1, day, 12));
 };
 
 // Dates under the bars: "Today" at today's end and a date every week or so
@@ -582,10 +592,28 @@ function makeProfileHeatmapLegend() {
 
 let profileCalendarDays = new Map();
 
+// Profile's width, kept as it changes: measuring it while Profile is being
+// drawn made the browser lay the page out at once. While Profile is away it
+// can't be measured, so the room beside it (the window's width less
+// Profile's, which reading costs no layout) is kept too: a window resized or
+// zoomed meanwhile then gives Profile's new width at once. If that guess is
+// off (the layout changed), the calendar is drawn again with as many weeks
+// as fit, before the page is shown.
+let profileScrollWidth = 0;
+let profileScrollBeside = 0;
+new ResizeObserver(() => {
+  const width = elements.profileScroll.clientWidth;
+  if (!width) return;
+  const changed = width !== profileScrollWidth;
+  profileScrollWidth = width;
+  profileScrollBeside = window.innerWidth - width;
+  if (changed && !elements.profileView.hidden && profileHeatmapNeedsRedraw()) redrawProfileCard("profileCalendarCard");
+}).observe(elements.profileScroll);
+
 // As many weeks as fit at the smallest readable square: a year on a wide
 // window, at least a quarter on the narrowest.
 function profileHeatmapWeeks() {
-  const width = elements.profileScroll.clientWidth;
+  const width = profileScrollWidth ? window.innerWidth - profileScrollBeside : elements.profileScroll.clientWidth;
   if (!width) return PROFILE_HEATMAP_WEEKS;
   // The card's padding and border, and the weekday column.
   const room = width - 46 - 32;

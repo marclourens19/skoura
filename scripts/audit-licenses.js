@@ -94,6 +94,29 @@ const engine = require("./voicevox-engine").inspectEngine();
 if (engine.present) {
   assert.deepEqual(engine.problems, [], `The prepared VOICEVOX engine needs attention: ${engine.problems.join("; ")}`);
 }
+// Third-party code bundled into src/vendor ships inside the app, so its
+// licences must ship with it: each bundle's header lists its packages and
+// their licence, each package's licence text is at the end of the bundle,
+// and THIRD_PARTY_NOTICES names every package at the same version.
+// (npm run test:licenses then rebuilds each bundle from its pinned packages.)
+const vendorDir = path.join(root, "src", "vendor");
+const vendorFiles = fs.existsSync(vendorDir) ? fs.readdirSync(vendorDir).filter((name) => name.endsWith(".js")) : [];
+assert.ok(vendorFiles.includes("notes-editor.js"), "The Notes editor bundle (src/vendor/notes-editor.js) is missing.");
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+for (const name of vendorFiles) {
+  const text = fs.readFileSync(path.join(vendorDir, name), "utf8");
+  const header = text.slice(0, text.indexOf("*/"));
+  const listed = [...header.matchAll(/^ \*\s+((?:@[\w.-]+\/)?[\w.-]+)\s+(\d+\.\d+\.\d+)\s+(\S+)\s*$/gm)]
+    .map(([, pkg, version, license]) => ({ pkg, version, license }));
+  assert.ok(listed.length, `src/vendor/${name} must list its packages in its header.`);
+  for (const { pkg, version, license } of listed) {
+    assert.ok(!forbidden.test(license), `src/vendor/${name} bundles ${pkg} under ${license}, which needs manual review.`);
+    assert.ok(text.includes(`/*! ${pkg} ${version} (${license})`), `src/vendor/${name} must carry ${pkg}'s licence text.`);
+    assert.ok(notices.includes(`${pkg} ${version}`), `THIRD_PARTY_NOTICES must name ${pkg} ${version} (bundled in src/vendor/${name}).`);
+    const pinned = manifest.devDependencies?.[pkg];
+    if (pinned) assert.equal(pinned, version, `package.json pins ${pkg} ${pinned} but src/vendor/${name} was built from ${version}.`);
+  }
+}
 assert.deepEqual(missing, [], `Packages without declared licences: ${missing.map(([name]) => name).join(", ")}`);
 assert.deepEqual(incompatible, [], `Dependencies need manual licence review: ${incompatible.map(([name, license]) => `${name} (${license})`).join(", ")}`);
 

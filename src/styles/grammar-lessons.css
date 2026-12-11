@@ -154,7 +154,6 @@
 .grammar-home,
 .grammar-unit-page { display: grid; align-content: start; gap: 18px; }
 
-
 .grammar-review-card {
   min-width: 0;
   margin-top: 4px;
@@ -436,14 +435,12 @@
 .grammar-unit-test .grammar-lock-line { color: var(--study-banner-muted); }
 .grammar-unit-test .button { flex: 0 0 auto; min-width: 150px; }
 
-
 .grammar-lessons-empty { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
 
 @container (max-width: 900px) {
   .grammar-lesson-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@container (max-width: 760px) {
-}
+
 @container (max-width: 640px) {
   .grammar-review-steps { grid-template-columns: minmax(0, 1fr); }
   .grammar-unit-grid { grid-template-columns: minmax(0, 1fr); }
@@ -489,10 +486,12 @@
 .button.grammar-lesson-end:hover,
 .button.grammar-lesson-end-compact:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
 .grammar-header-back { display: inline-flex; align-items: center; gap: 5px; padding-left: 9px; color: var(--accent-strong); }
+/* The lessons page by its exact path: a :has() that looks anywhere below
+   makes the whole window restyle each time anything is added. */
 .grammar-lesson-end-compact[hidden],
-.grammar-view:has(#grammarLessonsPage[hidden]) .grammar-lesson-end-compact { display: none; }
+.grammar-view:has(> #grammarReferenceFrame > #grammarScroll > #grammarLessonsPage[hidden]) .grammar-lesson-end-compact { display: none; }
 .grammar-page-header .topbar-actions { display: flex; align-items: center; gap: 10px; }
-.grammar-view:not(:has(#grammarLessonsPage[hidden])) .grammar-page-header.is-lesson-scrolled .grammar-section-tabs .section-tab { min-height: 34px; padding: 5px 11px; font-size: 13px; }
+.grammar-view:not(:has(> #grammarReferenceFrame > #grammarScroll > #grammarLessonsPage[hidden])) .grammar-page-header.is-lesson-scrolled .grammar-section-tabs .section-tab { min-height: 34px; padding: 5px 11px; font-size: 13px; }
 .grammar-lesson-end { flex: 0 0 auto; min-height: 36px; padding: 7px 15px; font-size: 13px; }
 
 /* Hero: the lesson's glyph in its colour, and what the lesson is. */
@@ -556,8 +555,8 @@
    scrolled away and the bar has taken its place. */
 .grammar-lesson-steps-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .button.grammar-lesson-steps-back { display: none; }
-.grammar-view.is-lesson-pinned:not(:has(#grammarLessonsPage[hidden])) .button.grammar-lesson-steps-back { display: inline-flex; }
-.grammar-view.is-lesson-pinned:not(:has(#grammarLessonsPage[hidden])) .grammar-page-header { display: none; }
+.grammar-view.is-lesson-pinned:not(:has(> #grammarReferenceFrame > #grammarScroll > #grammarLessonsPage[hidden])) .button.grammar-lesson-steps-back { display: inline-flex; }
+.grammar-view.is-lesson-pinned:not(:has(> #grammarReferenceFrame > #grammarScroll > #grammarLessonsPage[hidden])) .grammar-page-header { display: none; }
 .button.grammar-lesson-steps-back { flex: 0 0 auto; align-items: center; gap: 5px; min-height: 30px; padding: 4px 12px 4px 9px; }
 .grammar-lesson-steps-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 600; }
 .grammar-lesson-steps-label { min-width: 0; color: var(--text); overflow-wrap: anywhere; }
@@ -1443,7 +1442,6 @@
   .grammar-lesson-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-
 /* ---- Practice exercises (focus mode) ----------------------------------- */
 
 .grammar-practice-meaning { margin: 0; color: var(--text); font-size: 16px; font-weight: 600; text-align: center; }
@@ -1562,13 +1560,11 @@
 .grammar-practice-step { margin: 0; color: var(--text-soft); font-size: 14.5px; text-align: center; }
 .grammar-practice-step.is-wrong { color: var(--danger); }
 
-/* Big panels (the unit test, the lesson quiz, results, the My log and study
-   banners) are white inside with a thin border; small pills stay blue. */
+/* Big panels (the unit test, the lesson quiz, results, the study banner) are white inside with a thin border; small pills stay blue. */
 .grammar-unit-test,
 .grammar-lesson-section.grammar-lesson-practice,
 .grammar-results-hero,
 .kana-results-hero,
-.grammar-log-banner,
 .grammar-study-banner {
   --study-banner: var(--surface);
   --study-banner-tile: var(--accent-soft);

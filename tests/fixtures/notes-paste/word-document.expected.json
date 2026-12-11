@@ -1,0 +1,149 @@
+[
+  {
+    "type": "heading",
+    "attrs": {
+      "level": 1
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Week 3 study plan"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "This week I want to finish the "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "strong"
+        ],
+        "text": "て-form"
+      },
+      {
+        "type": "text",
+        "text": " lessons and review "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "em"
+        ],
+        "text": "Unit 2"
+      },
+      {
+        "type": "text",
+        "text": "."
+      }
+    ]
+  },
+  {
+    "type": "bullet_list",
+    "content": [
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Lesson 45: linking actions"
+              }
+            ]
+          },
+          {
+            "type": "bullet_list",
+            "content": [
+              {
+                "type": "list_item",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Read the examples aloud"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Lesson 46: 〜てから"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "ordered_list",
+    "attrs": {
+      "order": 1
+    },
+    "content": [
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday: kana drill"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Tuesday: "
+              },
+              {
+                "type": "text",
+                "marks": [
+                  "underline"
+                ],
+                "text": "listening"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "Ask about 食べてください in class."
+      }
+    ]
+  }
+]

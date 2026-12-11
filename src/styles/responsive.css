@@ -75,8 +75,9 @@
 }
 
 /* Shorter windows keep the same sidebar with slightly smaller rows, so every
-   destination (eleven rows, with Exam) stays visible without a scrollbar. */
-@media (max-height: 800px) {
+   destination (twelve rows, with Notes and Exam) stays visible without a
+   scrollbar. Each step starts where the larger rows stop fitting. */
+@media (max-height: 840px) {
   .app-sidebar { padding-top: 18px; padding-bottom: 14px; }
   .sidebar-head { margin-bottom: 6px; }
   .level-trigger { height: 54px; }
@@ -95,7 +96,7 @@
 /* A 640px-tall Windows window has roughly 578px of usable content after its
    native title bar. Keep every navigation destination visible at the app's
    supported minimum instead of letting focus scroll the entire document. */
-@media (max-height: 660px) {
+@media (max-height: 715px) {
   .app-sidebar { padding: 12px 12px 10px; }
   .level-picker-label { padding: 0 8px 4px; font-size: 10px; }
   .level-trigger { height: 46px; padding-right: 8px; padding-left: 6px; gap: 8px; border-radius: 12px; }
@@ -103,7 +104,7 @@
   .sidebar-nav { margin-top: 12px; }
   .sidebar-label { padding: 0 8px 4px; font-size: 10px; }
   .sidebar-item + .sidebar-label { margin-top: 7px; }
-  .sidebar-item { height: 38px; padding-right: 8px; padding-left: 8px; gap: 10px; border-radius: 11px; font-size: 14px; }
+  .sidebar-item { height: 36px; padding-right: 8px; padding-left: 8px; gap: 10px; border-radius: 11px; font-size: 14px; }
   .sidebar-item + .sidebar-item { margin-top: 1px; }
   .sidebar-icon,
   .sidebar-icon.kana-blitz-mark { width: 30px; height: 30px; flex-basis: 30px; }
@@ -119,7 +120,7 @@
 
 /* Large text reduces the effective CSS viewport. Keep the complete navigation
    available without introducing a second scrollbar inside the sidebar. */
-@media (max-height: 560px) {
+@media (max-height: 572px) {
   .app-sidebar { padding: 5px 10px 4px; }
   .level-picker-label { padding: 0 7px 1px; font-size: 7px; }
   .level-trigger { height: 32px; padding-right: 7px; padding-left: 7px; gap: 6px; }

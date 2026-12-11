@@ -179,7 +179,15 @@
   // copied or selected, and the page goes black whenever Skoura isn't the
   // active window (renderer/screen-guard.js, shared with the Kana Test).
   let guarded = false;
+  // Notes is closed from a sitting's first cover to its Score Report, for
+  // practice papers too (renderer/notes-lock.js).
+  let notesClosed = false;
   function syncGuard(state = focus.state) {
+    const closeNotes = Boolean(sitting && state === "practice");
+    if (closeNotes !== notesClosed) {
+      notesClosed = closeNotes;
+      void root.NotesLock?.set("exam", closeNotes);
+    }
     const want = Boolean(sitting && sitting.mode === "certification" && state === "practice");
     if (want === guarded) return;
     guarded = want;
@@ -732,7 +740,7 @@
       [`この テストの じかんは ${fullWidth(section.seconds / 60)}ぷんです。`, `This section has ${section.seconds / 60} minutes and ${count} questions.`],
       ["こたえは かいとうようしに マークして ください。", "Mark each answer on the answer sheet. You can change an answer until the section ends."],
       ["じかんに なったら、この テストは おわりです。", "When time is up, the section ends and your answers are handed in."]
-    ]).forEach(([ja, en]) => {
+    ]).concat([["テストが おわるまで ノートは ひらけません。", "Skoura Notes is closed until the test ends."]]).forEach(([ja, en]) => {
       const item = make("li");
       item.append(japanese("span", "n5-exam-note-ja", ja), make("span", "n5-exam-note-en", en));
       list.append(item);

@@ -102,7 +102,10 @@ async function run() {
   `);
   assert.equal(await js("return JapaneseVoice.available()"), true, "the voice is on");
   assert.equal(engine.status().state, "idle", "the engine hasn't started: every click is a cold one");
-  assert.ok(await js("return SpeechAudio.count() > 10000 && VocabAudio.count() > 5000"), "the app loads both clip lists at startup");
+  // The clip lists aren't loaded for Today, only before a section that
+  // speaks is shown (feature-loader.js ensureSpeechClips).
+  assert.equal(await js("return Boolean(window.SpeechAudio || window.VocabAudio)"), false, "Today loads no clip lists");
+  assert.ok(await js("await showView('kana'); await showView('dashboard'); return SpeechAudio.count() > 10000 && VocabAudio.count() > 5000"), "opening a section that speaks loads both clip lists");
   const results = [];
   const record = (place, voice, speed, click) => results.push({ place, voice, speed, click });
   // A clip of either set, in this voice at this speed.

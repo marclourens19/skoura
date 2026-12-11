@@ -1,5 +1,67 @@
 # Changelog
 
+## 0.3.0
+
+- **Notes, a study notebook inside Skoura:**
+  - **Notes** in the sidebar, under Today. Pages of your own, in sections
+    you name, with pages inside pages, **Favorites** and a **Trash** that
+    keeps deleted pages until you delete them forever.
+  - Blocks from the `/` menu or the + beside a line: text, headings, lists,
+    to-dos, callouts, toggles, quotes, dividers, pages and pictures, with
+    Markdown shortcuts that work with Japanese input on too. Bold, italic,
+    underline, strike, highlight and code.
+  - Furigana over any kanji (`Ctrl+Shift+F`), and search that finds
+    readings: typing たべる finds 食べる.
+  - Links into Skoura: type `@` to link any lesson, unit, test, kana row,
+    kanji, word, book or the Exam, or add a Lesson, Word or Kanji card.
+    A link opens it in Skoura, and never skips Grammar's order.
+  - A **Notes** button in Grammar lessons, on Vocab cards, in Kanji entries
+    and in Reading books opens your page about it, made for you the first
+    time.
+  - A **Journal** with a page for each day you write, what you studied in
+    Skoura that day, and a month view.
+  - **Study plans**: an exam date, tasks for each section with due dates,
+    Table, Board and Calendar views, and **Fill from my progress**, which
+    suggests tasks from what you've done.
+  - **Open beside Skoura** opens Notes in its own window, sharing the
+    screen with Skoura so your page stays in view while you study.
+  - Your own pictures (PNG, JPEG, WebP, GIF or BMP, up to 20 MB). Pictures
+    from Skoura's lessons, cards and books can't be copied into a note.
+  - **Export as Markdown** saves a page, with its pictures, as a `.md`
+    file.
+  - Notes closes while a marked quiz, test or exam runs, and opens again
+    when the results show.
+  - Saved as you type, at least every two seconds while you keep typing.
+    Notes are in every backup, with their pictures, and in the automatic
+    daily backups. A damaged page file is put aside, never deleted.
+  - Light and dark themes, display scaling, and full keyboard and screen
+    reader use.
+- **Grammar's My log is now the Grammar log in Notes:** each point you kept
+  moved once, as its own page with its example, note and fuzzy or solid
+  tag. **Add to Grammar log** on a Dictionary entry, and **Open Grammar log**
+  on the Lessons tab, open it. Grammar has three tabs: Lessons, Dictionary
+  and Resources.
+- **Settings → Data & backup** lists **Notes** under **Included in a
+  backup**, in place of Grammar notes.
+- **Welcome** says Skoura Alpha v0.3 and shows Notes and Anki Stats beside
+  the other sections, and its guide, How Skoura works, is clearer: start on
+  Today, learn one step at a time, a little every day, keep your notes in
+  Notes, and see how far you've come.
+- **Faster after a long history:**
+  - Profile opens at once. With ten years of study behind it, it could take
+    more than a minute.
+  - Skoura starts with about a third of the code it loaded before, and
+    Grammar's lessons load only when you open Grammar.
+  - Switching sections no longer stalls while the page is measured again.
+  - Saving an answer writes only what changed, instead of every record you
+    have.
+- **How your study is saved:** each part of your study is now its own file,
+  so a save writes only the parts that changed and always lands whole. The
+  data file earlier versions wrote is moved in on the first start and then
+  left as it was. Backups keep their format and still restore in 0.2.x.
+- **Electron 45.7.0:** Skoura runs on Electron 45.7.0 (it was 45.6.1), with
+  Chromium 156.0.8078.129, Node.js 24.23.0 and their newest security fixes.
+
 ## 0.2.4
 
 - **Pictures packed for Skoura only:** the いらすとや pictures, and the pages

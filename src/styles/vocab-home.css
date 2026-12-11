@@ -100,7 +100,7 @@
 /* ---- Dictionary and My decks ---------------------------------------------------- */
 
 /* The Dictionary uses Grammar's dictionary classes (grammar-library-*), and
-   My decks Grammar's empty My log (grammar-log-empty), as they are. A word's
+   My decks Grammar's empty-state card (grammar-log-empty), as they are. A word's
    card doesn't open anything yet, so it has no hover. */
 .vh-dictionary { display: grid; align-content: start; gap: 18px; }
 /* The empty My decks card's tilted tiles keep clear of its edges. */

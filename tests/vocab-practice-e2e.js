@@ -110,7 +110,12 @@ app.whenReady().then(async () => {
     await answerWith(await meaningOf(question.id));
   }
   check(await js(`${practice}.state()==='practice'`), "40 answers in, the endless round is still going");
-  check(seen.size === 12, "every selected word comes up");
+  // An endless round picks each word at random, weighted, so 40 answers can
+  // miss one of the 12 by chance (about one round in four, simulated); it
+  // never strays outside them and moves across most. "Every word once"
+  // below is the round that must show them all.
+  check([...seen].every((id) => lessonIds.learned.includes(id)), "only the selected words come up");
+  check(seen.size >= 8, `and most of them, picked at random (${seen.size} of 12)`);
   check(cameBackAt > missedAt && cameBackAt - missedAt <= 6, `a missed word comes back a few questions later (${missedAt} → ${cameBackAt})`);
   check(await js(`${$("#vocabWordPracticeScore")}.textContent==='39/40'`), "the score counts first attempts only");
   const progress = await js(`(()=>{const saved=WordProgress.normalise(JSON.parse(localStorage.getItem(WORD_PROGRESS_KEY)));return ${JSON.stringify(lessonIds.learned)}.reduce((sum,id)=>sum+(WordProgress.knowPart(saved,id)?.correct||0)+(WordProgress.knowPart(saved,id)?.incorrect||0),0)})()`);

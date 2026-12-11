@@ -22,6 +22,7 @@ const readingShelf = (() => {
   const narrationAudio = document.querySelector("#readingNarrationAudio");
   const narrationStatus = document.querySelector("#readingNarrationStatus");
   const saveEpub = document.querySelector("#readingSaveEpub");
+  const notesButton = document.querySelector("#readingNotes");
   const narrationButton = window.JapaneseVoice.speakerButton({ label: "Play narration", className: "reading-listen" });
   narrationButton.id = "readingPlayNarration";
   narrationButton.hidden = true;
@@ -609,6 +610,24 @@ const readingShelf = (() => {
     void showPage(saved.pagesRead === book.pages ? 1 : saved.lastPage, saved.pagesRead);
   }
 
+  // A book by its id, as a note's link opens it.
+  async function openBookById(id) {
+    try {
+      await loadBooks();
+    } catch {
+      return false;
+    }
+    const book = books.find((each) => each.id === id);
+    if (!book) return false;
+    if (!shelfRendered) {
+      renderBooks();
+      shelfRendered = true;
+    }
+    if (current) returnToShelf();
+    openBook(book, cards.get(book.id).button);
+    return true;
+  }
+
   function returnToShelf() {
     if (!current) return;
     stopNarration();
@@ -691,6 +710,10 @@ const readingShelf = (() => {
   }
 
   back.addEventListener("click", returnToShelf);
+  // The learner's page about this book in Notes (navigation-controller.js).
+  notesButton.addEventListener("click", () => {
+    if (current) openNotesFor({ type: "book", id: String(current.book.id), label: current.book.title });
+  });
   narrationButton.addEventListener("click", playNarration);
   narrationAudio.addEventListener("play", () => {
     listening = true;
@@ -783,5 +806,5 @@ const readingShelf = (() => {
     event.preventDefault();
   });
 
-  return { activate, deactivate: stopNarration, prepareProgress, progressSummary };
+  return { activate, deactivate: stopNarration, prepareProgress, progressSummary, openBookById };
 })();

@@ -536,7 +536,34 @@
     };
   }
 
+  // The deck's own settings (Vocab Home's cog), from what was saved: new
+  // words a day, the most reviews a day, the desired retention, whether a
+  // card says its word when the answer shows, and the font of the word and
+  // sentence on cards, each one of its choices or its default. Defaults
+  // follow the guide: 10 new a day, reviews never hidden, 90% retention.
+  // Today reads them as well, to count the day's cards.
+  const DECK_SETTING_CHOICES = Object.freeze({
+    newPerDay: Object.freeze([0, 5, 10, 15, 20, 30, 50]),
+    maxReviews: Object.freeze([50, 100, 200, 500, 9999]),
+    retention: Object.freeze([0.8, 0.85, 0.9, 0.95]),
+    cardFont: Object.freeze(["rounded", "gothic", "ud", "mincho", "textbook"])
+  });
+  const DECK_SETTING_DEFAULTS = Object.freeze({ newPerDay: 10, maxReviews: 9999, retention: 0.9, autoplay: true, cardFont: "rounded" });
+  function deckSettings(saved) {
+    const value = saved && typeof saved === "object" ? saved : {};
+    const pick = (key) => DECK_SETTING_CHOICES[key].includes(Number(value[key])) ? Number(value[key]) : DECK_SETTING_DEFAULTS[key];
+    const pickText = (key) => DECK_SETTING_CHOICES[key].includes(value[key]) ? value[key] : DECK_SETTING_DEFAULTS[key];
+    return {
+      newPerDay: pick("newPerDay"),
+      maxReviews: pick("maxReviews"),
+      retention: pick("retention"),
+      autoplay: typeof value.autoplay === "boolean" ? value.autoplay : DECK_SETTING_DEFAULTS.autoplay,
+      cardFont: pickText("cardFont")
+    };
+  }
+
   return Object.freeze({
+    DECK_SETTING_CHOICES, DECK_SETTING_DEFAULTS, deckSettings,
     DEFAULTS, RATING, W, STAGE_NUMBER, figures, daySessions, reviewDays, dues, milestoneFacts, MATURE_STEPS,
     retrievability, intervalFor, dayNumber, dayStart, label, when,
     answer, preview, normalise, record, today, nextCard, nextDue, forecast, reviewStats, history, weekPace, UNTIMED_ANSWER, stages, stageOf, MATURE_DAYS, KNOWN_DAYS, MAX_TOOK

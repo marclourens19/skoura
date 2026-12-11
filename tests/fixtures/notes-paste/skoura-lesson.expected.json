@@ -1,0 +1,102 @@
+[
+  {
+    "type": "heading",
+    "attrs": {
+      "level": 1
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Linking actions with て"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "ruby",
+        "attrs": {
+          "rt": "あさ"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "朝"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "ごはんを"
+      },
+      {
+        "type": "ruby",
+        "attrs": {
+          "rt": "た"
+        },
+        "marks": [
+          "strong"
+        ],
+        "content": [
+          {
+            "type": "text",
+            "text": "食"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "marks": [
+          "strong"
+        ],
+        "text": "べて"
+      },
+      {
+        "type": "text",
+        "text": "、"
+      },
+      {
+        "type": "ruby",
+        "attrs": {
+          "rt": "がっこう"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "学校"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "に"
+      },
+      {
+        "type": "ruby",
+        "attrs": {
+          "rt": "い"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "行"
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "text": "きます。"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "I eat breakfast and go to school."
+      }
+    ]
+  }
+]

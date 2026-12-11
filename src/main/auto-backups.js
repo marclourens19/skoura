@@ -44,7 +44,9 @@ function readRecord(text, maxSchema) {
   return { schema: parsed.schema, savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : null, data };
 }
 
-function createAutoBackups({ directory, dataFile, maxBytes, schema, io = fs, now = () => new Date() }) {
+// readCurrent, if given, gives the data as it stands, in the data file's
+// shape (the study records' snapshotText), in place of reading dataFile.
+function createAutoBackups({ directory, dataFile, readCurrent = null, maxBytes, schema, io = fs, now = () => new Date() }) {
   // The day a backup was last taken (or found), so most saves cost nothing.
   let backedUpDay = null;
 
@@ -109,13 +111,19 @@ function createAutoBackups({ directory, dataFile, maxBytes, schema, io = fs, now
         if (error?.code !== "ENOENT") throw error;
       }
       let text;
-      try {
-        const stats = await io.stat(dataFile);
-        if (!stats.isFile() || stats.size > maxBytes) return { skipped: "no valid data file" };
-        text = await io.readFile(dataFile, "utf8");
-      } catch (error) {
-        if (error?.code === "ENOENT") return { skipped: "no data file yet" };
-        throw error;
+      if (readCurrent) {
+        text = await readCurrent();
+        if (typeof text !== "string") return { skipped: "no data file yet" };
+        if (Buffer.byteLength(text, "utf8") > maxBytes) return { skipped: "no valid data file" };
+      } else {
+        try {
+          const stats = await io.stat(dataFile);
+          if (!stats.isFile() || stats.size > maxBytes) return { skipped: "no valid data file" };
+          text = await io.readFile(dataFile, "utf8");
+        } catch (error) {
+          if (error?.code === "ENOENT") return { skipped: "no data file yet" };
+          throw error;
+        }
       }
       if (!readRecord(text, schema)) return { skipped: "no valid data file" };
       await io.mkdir(directory, { recursive: true });

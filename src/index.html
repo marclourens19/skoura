@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: skoura-picture:; media-src 'self' data:; object-src 'none'; base-uri 'none';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: skoura-picture: skoura-note-file:; media-src 'self' data:; object-src 'none'; base-uri 'none';" />
     <title>Skoura</title>
     <link rel="icon" href="../assets/app/app-icon-32.png" />
     <script src="renderer/theme-init.js"></script>
@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="styles/grammar-lessons.css" />
     <link rel="stylesheet" href="styles/vocab-home.css" />
     <link rel="stylesheet" href="styles/practice.css" />
+    <link rel="stylesheet" href="styles/notes.css" />
     <link rel="stylesheet" href="styles/accessibility.css" />
     <link rel="stylesheet" href="styles/responsive.css" />
   </head>
@@ -72,6 +73,12 @@
               <img class="dashboard-app-icon" src="../assets/icons/dashboard.png" alt="" />
             </span>
             <span>Today</span>
+          </button>
+          <button id="notesNav" class="sidebar-item" type="button">
+            <span class="sidebar-icon">
+              <img class="notes-app-icon" src="../assets/icons/notes.png" alt="" />
+            </span>
+            <span>Notes</span>
           </button>
           <button id="ankiStatsNav" class="sidebar-item" type="button">
             <span class="sidebar-icon anki-brand-mark">
@@ -718,6 +725,9 @@
         </header>
       </section>
 
+      <!-- Notes fills the whole area right of the sidebar; notes-area.js draws it. -->
+      <section id="notesView" class="view-panel study-theme notes-view" aria-label="Notes" hidden></section>
+
       <section id="readingView" class="view-panel study-theme reading-view" aria-label="Reading" hidden>
         <div id="readingShelf" class="reading-shelf">
           <header class="topbar page-header grammar-page-header reading-shelf-header">
@@ -788,6 +798,7 @@
               <p id="readingExportStatus" class="reading-book-status" role="status" hidden></p>
             </div>
             <div class="topbar-actions reading-header-actions">
+              <button id="readingNotes" class="button settings-button notes-section-button" type="button" aria-label="Open this book's page in Notes" data-tooltip="Open this book's page in Notes"><img src="../assets/icons/notes.png" alt="" draggable="false" />Notes</button>
               <button id="readingBack" class="button button-secondary grammar-lesson-end-compact" type="button" aria-keyshortcuts="Escape">Back to bookshelf</button>
               <button id="readingSaveEpub" class="button button-secondary grammar-lesson-end-compact" type="button" hidden>Save EPUB</button>
               <div id="readingFitControls" class="section-tabs study-section-tabs grammar-section-tabs" role="group" aria-label="Page fit">
@@ -831,12 +842,11 @@
           <div class="page-heading">
             <span class="eyebrow">Practice</span>
             <h1>Grammar</h1>
-            <p>Learn why the grammar works, look up any N5 point, and keep your own notes.</p>
+            <p>Learn why the grammar works and look up any N5 point. Your own notes live in Notes.</p>
           </div>
           <div class="topbar-actions">
             <div class="vocab-mode-tabs section-tabs study-section-tabs grammar-section-tabs" role="tablist" aria-label="Grammar section">
               <button id="grammarLessonsTab" class="vocab-mode-tab section-tab active" type="button" role="tab" aria-selected="true" aria-controls="grammarLessonsPage">Lessons</button>
-              <button id="grammarLogTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="grammarLogPage">My log</button>
               <button id="grammarLibraryTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="grammarLibraryPage">Dictionary</button>
               <button id="grammarResourcesTab" class="vocab-mode-tab section-tab" type="button" role="tab" aria-selected="false" aria-controls="grammarResourcesPage">Resources</button>
             </div>
@@ -848,9 +858,6 @@
             <div id="grammarLessonsPage" class="grammar-lessons-page" role="tabpanel" aria-labelledby="grammarLessonsTab"></div>
             <div id="grammarResourcesPage" role="tabpanel" aria-labelledby="grammarResourcesTab" hidden>
               <div id="grammarResources"></div>
-            </div>
-            <div id="grammarLogPage" role="tabpanel" aria-labelledby="grammarLogTab" hidden>
-              <div id="grammarLogContent"></div>
             </div>
             <div id="grammarLibraryPage" class="grammar-library-page" role="tabpanel" aria-labelledby="grammarLibraryTab" hidden>
               <div class="grammar-library-search-row">
@@ -1136,7 +1143,7 @@
                       <li>Vocab deck</li>
                       <li>Reading progress</li>
                       <li>Milestones</li>
-                      <li>Grammar notes</li>
+                      <li>Notes</li>
                       <li>Anki history</li>
                     </ul>
                   </div>
@@ -1682,7 +1689,7 @@
                       <div class="settings-row"><span class="settings-row-copy"><strong>Every kana once</strong><small>Then a few words. Type each one in rōmaji and press Enter.</small></span><span class="settings-card-meta exam-about-meta">114 or 127 items</span></div>
                       <div class="settings-row"><span class="settings-row-copy"><strong>Time</strong><small>A blank or late answer counts as wrong, and there's no going back.</small></span><span class="settings-card-meta exam-about-meta">10 s each</span></div>
                       <div class="settings-row"><span class="settings-row-copy"><strong>To pass</strong><small>Each script is passed on its own, and a pass is kept for good.</small></span><span class="settings-card-meta exam-about-meta">90%</span></div>
-                      <div class="settings-row"><span class="settings-row-copy"><strong>Screen guard</strong><small>While an item is on screen, screenshots and screen recordings of Skoura show only black, text can't be copied, and Skoura goes black whenever you're away from it.</small></span></div>
+                      <div class="settings-row"><span class="settings-row-copy"><strong>Screen guard</strong><small>While an item is on screen, screenshots and screen recordings of Skoura show only black, text can't be copied, and Skoura goes black whenever you're away from it. Skoura Notes is closed until the test ends.</small></span></div>
                       <div class="settings-row"><span class="settings-row-copy"><strong>Leaving Skoura</strong><small>Stay in Skoura while an item is on screen. Leaving it (another window, a notification, the tray icon, minimising, the lock screen or sleep) once gives a warning; a second time ends the test as a fail. Turn on Do not disturb before you start.</small></span><span class="settings-card-meta exam-about-meta">1 warning</span></div>
                       <div class="settings-row"><span class="settings-row-copy"><strong>Ending early</strong><small>Ending the test or closing Skoura counts as a fail.</small></span></div>
                       <div class="settings-row"><span class="settings-row-copy"><strong>After a fail</strong><small>That test can be taken again after an hour. Practice stays open.</small></span><span class="settings-card-meta exam-about-meta">1 hour</span></div>
@@ -2047,7 +2054,7 @@
             <header class="welcome-head welcome-hero">
               <span class="welcome-hero-icon"><img src="../assets/icons/dashboard.png" alt="" /></span>
               <span>
-                <h2 id="welcomeIntroTitle" tabindex="-1" autofocus>Welcome to Skoura Alpha v0.2</h2>
+                <h2 id="welcomeIntroTitle" tabindex="-1" autofocus>Welcome to Skoura Alpha v0.3</h2>
                 <p class="welcome-lead">Skoura is a free Japanese study desk for your PC: a daily study plan and a full SJP-5 course, all kept on this computer. Skoura teaches Japanese all the way to SJP-1, which prepares you for the JLPT N1. SJP-5 (JLPT N5) is available now; SJP-4 to SJP-1 are on the way.</p>
               </span>
             </header>
@@ -2059,9 +2066,24 @@
                 <small>Daily tasks and reminders</small>
               </li>
               <li class="welcome-feature">
+                <img src="../assets/icons/notes.png" alt="" />
+                <strong>Notes</strong>
+                <small>Pages, a journal and study plans</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/anki.png" alt="" />
+                <strong>Anki Stats</strong>
+                <small>Your Anki reviews, if you use Anki</small>
+              </li>
+              <li class="welcome-feature">
                 <img src="../assets/icons/kana-blitz.png" alt="" />
                 <strong>Kana</strong>
                 <small>Hiragana and katakana drills</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/grammar.png" alt="" />
+                <strong>Grammar</strong>
+                <small>Lessons, quizzes and tests</small>
               </li>
               <li class="welcome-feature">
                 <img src="../assets/icons/vocab.png" alt="" />
@@ -2074,24 +2096,19 @@
                 <small>N5 kanji lessons and reviews</small>
               </li>
               <li class="welcome-feature">
-                <img src="../assets/icons/grammar.png" alt="" />
-                <strong>Grammar</strong>
-                <small>Lessons, quizzes and tests</small>
-              </li>
-              <li class="welcome-feature">
                 <img src="../assets/icons/reading.png" alt="" />
                 <strong>Reading</strong>
                 <small>Short illustrated books</small>
               </li>
               <li class="welcome-feature">
-                <img src="../assets/icons/profile.png" alt="" />
-                <strong>Profile</strong>
-                <small>Statistics and milestones</small>
-              </li>
-              <li class="welcome-feature">
                 <img src="../assets/icons/exam.png" alt="" />
                 <strong>Exam</strong>
                 <small>N5 practice tests and the SJP-5 exam</small>
+              </li>
+              <li class="welcome-feature">
+                <img src="../assets/icons/profile.png" alt="" />
+                <strong>Profile</strong>
+                <small>Statistics and milestones</small>
               </li>
             </ul>
             <aside class="welcome-notice" aria-labelledby="welcomeNoticeTitle">
@@ -2144,23 +2161,23 @@
             <ol class="settings-card welcome-card welcome-guide">
               <li class="welcome-guide-row">
                 <span class="welcome-guide-number" aria-hidden="true">1</span>
-                <span class="welcome-guide-copy"><strong>Daily tasks for your level</strong><small>Skoura gives you a daily routine for the level you choose, or you can make your own tasks. They’re waiting on Today.</small></span>
+                <span class="welcome-guide-copy"><strong>Start each day on Today</strong><small>Pick a level and Skoura fills Today with a daily plan, or add your own tasks. A task opens the right lesson, and many tick themselves off.</small></span>
               </li>
               <li class="welcome-guide-row">
                 <span class="welcome-guide-number" aria-hidden="true">2</span>
-                <span class="welcome-guide-copy"><strong>Open a task to study</strong><small>Each task takes you to the right section, and many tick themselves off when you finish.</small></span>
+                <span class="welcome-guide-copy"><strong>Learn one step at a time</strong><small>Start with Kana, then Grammar’s units in order. Vocab and Kanji add new words a few at a time.</small></span>
               </li>
               <li class="welcome-guide-row">
                 <span class="welcome-guide-number" aria-hidden="true">3</span>
-                <span class="welcome-guide-copy"><strong>A little every day</strong><small>Vocab and Kanji bring each word back just before you’d forget it, so short daily sessions go a long way.</small></span>
+                <span class="welcome-guide-copy"><strong>A little every day</strong><small>Vocab and Kanji bring each word back just before you’d forget it, so fifteen minutes a day goes a long way.</small></span>
               </li>
               <li class="welcome-guide-row">
                 <span class="welcome-guide-number" aria-hidden="true">4</span>
-                <span class="welcome-guide-copy"><strong>Follow your progress</strong><small>Profile shows your statistics, study calendar and milestones.</small></span>
+                <span class="welcome-guide-copy"><strong>Keep your notes in Notes</strong><small>Write pages, keep a journal and plan your study. Type @ to link a lesson, or open Notes beside Skoura.</small></span>
               </li>
               <li class="welcome-guide-row">
                 <span class="welcome-guide-number" aria-hidden="true">5</span>
-                <span class="welcome-guide-copy"><strong>Your data stays on this PC</strong><small>Nothing is sent online, except when you take the SJP-5 exam. Change your routine, theme and reminders, or export a backup, in Settings.</small></span>
+                <span class="welcome-guide-copy"><strong>See how far you’ve come</strong><small>Profile shows your statistics and milestones. All of it stays on this PC, except the SJP-5 exam.</small></span>
               </li>
             </ol>
           </div>
@@ -2259,55 +2276,6 @@
       </form>
     </dialog>
 
-    <dialog id="grammarEntryDialog" class="settings-dialog study-theme grammar-dialog grammar-entry-dialog" aria-labelledby="grammarEntryTitle">
-      <form id="grammarEntryForm" class="grammar-entry-form" method="dialog" novalidate>
-        <div class="grammar-entry-main">
-          <span class="grammar-dialog-eyebrow">My log</span>
-          <h2 id="grammarEntryTitle">Add a grammar point</h2>
-          <p class="grammar-entry-intro">Your own words. Nothing here is graded.</p>
-          <label class="grammar-field">
-            <span>Pattern</span>
-            <input id="grammarEntryPattern" type="text" maxlength="120" placeholder="e.g. 〜ている" required autocomplete="off" />
-          </label>
-          <p id="grammarEntryPatternError" class="grammar-entry-error" role="alert" hidden>Add the pattern first.</p>
-          <p id="grammarEntryMatch" class="grammar-entry-match" hidden></p>
-          <label class="grammar-field">
-            <span>Your example sentence</span>
-            <textarea id="grammarEntryExample" rows="2" maxlength="500" placeholder="Write a sentence that uses it"></textarea>
-          </label>
-          <label class="grammar-field">
-            <span>Note <small>(optional)</small></span>
-            <textarea id="grammarEntryNote" rows="2" maxlength="1000" placeholder="What it means, when to use it, anything to remember" aria-describedby="grammarEntryNoteCount"></textarea>
-            <span id="grammarEntryNoteCount" class="grammar-entry-count">0 / 1000</span>
-          </label>
-          <div class="grammar-field">
-            <span id="grammarEntrySourceLabel">Where from</span>
-            <input id="grammarEntrySource" type="hidden" value="skoura-lesson" />
-            <div id="grammarEntrySources" class="grammar-chip-group" role="radiogroup" aria-labelledby="grammarEntrySourceLabel"></div>
-          </div>
-          <div class="grammar-field">
-            <span id="grammarEntryFeelLabel">How does it feel?</span>
-            <div class="grammar-confidence-toggle" role="group" aria-labelledby="grammarEntryFeelLabel">
-              <button type="button" id="grammarEntryFuzzy" class="grammar-confidence-option" data-confidence="fuzzy"><strong>Still fuzzy</strong><span>Show it in Review fuzzy ones</span></button>
-              <button type="button" id="grammarEntrySolid" class="grammar-confidence-option" data-confidence="solid"><strong>Feels solid</strong><span>I can use it without thinking</span></button>
-            </div>
-          </div>
-        </div>
-        <aside class="grammar-entry-preview" aria-label="Preview">
-          <span class="grammar-dialog-eyebrow is-muted">Preview</span>
-          <div id="grammarEntryPreview" class="grammar-log-card is-preview"></div>
-          <p class="grammar-entry-preview-note">The pattern in your sentence is picked out automatically, so you can spot it at a glance in your log.</p>
-        </aside>
-        <div class="grammar-entry-actions">
-          <button type="button" id="grammarEntryDelete" class="button button-secondary grammar-entry-delete" hidden>Delete</button>
-          <div class="grammar-entry-actions-main">
-            <button type="button" id="grammarEntryCancel" class="button button-secondary">Cancel</button>
-            <button type="submit" id="grammarEntrySave" class="button grammar-button-primary">Save to my log</button>
-          </div>
-        </div>
-      </form>
-    </dialog>
-
     <dialog id="grammarDetailDialog" class="settings-dialog study-theme grammar-dialog grammar-detail-dialog" aria-labelledby="grammarDetailPattern">
       <div class="grammar-detail-shell">
         <aside class="grammar-detail-side">
@@ -2319,7 +2287,7 @@
           <p id="grammarDetailMeaning" class="grammar-detail-meaning">Action in progress</p>
           <div class="grammar-detail-side-foot">
             <p id="grammarDetailLogState" class="grammar-detail-log-state" hidden></p>
-            <button id="grammarDetailSave" class="button grammar-button-primary" type="button">Save to my log</button>
+            <button id="grammarDetailSave" class="button grammar-button-primary" type="button">Add to Grammar log</button>
           </div>
         </aside>
         <div class="grammar-detail-main">
@@ -2600,11 +2568,11 @@
     <script src="shared/anki-timeline.js"></script>
     <script src="shared/anki-analysis.js"></script>
     <script src="shared/kanji-radicals-data.js"></script>
-    <script src="shared/kanji-strokes-data.js"></script>
     <script src="shared/illustrations-data.js"></script>
     <script src="shared/kanji-mnemonics-data.js"></script>
     <script src="shared/pictures.js"></script>
     <script src="shared/kanji-srs.js"></script>
+    <script src="shared/today-summary.js"></script>
     <script src="shared/word-progress.js"></script>
     <script src="renderer/dom.js"></script>
     <script src="renderer/persistence.js"></script>
@@ -2617,12 +2585,9 @@
     <script src="renderer/settings-controller.js"></script>
     <script src="renderer/focus-practice.js"></script>
     <script src="renderer/screen-guard.js"></script>
+    <script src="renderer/notes-lock.js"></script>
     <script src="shared/japanese-speech.js"></script>
-    <!-- Pre-made clips (Vocab's, then everything else's), so every speaker button plays on the first click. -->
-    <script src="shared/vocab-audio-data.js"></script>
-    <script src="shared/vocab-audio.js"></script>
-    <script src="shared/speech-audio-data.js"></script>
-    <script src="shared/speech-audio.js"></script>
+    <!-- The lists of pre-made clips load with the sections that speak (feature-loader.js ensureSpeechClips). -->
     <script src="renderer/japanese-voice.js"></script>
     <script src="renderer/kana-controller.js"></script>
     <script src="renderer/kana-test-controller.js"></script>
@@ -2638,6 +2603,7 @@
     <script src="renderer/reading-controller.js"></script>
     <script src="renderer/navigation-controller.js"></script>
     <script src="renderer/accessibility.js"></script>
+    <script src="renderer/scrollbar.js"></script>
     <script src="renderer/scroll-frames.js"></script>
     <script src="renderer/info-tips.js"></script>
     <script src="renderer/bootstrap.js"></script>

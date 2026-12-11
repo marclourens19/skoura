@@ -39,6 +39,8 @@ async function verifyGrammarMilestones(reopen = null) {
   }
 
   await showMilestones();
+  // Profile reads the course's summary only; the lessons are for this test.
+  await loadFeatureScript("shared/grammar-lessons-checked.js");
   const { LESSONS, UNITS } = GrammarLessonsData;
   const first = LESSONS[0];
   const savedAt = Date.now() - 86400000;
@@ -306,9 +308,10 @@ async function run() {
   assert.ok(await evaluate("!document.querySelector('.profile-milestone-history')"));
   assert.equal(await evaluate(`(async () => {
     document.querySelector('#profileMilestone-kanji-first-five').closest('li').querySelector('button').click();
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    // Kanji's first visit loads speech's clip lists before it is shown.
+    for (let waited = 0; waited < 3000 && elements.kanjiView.hidden; waited += 20) await new Promise((resolve) => setTimeout(resolve, 20));
     return !elements.kanjiView.hidden;
-  })()`), true);
+  })()`), true, "a milestone's button opens its section");
   await evaluate("showView('profile')");
   await filter("all");
   // Only released rows belong on the Milestones page.

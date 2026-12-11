@@ -237,6 +237,39 @@ The packaged Electron runtime includes Chromium, Node.js, and additional
 open-source libraries. Their licence texts are included in Electron's packaged
 `LICENSES.chromium.html` and related runtime licence files.
 
+## ProseMirror
+
+Skoura Notes' page editor is built with ProseMirror
+(https://prosemirror.net), by Marijn Haverbeke and contributors.
+
+- Copyright (C) 2015-2017 by Marijn Haverbeke and others (each package's own
+  copyright line is in its licence text)
+- Licence: MIT, for every package below
+- Packages: prosemirror-model 1.25.13, prosemirror-transform 1.12.8,
+  prosemirror-state 1.4.4, prosemirror-view 1.44.2,
+  prosemirror-history 1.5.3, prosemirror-keymap 1.2.3,
+  prosemirror-commands 1.7.2, prosemirror-inputrules 1.7.0,
+  prosemirror-schema-list 1.6.1, and the packages they use: orderedmap 2.1.1,
+  rope-sequence 1.3.4 and w3c-keyname 2.2.8
+- Source: https://github.com/ProseMirror/prosemirror
+- Bundled: `src/vendor/notes-editor.js`, built from these exact versions by
+  `scripts/build-notes-editor.js`. Each package's licence text is at the end
+  of that file. The editor's base style rules in `src/styles/notes.css` are
+  adapted from prosemirror-view's style sheet.
+
+## Phosphor Icons
+
+The page icons in Skoura Notes are Phosphor Icons' filled style
+(https://phosphoricons.com), by Helena Zhang and Tobias Fried.
+
+- Copyright (c) 2023 Phosphor Icons
+- Licence: MIT
+- Package: @phosphor-icons/core 2.1.1 (brand logos left out)
+- Source: https://github.com/phosphor-icons/core
+- Bundled: `src/vendor/notes-icons.js`, built from that exact version by
+  `scripts/build-notes-icons.js`. The licence text is at the end of that
+  file.
+
 ## VOICEVOX
 
 **Voice credits: VOICEVOX:四国めたん, VOICEVOX:玄野武宏, VOICEVOX:雨晴はう,

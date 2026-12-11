@@ -7,9 +7,12 @@
 
   // Short grammar lessons. Each lesson is one scrolling page of numbered
   // sections that ends with the lesson quiz. Lessons are pure data: adding a
-  // lesson to LESSONS needs no code changes. The engine
-  // (grammar-lessons-engine.js) validates every lesson when it loads and skips
-  // a malformed one with a console warning instead of failing the app.
+  // lesson to LESSONS needs no code changes. Skoura never loads this file:
+  // npm run build:grammar-lessons (scripts/build-grammar-lessons.js) checks
+  // every lesson with the engine (grammar-lessons-engine.js), stops on any
+  // problem, and writes grammar-lessons-checked.js and
+  // grammar-lessons-summary.js, which Skoura loads. npm test fails while
+  // they are out of date.
   //
   // Japanese markup, used by every learner-facing text field below:
   //   [漢字|かんじ]  a word with its furigana. Every kanji must sit in one.

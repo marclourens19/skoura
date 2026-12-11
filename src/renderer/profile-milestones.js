@@ -106,12 +106,14 @@ function showMilestoneEarned(titles) {
 }
 
 function openProfileMilestones() {
-  writeMilestonesEarned();
   profileMilestonesReturnScroll = elements.profileScroll.scrollTop;
   profileMilestoneFilter = "all";
   profileMilestoneSubject = "all";
   profileMilestonesOpen = true;
-  renderProfileStats();
+  withAchievementFacts(() => {
+    writeMilestonesEarned();
+    renderProfileStats();
+  });
   elements.profileScroll.scrollTop = 0;
   elements.profileTitle.focus({ preventScroll: true });
 }

@@ -53,6 +53,8 @@ const course = (count) => Array.from({ length: count }, (_, index) => ({
   });
 }
 
+const pendingChecks = [];
+
 // ---- Validation and loading -------------------------------------------------------
 {
   const warnings = [];
@@ -108,6 +110,16 @@ const course = (count) => Array.from({ length: count }, (_, index) => ({
   assert.ok(loadWarnings.some((message) => message.includes("em dash")));
   assert.ok(loadWarnings.some((message) => message.includes("already used")));
   assert.deepEqual(engine.loadLessons(undefined), [], "missing data loads as no lessons");
+  // Loading in steps gives the same lessons and the same warnings.
+  const stepWarnings = [];
+  const mixed = [...data.LESSONS, null, "nonsense", missingQuestions, badPoint, duplicateId, duplicateOrder, ...reversed];
+  const inSteps = engine.loadLessonsInSteps(mixed, { warn: (message) => stepWarnings.push(message) }, 7);
+  pendingChecks.push(inSteps.then((stepped) => {
+    const plainWarnings = [];
+    assert.deepEqual(stepped, engine.loadLessons(mixed, { warn: (message) => plainWarnings.push(message) }), "loading in steps keeps the same lessons");
+    assert.deepEqual(stepWarnings, plainWarnings, "and reports the same problems");
+    assert.ok(Object.isFrozen(stepped));
+  }));
   assert.deepEqual(engine.validateLesson(base), []);
 }
 
@@ -650,4 +662,9 @@ const course = (count) => Array.from({ length: count }, (_, index) => ({
     "a lesson with a bad link is not");
 }
 
-process.stdout.write("Grammar lessons unit tests passed\n");
+Promise.all(pendingChecks).then(() => {
+  process.stdout.write("Grammar lessons unit tests passed\n");
+}, (error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

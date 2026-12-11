@@ -172,7 +172,7 @@ app.whenReady().then(async () => {
     const box = document.querySelector("#kanjiAutoplayAudio");
     const wasOn = box.checked;
     box.checked = false; box.dispatchEvent(new Event("change"));
-    const saved = JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).settings.autoplayAudio;
+    const saved = loadJson(KANJI_PRACTICE_KEY, null).settings.autoplayAudio;
     // Every taught word's review is due now: answer readings right.
     const now = Date.now();
     Object.entries(kanjiData.srs.items).forEach(([id, record]) => { if (id.startsWith("word:")) record.dueAt = now - 1000; });

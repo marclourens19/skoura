@@ -15,6 +15,7 @@ function saveSettings() {
     theme: selectedTheme,
     jlptLevel: selectedJlptLevel,
     sidebarCollapsed,
+    notesPagesOpen,
     hideMasteredFurigana,
     japaneseVoice,
     pageTurnSound,
@@ -230,7 +231,17 @@ function readBackup(contents) {
   return { payload, restore };
 }
 
-function describeBackup(payload, restore, { automatic = false } = {}) {
+// What a restore does to the notes, in one sentence. notes: the backup's
+// notes ({ pages, pictures }), null when it has none, or { error }.
+function describeNotes(notes) {
+  if (!notes) return "It has no notes, so your notes stay as they are.";
+  if (notes.error) return `Its notes can't be restored (${notes.error}), so your notes stay as they are.`;
+  const pages = `${notes.pages} page${notes.pages === 1 ? "" : "s"}`;
+  const pictures = notes.pictures ? ` and ${notes.pictures} picture${notes.pictures === 1 ? "" : "s"}` : "";
+  return `Its notes (${pages}${pictures}) replace the notes on this PC.`;
+}
+
+function describeBackup(payload, restore, { automatic = false, notes = null } = {}) {
   const tasks = restore[ACCOUNTABILITY_KEY]?.tasks;
   const taskCount = Array.isArray(tasks) ? tasks.length : 0;
   const kanaCount = Object.keys(restore[PROGRESS_KEY] || {}).length;
@@ -245,12 +256,14 @@ function describeBackup(payload, restore, { automatic = false } = {}) {
   if (automatic) {
     return [
       `This automatic backup holds your data as it was on ${when}.`,
-      `It has ${taskCount} task${taskCount === 1 ? "" : "s"}, progress for ${kanaCount} kana and ${vocabSessionCount} Vocab repair session${vocabSessionCount === 1 ? "" : "s"}. Your Anki history stays as it is. Everything else saved on this PC now will be replaced.`
+      `It has ${taskCount} task${taskCount === 1 ? "" : "s"}, progress for ${kanaCount} kana and ${vocabSessionCount} Vocab repair session${vocabSessionCount === 1 ? "" : "s"}. Your Anki history stays as it is. Everything else saved on this PC now will be replaced.`,
+      describeNotes(notes)
     ].join("\n\n");
   }
   return [
     `This backup was made on ${when}.`,
-    `It holds ${taskCount} task${taskCount === 1 ? "" : "s"}, progress for ${kanaCount} kana, ${ankiSessionCount} Anki session${ankiSessionCount === 1 ? "" : "s"} and ${vocabSessionCount} Vocab repair session${vocabSessionCount === 1 ? "" : "s"}. What is saved on this PC now will be replaced.`
+    `It holds ${taskCount} task${taskCount === 1 ? "" : "s"}, progress for ${kanaCount} kana, ${ankiSessionCount} Anki session${ankiSessionCount === 1 ? "" : "s"} and ${vocabSessionCount} Vocab repair session${vocabSessionCount === 1 ? "" : "s"}. What is saved on this PC now will be replaced.`,
+    describeNotes(notes)
   ].join("\n\n");
 }
 
@@ -276,16 +289,39 @@ let pendingBackupRestore = null;
 // { keep: [...] } for an automatic backup; {} for a backup file.
 let pendingBackupRestoreOptions = {};
 
+// Notes' own window saves and closes before the notes are replaced or
+// deleted, so it can't save its copy over them afterwards.
+async function closeNotesWindowFirst() {
+  try {
+    if (typeof closeNotesBeside === "function") await closeNotesBeside();
+    else await window.desktop?.notesWindow?.close?.();
+  } catch {
+    // The main process refuses a restore while it is still open.
+  }
+}
+
 // keep: backup keys this restore leaves exactly as they are. An automatic
 // backup passes the ones the data file never holds (the Anki history and
 // the terms), so restoring it can't clear them.
-async function applyBackupRestore(restore, { keep = [] } = {}) {
+// notes: which notes to swap in ({ token } for a backup file, { date } for
+// an automatic backup), or null to leave the notes alone. The main process
+// swaps them first and keeps the old ones until the rest has worked.
+async function applyBackupRestore(restore, { keep = [], notes = null } = {}) {
+  const swapNotes = Boolean(notes) && Boolean(window.desktop?.notes?.restoreBegin);
+  if (swapNotes) {
+    await closeNotesWindowFirst();
+    const begun = await window.desktop.notes.restoreBegin(notes);
+    if (!begun?.ok) return { ok: false, error: begun?.error || "The notes could not be restored. Nothing was changed." };
+  }
   const externalAnkiHistory = Boolean(window.desktop?.saveAnkiHistory) && !keep.includes(ANKI_STATS_KEY);
   const localKeys = [
     ...BACKUP_KEYS.filter((key) => !keep.includes(key) && (key !== ANKI_STATS_KEY || !externalAnkiHistory)),
     ACTIVE_SESSIONS_KEY,
     ANKI_CAPTURE_STATE_KEY
   ];
+  // Changes still kept in memory are written first, so "previous" is what
+  // the learner last did.
+  writeKeptRecords();
   const previousLocal = new Map(localKeys.map((key) => [key, localStorage.getItem(key)]));
   let previousAnki = null;
   // The snapshot would measure the data being replaced; wait for the reload.
@@ -304,6 +340,7 @@ async function applyBackupRestore(restore, { keep = [] } = {}) {
     // are deliberately cleared, as are in-progress sessions that cannot be
     // resumed safely against a different data snapshot.
     localKeys.forEach((key) => localStorage.removeItem(key));
+    forgetKeptRecords();
     for (const [key, value] of Object.entries(restore)) {
       if (!localKeys.includes(key)) continue;
       localStorage.setItem(key, JSON.stringify(value));
@@ -318,12 +355,17 @@ async function applyBackupRestore(restore, { keep = [] } = {}) {
 
     const persisted = await flushPersistToDisk();
     if (!persisted?.ok) throw new Error(persisted?.error || "Could not save the restored data to disk.");
+    if (swapNotes) await window.desktop.notes.restoreEnd(true);
     return { ok: true };
   } catch (error) {
+    if (swapNotes) {
+      try { await window.desktop.notes.restoreEnd(false); } catch {}
+    }
     for (const [key, value] of previousLocal) {
       if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, value);
     }
+    forgetKeptRecords();
     if (externalAnkiHistory && previousAnki) {
       try { await window.desktop.saveAnkiHistory(previousAnki); } catch {}
     }
@@ -354,9 +396,11 @@ elements.importBackup.addEventListener("click", async () => {
       setBackupStatus(error, true);
       return;
     }
+    // The main process keeps the file's notes and sends only what they hold.
+    const notes = file.notes?.token ? file.notes : file.notes?.error ? { error: file.notes.error } : null;
     pendingBackupRestore = restore;
-    pendingBackupRestoreOptions = {};
-    elements.restoreBackupDescription.textContent = describeBackup(payload, restore);
+    pendingBackupRestoreOptions = notes?.token ? { notes: { token: notes.token } } : {};
+    elements.restoreBackupDescription.textContent = describeBackup(payload, restore, { notes });
     elements.restoreBackupDialog.showModal();
   } catch {
     setBackupStatus("Could not restore that backup.", true);
@@ -505,10 +549,12 @@ async function chooseAutomaticBackup(date) {
       setAutoBackupStatus(error, true);
       return;
     }
+    // backup.notes: what that day's notes hold, null when it has none.
+    const notes = backup.notes?.error ? { error: backup.notes.error } : backup.notes || null;
     pendingBackupRestore = restore;
-    pendingBackupRestoreOptions = { keep: AUTO_BACKUP_KEEPS };
+    pendingBackupRestoreOptions = { keep: AUTO_BACKUP_KEEPS, notes: notes && !notes.error ? { date } : null };
     elements.backupAutoDialog.close();
-    elements.restoreBackupDescription.textContent = describeBackup(payload, restore, { automatic: true });
+    elements.restoreBackupDescription.textContent = describeBackup(payload, restore, { automatic: true, notes });
     elements.restoreBackupDialog.showModal();
   } catch {
     setAutoBackupStatus("That backup could not be read.", true);
@@ -806,9 +852,11 @@ elements.confirmDeleteAllData.addEventListener("click", async () => {
   // pagehide save of active sessions) can write the deleted data back.
   suspendPersistence();
   try {
+    await closeNotesWindowFirst();
     const result = await window.desktop?.clearLocalData?.();
     if (!result?.ok) throw new Error(result?.error || "The desktop app did not complete deletion.");
     localStorage.clear();
+    forgetKeptRecords();
     elements.deleteAllDataStatus.textContent = "Local data deleted. Reloading Skoura…";
     setTimeout(() => location.reload(), 350);
   } catch (error) {
@@ -995,7 +1043,7 @@ const LEGAL_DOCUMENTS = {
   },
   terms: {
     title: "Skoura terms of use",
-    intro: "The terms for using Skoura Alpha v0.2.",
+    intro: "The terms for using Skoura Alpha v0.3.",
     summary: [
       "Skoura is a free early alpha: things can change, break or lose data, so keep a backup.",
       "Its study content is checked with care but can contain mistakes. It is not an official JLPT product.",

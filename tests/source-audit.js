@@ -40,15 +40,19 @@ for (const name of cssFiles) {
 assert.equal(fs.existsSync(path.join(sourceDir, "renderer.js")), false, "The renderer monolith must not return.");
 assert.equal(fs.existsSync(path.join(stylesDir, "study-tools.css")), false, "The study-tools monolith must not return.");
 for (const lazySource of [
+  "shared/vocab-audio-data.js", "shared/vocab-audio.js", "shared/speech-audio-data.js", "shared/speech-audio.js", "shared/kanji-strokes-data.js",
   "shared/vocab-presentation.js", "shared/vocab-engine.js", "shared/n5-vocabulary-data.js", "shared/answer-matching.js",
   "shared/vocab-foundations.js",
   "renderer/vocab-shell-controller.js",
   "renderer/anki-stats-controller.js",
-  "shared/grammar-lessons-engine.js", "shared/grammar-lessons-data.js", "shared/kanji-grammar-links.js", "renderer/grammar-lessons-controller.js",
+  "shared/grammar-lessons-engine.js", "shared/grammar-lessons-checked.js", "shared/grammar-lessons-summary.js", "shared/kanji-grammar-links.js", "renderer/grammar-lessons-controller.js",
   "shared/kanji-word-notes-data.js", "shared/kanji-extra-data.js",
   "shared/vocab-supplement-data.js", "shared/vocab-course-data.js", "shared/vocab-course.js",
   "shared/vocab-spelling.js", "shared/vocab-home.js", "renderer/vocab-home-controller.js",
-  "shared/vocab-lessons-data.js", "shared/vocab-decks.js", "shared/vocab-lesson-player.js"
+  "shared/vocab-lessons-data.js", "shared/vocab-decks.js", "shared/vocab-lesson-player.js",
+  "shared/notes-model.js", "shared/notes-grammar-log.js", "shared/notes-fill.js", "shared/picture-size.js", "shared/notes-search.js", "shared/skoura-links.js", "renderer/skoura-refs.js", "vendor/notes-editor.js", "vendor/notes-icons.js", "renderer/notes-host.js", "renderer/notes-editor.js",
+  "renderer/notes-ui.js", "renderer/notes-tree.js", "renderer/notes-move.js", "renderer/notes-find.js", "renderer/notes-block-menu.js",
+  "renderer/notes-journal.js", "renderer/notes-plan.js", "renderer/notes-area.js", "renderer/notes-controller.js"
 ]) {
   assert.ok(!indexSource.includes(`<script src="${lazySource}">`), `${lazySource} must not load at startup.`);
   assert.ok(featureLoaderSource.includes(`"${lazySource}"`), `${lazySource} must be routed through the feature loader.`);
@@ -92,9 +96,29 @@ for (const name of rendererFiles.filter((file) => file !== "state.js")) {
 }
 assert.deepEqual(directStoreWrites, [], `Change these globals through accountabilityStore, activeSessionStore, ankiStatsStore or vocabDataStore: ${directStoreWrites.join(", ")}`);
 
+// src/vendor holds third-party code (bundled by a script in scripts/, each
+// file opening with a licence header). It is checked for that header here and
+// rebuilt from its pinned packages by npm run test:licenses; Skoura's own
+// style rules below skip it. Class names it sets on the page (the editor's
+// selection classes) count as used.
+const vendorDir = path.join(sourceDir, "vendor");
+const vendorFiles = fs.existsSync(vendorDir)
+  ? fs.readdirSync(vendorDir).filter((name) => name.endsWith(".js")).sort()
+  : [];
+for (const name of vendorFiles) {
+  const text = read(path.join("src", "vendor", name));
+  assert.ok(text.startsWith("/*! "), `src/vendor/${name} must open with a /*! header saying what it is.`);
+  const header = text.slice(0, text.indexOf("*/"));
+  assert.match(header, /\bMIT\b/, `src/vendor/${name}'s header must name its licence.`);
+  assert.match(header, /Rebuild: npm run [\w:-]+ \(scripts\/[\w-]+\.js\)/, `src/vendor/${name}'s header must say how to rebuild it.`);
+  assert.ok(!/\beval\s*\(|new\s+Function\s*\(/.test(text), `src/vendor/${name} must not use eval or new Function.`);
+  assert.ok(!indexSource.includes(`src="vendor/${name}"`), `src/vendor/${name} must not load at startup.`);
+}
+const vendorSource = vendorFiles.map((name) => read(path.join("src", "vendor", name))).join("\n");
+
 const cssClasses = [...new Set([...css.matchAll(/(?<![\w-])\.([A-Za-z_][\w-]*)/g)]
   .map((match) => match[1]))];
-const unusedClasses = cssClasses.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(source));
+const unusedClasses = cssClasses.filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(`${source}\n${vendorSource}`));
 assert.deepEqual(unusedClasses, [], `Unused CSS classes: ${unusedClasses.join(", ")}`);
 
 const definedProperties = new Set([...css.matchAll(/--([A-Za-z0-9-]+)\s*:/g)].map((match) => match[1]));
@@ -151,7 +175,7 @@ assert.ok(mainSource.includes("ALLOWED_EXTERNAL_HOSTS"), "External links must us
 const runtimeIcons = [
   "app/app-icon-32.png", "icons/anki.png", "icons/dashboard.png", "icons/general-study.png",
   "icons/grammar.png", "icons/japanese-level.png",
-  "icons/kana-blitz.png", "icons/kanji.png", "icons/profile.png", "icons/settings.png", "icons/vocab.png"
+  "icons/kana-blitz.png", "icons/kanji.png", "icons/notes.png", "icons/notes-page-card.png", "icons/profile.png", "icons/settings.png", "icons/vocab.png"
 ];
 for (const name of runtimeIcons) {
   const png = fs.readFileSync(path.join(appDir, "assets", name));
@@ -162,7 +186,7 @@ for (const name of runtimeIcons) {
 function javascriptFiles(directory) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const absolute = path.join(directory, entry.name);
-    if (entry.isDirectory()) return javascriptFiles(absolute);
+    if (entry.isDirectory()) return absolute === vendorDir ? [] : javascriptFiles(absolute);
     if (!entry.name.endsWith(".js") || ["kana-data.js", "n5-vocabulary-data.js"].includes(entry.name)) return [];
     return [{ label: path.relative(appDir, absolute).replaceAll("\\", "/"), file: absolute }];
   });
@@ -211,7 +235,7 @@ function topLevelNames(file) {
 }
 const sharedScopeScripts = [...new Set([
   ...[...indexSource.matchAll(/<script src="([^"]+\.js)"><\/script>/g)].map((match) => match[1]),
-  ...[...featureLoaderSource.matchAll(/"((?:renderer|shared|main)\/[\w./-]+\.js)"/g)].map((match) => match[1]),
+  ...[...featureLoaderSource.matchAll(/"((?:renderer|shared|main|vendor)\/[\w./-]+\.js)"/g)].map((match) => match[1]),
   ...rendererFiles.map((name) => `renderer/${name}`)
 ])];
 const declaredBy = new Map();
@@ -222,6 +246,34 @@ for (const script of sharedScopeScripts) {
 }
 assert.ok(declaredBy.get("accountability")?.includes("renderer/state.js"), "The top-level name probe must see let declarations.");
 assert.ok(declaredBy.get("renderDashboard")?.includes("renderer/today-controller.js"), "The top-level name probe must see functions.");
+// The Notes scripts also run alone in the Notes window, which has none of
+// Skoura's study state: they reach Skoura only through the Notes host
+// (renderer/notes-host.js), never through a name another script declares.
+// notes-controller.js is Skoura's own side of Notes (the view and the
+// sidebar), so it may; notes-window-page.js starts Notes' own window.
+const notesScripts = rendererFiles.filter((name) => name.startsWith("notes-") && !["notes-controller.js", "notes-window-page.js"].includes(name)).map((name) => `renderer/${name}`);
+assert.ok(["editor", "host", "ui", "tree", "move", "area"].every((name) => notesScripts.includes(`renderer/notes-${name}.js`)), "The Notes scripts must be found.");
+for (const script of notesScripts) {
+  const code = fs.readFileSync(path.join(sourceDir, script), "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/\/\/[^\n]*/g, " ")
+    .replace(/(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g, " ");
+  const used = new Set([...code.matchAll(/(?<![\w$.])[A-Za-z_$][\w$]*/g)].map((match) => match[0]));
+  const reached = [...used].filter((name) => (declaredBy.get(name) || []).some((owner) => !notesScripts.includes(owner)));
+  assert.deepEqual(reached, [], `${script} must reach Skoura only through the Notes host, not ${reached.join(", ")}.`);
+}
+// Notes' own window (notes.html) loads only the notes, Skoura's dialog and
+// scroll bar helpers, and its own start: never a Skoura controller, never
+// Skoura's study data.
+const notesWindowScripts = [...fs.readFileSync(path.join(sourceDir, "notes.html"), "utf8").matchAll(/<script src="([^"]+)"><\/script>/g)].map((match) => match[1]);
+const notesWindowAllowed = new Set([
+  "renderer/accessibility.js", "renderer/scrollbar.js", "renderer/notes-window-page.js",
+  "shared/notes-model.js", "shared/notes-grammar-log.js", "shared/notes-fill.js", "shared/picture-size.js", "shared/notes-search.js", "shared/skoura-links.js",
+  "vendor/notes-editor.js", "vendor/notes-icons.js", ...notesScripts
+]);
+assert.ok(notesWindowScripts.includes("renderer/notes-area.js") && notesWindowScripts.at(-1) === "renderer/notes-window-page.js", "notes.html must load the Notes area and start it last.");
+assert.deepEqual(notesWindowScripts.filter((script) => !notesWindowAllowed.has(script)), [], "notes.html must load only the Notes scripts.");
+
 const collisions = [...declaredBy]
   .filter(([, scripts]) => scripts.length > 1)
   .map(([name, scripts]) => `${name} (${scripts.join(", ")})`);

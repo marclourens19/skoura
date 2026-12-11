@@ -7,11 +7,18 @@
 
   const DAY_MS = 86400000;
 
+  // Each date checked once: Profile checks the same few thousand dates
+  // again and again (once per session of a long history).
+  const checkedDates = new Map();
   function validDateKey(value) {
+    if (typeof value === "string" && checkedDates.has(value)) return checkedDates.get(value);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
     const [year, month, day] = String(value).split("-").map(Number);
     const date = new Date(year, month - 1, day);
-    return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    const valid = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    if (checkedDates.size >= 20000) checkedDates.clear();
+    checkedDates.set(String(value), valid);
+    return valid;
   }
 
   function dateFromKey(key) {

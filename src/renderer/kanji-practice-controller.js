@@ -140,7 +140,7 @@
     ui.pressEnter.checked = settings().pressEnter;
 
     if (!learned.length) {
-      // Grammar's empty My log, as Vocab Practice has it: two ghost tiles
+      // Grammar's empty-state card, as Vocab Practice has it: two ghost tiles
       // with a plus, what fills the page, and the way to start a lesson.
       const words = settings().kind === "word";
       const empty = document.createElement("section");

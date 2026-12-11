@@ -60,10 +60,12 @@ async function run() {
     };
     if (!elements.routineSetupDialog.open) await nextFrame();
     check(elements.routineSetupDialog.open && !elements.welcomeIntro.hidden
-      && elements.welcomeIntroTitle.textContent === "Welcome to Skoura Alpha v0.2", "Fresh launch opens Welcome on Skoura Alpha v0.2");
+      && elements.welcomeIntroTitle.textContent === "Welcome to Skoura Alpha v0.3", "Fresh launch opens Welcome on Skoura Alpha v0.3");
     check(count() === "Step 1 of 4", "Welcome counts four steps");
     const features = [...elements.welcomeIntro.querySelectorAll(".welcome-feature")];
-    check(features.length === 8 && sameSize(features), "Welcome lists what this alpha has on eight cards of one size");
+    check(features.length === 10 && sameSize(features)
+      && features.map((card) => card.querySelector("strong").textContent).join() === "Today,Notes,Anki Stats,Kana,Grammar,Vocab,Kanji,Reading,Exam,Profile",
+      "Welcome lists every section on ten cards of one size, in the sidebar's order");
     check(features.every((card) => !card.dataset.colour && getComputedStyle(card).backgroundColor === getComputedStyle(elements.routineSetupDialog).backgroundColor),
       "The cards are plain, with no colour tints");
     check(elements.welcomeIntro.querySelector(".welcome-notice").textContent.includes("report it to the Skoura team on GitHub")
@@ -108,7 +110,7 @@ async function run() {
     check(loadJson(TERMS_KEY, null)?.version === "alpha-0.4" && !shell.inert, "Agreeing saves the terms version and unlocks Skoura");
     check(!elements.welcomeGuide.hidden && count() === "Step 3 of 4" && dialogBox() === firstSize
       && elements.welcomeGuide.querySelectorAll(".welcome-guide li").length === 5, "The guide follows the terms");
-    check(elements.welcomeGuide.textContent.includes("Skoura gives you a daily routine for the level you choose, or you can make your own tasks"),
+    check(elements.welcomeGuide.textContent.includes("Pick a level and Skoura fills Today with a daily plan, or add your own tasks"),
       "The guide says Skoura gives daily tasks for the chosen level, or you make your own");
     elements.welcomeGuideNext.click();
     await nextFrame();

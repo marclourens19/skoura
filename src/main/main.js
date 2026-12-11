@@ -60,7 +60,17 @@ const { SCHEME: PICTURE_SCHEME, bundlePathFor, createPictureStore, pictureRespon
 // The いらすとや pictures reach the page through Skoura's own protocol
 // (picture-store.js), never as files: the installed app reads them from a
 // scrambled bundle. A scheme's privileges must be set before "ready".
-protocol.registerSchemesAsPrivileged([{ scheme: PICTURE_SCHEME, privileges: { standard: true, secure: true } }]);
+// The learner's own pictures in notes come through another one
+// (notes-pictures.js), from the notes folder.
+const notesPictures = require("./notes-pictures");
+const notesStudyDay = require("./notes-study-day");
+const notesStudyProgress = require("./notes-study-progress");
+const { NOTES_ENTRY, NOTES_PARTITION, createNotesWindow } = require("./notes-window");
+const { createNotesLock } = require("./notes-lock");
+protocol.registerSchemesAsPrivileged([
+  { scheme: PICTURE_SCHEME, privileges: { standard: true, secure: true } },
+  { scheme: notesPictures.SCHEME, privileges: { standard: true, secure: true } }
+]);
 // Opened on first use, so a second launch (which only hands over and quits)
 // never touches the bundle.
 let openedPictureStore = null;
@@ -78,6 +88,12 @@ const { hrefFor: legalHrefFor, referencedUrls } = require("../shared/legal-links
 const { createVoicevoxEngine, engineDirectory } = require("./voicevox");
 const { createReadingLibrary } = require("./reading-library");
 const { createAutoBackups } = require("./auto-backups");
+const { createStudyDataStore } = require("./study-data-store");
+const { createNotesStore, checkBundle: checkNotesBundle } = require("./notes-store");
+const { createNotesBackups } = require("./notes-backups");
+const notesExport = require("./notes-export");
+const notesMarkdown = require("../shared/notes-markdown.js");
+const notesModel = require("../shared/notes-model.js");
 const { RELEASES_URL, createUpdateCheck, createUpdateChecker } = require("./update-check");
 const { THEMES, parseWindowsRegistry, windowsLabel, screenLabel, themeLabel, bugReportText } = require("./bug-report");
 const { createCertificationClient, openChallengeWindow, serviceUrl, machineDeviceId, enabled: certificationEnabled } = require("./certification");
@@ -94,8 +110,7 @@ const {
   createQuitHandler,
   createGracefulBeforeQuit,
   writeAtomicJsonFile,
-  removeTemporaryFiles,
-  createSnapshotWriter
+  removeTemporaryFiles
 } = require("./lifecycle");
 const {
   buildLoginItemOptions,
@@ -180,6 +195,9 @@ const startHidden = launchIntent.hidden;
 const singleInstance = app.requestSingleInstanceLock({ showWindow: launchIntent.showWindow });
 
 let mainWindow = null;
+// Keeps Skoura's window place (rememberWindowState); paused while Notes
+// shares the screen with it.
+let mainWindowState = null;
 let tray = null;
 let quitting = false;
 let reminderTick = null;
@@ -189,6 +207,7 @@ let ankiStore = null;
 let studyLog = null;
 // The certification client (certification.js), once created.
 let certificationClient = null;
+let certificationLive = false;
 let closeNoticeShown = false;
 // While an exam sitting or a Kana Test is on screen (the screen guard is on),
 // Skoura's own notifications wait (notification-hold.js), and the tray
@@ -200,9 +219,58 @@ const notificationHold = createNotificationHold({
 const showNotification = (options) => notificationHold.show(options);
 const screenGuardChanged = (on) => notificationHold.set(on);
 
+// Skoura's own page. Never the Notes window, whatever its page says it is.
 function isTrustedIpcSender(event) {
+  if (notesWindow.isSender(event?.sender)) return false;
   const targetUrl = event?.senderFrame?.url || event?.sender?.getURL?.();
   return isAllowedNavigation(targetUrl, ENTRY_PATH);
+}
+
+// The Notes window's own page (src/notes.html), from that window only.
+function isNotesWindowSender(event) {
+  if (!notesWindow.isSender(event?.sender)) return false;
+  const targetUrl = event?.senderFrame?.url || event?.sender?.getURL?.();
+  return isAllowedNavigation(targetUrl, NOTES_ENTRY);
+}
+
+// The notes channels: Skoura's page and the Notes window's page.
+function handleNotes(channel, listener) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!isTrustedIpcSender(event) && !isNotesWindowSender(event)) throw new Error("Blocked an IPC request from an untrusted page.");
+    return listener(event, ...args);
+  });
+}
+
+// Who may change the notes: Notes' own window while it is open, otherwise
+// Skoura's page. Only one place writes at a time, so neither can save over
+// what the other saved, whatever order things happen in.
+const NOTES_ELSEWHERE = Object.freeze({ ok: false, elsewhere: true, error: "Notes is open in its own window." });
+function mayWriteNotes(event) {
+  return notesWindow.isOpen() ? isNotesWindowSender(event) : isTrustedIpcSender(event);
+}
+
+// Once notes are restored, the page that restored them still holds the old
+// notebook until it reloads (Settings reloads it at once), and it saves as
+// it goes: nothing it writes is kept until its new page is up, so it can't
+// put the old page list back over the restored notes.
+let notesRestoredBy = null;
+const NOTES_RESTORED = Object.freeze({ ok: false, error: "Your notes were just restored. Skoura is reloading." });
+
+// A notes channel that changes the notes.
+function handleNotesWrite(channel, listener) {
+  handleNotes(channel, (event, ...args) => {
+    if (!mayWriteNotes(event)) return NOTES_ELSEWHERE;
+    if (notesRestoredBy && event.sender === notesRestoredBy) return NOTES_RESTORED;
+    return listener(event, ...args);
+  });
+}
+
+// Only the Notes window's page.
+function handleNotesWindow(channel, listener) {
+  ipcMain.handle(channel, (event, ...args) => {
+    if (!isNotesWindowSender(event)) throw new Error("Blocked an IPC request from an untrusted page.");
+    return listener(event, ...args);
+  });
 }
 
 function handleTrusted(channel, listener) {
@@ -220,17 +288,79 @@ function onTrusted(channel, listener) {
 
 // A durable copy of everything the renderer keeps in local storage. Local
 // storage alone is not a safe home for it: Chromium can evict it under disk
-// pressure, and it does not survive a profile reset. This file does.
+// pressure, and it does not survive a profile reset. These files do: one per
+// record, so a save writes only what changed (src/main/study-data-store.js).
+// Earlier versions kept them all in one data file, which is moved in once and
+// then left alone, so a version put back can still read it.
 const DATA_SCHEMA = 1;
 const DATA_FILE = () => path.join(app.getPath("userData"), "study-desk-data.json");
 const MAX_DATA_BYTES = 64 * 1024 * 1024;
-// Daily local copies of the data file, the newest 7 (src/main/auto-backups.js).
+const studyData = createStudyDataStore({
+  directory: path.join(app.getPath("userData"), "study-data"),
+  singleFile: DATA_FILE(),
+  maxBytes: MAX_DATA_BYTES
+});
+// Daily local copies of every record as one file, the newest 7
+// (src/main/auto-backups.js), in the data file's shape, so any version can
+// restore them. Taken inside the save queue before the day's first save.
 const autoBackups = createAutoBackups({
   directory: path.join(app.getPath("userData"), "backups"),
-  dataFile: DATA_FILE(),
+  readCurrent: () => studyData.snapshotText(),
   maxBytes: MAX_DATA_BYTES,
   schema: DATA_SCHEMA
 });
+studyData.setBeforeWrite(async () => {
+  const backup = await autoBackups.takeDailyBackup();
+  if (backup.ok === false) console.warn(`Automatic backup skipped: ${backup.error}`);
+});
+// The learner's notebook (src/main/notes-store.js): its own folder, one file
+// per page, written only here.
+const notesStore = createNotesStore({ directory: path.join(app.getPath("userData"), "notes") });
+// Daily copies of the notes beside the data file's (src/main/notes-backups.js),
+// taken before the first change of the day.
+const notesBackups = createNotesBackups({
+  backupsDir: path.join(app.getPath("userData"), "backups"),
+  notesDir: notesStore.directory
+});
+// The day's first change to the notes also keeps that day's copy of the
+// study data, so every day with a copy of the notes is listed in Settings
+// and can be restored (the list is the study data's days).
+notesStore.setBeforeWrite(async () => {
+  await notesBackups.takeDailyBackup();
+  const backup = await autoBackups.takeDailyBackup();
+  if (backup.ok === false) console.warn(`Automatic backup skipped: ${backup.error}`);
+});
+// A page waits a moment after typing before it saves. Before Skoura quits,
+// sleeps or hides its window, the page is asked to save at once, and
+// answers when it has (or at once, with nothing waiting).
+const NOTES_SAVE_WAIT_MS = 3000;
+const notesSaveAnswers = new Map();
+let notesSaveTicket = 0;
+function askPageToSaveNotes(window, timeout = NOTES_SAVE_WAIT_MS) {
+  const contents = window && !window.isDestroyed() ? window.webContents : null;
+  if (!contents || contents.isDestroyed() || contents.isCrashed()) return Promise.resolve(false);
+  notesSaveTicket += 1;
+  const ticket = notesSaveTicket;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => answer(false), timeout);
+    function answer(answered) {
+      clearTimeout(timer);
+      notesSaveAnswers.delete(ticket);
+      resolve(answered);
+    }
+    notesSaveAnswers.set(ticket, answer);
+    try {
+      contents.send("notes-save-now", ticket);
+    } catch {
+      answer(false);
+    }
+  });
+}
+// A backup file's notes wait here between choosing the file and confirming
+// the restore, so they never travel to the page and back.
+let pendingNotesImport = null;
+// A notes restore that has swapped the folders and waits to be kept or undone.
+let activeNotesRestore = null;
 // Check for updates (src/main/update-check.js): the weekly switch, off by
 // default, and when the last check was made.
 const UPDATE_CHECK_FILE = () => path.join(app.getPath("userData"), "update-check.json");
@@ -288,43 +418,46 @@ function keepRunningInTray() {
   return currentAppPreferences().keepRunningInTray;
 }
 
-// Every save of the data file goes through this one queue, so two saves can
-// never run at once, and deleting local data can stop saves before it starts.
-const dataFileWriter = createSnapshotWriter(async (record) => {
-  // The first save of the day copies the file as it stands first. Inside the
-  // queue, so the copy can never overlap a write; it never stops the save.
-  const backup = await autoBackups.takeDailyBackup();
-  if (backup.ok === false) console.warn(`Automatic backup skipped: ${backup.error}`);
-  const result = await writeAtomicJsonFile(DATA_FILE(), record, MAX_DATA_BYTES);
-  return result.ok
-    ? { ok: true, savedAt: record.savedAt, keys: Object.keys(record.data).length }
-    : result;
-});
+// A chosen backup file: its notes are checked and kept here, and the page
+// gets the rest of the file plus what the notes hold. Backups from before
+// Notes have none, and restoring one leaves the notes alone.
+function takeNotesFromBackup(text) {
+  let payload;
+  try {
+    payload = JSON.parse(text);
+  } catch {
+    return { contents: text, notes: null };
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload) || !("notes" in payload)) {
+    return { contents: text, notes: null };
+  }
+  const bundle = payload.notes;
+  delete payload.notes;
+  const contents = JSON.stringify(payload);
+  const checked = checkNotesBundle(bundle);
+  if (!checked.ok) return { contents, notes: { error: checked.error } };
+  const token = crypto.randomBytes(16).toString("hex");
+  pendingNotesImport = { token, bundle };
+  return { contents, notes: { token, pages: checked.summary.pages, pictures: checked.summary.pictures } };
+}
 
 function restoreDurableData(event) {
   // A page that is loading starts from whatever is on disk now. After "Delete
   // all data" this is the reloaded, empty page, so saving can resume safely.
-  dataFileWriter.resume();
-  const snapshot = readDataFile();
-  event.returnValue = snapshot ? snapshot.data : null;
+  studyData.resume();
+  // Notes saving resumes too, unless a restore is still waiting to finish.
+  if (!activeNotesRestore) notesStore.resume();
+  event.returnValue = studyDataOpened?.ok ? studyData.data() : null;
 }
 
+// What the study records hold on disk, opened at start-up; null when they
+// couldn't be read (a newer Skoura's, say), so nothing is restored from them.
+let studyDataOpened = null;
 function readDataFile() {
-  try {
-    const stats = fsSync.statSync(DATA_FILE());
-    if (stats.size > MAX_DATA_BYTES) return null;
-    const parsed = JSON.parse(fsSync.readFileSync(DATA_FILE(), "utf8"));
-    if (!parsed || typeof parsed !== "object" || !parsed.data || typeof parsed.data !== "object") return null;
-    // A file written by a newer version may hold a shape this build cannot read,
-    // so leave it alone rather than half-restoring it.
-    if (!Number.isInteger(parsed.schema) || parsed.schema > DATA_SCHEMA) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  return studyDataOpened?.ok ? { schema: DATA_SCHEMA, savedAt: studyData.savedAt(), data: studyData.data() } : null;
 }
 
-// Reads the renderer's own theme choice out of the durable data mirror, so the
+// Reads the renderer's own theme choice out of the study records, so the
 // native window chrome can match it from the very first frame rather than
 // only after the renderer loads and calls back over IPC.
 function storedThemeChoice() {
@@ -514,16 +647,93 @@ function createWindow({ show = true } = {}) {
   // at the default size first.
   if (placement.maximized) window.maximize();
   if (show) window.show();
-  rememberWindowState(window, WINDOW_STATE_FILE());
+  mainWindowState = rememberWindowState(window, WINDOW_STATE_FILE());
   attachNavigationGuards(window.webContents, ENTRY_PATH);
   window.loadFile(ENTRY_PATH, { query: { view: startView } });
   window.on("close", (event) => {
+    if (!quitting) askPageToSaveNotes(window).catch(() => {});
+    // Notes' window goes with it (it saves first), kept in the tray or not.
+    if (!quitting) notesWindow.close().catch(() => {});
     windowLifecycle.close(window, event);
   });
   window.on("closed", () => {
+    notesWindow.close().catch(() => {});
     windowLifecycle.closed(window);
   });
   return window;
+}
+
+// Notes beside Skoura (notes-window.js). Skoura's page hears when it opens
+// and closes, to show its card or the page the window was on.
+const NOTES_WINDOW_STATE_FILE = () => path.join(app.getPath("userData"), "notes-window-state.json");
+const notesWindow = createNotesWindow({
+  electron: { BrowserWindow, screen },
+  mainWindow: () => mainWindow,
+  holdMainPlace: (on) => mainWindowState?.pause(on),
+  askToSave: (window) => askPageToSaveNotes(window),
+  guard: (contents, entry) => attachNavigationGuards(contents, entry),
+  stateFile: NOTES_WINDOW_STATE_FILE,
+  backgroundColor: windowBackgroundColor,
+  devTools: !app.isPackaged,
+  onChange: (open) => {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send("notes-window-changed", { open });
+    }
+  }
+});
+
+// Notes is closed while a marked test or quiz runs (notes-lock.js). Skoura's
+// page hears when the lock changes; a certification sitting still open on
+// Skoura's server keeps it after a crash or a restart, until the server says
+// the sitting is over (when it can't be asked, Notes stays closed).
+const notesLock = createNotesLock({
+  hideNotes: () => notesWindow.window()?.hide(),
+  closeNotes: () => notesWindow.close(),
+  onChange: (locked) => {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send("notes-lock-changed", { locked });
+    }
+  },
+  stillRunning: async (owner) => {
+    if (owner !== "exam" || !certificationLive || !certificationClient?.local().inProgress) return false;
+    const reply = await certificationClient.state();
+    return !reply?.ok ? reply?.error !== "no-sitting" : reply.sitting?.status === "open";
+  }
+});
+
+// What can be linked comes from Skoura's own page (its lessons, kanji, words
+// and books); the Notes window asks, the main process passes the question on.
+const CATALOGUE_WAIT_MS = 8000;
+const catalogueAnswers = new Map();
+let catalogueTicket = 0;
+function askMainForCatalogue() {
+  const contents = mainWindow && !mainWindow.isDestroyed() ? mainWindow.webContents : null;
+  if (!contents || contents.isDestroyed() || contents.isCrashed()) return Promise.resolve({ ok: false });
+  catalogueTicket += 1;
+  const ticket = catalogueTicket;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => answer({ ok: false }), CATALOGUE_WAIT_MS);
+    function answer(value) {
+      clearTimeout(timer);
+      catalogueAnswers.delete(ticket);
+      resolve(value);
+    }
+    catalogueAnswers.set(ticket, answer);
+    try {
+      contents.send("notes-catalogue-request", ticket);
+    } catch {
+      answer({ ok: false });
+    }
+  });
+}
+
+// A Skoura link from the Notes window: only its type, id and name pass.
+function cleanLinkRef(ref) {
+  if (!ref || typeof ref !== "object") return null;
+  const type = typeof ref.type === "string" ? ref.type.slice(0, 40) : "";
+  const id = typeof ref.id === "string" || typeof ref.id === "number" ? String(ref.id).slice(0, 200) : "";
+  if (!/^[a-z-]+$/.test(type) || !id) return null;
+  return { type, id, label: typeof ref.label === "string" ? ref.label.slice(0, 300) : "" };
 }
 
 const windowLifecycle = createWindowLifecycle({
@@ -717,10 +927,13 @@ async function removeLocalFile(filePath) {
 }
 
 async function clearAllLocalData() {
+  // Notes' own window saves and closes first, so it can't write the notes
+  // back after they are deleted.
+  await notesWindow.close().catch(() => {});
   // A save that is already writing finishes and a queued one is dropped, so
-  // neither can recreate the data file after it is removed. Saving stays
-  // paused until the page reloads, or resumes at once if deletion fails.
-  await dataFileWriter.pause();
+  // neither can recreate the study records after they are removed. Saving
+  // stays paused until the page reloads, or resumes at once if deletion fails.
+  await studyData.pause();
   certificationClient?.forget();
   try {
     if (ankiStore) {
@@ -761,10 +974,19 @@ async function clearAllLocalData() {
       removeLocalFile(CERTIFICATION_FILE()),
       removeLocalFile(APP_PREFERENCES_FILE()),
       removeLocalFile(WINDOW_STATE_FILE()),
+      removeLocalFile(NOTES_WINDOW_STATE_FILE()),
       removeLocalFile(UPDATE_CHECK_FILE()),
       certificatePrinter.removeAll(),
-      autoBackups.removeAll()
+      autoBackups.removeAll(),
+      // Every record, leaving an empty index over anything underneath.
+      studyData.removeAll(),
+      // Every note and picture, with saving paused until the page reloads.
+      notesStore.removeAll()
     ]);
+    // The backups folder (with the notes' daily copies) went with
+    // autoBackups.removeAll(); none is taken again today.
+    notesBackups.forgetToday();
+    pendingNotesImport = null;
     // Windows can lay an app's data folder over an older copy (an app started
     // from inside another packaged app writes to a private
     // copy). Removing the file there lets the older one show through, and the
@@ -777,7 +999,8 @@ async function clearAllLocalData() {
       if (!emptied.ok) throw new Error(emptied.error || "The data file could not be emptied.");
     }
   } catch (error) {
-    dataFileWriter.resume();
+    studyData.resume();
+    notesStore.resume();
     throw error;
   }
   createTray();
@@ -790,6 +1013,9 @@ function requestAnkiStore(method, payload = {}, timeoutMs = 60000) {
 }
 
 async function startApplication() {
+  // The study records are read before any window asks for them.
+  studyDataOpened = await studyData.open().catch((error) => ({ ok: false, error: error?.message || String(error) }));
+  if (!studyDataOpened.ok) console.error(`The study records could not be opened: ${studyDataOpened.error}`);
   // The local interface does not require camera, microphone, geolocation,
   // MIDI, USB, serial, or other Chromium web permissions. Deny them all so a
   // future UI change cannot accidentally expose a new device capability.
@@ -797,6 +1023,14 @@ async function startApplication() {
   session.defaultSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
   // The pictures, for the main window's session only (picture-store.js).
   session.defaultSession.protocol.handle(PICTURE_SCHEME, pictureResponder(pictureStore()));
+  // The learner's own pictures in notes, for the same session only.
+  session.defaultSession.protocol.handle(notesPictures.SCHEME, notesPictures.noteFileResponder((name) => notesStore.readPicture(name)));
+  // The Notes window's own session: no web permissions, and only the notes'
+  // pictures (never いらすとや's).
+  const notesSession = session.fromPartition(NOTES_PARTITION);
+  notesSession.setPermissionCheckHandler(() => false);
+  notesSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
+  notesSession.protocol.handle(notesPictures.SCHEME, notesPictures.noteFileResponder((name) => notesStore.readPicture(name)));
 
   ankiStore = new AnkiStoreClient({
     databasePath: ANKI_DATABASE_FILE(),
@@ -820,6 +1054,9 @@ async function startApplication() {
   };
   handleTrusted("study-log-add", (_event, payload) => addStudyAnswers(payload));
   onTrusted("study-log-add-now", (_event, payload) => { addStudyAnswers(payload); });
+  ipcMain.on("notes-save-now-done", (event, ticket) => {
+    if (isTrustedIpcSender(event) || isNotesWindowSender(event)) notesSaveAnswers.get(Number(ticket))?.(true);
+  });
   handleTrusted("study-log-answer-times", (_event, payload) => {
     if (!studyLog) return { ok: false, answers: [] };
     try {
@@ -828,6 +1065,45 @@ async function startApplication() {
       return { ok: false, answers: [] };
     }
   });
+  // Notes: the page asks, only the main process reads and writes. The store
+  // checks every argument; a failure is reported, never thrown at the page.
+  const notesCall = (work) => async (_event, ...args) => {
+    try {
+      return await work(...args);
+    } catch (error) {
+      return { ok: false, error: error?.message || String(error) };
+    }
+  };
+  handleNotes("notes-load-notebook", notesCall(() => notesStore.loadNotebook()));
+  handleNotesWrite("notes-save-notebook", notesCall((notebook) => notesStore.saveNotebook(notebook)));
+  handleNotes("notes-load-page", notesCall((id) => notesStore.loadPage(id)));
+  handleNotesWrite("notes-save-page", notesCall((page) => notesStore.savePage(page)));
+  handleNotesWrite("notes-delete-page", notesCall((id) => notesStore.deletePage(id)));
+  // A picture for a note: decoded and encoded again here (no hidden data,
+  // nothing that isn't a picture), then kept once by its hash.
+  handleNotesWrite("notes-add-picture", notesCall(async (bytes) => {
+    const prepared = notesPictures.preparePicture(bytes, { nativeImage });
+    if (!prepared.ok) return prepared;
+    const saved = await notesStore.savePicture(prepared.name, prepared.bytes);
+    return saved.ok ? { ok: true, name: prepared.name, width: prepared.width, height: prepared.height } : saved;
+  }));
+  // A journal day's study, read here from the answer log and the data file;
+  // the page gets only the day's figures, never the records themselves.
+  handleNotes("notes-study-day", notesCall((date) => notesStudyDay.studyDay({
+    date,
+    data: readDataFile()?.data || null,
+    answersBetween: studyLog ? (from, to) => studyLog.answersBetween(from, to) : null
+  })));
+  // Where the learner stands in each section, for a plan's "Fill from my
+  // progress": read here, never changed; the page gets only the figures.
+  handleNotes("notes-study-progress", notesCall(async () => notesStudyProgress.studyProgress({
+    data: readDataFile()?.data || null,
+    books: await readingLibrary.books().catch(() => null)
+  })));
+  // Pictures no page shows any more go a little after start-up, once.
+  setTimeout(() => {
+    notesStore.cleanPictures().catch((error) => console.error("Unused note pictures could not be removed.", error));
+  }, 8000).unref?.();
   ankiStore.request("initialise", {}, 15000).catch(async (error) => {
     console.error("Anki history could not be initialised; starting Skoura without it.", error);
     await ankiStore.close().catch(() => {});
@@ -842,7 +1118,68 @@ async function startApplication() {
     nativeTheme.themeSource = ["system", "light", "dark"].includes(theme) ? theme : "system";
     const window = BrowserWindow.fromWebContents(event.sender);
     if (window && !window.isDestroyed()) window.setBackgroundColor(windowBackgroundColor());
+    // Notes' window follows Skoura's theme.
+    const notes = notesWindow.window();
+    if (notes) {
+      notes.setBackgroundColor(windowBackgroundColor());
+      notes.webContents.send("notes-theme-changed", nativeTheme.themeSource);
+    }
     return { themeSource: nativeTheme.themeSource };
+  });
+
+  // ---- Notes beside Skoura ----------------------------------------------------
+  // Skoura's page opens it (or brings it forward), closes it (Bring it back)
+  // and asks whether it is open. Its page asks for the theme, what can be
+  // linked, and to open a link in Skoura's window.
+  // Never while a test is running (notes-lock.js).
+  const NOTES_LOCKED = Object.freeze({ ok: false, locked: true, error: "Notes is closed until the test ends." });
+  handleTrusted("notes-window-open", () => {
+    if (notesLock.isLocked()) return NOTES_LOCKED;
+    notesWindow.open();
+    return { ok: true, open: true };
+  });
+  handleTrusted("notes-window-close", async () => {
+    await notesWindow.close();
+    return { ok: true, open: false };
+  });
+  handleTrusted("notes-window-state", () => ({ ok: true, open: notesWindow.isOpen() }));
+  // The lock: a test turns it on before its cover or first question shows and
+  // off when its results show; Skoura's page settles it each time it loads.
+  handleTrusted("notes-lock", (_event, owner, on) => notesLock.set(String(owner), on === true));
+  handleTrusted("notes-lock-settle", () => notesLock.settle());
+  handleTrusted("notes-lock-state", () => ({ ok: true, locked: notesLock.isLocked() }));
+  handleTrusted("notes-window-relay", (_event, kind, value) => {
+    if (!["openFor", "addGrammarPoint", "openGrammarLog"].includes(kind)) return { ok: false };
+    if (notesLock.isLocked()) return NOTES_LOCKED;
+    let clean = null;
+    try {
+      const text = JSON.stringify(value ?? null);
+      if (text.length > 20000) return { ok: false };
+      clean = JSON.parse(text);
+    } catch {
+      return { ok: false };
+    }
+    const window = notesWindow.open();
+    const send = () => { if (!window.isDestroyed()) window.webContents.send("notes-window-do", { kind, value: clean }); };
+    if (window.webContents.isLoading()) window.webContents.once("did-finish-load", send);
+    else send();
+    return { ok: true };
+  });
+  onTrusted("notes-catalogue-answer", (_event, ticket, answer) => {
+    const entries = answer?.ok === true && Array.isArray(answer.entries) && answer.entries.length <= 50000 ? answer.entries : null;
+    catalogueAnswers.get(Number(ticket))?.(entries ? { ok: true, entries } : { ok: false });
+  });
+  handleNotesWindow("notes-window-theme", () => nativeTheme.themeSource);
+  handleNotesWindow("notes-window-catalogue", () => askMainForCatalogue());
+  handleNotesWindow("notes-window-open-link", (_event, ref) => {
+    const clean = cleanLinkRef(ref);
+    if (!clean) return { ok: false };
+    const window = showMainWindow();
+    if (!window || window.isDestroyed()) return { ok: false };
+    const send = () => { if (!window.isDestroyed()) window.webContents.send("notes-open-link", clean); };
+    if (window.webContents.isLoading()) window.webContents.once("did-finish-load", send);
+    else send();
+    return { ok: true };
   });
 
   handleTrusted("show-notification", (_event, message) => {
@@ -910,7 +1247,10 @@ async function startApplication() {
   });
   // Until the exam launches (certification.js, LAUNCHED), nothing here
   // reaches the network: every call answers "disabled".
-  const certificationOn = certificationEnabled();
+  const certificationOn = certificationLive = certificationEnabled();
+  // A sitting left open (Skoura closed or crashed during it): Notes stays
+  // closed until it is settled (notesLock's stillRunning).
+  if (certificationOn && certification.local().inProgress) void notesLock.set("exam", true);
   const whenOn = (call) => (...args) => (certificationOn ? call(...args) : { ok: false, error: "disabled" });
   handleTrusted("certification-local", () => (certificationOn ? { ...certification.local(), enabled: true } : { ok: true, enabled: false }));
   handleTrusted("certification-status", whenOn(() => certification.status()));
@@ -927,7 +1267,14 @@ async function startApplication() {
   // screen: screenshots and recordings show black, and the copy keys do
   // nothing (exam-shield.js, renderer/screen-guard.js).
   const examShield = createExamShield({ BrowserWindow, onChange: screenGuardChanged });
-  handleTrusted("exam-guard", (event, enabled) => examShield.set(BrowserWindow.fromWebContents(event.sender), enabled === true));
+  // The shield guards one window, so Notes' window is gone before it starts.
+  handleTrusted("exam-guard", async (event, enabled) => {
+    if (enabled === true) {
+      notesWindow.window()?.hide();
+      await notesWindow.close().catch(() => {});
+    }
+    return examShield.set(BrowserWindow.fromWebContents(event.sender), enabled === true);
+  });
   // A certificate as a PDF: the page prints only the certificate (its print
   // styles hide the rest), A4 landscape, to a file the learner chooses.
   handleTrusted("certificate-save-pdf", async (event, id) => {
@@ -1124,8 +1471,26 @@ async function startApplication() {
       filters: [{ name: "JSON backup", extensions: ["json"] }]
     });
     if (result.canceled || !result.filePath) return { canceled: true };
+    // The page sends its study data; the notes are added here, so their
+    // pages and pictures never pass through the page. Still one file.
+    let text;
     try {
-      await fs.writeFile(result.filePath, String(contents), "utf8");
+      const backup = JSON.parse(String(contents));
+      if (!backup || typeof backup !== "object" || Array.isArray(backup)) throw new Error("not a backup");
+      const notes = await notesStore.exportBundle();
+      if (!notes.ok) return { error: `Your notes could not be read, so no backup was saved: ${notes.error}` };
+      backup.notes = notes.bundle;
+      text = JSON.stringify(backup, null, 2);
+    } catch (error) {
+      return { error: `Could not build that backup: ${error.message}` };
+    }
+    const bytes = Buffer.byteLength(text, "utf8");
+    if (bytes > MAX_BACKUP_BYTES) {
+      const size = (bytes / 1024 / 1024).toFixed(0);
+      return { error: `This backup would be ${size} MB, more than the ${MAX_BACKUP_BYTES / 1024 / 1024} MB a backup can hold. Remove some pictures from your notes, then try again.` };
+    }
+    try {
+      await fs.writeFile(result.filePath, text, "utf8");
       return { ok: true, filePath: result.filePath };
     } catch (error) {
       return { error: `Could not write that file: ${error.message}` };
@@ -1146,7 +1511,7 @@ async function startApplication() {
       if (stats.size > MAX_BACKUP_BYTES) {
         return { error: "That file is too large to be a study backup." };
       }
-      return { ok: true, filePath, contents: await fs.readFile(filePath, "utf8") };
+      return { ok: true, filePath, ...takeNotesFromBackup(await fs.readFile(filePath, "utf8")) };
     } catch (error) {
       return { error: `Could not read that file: ${error.message}` };
     }
@@ -1166,22 +1531,23 @@ async function startApplication() {
     return { found: true, launched: true, path: target };
   });
 
-  // Written atomically: a half-written file after a power cut would be worse
-  // than no file at all. Queued through dataFileWriter so saves never overlap.
+  // The page sends the records that changed ({ changes: { key: text, or
+  // null when removed } }), or every record ({ data }, after a restore or a
+  // failed save), which replaces the set. Only records whose text differs
+  // from what is on disk are written; each save lands whole or not at all.
   handleTrusted("store-persist", async (_event, payload) => {
-    if (!payload || typeof payload !== "object" || !payload.data || typeof payload.data !== "object") {
-      return { ok: false, error: "nothing to write" };
+    if (!payload || typeof payload !== "object") return { ok: false, error: "nothing to write" };
+    const plain = (value) => value && typeof value === "object" && !Array.isArray(value);
+    if (plain(payload.changes)) {
+      const changes = {};
+      // Only text or null, keyed by string: this mirrors local storage.
+      Object.entries(payload.changes).forEach(([key, value]) => {
+        if (typeof value === "string" || value === null) changes[key] = value;
+      });
+      return studyData.save(changes);
     }
-    const record = {
-      schema: DATA_SCHEMA,
-      savedAt: new Date().toISOString(),
-      data: {}
-    };
-    // Only plain string values, keyed by string — this mirrors local storage.
-    Object.entries(payload.data).forEach(([key, value]) => {
-      if (typeof key === "string" && typeof value === "string") record.data[key] = value;
-    });
-    return dataFileWriter.write(record);
+    if (plain(payload.data)) return studyData.replaceAll(payload.data);
+    return { ok: false, error: "nothing to write" };
   });
 
   // Settings → Data & backup → Restore an automatic backup.
@@ -1192,7 +1558,89 @@ async function startApplication() {
       return { ok: false, error: `The automatic backups could not be read: ${error.message}` };
     }
   });
-  handleTrusted("auto-backup-read", async (_event, date) => autoBackups.read(date));
+  // A day's study data, and what that day's notes hold (null: none that day).
+  handleTrusted("auto-backup-read", async (_event, date) => {
+    const backup = await autoBackups.read(date);
+    if (!backup?.ok) return backup;
+    const notes = await notesBackups.readBundle(date);
+    return {
+      ...backup,
+      notes: notes.ok ? notes.summary : notes.missing ? null : { error: notes.error || "they are damaged" }
+    };
+  });
+
+  // Restoring notes: swap in the notes of the chosen backup file ({ token })
+  // or automatic backup ({ date }), keeping the old ones until the page
+  // says the rest of the restore worked (notes-restore-end).
+  handleTrusted("notes-restore-begin", async (_event, from) => {
+    // Skoura's page closes Notes' own window first; one still open would
+    // save its notebook over the restored one.
+    if (notesWindow.isOpen()) return { ok: false, error: "Close Notes' own window, then restore the backup." };
+    try {
+      if (activeNotesRestore) await activeNotesRestore.undo();
+      activeNotesRestore = null;
+      let bundle = null;
+      if (from && typeof from.token === "string" && pendingNotesImport?.token === from.token) {
+        bundle = pendingNotesImport.bundle;
+      } else if (from && typeof from.date === "string") {
+        const read = await notesBackups.readBundle(from.date);
+        if (!read.ok) return { ok: false, error: read.error || "That day's notes are no longer there." };
+        bundle = read.bundle;
+      } else {
+        return { ok: false, error: "Those notes are no longer waiting to be restored." };
+      }
+      const swapped = await notesStore.replaceWith(bundle);
+      if (!swapped.ok) return swapped;
+      activeNotesRestore = swapped;
+      pendingNotesImport = null;
+      return { ok: true, summary: swapped.summary };
+    } catch (error) {
+      return { ok: false, error: `The notes could not be restored: ${error.message}` };
+    }
+  });
+  // Export to Markdown: one page ({ pageId }) or the whole notebook, where
+  // the learner chooses with the system dialog.
+  handleNotes("notes-export-markdown", async (event, request) => {
+    const parent = BrowserWindow.fromWebContents(event.sender);
+    const pageId = request && typeof request.pageId === "string" ? request.pageId : null;
+    if (pageId !== null && !notesModel.isId(pageId)) return { ok: false, error: "That page isn't in your notes." };
+    try {
+      const notes = await notesStore.exportBundle();
+      if (!notes.ok) return { ok: false, error: notes.error };
+      if (pageId) {
+        const page = Object.hasOwn(notes.bundle.pages, pageId) ? notes.bundle.pages[pageId] : null;
+        if (!page) return { ok: false, error: "That page isn't in your notes." };
+        const chosen = await dialog.showSaveDialog(parent, {
+          title: "Export page as Markdown",
+          defaultPath: `${notesMarkdown.safeName(page.title)}.md`,
+          filters: [{ name: "Markdown", extensions: ["md"] }]
+        });
+        if (chosen.canceled || !chosen.filePath) return { canceled: true };
+        return await notesExport.exportPage(notes.bundle, pageId, chosen.filePath);
+      }
+      const chosen = await dialog.showOpenDialog(parent, {
+        title: "Choose where to put your notes",
+        properties: ["openDirectory", "createDirectory"]
+      });
+      const folder = chosen.filePaths?.[0];
+      if (chosen.canceled || !folder) return { canceled: true };
+      return await notesExport.exportNotebook(notes.bundle, folder);
+    } catch (error) {
+      return { ok: false, error: `Your notes could not be exported: ${error.message}` };
+    }
+  });
+  handleTrusted("notes-restore-end", async (event, keep) => {
+    const restore = activeNotesRestore;
+    activeNotesRestore = null;
+    if (!restore) return { ok: true };
+    if (keep !== true) return restore.undo();
+    const page = event.sender;
+    notesRestoredBy = page;
+    page.once("dom-ready", () => {
+      if (notesRestoredBy === page) notesRestoredBy = null;
+    });
+    return restore.finish();
+  });
 
   handleTrusted("anki-connect-probe", async () => {
     const reply = await ankiConnectRequest("version");
@@ -1256,6 +1704,11 @@ async function startApplication() {
   createWindow({ show: !(startHidden && keepRunningInTray()) });
   reminderTick = setInterval(backgroundForwarder.tick, 15000);
   powerMonitor.on("suspend", backgroundForwarder.suspend);
+  // Going to sleep: notes still waiting to save are saved now.
+  powerMonitor.on("suspend", () => {
+    Promise.allSettled([askPageToSaveNotes(mainWindow), askPageToSaveNotes(notesWindow.window())])
+      .then(() => notesStore.flush()).catch(() => {});
+  });
   powerMonitor.on("resume", backgroundForwarder.resume);
   // The weekly update check, if switched on: a minute after starting, then
   // every 6 hours (it asks GitHub at most once a week). Off, it does nothing.
@@ -1278,6 +1731,14 @@ const gracefulBeforeQuit = createGracefulBeforeQuit({
     // Chromium writes local storage to disk a few seconds after a change.
     // Write it now, so a save made just before quitting is not lost.
     try { session.defaultSession.flushStorageData(); } catch {}
+    // The page saves the notes still waiting, then every notes save finishes
+    // (at most a few seconds).
+    await askPageToSaveNotes(mainWindow).catch(() => {});
+    // Notes' window saves, then closes.
+    await notesWindow.close().catch(() => {});
+    await Promise.race([notesStore.flush(), new Promise((resolve) => setTimeout(resolve, 5000))]).catch(() => {});
+    // A study records save that is writing finishes.
+    await Promise.race([studyData.flush(), new Promise((resolve) => setTimeout(resolve, 5000))]).catch(() => {});
     const log = studyLog;
     studyLog = null;
     log?.close();

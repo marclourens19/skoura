@@ -11,6 +11,10 @@
   // so the app never asserts a grammar rule itself, and confidence is a two-way
   // flag ("fuzzy" or "solid"), never a fake mastery percentage the app has no
   // way to actually verify.
+  //
+  // Since 0.3.0 the log is only read: its entries move into Notes, one page
+  // each (src/shared/notes-grammar-log.js), and the stored log is kept as it
+  // was, so an older backup still restores and an older Skoura still has it.
 
   const CONFIDENCE = Object.freeze(["fuzzy", "solid"]);
 

@@ -2505,6 +2505,13 @@
       resurrect.title = "Bring this item back into reviews, at Learning I";
       foot.append(resurrect);
     }
+    // A kanji's page in Notes; the entry closes as Notes opens.
+    if (item.type === "kanji") {
+      const notes = notesSectionButton({ type: "kanji", id: item.character, label: item.character },
+        { tooltip: "Open this kanji's page in Notes", before: () => dialog.close() });
+      notes.id = "kanjiItemDialogNotes";
+      foot.append(notes);
+    }
     // The learner's own synonyms and notes sit on the side panel, under the
     // meaning, so the entry still fits without scrolling.
     side.append(head, glyph, meaning);
@@ -2710,6 +2717,7 @@
     scroll.scrollTop = 0;
   }
 
+  let notesClosed = false;
   function render() {
     // Moving on stops whatever is being said.
     voice()?.stop?.();
@@ -2724,6 +2732,13 @@
     // and the Kanji header and tabs step aside.
     const quizzing = view.screen === "quiz";
     kanjiView.classList.toggle("is-quiz", quizzing);
+    // A lesson quiz closes Notes until its summary shows; reviews and extra
+    // study don't (notes-lock.js).
+    const closeNotes = quizzing && view.kind === "lesson";
+    if (closeNotes !== notesClosed) {
+      notesClosed = closeNotes;
+      void root.NotesLock?.set("kanji-quiz", closeNotes);
+    }
     if (quizzing) setFocusPracticeOwner("kanji-quiz");
     else if (root.FocusPractice?.owner === "kanji-quiz") setFocusPracticeOwner(null);
     if (quizzing && !quizClock) quizClock = setInterval(tickQuizClock, 1000);

@@ -88,14 +88,39 @@ card text or file paths. **Report a problem** opens Skoura's issues on GitHub
 in your browser. Skoura never sends any of these for you: only what you paste
 into a report is shared.
 
+## Notes
+
+Your notes, their pictures and your study plans are saved in the `notes`
+folder inside Skoura's data folder, and nowhere else. Notes never goes
+online: nothing you write is sent anywhere, and a web link in a note opens
+nothing until you copy it into your browser yourself.
+
+When you add a picture, Skoura makes a fresh copy of just its pixels, so
+where a photo was taken, the camera that took it and any other hidden data
+are left out. Pictures from Skoura's own lessons can't be put in a note.
+Restoring a backup brings back only pictures shaped the way Skoura keeps
+them, so a picture with hidden data in it is left out.
+
+A journal day's "Studied" line and **Fill from my progress** are worked out
+on this PC from your own study records; nothing is changed by reading them.
+
+**Export as Markdown** writes your notes only where you choose, and never
+over a file that is already there: if the name you chose is taken, the page
+is saved beside it as "Name (2).md". Notes is closed while a marked test runs
+(every Exam sitting, the SJP-5 exam included, the Kana Test, a Grammar
+lesson quiz, unit test or Mock exams paper, and a Kanji lesson quiz), so
+Skoura never shows notes during one.
+
 ## Backups and deleting your data
 
 A backup is saved only where you choose. Restoring a backup replaces what is
 saved on this PC.
 
 Skoura also keeps an automatic copy of your data from each of the last 7 days
-you used it, in the `backups` folder inside its data folder. These copies never
-leave this PC, and **Delete all local data** removes them too.
+you used it, in the `backups` folder inside its data folder. Your notes and
+their pictures are in every backup and every daily copy. These copies never
+leave this PC, and **Delete all local data** removes them too, with your
+notes, their pictures and where the Notes window was last placed.
 
 Uninstalling Skoura keeps its data folder, so an upgrade or reinstall does not
 lose your progress. To remove your data, use **Settings > Data & backup >

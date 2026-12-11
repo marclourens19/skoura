@@ -305,6 +305,9 @@
         onStateChange: (state) => {
           examRoot.hidden = state === "setup";
           elements.grammarView.classList.toggle("is-quiz", state !== "setup");
+          // Notes is closed from the cover to the results; a random paper is
+          // practice and leaves it open (notes-lock.js).
+          void root.NotesLock?.set("grammar-exam", state === "practice" && Boolean(exam) && exam.paper.id !== engine.RANDOM_ID);
         },
         onSummaryEscape: () => close({ back: true })
       });
@@ -390,8 +393,9 @@
         "No answers until you hand it in. Move between questions, change answers and flag any to come back to.",
         paper.id === engine.RANDOM_ID
           ? "A random paper is practice: it keeps your score but never counts as passed."
-          : `Pass with ${engine.passMark(items.length)} of ${items.length}. That's Skoura's practice mark, not an official JLPT score.`
-      ].forEach((text) => facts.append(make("li", "", text)));
+          : `Pass with ${engine.passMark(items.length)} of ${items.length}. That's Skoura's practice mark, not an official JLPT score.`,
+        paper.id === engine.RANDOM_ID ? "" : "Skoura Notes is closed until the test ends."
+      ].filter(Boolean).forEach((text) => facts.append(make("li", "", text)));
       const go = makeButton("grammarExamBegin", "Start the exam", "button grammar-button-primary", begin);
       card.append(heading, facts, go);
       ui.time.textContent = clock(engine.paperSeconds(paper));

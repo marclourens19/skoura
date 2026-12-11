@@ -2,7 +2,10 @@
    The same warm palette as Grammar and Settings: a cream page, white panels
    with a thin grey border, light blue for anything filled or chosen, and
    DM Sans. The task dialogs Today opens share it. */
-body:has(#dashboardView:not([hidden])) { background: var(--study-bg); }
+/* Written as the exact path to the panel (child steps only): a :has() on
+   the page that looks anywhere below it makes the whole window restyle each
+   time anything is added, a key typed in Notes included. */
+body:has(> .desktop-shell > .app-shell > #dashboardView:not([hidden])) { background: var(--study-bg); }
 
 .dashboard-view,
 .task-dialog,

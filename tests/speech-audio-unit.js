@@ -127,12 +127,15 @@ assert.ok(wanted.every((line) => !vocabAudio.has(line.key)), "a clip Vocab has i
 const first = wanted[0];
 assert.equal(clipOf(first.voice, first.speed, first.text), `../${speechAudio.FOLDER}/${first.key}.ogg`);
 
-// The installer carries them; the app loads the list before the voice.
+// The installer carries them; the app loads the list (after Vocab's, before
+// the code that reads it) as a section that speaks opens, not at start-up.
 const builder = read("scripts/electron-builder.config.cjs");
 assert.ok(builder.includes('"assets/**/*"') && !builder.includes("assets/speech-audio"), "assets/speech-audio ships in the installer");
-const page = read("src/index.html");
-const loadsAt = (file) => page.indexOf(`<script src="${file}"></script>`);
-assert.ok(loadsAt("shared/speech-audio-data.js") > 0 && loadsAt("shared/speech-audio-data.js") < loadsAt("shared/speech-audio.js") && loadsAt("shared/speech-audio.js") < loadsAt("renderer/japanese-voice.js"));
+const loader = read("src/renderer/feature-loader.js");
+const clipScripts = /const SPEECH_CLIP_SCRIPTS = \[([^\]]+)\]/.exec(loader)?.[1].match(/"[^"]+"/g).map((file) => JSON.parse(file)) || [];
+assert.ok(clipScripts.indexOf("shared/vocab-audio.js") < clipScripts.indexOf("shared/speech-audio-data.js")
+  && clipScripts.indexOf("shared/speech-audio-data.js") < clipScripts.indexOf("shared/speech-audio.js"), "the list loads after Vocab's, before its code");
+assert.ok(!read("src/index.html").includes("shared/speech-audio"), "not at start-up");
 
 // ---- Each clip is a whole Ogg Opus file, as long as the list says.
 function oggLength(buffer) {

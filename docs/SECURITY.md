@@ -27,6 +27,18 @@ processes are sandboxed and isolated from Node.js. External learning resources
 open in the user's default browser. The optional AnkiConnect integration is
 restricted to `127.0.0.1` and does not change Anki scheduling.
 
+Notes' own window has the same isolation as the main window and more: its
+own in-memory session that refuses every permission, its own preload that
+offers only the notes calls, and its own page. It can't navigate or open
+windows, and the main process answers it on the notes channels only.
+Notes are stored as structured documents, never as HTML; pasted content is
+cleaned before it is read, and only web and Skoura links are kept. Pictures
+added to notes are decoded and encoded again in the main process, limited in
+size, and shown through Skoura's own `skoura-note-file:` protocol, which
+serves nothing but those pictures and is never cached. A restored backup's
+pictures are kept only if each is a PNG or JPEG of that size holding nothing
+but the picture.
+
 No software can be guaranteed completely secure. Only install Skoura releases
 published by the official project and verify the published SHA-256 checksum.
 

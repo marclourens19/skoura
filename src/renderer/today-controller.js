@@ -225,22 +225,17 @@ async function openVocabDeckTask() {
   setVocabMode("decks");
 }
 
-// Today's deck counts with the learner's limits (Vocab Home's own), once the
-// Vocab feature has loaded: the first render asks for it and draws again after.
-let vocabDeckRequested = false;
+// Today's deck counts with the learner's limits (Vocab Home's own), from the
+// deck's cards in today-summary.js (scripts/build-today-summary.js), so Today
+// doesn't load Vocab to draw.
 function vocabDeckToday() {
-  const home = rendererControllers.get("vocab-home");
-  if (!home?.todayCounts) {
-    if (!vocabDeckRequested) {
-      vocabDeckRequested = true;
-      ensureVocabFeature().then(renderDashboard).catch(() => {});
-    }
-    return null;
-  }
-  const counts = home.todayCounts();
-  const store = window.VocabSrs ? VocabSrs.normalise(loadJson(VOCAB_SRS_KEY, null)) : null;
+  if (!window.VocabSrs || !window.TodaySummary) return null;
+  const settings = VocabSrs.deckSettings(loadJson(VOCAB_DECK_SETTINGS_KEY, null));
+  const store = readRecord(VOCAB_SRS_KEY, VocabSrs.normalise);
+  const { counts } = VocabSrs.today(store, TodaySummary.VOCAB_CARD_IDS, Date.now(),
+    { newPerDay: settings.newPerDay, maxReviews: settings.maxReviews }, { desiredRetention: settings.retention });
   const today = localDateKey();
-  const studiedToday = Boolean(store?.log.some((entry) => localDateKey(new Date(entry.at)) === today));
+  const studiedToday = store.log.some((entry) => localDateKey(new Date(entry.at)) === today);
   return { ...counts, studiedToday };
 }
 
@@ -262,21 +257,15 @@ function completeVocabDeckTasks() {
     .forEach((task) => setTaskComplete(task.id, today, true, { method: "automatic", evidence: "Vocab deck done for today" }));
 }
 
-// What today's Kanji reviews and lessons come to, from the saved record. The
-// course needs the Kanji feature, which loads on demand: the first render asks
-// for it and draws again after.
-let kanjiPlanRequested = false;
+// What today's Kanji reviews and lessons come to, from the saved record and
+// the course's outline in today-summary.js, so Today doesn't load Kanji to
+// draw.
+const kanjiTodayCourse = window.TodaySummary ? Object.freeze({ items: TodaySummary.KANJI_ITEMS }) : null;
 function kanjiDailyPlan() {
-  if (!window.KanjiFoundation) {
-    if (!kanjiPlanRequested) {
-      kanjiPlanRequested = true;
-      ensureKanjiFeature().then(renderDashboard).catch(() => {});
-    }
-    return null;
-  }
+  if (!kanjiTodayCourse) return null;
   const srs = savedKanjiSrs();
   const now = Date.now();
-  const plan = KanjiSrs.todaysPlan(KanjiSrs.courseFor(window.KanjiFoundation.ENTRIES), srs, now);
+  const plan = KanjiSrs.todaysPlan(kanjiTodayCourse, srs, now);
   const today = srs.log[KanjiSrs.dateKey(now)];
   return { ...plan, studiedToday: Boolean(today && (today.reviews || today.lessons)), vacation: Boolean(srs.vacationSince) };
 }
@@ -302,19 +291,22 @@ function completeKanjiDailyTasks() {
     .forEach((task) => setTaskComplete(task.id, today, true, { method: "automatic", evidence: "Kanji reviews and lessons done for today" }));
 }
 
-// The Grammar lesson a Grammar task leads to, for its meta line. The lessons
-// load on demand, so the first render asks for them and draws again after.
+// The Grammar lesson a Grammar task leads to, for its meta line: from the
+// lessons page once it has loaded, until then from the course's summary
+// (grammar-milestone-progress.js), which loads on demand: the first render
+// asks for it and draws again after. Both give the same step.
 let grammarPreviewRequested = false;
 function grammarNextStepText() {
   const lessons = window.GrammarLessonsController;
-  if (!lessons) {
+  const course = window.GrammarMilestoneProgress;
+  if (!lessons && !course) {
     if (!grammarPreviewRequested) {
       grammarPreviewRequested = true;
-      ensureGrammarLessonsFeature().then(renderDashboard).catch(() => {});
+      ensureGrammarMilestoneFeature().then(renderDashboard).catch(() => {});
     }
     return "";
   }
-  const next = lessons.nextStep();
+  const next = lessons ? lessons.nextStep() : course.taskStep(loadJson(GRAMMAR_LESSONS_KEY, null));
   if (next.type === "lesson") return `Next: Lesson ${next.position}, ${next.title}`;
   if (next.type === "test") return `Next: the Unit ${next.unitNumber} test`;
   return "Every lesson is done";
@@ -954,7 +946,7 @@ elements.dashboardWeekDays.addEventListener("keydown", (event) => {
 // not loaded yet.
 function todayStreakDays(today) {
   const vocabSessions = vocabData?.foundation?.sessions ?? loadJson(VOCAB_PRACTICE_KEY, null)?.foundation?.sessions;
-  const kanjiSessions = loadJson(KANJI_PRACTICE_KEY, null)?.sessions;
+  const kanjiSessions = readRecord(KANJI_PRACTICE_KEY)?.sessions;
   const practices = [
     { name: "Kana Practice", sessions: kanaHistory.sessions },
     { name: "Vocabulary Practice", sessions: vocabSessions },

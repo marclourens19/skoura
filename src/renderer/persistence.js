@@ -1,5 +1,8 @@
 // Shared persistence and date helpers used by feature controllers.
 function loadJson(key, fallback) {
+  // A record kept in memory with changes not yet written is written first,
+  // so this reads what the learner last did.
+  if (keptRecords.get(key)?.changed) writeKeptRecords();
   try {
     return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
@@ -7,25 +10,143 @@ function loadJson(key, fallback) {
   }
 }
 
-// Mirrors local storage into a real file in the app's data folder. Debounced so
-// a burst of saves costs one write, and always sends the full set so the file is
-// a complete snapshot rather than a patch that could drift.
+// Mirrors local storage into files in the app's data folder. Debounced so a
+// burst of saves costs one write, and sends only the records that changed:
+// the main process writes only those. The first save of a run sends the
+// records that differ from what the disk held at start-up; every record is
+// sent (and replaces the set on disk) after a restore, after "Delete all
+// data" fails, and after a save that failed, so the disk can never drift
+// from local storage.
 let persistTimer = null;
+// Records changed since the last save went out.
+const changedKeys = new Set();
+// The next save sends every record.
+let persistWhole = false;
+// The first save of a run hasn't gone out yet.
+let persistFirst = true;
 // True while "Delete all data" runs. Nothing may then be written to local
 // storage or the data file, or the deleted data could return on next launch.
 let persistenceSuspended = false;
 let persistFailures = 0;
+
+// ---- Records kept in memory -----------------------------------------------------
+// The records that grow with every study day (the Vocab deck, Today, Kanji,
+// the daily snapshot) are read once and kept: rating a card changes the kept
+// record and marks it changed, and its text is written to local storage once,
+// when the save to disk goes out (400 ms after the last change), or at once
+// when the page is hidden or closed, or something reads it with loadJson.
+// Ten years of a record is millions of characters, so reading and writing it
+// as text on every answer would slow each answer as the learner's history
+// grows.
+//
+// A kept record, changed or not, is trusted only while local storage still
+// holds the text it came from, so anything that writes the key another way
+// (a backup restore, saveJson) is seen on the next read, and a change kept
+// here is never written over it: what was written last stands.
+const keptRecords = new Map();
+
+function readRecord(key, normalise = (value) => value) {
+  const kept = keptRecords.get(key);
+  const text = localStorage.getItem(key);
+  if (kept && kept.text === text) return kept.value;
+  let value;
+  try {
+    value = normalise(text === null ? null : JSON.parse(text));
+  } catch {
+    value = normalise(null);
+  }
+  keptRecords.set(key, { value, text, changed: false });
+  return value;
+}
+
+// Keeps `value` as the record's newest state, to be written with the next
+// save. False while saving is paused for "Delete all data".
+function writeRecord(key, value) {
+  if (persistenceSuspended) return false;
+  const kept = keptRecords.get(key);
+  keptRecords.set(key, { value, text: kept ? kept.text : localStorage.getItem(key), changed: true });
+  persistToDisk(key);
+  if (STUDY_SNAPSHOT_SOURCE_KEYS.has(key)) scheduleStudySnapshot();
+  return true;
+}
+
+// Writes every changed record's text to local storage. A record that can't
+// be written (storage full) stays changed and is tried again with the next
+// save; the learner is told, as for saveJson.
+function writeKeptRecords() {
+  if (persistenceSuspended) return;
+  let failed = false;
+  keptRecords.forEach((kept, key) => {
+    if (!kept.changed) return;
+    if (localStorage.getItem(key) !== kept.text) {
+      keptRecords.delete(key);
+      return;
+    }
+    const text = JSON.stringify(kept.value);
+    try {
+      localStorage.setItem(key, text);
+    } catch {
+      localSaveFailedKeys.add(key);
+      failed = true;
+      return;
+    }
+    kept.text = text;
+    kept.changed = false;
+    changedKeys.add(key);
+    if (localSaveFailedKeys.delete(key)) failed = true;
+  });
+  if (failed) updateSaveFailureNotice();
+}
+
+// After a restore or "Delete all data" has replaced local storage: nothing
+// kept from before may be written back, and the next save sends every record.
+function forgetKeptRecords() {
+  keptRecords.clear();
+  persistWhole = true;
+}
+
+window.addEventListener("pagehide", () => writeKeptRecords());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") writeKeptRecords();
+});
 const PERSIST_DELAY_MS = 400;
 const PERSIST_RETRY_MS = 5000;
 const PERSIST_FAILURES_BEFORE_NOTICE = 2;
 
 function persistedDataSnapshot() {
+  writeKeptRecords();
   const data = {};
   PERSIST_KEYS.forEach((key) => {
     const raw = localStorage.getItem(key);
     if (raw !== null) data[key] = raw;
   });
   return data;
+}
+
+// What the next save sends: { changes: { key: text, or null when removed } },
+// or { data } with every record.
+function persistPayload() {
+  writeKeptRecords();
+  const hydration = window.desktop?.hydration;
+  const knowsDisk = hydration?.available && Array.isArray(hydration.matching) && Array.isArray(hydration.onDisk);
+  if (persistWhole || (persistFirst && !knowsDisk)) {
+    persistWhole = false;
+    persistFirst = false;
+    changedKeys.clear();
+    return { data: persistedDataSnapshot() };
+  }
+  const persisted = new Set(PERSIST_KEYS);
+  const keys = new Set(changedKeys);
+  changedKeys.clear();
+  if (persistFirst) {
+    persistFirst = false;
+    const matching = new Set(hydration.matching);
+    PERSIST_KEYS.forEach((key) => { if (!matching.has(key)) keys.add(key); });
+    hydration.onDisk.forEach((key) => { if (!persisted.has(key)) keys.add(key); });
+  }
+  const changes = {};
+  keys.forEach((key) => { changes[key] = persisted.has(key) ? localStorage.getItem(key) : null; });
+  return { changes };
 }
 
 // Keys whose last save to local storage failed (full storage, or a value that
@@ -58,6 +179,9 @@ function recordPersistResult(result) {
     return;
   }
   persistFailures += 1;
+  // What didn't reach the disk goes with the next save: every record, so
+  // nothing that changed meanwhile can be missed.
+  persistWhole = true;
   updateSaveFailureNotice();
   if (persistTimer === null) schedulePersist(Math.min(60000, PERSIST_RETRY_MS * persistFailures));
 }
@@ -67,7 +191,9 @@ async function writePersistedSnapshot() {
   if (persistenceSuspended) return { ok: false, error: "Saving is paused while local data is deleted." };
   let result;
   try {
-    const reply = await window.desktop.persistStore({ data: persistedDataSnapshot() });
+    const payload = persistPayload();
+    if (payload.changes && !Object.keys(payload.changes).length) return { ok: true, unchanged: true };
+    const reply = await window.desktop.persistStore(payload);
     result = reply?.ok ? reply : { ok: false, error: reply?.error || "Local data could not be saved." };
   } catch (error) {
     result = { ok: false, error: error?.message || "Local data could not be saved." };
@@ -87,8 +213,11 @@ function schedulePersist(delayMs) {
   }, delayMs);
 }
 
-function persistToDisk() {
+// Saves soon: the records named, or every record when none is named.
+function persistToDisk(...keys) {
   if (!window.desktop?.persistStore || persistenceSuspended) return;
+  if (keys.length) keys.forEach((key) => changedKeys.add(key));
+  else persistWhole = true;
   schedulePersist(PERSIST_DELAY_MS);
 }
 
@@ -118,6 +247,8 @@ function resumePersistence() {
 // Returns false when the change wasn't saved, and then the learner is told.
 function saveJson(key, value) {
   if (persistenceSuspended) return false;
+  // Written whole here, so a kept copy of the record is out of date.
+  keptRecords.delete(key);
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -126,7 +257,7 @@ function saveJson(key, value) {
     return false;
   }
   if (localSaveFailedKeys.delete(key)) updateSaveFailureNotice();
-  persistToDisk();
+  persistToDisk(key);
   if (STUDY_SNAPSHOT_SOURCE_KEYS.has(key)) scheduleStudySnapshot();
   return true;
 }
@@ -301,7 +432,7 @@ function closeCalendar() {
 }
 
 function saveAccountability() {
-  saveJson(ACCOUNTABILITY_KEY, accountability);
+  writeRecord(ACCOUNTABILITY_KEY, accountability);
 }
 
 function saveActiveSessions(force = false) {
@@ -527,7 +658,7 @@ function kanjiRecordForSave(record) {
 
 // Kanji's saved srs with its word items, for Today and Profile, which read it
 // without opening the Kanji section.
-function savedKanjiSrs(savedKanji = loadJson(KANJI_PRACTICE_KEY, null)) {
+function savedKanjiSrs(savedKanji = readRecord(KANJI_PRACTICE_KEY)) {
   return KanjiSrs.normaliseSrs(WordProgress.kanjiSrsWithWords(savedKanji?.srs, wordProgress));
 }
 
@@ -559,7 +690,7 @@ function saveAnkiStats(session = null) {
     // hydrateAnkiHistory confirms the move.
     if (!migratedAnkiStats) {
       localStorage.removeItem(ANKI_STATS_KEY);
-      persistToDisk();
+      persistToDisk(ANKI_STATS_KEY);
     }
   } else if (window.desktop?.saveAnkiHistory) {
     window.desktop.saveAnkiHistory(ankiStats).then((result) => {
@@ -660,7 +791,7 @@ async function hydrateAnkiHistory() {
 
   migratedAnkiStats = null;
   localStorage.removeItem(ANKI_STATS_KEY);
-  persistToDisk();
+  persistToDisk(ANKI_STATS_KEY);
   ankiHistoryHydrated = true;
   await refreshLifetimeAnkiPerformance();
 }

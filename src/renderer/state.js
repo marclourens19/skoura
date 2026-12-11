@@ -25,6 +25,8 @@ let selectedJlptLevel = settings.jlptLevel || "N5";
 // The learner's sidebar choice: false shows the full sidebar, true folds it
 // into the icon rail. theme-init.js applies it before first paint.
 let sidebarCollapsed = settings.sidebarCollapsed === true;
+// Notes' page list: shown unless the learner hid it (notes-controller.js).
+let notesPagesOpen = settings.notesPagesOpen !== false;
 // Grammar lessons drop furigana above kanji mastered in the Kanji section.
 let hideMasteredFurigana = settings.hideMasteredFurigana === true;
 // Who reads Japanese aloud: "female" (四国めたん) or "male" (玄野武宏).
@@ -41,18 +43,15 @@ let kanaHistory = loadJson(KANA_HISTORY_KEY, null);
 if (!kanaHistory || typeof kanaHistory !== "object" || Array.isArray(kanaHistory)) kanaHistory = {};
 kanaHistory.sessions = (Array.isArray(kanaHistory.sessions) ? kanaHistory.sessions : [])
   .filter((row) => row && typeof row === "object");
-// The learner's own captured grammar points, newest first. Stored as an object
-// wrapper so a backup can restore it (bare arrays are rejected on restore).
-let grammarEntries = grammarLog.normaliseLog(loadJson(GRAMMAR_LOG_KEY, null));
 let grammarPracticeData = grammarPracticeEngine.normaliseData(loadJson(GRAMMAR_PRACTICE_KEY, null));
 let progress = loadJson(PROGRESS_KEY, {});
-// Reading Practice was removed, so its saved data is dropped. The data file is
-// rewritten from PERSIST_KEYS, which no longer include it.
+// Reading Practice was removed, so its saved data is dropped, from local
+// storage and from the study records on disk.
 const REMOVED_READING_PRACTICE_KEY = "japanese-reading-practice-v1";
 function dropRemovedReadingPractice() {
   if (localStorage.getItem(REMOVED_READING_PRACTICE_KEY) === null) return false;
   localStorage.removeItem(REMOVED_READING_PRACTICE_KEY);
-  persistToDisk();
+  persistToDisk(REMOVED_READING_PRACTICE_KEY);
   return true;
 }
 dropRemovedReadingPractice();
@@ -272,14 +271,14 @@ window.WordProgressView = Object.freeze({
   // the course doesn't) and its stage there (0 until its lesson is taken).
   kanji: (character) => ({
     level: KanjiSrs.levelOf(String(character)),
-    stage: Math.max(0, Number(loadJson(KANJI_PRACTICE_KEY, null)?.srs?.items?.[KanjiSrs.kanjiItemId(String(character))]?.stage) || 0)
+    stage: Math.max(0, Number(readRecord(KANJI_PRACTICE_KEY)?.srs?.items?.[KanjiSrs.kanjiItemId(String(character))]?.stage) || 0)
   })
 });
 
 // Kanji the learner has mastered in the Kanji section: stage V or above in
 // its spaced reviews. Grammar asks this when it draws furigana.
 window.KanjiProgress = Object.freeze({
-  masteredCharacters: () => KanjiSrs.masteredCharacters(loadJson(KANJI_PRACTICE_KEY, null)),
-  isMastered: (character) => KanjiSrs.masteredCharacters(loadJson(KANJI_PRACTICE_KEY, null)).has(String(character)),
+  masteredCharacters: () => KanjiSrs.masteredCharacters(readRecord(KANJI_PRACTICE_KEY)),
+  isMastered: (character) => KanjiSrs.masteredCharacters(readRecord(KANJI_PRACTICE_KEY)).has(String(character)),
   hidesFurigana: () => hideMasteredFurigana
 });

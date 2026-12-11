@@ -190,7 +190,7 @@ async function run() {
         if (status.allKnown && !firstDay.allKnown) { firstDay.allKnown = day + 1; log("day " + (day + 1) + ": every item Known"); break; }
         if ((day + 1) % 20 === 0) log("day " + (day + 1) + ": " + status.known + "/" + status.total + " items Known, " + status.kanjiKnown + " kanji Known, " + stats.questions + " questions so far");
       }
-      const saved = JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY) || "{}").srs || {};
+      const saved = loadJson(KANJI_PRACTICE_KEY, {}).srs || {};
       const log2 = Object.values(saved.log || {});
       return {
         accuracy: ACCURACY,

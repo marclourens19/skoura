@@ -730,7 +730,14 @@ ${grabLine("PERSIST_RETRY_MS")}
 ${grabLine("PERSIST_FAILURES_BEFORE_NOTICE")}
 ${grabLine("localSaveFailedKeys")}
 ${grabLine("saveFailureNoticeDismissed")}
+${grabLine("keptRecords")}
+${grabLine("changedKeys")}
+${grabLine("persistWhole")}
+${grabLine("persistFirst")}
+const writeKeptRecords = () => {};
+${grab("forgetKeptRecords")}
 ${grab("persistedDataSnapshot")}
+${grab("persistPayload")}
 ${grab("updateSaveFailureNotice")}
 ${grab("dismissSaveFailureNotice")}
 ${grab("recordPersistResult")}
@@ -741,7 +748,7 @@ ${grab("flushPersistToDisk")}
 ${grab("suspendPersistence")}
 ${grab("resumePersistence")}
 ${grab("saveJson")}
-return { saveJson, flushPersistToDisk, suspendPersistence, resumePersistence, dismissSaveFailureNotice };
+return { saveJson, persistToDisk, forgetKeptRecords, flushPersistToDisk, suspendPersistence, resumePersistence, dismissSaveFailureNotice };
 `)(window, localStorage, (id) => timers.delete(id), elements);
   return {
     api,
@@ -863,14 +870,64 @@ async function durableSaveTests() {
     assert.strictEqual(sandbox.notice.hidden, false, "another key saving doesn't hide a change that is still unsaved");
     await sandbox.fireTimer();
     assert.strictEqual(sandbox.notice.hidden, false, "a good disk save doesn't hide it either");
-    assert.strictEqual(sent.at(-1).data.progress, undefined);
+    assert.strictEqual((sent.at(-1).changes || sent.at(-1).data).progress, undefined);
     sandbox.localStorage.refused.clear();
     assert.strictEqual(sandbox.api.saveJson("progress", { kana: 6 }), true);
     assert.strictEqual(sandbox.notice.hidden, true, "the next successful save clears the note");
     assert.strictEqual(sandbox.localStorage.getItem("progress"), "{\"kana\":6}");
     await sandbox.fireTimer();
-    assert.strictEqual(sent.at(-1).data.progress, "{\"kana\":6}", "the saved change reaches the data file");
+    assert.deepStrictEqual(sent.at(-1), { changes: { progress: "{\"kana\":6}" } }, "the saved change reaches the disk, alone");
     assert.strictEqual(sandbox.notice.shows, 1);
+  }
+
+  // Only what changed is sent. The first save of a run sends the records that
+  // differ from what the disk held at start-up (and removes one the page no
+  // longer keeps); later saves send only the records changed since. After a
+  // failed save, a restore, or a save that names no record, every record goes.
+  {
+    const sent = [];
+    let fail = false;
+    const sandbox = persistenceSandbox({
+      hydration: { available: true, onDisk: ["progress", "settings", "dropped"], matching: ["progress"] },
+      persistStore: async (payload) => { sent.push(payload); return fail ? { ok: false, error: "EBUSY" } : { ok: true }; }
+    });
+    sandbox.localStorage.setItem("progress", "{\"kana\":1}");
+    sandbox.localStorage.setItem("settings", "{\"theme\":\"dark\"}");
+    sandbox.api.saveJson("progress", { kana: 2 });
+    await sandbox.fireTimer();
+    assert.deepStrictEqual(sent[0], { changes: { progress: "{\"kana\":2}", settings: "{\"theme\":\"dark\"}", dropped: null } }, "the first save sends what differs from the disk");
+    sandbox.api.saveJson("settings", { theme: "light" });
+    await sandbox.fireTimer();
+    assert.deepStrictEqual(sent[1], { changes: { settings: "{\"theme\":\"light\"}" } }, "a later save sends only what changed");
+    assert.strictEqual((await sandbox.api.flushPersistToDisk()).ok, true);
+    assert.strictEqual(sent.length, 2, "nothing changed: nothing is sent");
+    fail = true;
+    sandbox.api.saveJson("progress", { kana: 3 });
+    await sandbox.fireTimer();
+    fail = false;
+    await sandbox.fireTimer();
+    assert.deepStrictEqual(sent[3], { data: { progress: "{\"kana\":3}", settings: "{\"theme\":\"light\"}" } }, "after a failed save every record goes");
+    sandbox.api.saveJson("progress", { kana: 4 });
+    await sandbox.fireTimer();
+    assert.deepStrictEqual(sent[4], { changes: { progress: "{\"kana\":4}" } });
+    sandbox.api.forgetKeptRecords();
+    assert.ok((await sandbox.api.flushPersistToDisk()).ok);
+    assert.ok(sent[5].data, "after a restore every record goes");
+    sandbox.api.persistToDisk();
+    await sandbox.fireTimer();
+    assert.ok(sent[6].data, "a save that names no record sends every record");
+  }
+
+  // Without word from the disk (a new profile), the first save sends every record.
+  {
+    const sent = [];
+    const sandbox = persistenceSandbox({ hydration: { available: false, onDisk: [], matching: [] }, persistStore: async (payload) => { sent.push(payload); return { ok: true }; } });
+    sandbox.api.saveJson("progress", { kana: 1 });
+    await sandbox.fireTimer();
+    assert.deepStrictEqual(sent[0], { data: { progress: "{\"kana\":1}" } });
+    sandbox.api.saveJson("progress", { kana: 2 });
+    await sandbox.fireTimer();
+    assert.deepStrictEqual(sent[1], { changes: { progress: "{\"kana\":2}" } });
   }
 
   // A value that can't be written at all (JSON.stringify throws) is reported
@@ -1148,7 +1205,10 @@ return { BACKUP_KEYS, PERSIST_KEYS, VOCAB_PRACTICE_KEY, KANJI_PRACTICE_KEY, WORD
     };
     const sandbox = new Function("localStorage", "saveJson", "WordProgress", "KanjiSrs", "vocabFoundations", "createVocabDataStore", `
 ${keyLines}
+${grabLine("keptRecords")}
+const writeKeptRecords = () => {};
 ${grab("loadJson")}
+${grab("readRecord")}
 ${grab("localDateKey")}
 ${grab("foundationSourceSignature")}
 ${grab("customSetSourceId")}

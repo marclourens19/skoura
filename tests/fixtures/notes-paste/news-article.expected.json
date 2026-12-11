@@ -1,0 +1,221 @@
+[
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "marks": [
+          "link:https://news.example.com/"
+        ],
+        "text": "Home"
+      },
+      {
+        "type": "text",
+        "text": " "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "link:https://news.example.com/world"
+        ],
+        "text": "World"
+      },
+      {
+        "type": "text",
+        "text": " "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "link:https://news.example.com/culture"
+        ],
+        "text": "Culture"
+      }
+    ]
+  },
+  {
+    "type": "heading",
+    "attrs": {
+      "level": 1
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Libraries in Tokyo open late for exam season"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "By A. Reporter · 20 January 2026"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "Students at a city library. Photo: Example Agency"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "Several public libraries in Tokyo will stay open until "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "strong"
+        ],
+        "text": "10 p.m."
+      },
+      {
+        "type": "text",
+        "text": " during the January exam period, the city said on "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "em"
+        ],
+        "text": "Monday"
+      },
+      {
+        "type": "text",
+        "text": "."
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "Officials said the plan, called 「夜の図書館」 (night library), follows requests from students. Read the "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "link:https://news.example.com/2026/01/library-hours?utm_source=share"
+        ],
+        "text": "full timetable"
+      },
+      {
+        "type": "text",
+        "text": "."
+      }
+    ]
+  },
+  {
+    "type": "heading",
+    "attrs": {
+      "level": 1
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "What changes"
+      }
+    ]
+  },
+  {
+    "type": "bullet_list",
+    "content": [
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Reading rooms open at 9 a.m."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "text": "Study desks can be booked online"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "list_item",
+        "content": [
+          {
+            "type": "paragraph",
+            "content": [
+              {
+                "type": "text",
+                "marks": [
+                  "strong"
+                ],
+                "text": "Free"
+              },
+              {
+                "type": "text",
+                "text": " Wi-Fi in every branch"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "blockquote",
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "“It gives us a quiet place to work after school,” one student said."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "heading",
+    "attrs": {
+      "level": 2
+    },
+    "content": [
+      {
+        "type": "text",
+        "text": "Related"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "marks": [
+          "link:https://news.example.com/2025/12/exams"
+        ],
+        "text": "How exams are changing"
+      }
+    ]
+  }
+]

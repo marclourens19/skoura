@@ -26,7 +26,9 @@ Try these in order and notice anything that feels confusing, slow or broken.
    work?
 6. **Kanji:** take your first lesson, then its quiz.
 7. **Reading:** open a Skoura Book, read a few pages and play the narration.
-8. **Profile and Settings:** look around, switch to dark mode, and try
+8. **Notes:** make a page, type **@** to link the lesson you just read, and
+   open the page in its own window beside Skoura.
+9. **Profile and Settings:** look around, switch to dark mode, and try
    **Export a backup**.
 
 If you keep using Skoura over the next days, tell us how the daily reviews and

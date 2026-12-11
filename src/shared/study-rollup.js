@@ -57,10 +57,21 @@
     return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   }
 
+  // Each date's week, worked out once: Profile asks for the same few
+  // thousand dates again and again (once per session of a long history).
+  const weekOfDate = new Map();
+
   // The ISO week a date falls in: weeks start on Monday, and week 1 is the
   // one holding the year's first Thursday. "2026-W47".
   function isoWeek(dateKey) {
+    if (typeof dateKey === "string" && weekOfDate.has(dateKey)) return weekOfDate.get(dateKey);
     if (!validDateKey(dateKey)) return null;
+    if (weekOfDate.size >= 20000) weekOfDate.clear();
+    weekOfDate.set(dateKey, weekFor(dateKey));
+    return weekOfDate.get(dateKey);
+  }
+
+  function weekFor(dateKey) {
     const [year, month, day] = dateKey.split("-").map(Number);
     const date = new Date(Date.UTC(year, month - 1, day));
     const weekday = date.getUTCDay() || 7;

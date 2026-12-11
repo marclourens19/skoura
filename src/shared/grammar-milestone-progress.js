@@ -2,19 +2,22 @@
   const common = typeof module === "object" && module.exports;
   const api = factory(
     common ? require("./grammar-lessons-engine") : root.GrammarLessonsEngine,
-    common ? require("./grammar-lessons-data") : root.GrammarLessonsData,
-    common ? require("./grammar-exam-engine") : root.GrammarExamEngine,
-    common ? require("./grammar-exam-data") : root.GrammarExamData
+    common ? require("./grammar-lessons-summary") : root.GrammarLessonsSummary,
+    common ? require("./grammar-exam-engine") : root.GrammarExamEngine
   );
   if (common) module.exports = api;
   else root.GrammarMilestoneProgress = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, (lessons, lessonData, exams, examData) => {
+})(typeof globalThis !== "undefined" ? globalThis : this, (lessons, summary, exams) => {
   "use strict";
 
-  const unitIds = new Set(lessonData.UNITS.map((unit) => unit.id));
-  const path = lessons.loadLessons(lessonData.LESSONS, { knownUnit: (id) => unitIds.has(id) });
-  const unitTests = lessons.loadUnitTests(lessonData.UNIT_TESTS, path);
-  const fixedIds = new Set(exams.loadExams(examData).papers.map((paper) => paper.id));
+  // The course from its summary (grammar-lessons-summary.js, built from the
+  // lessons by scripts/build-grammar-lessons.js), so neither Profile nor
+  // Today loads the lessons themselves.
+  const lessonData = summary;
+  // In unlock order, as the engine's loadLessons gives them.
+  const path = Object.freeze([...summary.LESSONS].sort((left, right) => left.order - right.order));
+  const hasOwnTest = (id) => summary.UNIT_QUESTIONS[id] > 0;
+  const fixedIds = new Set(summary.FIXED_PAPER_IDS);
   const paperTarget = 3;
 
   function measure({ lessonProgress, examProgress } = {}) {
@@ -25,7 +28,7 @@
       const record = progress.units[id];
       return {
         current: Number(Boolean(record?.passed)),
-        target: Number(Boolean(unitTests.get(id)?.length)),
+        target: Number(hasOwnTest(id)),
         completedAt: record?.passed ? record.firstPassedAt : 0
       };
     });
@@ -58,7 +61,7 @@
   // next open lesson, or a unit test that is ready. For Profile.
   function nextStep(lessonProgress) {
     const progress = lessons.normaliseProgress(lessonProgress);
-    const overview = lessons.unitOverview(lessonData.UNITS, path, progress, { hasTest: (id) => Boolean(unitTests.get(id)?.length) });
+    const overview = lessons.unitOverview(lessonData.UNITS, path, progress, { hasTest: hasOwnTest });
     const next = lessons.suggestNext(overview);
     const done = path.filter(({ id }) => progress.lessons[id]?.completed).length;
     const unit = next.unit ? { number: next.unit.number, title: next.unit.unit?.title || "" } : null;
@@ -67,5 +70,19 @@
     return { type: "done", done, total: path.length };
   }
 
-  return Object.freeze({ measure, nextStep });
+  // The next step as the Grammar lessons page gives it (its nextForTask),
+  // for Today's Grammar task: a unit has a test when its test asks any
+  // questions, its lessons' quiz questions included.
+  function taskStep(lessonProgress) {
+    const progress = lessons.normaliseProgress(lessonProgress);
+    const overview = lessons.unitOverview(lessonData.UNITS, path, progress, { hasTest: (id) => summary.UNIT_TEST_LENGTH[id] > 0 });
+    const next = lessons.suggestNext(overview);
+    if (next.type === "lesson") {
+      return { type: "lesson", lessonId: next.lesson.lesson.id, position: next.lesson.position, title: lessons.plainText(next.lesson.lesson.title) };
+    }
+    if (next.type === "test") return { type: "test", unitKey: next.unit.key, unitNumber: next.unit.number };
+    return { type: "done" };
+  }
+
+  return Object.freeze({ measure, nextStep, taskStep });
 });

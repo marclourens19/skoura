@@ -25,6 +25,9 @@ const SCHEMA_VERSION = 1;
 const RAW_DAYS = 120;
 const DAY_MS = 86400000;
 const MAX_BATCH = 500;
+// Old rows rolled into weeks at a time (rollUpOldAnswers): a few ms a step
+// (on ten years of answers, rolling them all at once took over 8 s).
+const ROLL_UP_STEP = 250;
 const SECTIONS = Object.freeze(["kana", "vocab", "kanji", "grammar"]);
 const MODE = /^[a-z0-9-]{1,32}$/;
 const MAX_RESPONSE_MS = 10 * 60 * 1000;
@@ -174,30 +177,60 @@ class StudyLog {
     return { ok: true, added: rows.length, skipped };
   }
 
-  // Rolls rows older than RAW_DAYS into weekly counts, at most once a day.
-  rollUpOldAnswers(now = this.now(), { force = false } = {}) {
+  // Rolls rows older than RAW_DAYS into weekly counts, at most once a day,
+  // a step of rows at a time, oldest first: each step adds its rows to their
+  // weeks and removes them in one transaction, and the next step waits until
+  // the main process is free (setImmediate), so a long history (a first
+  // roll-up, or one after months away) never holds up the app. The day counts
+  // as rolled once a step finds no more. Returns the rows this call rolled up.
+  rollUpOldAnswers(now = this.now(), { force = false, step = ROLL_UP_STEP } = {}) {
     const today = localDateKey(now);
-    if (!force && this.meta("rolledOn") === today) return 0;
-    const cutoff = now - RAW_DAYS * DAY_MS;
-    const old = this.db.prepare("SELECT at, section, level, item, mode, ok, ms FROM answers WHERE at < ?").all(cutoff);
-    if (old.length) {
-      const add = this.db.prepare(`INSERT INTO item_weeks (week, section, level, item, mode, answers, correct, ms_sum)
-        VALUES (?, ?, ?, ?, ?, 1, ?, ?)
-        ON CONFLICT(week, section, level, item, mode) DO UPDATE SET
-          answers = item_weeks.answers + 1,
-          correct = item_weeks.correct + excluded.correct,
-          ms_sum = item_weeks.ms_sum + excluded.ms_sum`);
-      this.db.exec("BEGIN");
-      try {
-        old.forEach((row) => add.run(rollup.isoWeek(localDateKey(row.at)), row.section, row.level, row.item, row.mode, row.ok, row.ms));
-        this.db.prepare("DELETE FROM answers WHERE at < ?").run(cutoff);
-        this.db.exec("COMMIT");
-      } catch (error) {
-        this.db.exec("ROLLBACK");
-        throw error;
-      }
+    if (this.nextRollUpStep || (!force && this.meta("rolledOn") === today)) return 0;
+    const rolled = this.rollUpStep(now - RAW_DAYS * DAY_MS, step);
+    if (rolled < step) {
+      this.setMeta("rolledOn", today);
+    } else {
+      this.nextRollUpStep = setImmediate(() => {
+        this.nextRollUpStep = null;
+        this.rollUpOldAnswers(now, { force: true, step });
+      });
     }
-    this.setMeta("rolledOn", today);
+    return rolled;
+  }
+
+  // The oldest rows (by time, then as stored), added up by week first, so
+  // each week's line is written once; then those same rows are removed.
+  rollUpStep(cutoff, step) {
+    const old = this.db.prepare(`SELECT rowid AS id, at, section, level, item, mode, ok, ms FROM answers
+      WHERE at < ? ORDER BY at, rowid LIMIT ?`).all(cutoff, step);
+    if (!old.length) return 0;
+    const weeks = new Map();
+    const weekOfDay = new Map();
+    old.forEach((row) => {
+      const day = localDateKey(row.at);
+      if (!weekOfDay.has(day)) weekOfDay.set(day, rollup.isoWeek(day));
+      const key = JSON.stringify([weekOfDay.get(day), row.section, row.level, row.item, row.mode]);
+      const week = weeks.get(key) || weeks.set(key, { answers: 0, correct: 0, ms: 0 }).get(key);
+      week.answers += 1;
+      week.correct += row.ok;
+      week.ms += row.ms;
+    });
+    const add = this.db.prepare(`INSERT INTO item_weeks (week, section, level, item, mode, answers, correct, ms_sum)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(week, section, level, item, mode) DO UPDATE SET
+        answers = item_weeks.answers + excluded.answers,
+        correct = item_weeks.correct + excluded.correct,
+        ms_sum = item_weeks.ms_sum + excluded.ms_sum`);
+    const last = old[old.length - 1];
+    this.db.exec("BEGIN");
+    try {
+      weeks.forEach((week, key) => add.run(...JSON.parse(key), week.answers, week.correct, week.ms));
+      this.db.prepare("DELETE FROM answers WHERE at <= ? AND (at < ? OR rowid <= ?)").run(last.at, last.at, last.id);
+      this.db.exec("COMMIT");
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
     return old.length;
   }
 
@@ -231,8 +264,10 @@ class StudyLog {
   }
 
   close() {
+    if (this.nextRollUpStep) clearImmediate(this.nextRollUpStep);
+    this.nextRollUpStep = null;
     try { this.db.close(); } catch { /* already closed */ }
   }
 }
 
-module.exports = { StudyLog, cleanAnswer, SCHEMA_VERSION, RAW_DAYS, MAX_BATCH, SECTIONS };
+module.exports = { StudyLog, cleanAnswer, SCHEMA_VERSION, RAW_DAYS, MAX_BATCH, ROLL_UP_STEP, SECTIONS };

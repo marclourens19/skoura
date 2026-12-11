@@ -48,7 +48,7 @@ app.whenReady().then(async () => {
   await js(`document.querySelector('[data-exam-start="practice-1:vocabulary"]').click(); await tick(); return true;`);
   check(await js(`return document.querySelector(".desktop-shell").classList.contains("is-focus-practice");`), "a sitting takes the whole window");
   check(await js(`return document.querySelector(".n5-exam-cover-level").textContent === "N5" && document.querySelector(".n5-exam-cover-time").textContent === "（２０ぷん）";`), "the cover shows N5 and the section's time");
-  check(await js(`return document.querySelectorAll(".n5-exam-notes-list li").length === 3;`), "the cover has its notes");
+  check(await js(`return document.querySelectorAll(".n5-exam-notes-list li").length === 4 && document.querySelector(".n5-exam-notes-list li:last-child .n5-exam-note-en").textContent === "Skoura Notes is closed until the test ends.";`), "the cover has its notes, the last that Skoura Notes is closed");
 
   // The paper: no furigana, every question, and an answer sheet to match.
   await js(`document.querySelector("#n5ExamBegin").click(); await tick(); return true;`);

@@ -38,9 +38,16 @@ async function initialiseRuntime() {
   await showView(["anki-stats", "vocab", "kanji", "grammar"].includes(requestedInitialView)
     ? requestedInitialView
     : "dashboard");
+  // The Anki history loads once Today is drawn, then Today draws again:
+  // its streak counts Anki days, and an older history still in local storage
+  // moves into the database at start-up. (It used to come with Vocab, which
+  // Today no longer loads.)
+  ensureAnkiHistoryReady().then(renderDashboard).catch(() => {});
   // Open Welcome after the initial view has finished, so it can hand off to
   // Kana or Today without a second navigation replacing the learner's choice.
   offerRoutineSetup();
+  // Grammar's old log moves into the notes once (feature-loader.js).
+  moveGrammarLogIntoNotes();
   await resolveAnkiInUse();
   // Kana mastered before the routine knew: its kana drill is retired now.
   await retireKanaRoutineTask();

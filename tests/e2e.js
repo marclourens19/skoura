@@ -70,8 +70,11 @@ async function run() {
       );
       result.stylesLoaded = getComputedStyle(document.body).overflow === "hidden"
         && getComputedStyle(document.querySelector(".app-sidebar")).display === "flex";
+      const overviewNavigation = [...document.querySelectorAll(".sidebar-nav .sidebar-item")].slice(0, 3);
+      result.overviewNavigationNamesAndOrder = overviewNavigation.map((item) => item.textContent.trim()).join("|")
+        === "Today|Notes|Anki Stats";
       const practiceNavigation = [...document.querySelectorAll(".sidebar-nav .sidebar-item")]
-        .slice(2);
+        .slice(3);
       result.practiceNavigationNamesAndOrder = practiceNavigation.map((item) => item.textContent.trim()).join("|")
         === "Kana|Grammar|Vocab|Kanji|Reading|Exam";
       // The current row is tinted and nothing marks its side. Every icon,
@@ -182,6 +185,29 @@ async function run() {
         && document.querySelector("#readingTitle").textContent === "Reading"
         && readingIcon.getAttribute("src") === "../assets/icons/reading.png"
         && readingIcon.complete && readingIcon.naturalWidth > 0;
+      // Notes opens from the sidebar under Today: the Notes area fills the
+      // page beside the sidebar, its editor loads only now, and a new
+      // notebook shows its first-run card.
+      const notesNav = document.querySelector("#notesNav");
+      const notesIcon = notesNav.querySelector("img");
+      const editorBeforeNotes = typeof window.ProseMirror;
+      const ok = async () => ({ ok: true });
+      window.desktop = { ...(window.desktop || {}), notes: Object.fromEntries(["loadNotebook", "saveNotebook", "loadPage", "savePage", "deletePage", "restoreBegin", "restoreEnd", "exportMarkdown"].map((name) => [name, ok])) };
+      notesNav.click();
+      await waitFor(() => !document.querySelector("#notesView").hidden && document.querySelector(".notes-empty"), "Notes did not open.");
+      const notesRect = document.querySelector("#notesView").getBoundingClientRect();
+      const sidebarRect = document.querySelector(".app-sidebar").getBoundingClientRect();
+      result.notesOpensFromSidebar = notesNav.getAttribute("aria-current") === "page"
+        && document.querySelector("#dashboardView").hidden
+        && editorBeforeNotes === "undefined" && typeof window.ProseMirror === "object"
+        && notesIcon.getAttribute("src") === "../assets/icons/notes.png"
+        && notesIcon.complete && notesIcon.naturalWidth === 128
+        && Math.abs(notesRect.left - sidebarRect.right) <= 1 && Math.abs(notesRect.right - innerWidth) <= 1
+        && document.querySelector(".notes-empty-card h2").textContent === "Your study notebook"
+        && [...document.querySelectorAll(".notes-empty-actions button")].map((button) => button.textContent).join("|") === "New page|Today's journal|New study plan";
+      // Its empty-card icon is drawn at the size Today's empty day uses.
+      result.notesEmptyIconMatchesToday = getComputedStyle(document.querySelector(".notes-empty-icon")).width === "44px"
+        && [...document.styleSheets].some((sheet) => [...sheet.cssRules].some((rule) => rule.selectorText === ".dashboard-empty-icon" && rule.style.width === "44px"));
       // Settings is a page of its own, opened from the sidebar.
       document.querySelector("#openSettings").click();
       await waitFor(() => !document.querySelector("#settingsView").hidden, "Settings did not open as a page.");
@@ -237,7 +263,7 @@ async function run() {
       const replacementRestore = await applyBackupRestore({ [SETTINGS_KEY]: { theme: "light" } });
       result.backupRestoreIsAReplacement = replacementRestore.ok
         && localStorage.getItem(PROGRESS_KEY) === null
-        && localStorage.getItem(KANJI_PRACTICE_KEY) === null;
+        && loadJson(KANJI_PRACTICE_KEY, null) === null;
       result.backupRestoreClearsActiveSessions = localStorage.getItem(ACTIVE_SESSIONS_KEY) === null
         && localStorage.getItem(ANKI_CAPTURE_STATE_KEY) === null;
       for (const [key, value] of backupTestSnapshot) {
@@ -329,7 +355,7 @@ async function run() {
         kanjiQuizGuard += 1;
       }
       await tick();
-      const savedKanjiSrs = JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).srs;
+      const savedKanjiSrs = loadJson(KANJI_PRACTICE_KEY, null).srs;
       result.kanjiLessonStartsReviews = KanjiHome.screen() === "summary"
         && Object.keys(kanjiData.srs.items).length === kanjiItemsBeforeLesson + 5
         && levelOneRadicals.slice(0, 5).every((item) => savedKanjiSrs.items[item.id]?.stage === 1);
@@ -353,7 +379,7 @@ async function run() {
       setGear("#kanjiLessonBatch", 3);
       await tick();
       result.kanjiGearLessonSettings = kanjiData.srs.dailyLessons === 10 && kanjiData.srs.lessonBatch === 3
-        && JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).srs.dailyLessons === 10
+        && loadJson(KANJI_PRACTICE_KEY, null).srs.dailyLessons === 10
         && document.querySelector("#kanjiTodayTitle")?.textContent === "5 lessons left today";
       setGear("#kanjiDailyLessons", 15);
       setGear("#kanjiLessonBatch", 5);
@@ -444,7 +470,7 @@ async function run() {
       notesButton(notesEntry, "Add a name note").click();
       notesEntry.querySelector(".kh-user-textarea").value = "Looks like a little hat";
       notesEntry.querySelector(".kh-user-save").click();
-      const savedCustom = JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).srs.custom?.[synonymRadical.id];
+      const savedCustom = loadJson(KANJI_PRACTICE_KEY, null).srs.custom?.[synonymRadical.id];
       result.kanjiUserNotesSave = savedCustom?.synonyms.join() === "zigzag hat"
         && savedCustom.meaningNote === "Looks like a little hat"
         && notesEntry.querySelector(".kh-detail-notes .kh-user-chip")?.textContent.startsWith("zigzag hat")
@@ -483,7 +509,7 @@ async function run() {
       document.querySelector("#kanjiQuizRetype").click();
       await tick();
       const retyped = stageNow(firstReviewed) === 3
-        && JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).srs.items[firstReviewed.id].stage === 3
+        && loadJson(KANJI_PRACTICE_KEY, null).srs.items[firstReviewed.id].stage === 3
         && document.querySelector(".kh-focus-score").textContent === "0/0"
         && !document.querySelector("#kanjiQuizInput").readOnly;
       result.kanjiReviewRetypeRestoresStage = movedUp && retyped;
@@ -515,7 +541,7 @@ async function run() {
       KanjiHome.openItemDetail(synonymRadical);
       document.querySelector("#kanjiItemDialogResurrect").click();
       await tick();
-      const resurrected = JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).srs.items[synonymRadical.id];
+      const resurrected = loadJson(KANJI_PRACTICE_KEY, null).srs.items[synonymRadical.id];
       result.kanjiResurrectReturnsToLearning = resurrected.stage === 1
         && resurrected.dueAt > Date.now()
         && document.querySelector("#kanjiItemDialog").open
@@ -570,7 +596,7 @@ async function run() {
       // "Hide furigana for kanji I've mastered" drops a Grammar word's
       // furigana only when every kanji in it is at stage V or above.
       const grammarForFurigana = await ensureGrammarLessonsFeature();
-      const kanjiBeforeMastery = localStorage.getItem(KANJI_PRACTICE_KEY);
+      const kanjiBeforeMastery = JSON.stringify(loadJson(KANJI_PRACTICE_KEY, null));
       const masteredRecord = JSON.parse(kanjiBeforeMastery);
       ["日", "本"].forEach((character) => { masteredRecord.srs.items[KanjiSrs.kanjiItemId(character)] = { stage: 5 }; });
       localStorage.setItem(KANJI_PRACTICE_KEY, JSON.stringify(masteredRecord));
@@ -1252,7 +1278,7 @@ async function run() {
         && !document.querySelector("#grammarPracticePage")
         && !document.querySelector("#grammarPracticePicker")
         && !window.GrammarPracticeController
-        && [...document.querySelectorAll('#grammarView [role="tab"]')].map((tab) => tab.textContent.trim()).join("|") === "Lessons|My log|Dictionary|Resources";
+        && [...document.querySelectorAll('#grammarView [role="tab"]')].map((tab) => tab.textContent.trim()).join("|") === "Lessons|Dictionary|Resources";
       result.fontPickersAreRemoved = !document.querySelector(".font-picker, #fontSelect, #kanjiFontSelect, #vocabFoundationFontSelect");
       document.querySelector("#grammarResourcesTab").click();
       await tick();
@@ -1274,23 +1300,11 @@ async function run() {
       result.grammarKeyboardGuideOpens = document.querySelector("#grammarKeyboardDialog").open;
       document.querySelector("#grammarKeyboardClose").click();
       await tick();
-      document.querySelector("#grammarLogTab").click();
-      await tick();
-      result.grammarLogEmptyState = document.querySelector("#grammarLogTab").getAttribute("aria-selected") === "true"
-        && document.querySelector(".grammar-log-empty strong")?.textContent === "Start your grammar log"
-        && Boolean(document.querySelector("#grammarLogFromDictionary"));
-      document.querySelector("#grammarLogWrite").click();
-      document.querySelector("#grammarEntryPattern").value = "～ている";
-      document.querySelector("#grammarEntryExample").value = "日本語を勉強しています。";
-      document.querySelector("#grammarEntryNote").value = "An action in progress";
-      document.querySelector("#grammarEntryForm").dispatchEvent(new Event("submit", {
-        bubbles: true,
-        cancelable: true
-      }));
-      await tick();
-      result.grammarLogEntrySaved = document.querySelectorAll("#grammarResultList .grammar-log-card").length === 1
-        && document.querySelector("#grammarResultList .grammar-log-pattern")?.textContent === "～ている"
-        && document.querySelector('.grammar-segment[data-filter="all"] .grammar-segment-count')?.textContent === "1";
+      // My log moved into Notes: no tab or dialog, and Grammar says where
+      // the learner's own notes are.
+      result.grammarLogMovedToNotes = !document.querySelector("#grammarLogTab, #grammarLogPage, #grammarEntryDialog")
+        && document.querySelector("#grammarView .page-heading p").textContent === "Learn why the grammar works and look up any N5 point. Your own notes live in Notes."
+        && [...document.querySelectorAll("#grammarResources .grammar-study-banner button")].some((button) => button.textContent === "Open Grammar log");
       document.querySelector("#grammarLibraryTab").click();
       await tick();
       // With no lessons completed the dictionary is empty and points to the
@@ -1334,12 +1348,9 @@ async function run() {
         && Boolean(document.querySelector("#grammarDetailPattern").textContent)
         && Boolean(document.querySelector("#grammarDetailFormation").textContent)
         && Boolean(document.querySelector("#grammarDetailJapanese").textContent);
-      document.querySelector("#grammarDetailSave").click();
-      await tick();
-      result.grammarLibraryConnectsToLog = document.querySelector("#grammarEntryDialog").open
-        && document.querySelector("#grammarEntrySource").value === "skoura-library"
-        && Boolean(document.querySelector("#grammarEntryPattern").value);
-      document.querySelector("#grammarEntryCancel").click();
+      // The entry adds its pattern to Notes' Grammar log page.
+      result.grammarLibraryConnectsToLog = document.querySelector("#grammarDetailSave").textContent === "Add to Grammar log";
+      document.querySelector("#grammarDetailClose").click();
       result.grammarLayoutContained = document.querySelector("#grammarScroll").scrollWidth
         <= document.querySelector("#grammarScroll").clientWidth;
       window.GrammarLessonsController = realLessonsApi;
@@ -1985,7 +1996,7 @@ async function run() {
         press(" ");
         result.vocabCardKeyboardShortcuts &&= Boolean(face()?.querySelector(".vh-card-answer"));
         press("4");
-        const saved = JSON.parse(localStorage.getItem(VOCAB_SRS_KEY) || "{}");
+        const saved = loadJson(VOCAB_SRS_KEY, {});
         result.vocabCardScheduled = Boolean(face())
           && saved.cards?.[first.wordId]?.state === "learning"
           && saved.cards?.[second.wordId]?.state === "review" && saved.cards[second.wordId].interval >= 4
@@ -2113,7 +2124,7 @@ async function run() {
       }
       await tick();
 
-      const stored = JSON.parse(localStorage.getItem("japanese-accountability-v1"));
+      const stored = loadJson("japanese-accountability-v1", null);
       const task = stored.tasks.find((item) => item.title === "Vocabulary accountability");
       const taskKey = task.id + "::" + localDateKey();
       result.vocabTaskAutoCompletes = Boolean(stored.completions[taskKey]);
@@ -2542,7 +2553,7 @@ async function run() {
       saveJson(PROGRESS_KEY, progress);
       const scheduledBySave = studySnapshotTimer !== null;
       flushStudySnapshot();
-      const record = JSON.parse(localStorage.getItem(STUDY_SNAPSHOT_KEY) || "null");
+      const record = loadJson(STUDY_SNAPSHOT_KEY, null);
       const row = record?.days?.[localDateKey()];
       const n5 = row?.levels?.N5 || {};
       holdStudySnapshots(true);
@@ -2965,7 +2976,7 @@ async function run() {
   // progress: Vocab stats and Kanji word items move into the shared record,
   // a copy of the old progress is kept, and a second start changes nothing.
   await window.webContents.executeJavaScript(`(() => {
-    const kanji = JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)) || {};
+    const kanji = loadJson(KANJI_PRACTICE_KEY, null) || {};
     kanji.srs = kanji.srs || { items: {} };
     kanji.srs.items["word:nihon"] = { stage: 6, dueAt: Date.now() + 3 * 86400000, learnedAt: 1, reviewedAt: 2, knownAt: 2, correct: 5, incorrect: 1, migrated: false };
     kanji.srs.items["word:n5-hon"] = { stage: 2, dueAt: Date.now() + 3600000, learnedAt: 1, reviewedAt: 2, knownAt: 0, correct: 1, incorrect: 0, migrated: false };
@@ -2994,7 +3005,7 @@ async function run() {
           && shared.words["n5-future-word"].know.correct === 1,
         copyKept: backup.vocabWords["n5-hon"].correct === 6 && backup.kanjiWords.nihon.stage === 6,
         oldPlacesEmptied: Object.keys(JSON.parse(localStorage.getItem(VOCAB_PRACTICE_KEY)).foundation.words).length === 0
-          && !Object.keys(JSON.parse(localStorage.getItem(KANJI_PRACTICE_KEY)).srs.items).some((id) => id.startsWith("word:")),
+          && !Object.keys(loadJson(KANJI_PRACTICE_KEY, null).srs.items).some((id) => id.startsWith("word:")),
         viewAnswers: WordProgressView.knowsWord("n5-hon") && WordProgressView.readsKanji("nihon") && !WordProgressView.readsKanji("n5-hon")
       };
       await ensureKanjiFeature();
@@ -3015,6 +3026,9 @@ async function run() {
         .find((row) => row.unit.id === honPlacement.unitId).lessons.find((row) => row.lesson.id === honPlacement.lessonId);
       result.drillProgressCarriesOver = !document.querySelector("#vocabDecksPage").hidden
         && honLesson.met >= 1 && honLesson.known >= 1;
+      // What is still waiting in memory is written first, as it would be
+      // when the page closes.
+      writeKeptRecords();
       window.__wordRecordSnapshot = JSON.stringify([WORD_PROGRESS_KEY, WORD_PROGRESS_BACKUP_KEY, VOCAB_PRACTICE_KEY, KANJI_PRACTICE_KEY].map((key) => localStorage.getItem(key)));
       localStorage.setItem("e2e-word-record-snapshot", window.__wordRecordSnapshot);
       return result;
@@ -3037,7 +3051,9 @@ async function run() {
   // with no feedback until it is handed in, answers can be changed and
   // questions flagged, a fixed paper can be passed, the random paper never
   // passes, End exam saves nothing, and time running out hands the paper in.
-  await window.webContents.executeJavaScript(`(() => {
+  await window.webContents.executeJavaScript(`(async () => {
+    // Every lesson and unit, from the lessons (Today reads only their summary).
+    await loadFeatureScript("shared/grammar-lessons-checked.js");
     const data = window.GrammarLessonsData;
     const lessons = Object.fromEntries(data.LESSONS.map((lesson) => [lesson.id, { completed: true, attempts: 1, bestCorrect: 10, bestTotal: 10 }]));
     const units = Object.fromEntries(data.UNITS.map((unit) => [unit.id, { passed: true, attempts: 1, bestCorrect: 50, bestTotal: 50 }]));
@@ -3692,7 +3708,7 @@ async function run() {
         && accountability.completions[planKey] === true
         && accountability.completionDetails[planKey]?.evidence === "Logged 8 of 8 minutes."
         && accountability.logs[planKey]?.amount === 8
-        && JSON.parse(localStorage.getItem(ACCOUNTABILITY_KEY)).studyPlan === undefined;
+        && loadJson(ACCOUNTABILITY_KEY, null).studyPlan === undefined;
       result.formerChallengeLearnerIsAskedOnce = document.querySelector("#routineSetupDialog").open
         && !document.querySelector("#routineSetupRetiredNote").hidden
         && accountability.onboarded === false;

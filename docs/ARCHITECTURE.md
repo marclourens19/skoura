@@ -384,6 +384,40 @@ writes, and navigation blocking. `src/main/main.js` wires those boundaries to El
 closing the final window hides Skoura in the tray or quits it. This preference
 is deliberately readable synchronously during the native close event.
 
+## Study records
+
+`src/main/study-data-store.js` keeps the study data in `study-data/` inside
+the data folder: one small file per record (`<key>.<generation>.txt`) and an
+`index.json` naming the live generation of each, with the previous index
+kept beside it. A save writes only the records that changed, then the new
+index, each through an atomic rename, so a crash mid-save leaves the last
+whole set. A key that isn't a plain name, or that Windows keeps for a
+device, gets a hashed file name. `study-desk-data.json` from earlier
+versions is only read, once, to move it in.
+
+## Notes
+
+Notes runs in two places: in Skoura's own window (`#notesView`) and alone in
+Notes' own window (`src/notes.html`). The same scripts serve both, and
+reach the rest of Skoura only through `renderer/notes-host.js`.
+
+| File | Responsibility |
+| --- | --- |
+| `shared/notes-model.js` | The notebook's rules: the page tree, favorites, journal, study plans, trash and limits. Pure. |
+| `shared/notes-markdown.js`, `shared/notes-search.js`, `shared/notes-fill.js`, `shared/notes-grammar-log.js`, `shared/skoura-links.js` | Markdown export, search, "Fill from my progress", moving Grammar's old log in, and what a note can link to. Pure. |
+| `main/notes-store.js` | The `notes` folder: `notebook.json`, one file per page, the pictures. |
+| `main/notes-pictures.js` | Cleaning a picture before it is kept, and the `skoura-note-file:` protocol. |
+| `main/notes-backups.js`, `main/notes-export.js` | Daily copies beside the study data's, and writing Markdown where the learner chose. |
+| `main/notes-study-day.js`, `main/notes-study-progress.js` | The journal's "Studied" line and a plan's progress, read from Skoura's records in the main process, so Notes' window never receives them. |
+| `main/notes-lock.js` | Notes closed while a marked test runs; held in the main process so a reload or crash doesn't lift it. |
+| `main/notes-window.js`, `main/notes-preload.js` | Notes' own window: its own session, preload and page. |
+| `renderer/notes-*.js` | The page list, the editor (bundled ProseMirror), menus, search, the journal and plans; `notes-controller.js` and `skoura-refs.js` are Skoura's window's side. |
+
+Only one page writes the notes at a time: Notes' window while it is open,
+otherwise Skoura's page (`handleNotesWrite` in `main.js`). Notes' window
+asks Skoura's window, through the main process, for what can be linked and
+to open a link.
+
 ## Indexed Anki history
 
 `src/main/anki/database.js` stores sessions, cards, per-session card state, individual

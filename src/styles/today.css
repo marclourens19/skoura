@@ -795,9 +795,12 @@
   :root:not([data-theme="light"]) { --welcome-page: var(--study-bg); }
 }
 :root[data-theme="dark"] { --welcome-page: var(--study-bg); }
-html:is(.welcome-pending, :has(.welcome-dialog[open])),
-html:is(.welcome-pending, :has(.welcome-dialog[open])) body { background: var(--welcome-page); }
-html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibility: hidden; }
+/* Written as the exact path to the panel (child steps only): a :has() on
+   the page that looks anywhere below it makes the whole window restyle each
+   time anything is added, a key typed in Notes included. */
+html:is(.welcome-pending, :has(> body > .welcome-dialog[open])),
+html:is(.welcome-pending, :has(> body > .welcome-dialog[open])) body { background: var(--welcome-page); }
+html:is(.welcome-pending, :has(> body > .welcome-dialog[open])) .desktop-shell { visibility: hidden; }
 
 .settings-dialog.welcome-dialog {
   width: min(880px, calc(100% - 32px));
@@ -891,10 +894,10 @@ html:is(.welcome-pending, :has(.welcome-dialog[open])) .desktop-shell { visibili
   text-transform: uppercase;
 }
 
-/* What this alpha has: eight cards of one size */
+/* What this alpha has: ten cards of one size, in the sidebar's order */
 .welcome-features {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 10px;
   margin: 0;

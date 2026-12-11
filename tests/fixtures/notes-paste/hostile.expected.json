@@ -1,0 +1,99 @@
+[
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "Before after."
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "a script link, a sneaky one, a data link, a file link and "
+      },
+      {
+        "type": "text",
+        "marks": [
+          "link:https://example.com/safe"
+        ],
+        "text": "a web link"
+      },
+      {
+        "type": "text",
+        "text": "."
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "text": "Styled text"
+      }
+    ]
+  },
+  {
+    "type": "toggle",
+    "attrs": {
+      "open": true
+    },
+    "content": [
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Toggle title"
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "inside"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "ruby",
+        "attrs": {
+          "rt": "かん"
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "漢"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "type": "text",
+        "marks": [
+          "strong"
+        ],
+        "text": "heavy"
+      },
+      {
+        "type": "text",
+        "text": " medium not bold"
+      }
+    ]
+  }
+]

@@ -149,7 +149,10 @@
   --lesson-amber-tint: #3a2f17;
 }
 
-body:has(.view-panel.study-theme:not([hidden])) { background: var(--study-bg); }
+/* Written as the exact path to the panel (child steps only): a :has() on
+   the page that looks anywhere below it makes the whole window restyle each
+   time anything is added, a key typed in Notes included. */
+body:has(> .desktop-shell > .app-shell > .view-panel.study-theme:not([hidden])) { background: var(--study-bg); }
 
 .study-theme {
   --bg: var(--study-bg);

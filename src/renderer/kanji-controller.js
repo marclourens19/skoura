@@ -78,7 +78,7 @@ let kanjiMode = "home";
 
 // Word items are saved to the shared word record; the rest to Kanji's own.
 function saveKanjiData() {
-  saveJson(KANJI_PRACTICE_KEY, kanjiRecordForSave(kanjiData));
+  writeRecord(KANJI_PRACTICE_KEY, kanjiRecordForSave(kanjiData));
 }
 
 function setKanjiMode(mode) {

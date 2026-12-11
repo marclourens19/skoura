@@ -1226,6 +1226,27 @@ function showKanaSetup() {
   kanaFocus.show("setup");
 }
 
+// A kana row, as a note's link opens it ("hiragana:basic-k"): the setup on
+// the row's group, its column scrolled to and focused. Which rows are
+// chosen stays as it was; only a setup showing the other script switches.
+function showKanaRow(id) {
+  const [script, rowId] = String(id).split(":");
+  const row = KANA_ROWS[script]?.find((each) => each.id === rowId);
+  if (!row) return false;
+  showKanaSetup();
+  if (selectedScript !== "both" && selectedScript !== script) setKanaScript(script);
+  setKanaSetupGroup(row.category);
+  const keys = row.kana.map(kanaKey).join(",");
+  const toggle = [...elements.kanaTables.querySelectorAll(".kana-column-toggle")].find((each) => each.dataset.keys === keys);
+  if (!toggle) return false;
+  // After the setup page's own focus (on Start, a frame from now).
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    toggle.scrollIntoView({ block: "center" });
+    toggle.focus({ preventScroll: true });
+  }));
+  return true;
+}
+
 function handleKanaStateChange(state) {
   if (state === "setup") renderKanaSetup();
 }

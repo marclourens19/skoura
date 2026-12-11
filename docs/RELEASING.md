@@ -115,6 +115,24 @@ missing (`scripts/lib/clip-check.js`), and `npm run verify:installer` checks
 that every one is inside `app.asar`. A source checkout without the clips
 still works: the app says each line live.
 
+## The Notes editor and its icons
+
+Notes' page editor (ProseMirror) and its page icons (Phosphor Icons) are
+bundled into `src/vendor/notes-editor.js` and `src/vendor/notes-icons.js`, so
+the app needs no network or build step to run. Both bundles are committed and
+built from the exact package versions pinned in `package.json`, with each
+package's licence text at the end of the file. After changing one of those
+packages, rebuild with `npm run build:notes-editor` or
+`npm run build:notes-icons`. `npm run test:licenses`, part of `npm test`,
+rebuilds both in memory and fails if a committed bundle is different.
+
+`npm test` also runs `npm run test:notes-break`, which tries to break Notes in
+the real app on a throwaway profile: thousands of random edits, Skoura killed
+mid-typing, damaged page files, a full disk, the clock moved, and both windows
+typed in at once. Nothing may be lost or written over. Before a release that changes Notes, also run
+`npm run test:notes-speed`, which times Notes with a large notebook on a
+throwaway profile.
+
 ## Build an unsigned public release
 
 Use this until a code-signing certificate is set up.
@@ -168,26 +186,36 @@ running the complete installed-release test. `npm run audit:dependencies` fails
 on any advisory of high severity or above, in CI and in `npm run release:win`.
 The pinned Electron version must stay on a patched release of its major version.
 
-### Accepted moderate advisory
+### Accepted moderate advisories
 
-`npm audit` still reports one moderate advisory that the gate deliberately does
-not block on: [GHSA-hp3w-g68c-fv3c](https://github.com/advisories/GHSA-hp3w-g68c-fv3c)
-in `sprintf-js`, a denial of service through unbounded precision specifiers.
-Reason for accepting it:
+`npm audit` reports moderate advisories that the gate deliberately does not
+block on. Every one is reached only through Electron Builder, the packaging
+tool: Skoura has no production npm dependencies (`npm audit --omit=dev` finds
+none), so none of this code enters the installer.
 
-- No patched `sprintf-js` release exists, and the only available "fix" is a
-  downgrade of Electron Builder to 26.5.0.
-- It is reached only through build tooling, by this path: `electron-builder`,
-  `app-builder-lib`, `@electron/get`, `global-agent`, `roarr`, `sprintf-js`.
-  Skoura has no production npm dependencies, so none of it enters the installer.
-- Exploiting it needs attacker-controlled format strings inside the build
-  tool's own logging, which the release process never provides.
+- `fast-uri` 3.1.8, pinned by the override above and used by Electron
+  Builder's `ajv` to check its own configuration:
+  [GHSA-w74x-v6f9-j3xg](https://github.com/advisories/GHSA-w74x-v6f9-j3xg),
+  [GHSA-xhq7-xmqj-769h](https://github.com/advisories/GHSA-xhq7-xmqj-769h),
+  [GHSA-wjr9-j795-jxcr](https://github.com/advisories/GHSA-wjr9-j795-jxcr) and
+  [GHSA-333x-w4r6-6crp](https://github.com/advisories/GHSA-333x-w4r6-6crp),
+  about parsing untrusted URIs. The build only reads Skoura's own
+  configuration, which holds no such URIs. 3.1.9 fixes all four: raise the
+  override with the next rebuild.
+- `glob` and `minimatch`, inside Electron Builder's `@electron/asar`,
+  `@electron/universal`, `ejs` and Squirrel parts:
+  [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g),
+  [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and
+  [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+  The only offered fix is a downgrade to Electron Builder 25.1.0. They need
+  attacker-controlled patterns or paths, and the build uses only Skoura's own.
 
-Re-check this when a new Electron Builder release is adopted, and remove this
+Re-check these when a new Electron Builder release is adopted, and remove this
 section once `npm audit --audit-level=moderate` passes again.
 
-The install script for the unused `electron-winstaller` Squirrel dependency is
-explicitly denied. Skoura produces NSIS installers only. If the packaging target
+The install scripts for the unused `electron-winstaller` Squirrel dependency
+and for `esbuild` (used only by the Notes bundle scripts, through the
+platform package npm installs beside it) are explicitly denied. Skoura produces NSIS installers only. If the packaging target
 changes, review this policy deliberately rather than enabling dependency scripts
 globally.
 

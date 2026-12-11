@@ -8,7 +8,8 @@ const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const vm = require("vm");
-const { StudyLog, cleanAnswer, RAW_DAYS, MAX_BATCH } = require("../src/main/study-log");
+const { StudyLog, cleanAnswer, RAW_DAYS, MAX_BATCH, ROLL_UP_STEP } = require("../src/main/study-log");
+const rollup = require("../src/shared/study-rollup");
 const evidence = require("../src/shared/milestone-evidence");
 
 const DAY = 86400000;
@@ -138,4 +139,84 @@ try {
   assert.ok(/closeResources[\s\S]*log\?\.close\(\)/.test(main), "quitting closes the answer log");
 }
 
-console.log("Answer log tests passed (checks, gaps, batches, reopening, weekly roll-up, clearing)");
+// ---- Ten years of answers roll up a step at a time -----------------------------
+// The first roll-up of a long history: every step is short (the main process
+// is never held up for long), the app keeps answering in between, and the
+// weeks come out exactly as rolling every row at once would make them.
+async function longHistory() {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "skoura-study-log-long-"));
+  const log = new StudyLog(path.join(folder, "study-history.sqlite3"), { now: () => clock });
+  try {
+    const sections = ["kana", "vocab", "kanji", "grammar"];
+    const ROWS = 200000;
+    const start = clock - 10 * 365 * DAY;
+    const span = (10 * 365 - RAW_DAYS - 1) * DAY;
+    const insert = log.db.prepare("INSERT INTO answers (at, section, level, item, ok, ms, mode) VALUES (?, ?, 'N5', ?, ?, ?, 'answer')");
+    const expected = new Map();
+    log.db.exec("BEGIN");
+    for (let index = 0; index < ROWS; index += 1) {
+      const at = start + Math.floor(index / ROWS * span);
+      const section = sections[index % 4];
+      const item = `item-${index % 700}`;
+      const ok = index % 3 ? 1 : 0;
+      const ms = 500 + (index % 2000);
+      insert.run(at, section, item, ok, ms);
+      const key = [rollup.isoWeek(new Date(at).toLocaleDateString("sv-SE")), section, item].join("|");
+      const week = expected.get(key) || { answers: 0, correct: 0, ms: 0 };
+      week.answers += 1;
+      week.correct += ok;
+      week.ms += ms;
+      expected.set(key, week);
+    }
+    log.db.exec("COMMIT");
+
+    const steps = [];
+    const stepOf = log.rollUpStep.bind(log);
+    log.rollUpStep = (...args) => {
+      const began = process.hrtime.bigint();
+      const rolled = stepOf(...args);
+      steps.push({ rolled, ms: Number(process.hrtime.bigint() - began) / 1e6 });
+      return rolled;
+    };
+    // An answer arrives (the roll-up starts with it), and more while it runs.
+    assert.equal(log.addAnswers([answer({ item: "hiragana:か" })]).added, 1);
+    assert.equal(steps.length, 1, "one step runs with the answers that started it");
+    assert.equal(steps[0].rolled, ROLL_UP_STEP);
+    assert.equal(log.meta("rolledOn"), null, "the day isn't rolled until every step has run");
+    assert.equal(log.rollUpOldAnswers(clock, { force: true }), 0, "a second roll-up doesn't start while one is going");
+    await new Promise((done) => setImmediate(done));
+    assert.equal(log.addAnswers([answer({ item: "hiragana:き" })]).added, 1, "answers are stored between steps");
+    while (log.nextRollUpStep) await new Promise((done) => setImmediate(done));
+
+    assert.equal(steps.reduce((sum, step) => sum + step.rolled, 0), ROWS, "every old row was rolled up");
+    assert.equal(steps.length, Math.ceil(ROWS / ROLL_UP_STEP) + (ROWS % ROLL_UP_STEP ? 0 : 1));
+    // Rolling all 200,000 at once held the main process for over 8 s. A step
+    // takes a few ms; every few steps SQLite also copies its journal into the
+    // file (as after any writes), which takes longer.
+    const times = steps.map((step) => step.ms).sort((a, b) => a - b);
+    const median = times[Math.floor(times.length / 2)];
+    const nearlyAll = times[Math.floor(times.length * 0.99)];
+    const slowest = times[times.length - 1];
+    // The steps that copy the journal wait on the disk, so how long they take
+    // depends on the computer (and on files being scanned): they're shown,
+    // not tested.
+    assert.ok(median < 25, `a step takes a few ms (median ${median.toFixed(1)} ms)`);
+    assert.ok(steps.every((step) => step.rolled <= ROLL_UP_STEP), "no step takes more than its share of rows");
+    assert.equal(log.meta("rolledOn"), new Date(clock).toLocaleDateString("sv-SE"), "the day counts as rolled once done");
+    assert.deepEqual(log.counts().answers, 2, "only the new answers are left raw");
+    const weeks = new Map(log.db.prepare("SELECT week, section, item, answers, correct, ms_sum FROM item_weeks").all()
+      .map((row) => [[row.week, row.section, row.item].join("|"), { answers: row.answers, correct: row.correct, ms: row.ms_sum }]));
+    assert.deepEqual(weeks, expected, "the weeks are what rolling every row at once makes");
+    console.log(`  ${ROWS.toLocaleString("en-GB")} old answers rolled up in ${steps.length} steps: median ${median.toFixed(1)} ms, 99% under ${nearlyAll.toFixed(1)} ms, slowest ${slowest.toFixed(1)} ms`);
+  } finally {
+    log.close();
+    try { fs.rmSync(folder, { recursive: true, force: true }); } catch { /* the temp folder is cleared later */ }
+  }
+}
+
+longHistory().then(() => {
+  console.log("Answer log tests passed (checks, gaps, batches, reopening, weekly roll-up in steps, clearing)");
+}, (error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

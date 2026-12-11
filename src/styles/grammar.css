@@ -47,7 +47,6 @@
   padding: 2px 15px 20px 0;
 }
 #grammarResources,
-#grammarLogContent,
 #grammarLibraryPage { display: grid; align-content: start; gap: 18px; }
 
 /* ---- Shared parts ---------------------------------------------------------- */
@@ -119,20 +118,6 @@
 .grammar-segment:hover { color: var(--text); }
 .grammar-segment[aria-pressed="true"] { color: var(--text); background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
 .grammar-segment-count { color: var(--text-soft); font-weight: 600; }
-
-.grammar-chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
-.grammar-chip {
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  color: var(--text);
-  background: var(--surface);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.grammar-chip:hover { border-color: var(--accent-strong); }
-.grammar-chip.active { border-color: var(--accent-strong); color: var(--accent-contrast); background: var(--accent); }
 
 /* ---- Resources ------------------------------------------------------------ */
 
@@ -213,65 +198,7 @@
 .grammar-study-step strong { color: var(--study-banner-text); font-size: 14.5px; }
 .grammar-study-step > span:last-child { color: var(--study-banner-muted); font-size: 12.5px; line-height: 1.45; }
 
-/* ---- My log --------------------------------------------------------------- */
-
-.grammar-log-banner {
-  padding: 20px 22px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  border-radius: 20px;
-  color: var(--study-banner-text);
-  background: var(--study-banner);
-}
-.grammar-log-banner-copy { min-width: 0; flex: 1 1 320px; display: grid; gap: 6px; }
-.grammar-log-banner-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
-.grammar-log-banner-chips span { padding: 3px 11px; border-radius: 9px; color: var(--study-banner-text); background: var(--study-banner-tile); font-family: "Zen Maru Gothic", "DM Sans", sans-serif; font-size: 16px; font-weight: 700; }
-.grammar-log-banner h2 { color: var(--study-banner-text); font-size: 21px; font-weight: 700; }
-.grammar-log-banner p { margin: 0; color: var(--study-banner-muted); font-size: 14px; }
-.grammar-log-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.button.grammar-log-add { display: inline-flex; align-items: center; gap: 6px; }
-.grammar-log-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.grammar-log-card {
-  position: relative;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: minmax(96px, .26fr) minmax(0, 1fr);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  background: var(--surface);
-}
-.grammar-log-side { min-width: 0; min-height: 120px; padding: 10px; display: grid; place-content: center; justify-items: center; gap: 4px; overflow: hidden; background: var(--lesson-tint, var(--study-sand)); }
-.grammar-log-pattern { color: var(--lesson, var(--study-sand-text)); font-family: "Zen Maru Gothic", "DM Sans", sans-serif; font-size: 40px; font-weight: 700; line-height: 1.1; text-align: center; word-break: keep-all; overflow-wrap: anywhere;
-  /* A card stays its regular size: long text is cut short here, and the
-     whole entry shows when it's opened. */
-  max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.grammar-log-pattern[data-length="2"] { font-size: 32px; }
-.grammar-log-pattern[data-length="3"] { font-size: 24px; }
-.grammar-log-pattern[data-length="4"] { font-size: 20px; }
-.grammar-log-pattern[data-length="5"] { font-size: 16px; }
-.grammar-log-lesson { color: var(--lesson); font-size: 12.5px; font-weight: 700; }
-.grammar-log-body { min-width: 0; padding: 14px 52px 14px 18px; display: grid; align-content: start; gap: 6px; }
-.grammar-log-example { margin: 0; color: var(--text); font-size: 18px; line-height: 1.6; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.grammar-log-mark { padding: 0 1px; border-radius: 4px; color: var(--lesson, var(--accent-strong)); background: transparent; font-weight: 700; }
-.grammar-log-note { margin: 0; color: var(--text-soft); font-size: 13.5px; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-.grammar-log-foot { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.grammar-log-source { padding: 3px 11px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); font-size: 12.5px; font-weight: 600; }
-.grammar-log-toggle { padding: 3px; display: inline-flex; gap: 2px; border-radius: 10px; background: var(--study-sand); }
-.grammar-log-toggle-option { min-height: 28px; padding: 3px 11px; border: 0; border-radius: 8px; color: var(--text-soft); background: transparent; font-size: 12.5px; font-weight: 600; }
-.grammar-log-toggle-option[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 2px var(--shadow); }
-.grammar-log-toggle-option.is-fuzzy[aria-pressed="true"] { color: var(--danger); }
-.grammar-log-toggle-option.is-solid[aria-pressed="true"] { color: var(--success); }
-.grammar-log-confidence { padding: 3px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
-.grammar-log-confidence.is-fuzzy { color: var(--danger); background: var(--study-danger-soft); }
-.grammar-log-confidence.is-solid { color: var(--success); background: var(--study-success-soft); }
-.grammar-log-edit { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 10px; color: var(--text); background: var(--surface); }
-.grammar-log-edit:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
-.grammar-log-edit .grammar-icon { width: 15px; height: 15px; }
-.grammar-log-none { margin: 0; color: var(--text-soft); font-size: 14px; }
+/* ---- The empty-state card (Kanji and Vocab practice, My decks) ----------- */
 
 .grammar-log-empty { padding: 30px 24px 28px; display: grid; justify-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); text-align: center; }
 .grammar-log-empty-art { margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
@@ -283,71 +210,11 @@
 .grammar-log-empty strong { font-size: 21px; }
 .grammar-log-empty p { max-width: 54ch; margin: 0; color: var(--text-soft); font-size: 14.5px; line-height: 1.55; }
 .grammar-log-empty-actions { margin-top: 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.grammar-log-firsts { display: grid; gap: 10px; }
-.grammar-log-first-list { display: flex; flex-wrap: wrap; gap: 10px; }
-.grammar-log-first { display: inline-flex; align-items: center; gap: 12px; overflow: hidden; padding: 0 14px 0 0; border: 1px solid var(--border); border-radius: 14px; color: var(--text); background: var(--surface); font-size: 14px; font-weight: 600; }
-.grammar-log-first:hover { border-color: var(--accent-strong); }
-.grammar-log-first .grammar-icon { color: var(--accent-strong); }
-.grammar-log-first-glyph { min-width: 56px; height: 52px; padding: 0 8px; display: grid; place-items: center; color: var(--lesson); background: var(--lesson-tint); font-family: "Zen Maru Gothic", "DM Sans", sans-serif; font-size: 20px; font-weight: 700; white-space: nowrap; }
-.grammar-log-first-glyph rt { font-size: .45em; }
 
 /* ---- Dialogs: shared ---------------------------------------------------------- */
 
 .grammar-dialog { color: var(--text); background: var(--surface); font-family: "DM Sans", "Zen Maru Gothic", "Segoe UI Variable", "Segoe UI", "Yu Gothic UI", sans-serif; }
 .grammar-dialog kbd { padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 5px; background: var(--study-sand); font: inherit; font-size: 12.5px; font-weight: 600; }
-
-/* Add a grammar point: the form on the left, a live preview on the right. */
-.grammar-entry-dialog { width: min(980px, calc(100vw - 48px)); max-height: calc(100vh - 24px); padding: 0; overflow: hidden; border-radius: 22px; }
-/* The buttons row always shows; in a short window the fields scroll above it. */
-.grammar-entry-form { max-height: calc(100vh - 24px); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
-.grammar-entry-main { min-width: 0; padding: clamp(14px, 3vh, 24px) 28px; display: grid; gap: clamp(6px, 1.4vh, 12px); }
-.grammar-entry-main h2 { margin-top: -4px; font-size: 24px; font-weight: 700; }
-.grammar-entry-intro { margin: -6px 0 2px; color: var(--text-soft); font-size: 14px; }
-.grammar-field { display: grid; gap: 6px; }
-.grammar-field > span { color: var(--text); font-size: 14px; font-weight: 700; }
-.grammar-field > span small { color: var(--text-soft); font-size: 13px; font-weight: 500; }
-.grammar-field input,
-.grammar-field textarea {
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  color: var(--text);
-  background: var(--study-card-top);
-  font: inherit;
-  font-size: 15px;
-  resize: none;
-}
-.grammar-field textarea { height: clamp(52px, 9vh, 84px); overflow-y: auto; scrollbar-width: none; }
-.grammar-field textarea::-webkit-scrollbar { display: none; }
-.grammar-field input { min-height: 46px; font-size: 18px; }
-.grammar-field input:focus-visible,
-.grammar-field textarea:focus-visible { border-color: var(--accent-strong); outline: 2px solid var(--accent); outline-offset: 0; }
-.grammar-field input::placeholder,
-.grammar-field textarea::placeholder { color: var(--muted); }
-.grammar-entry-match { margin: -6px 0 0; color: var(--text-soft); font-size: 13px; }
-.grammar-entry-error { margin: -6px 0 0; color: var(--danger); font-size: 13px; font-weight: 600; }
-.grammar-field > .grammar-entry-count { justify-self: end; color: var(--text-soft); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.grammar-entry-match-link { padding: 0; border: 0; color: var(--accent-strong); background: none; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.grammar-confidence-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.grammar-confidence-option { min-width: 0; padding: 11px 14px; display: grid; justify-items: start; gap: 2px; border: 1px solid var(--border); border-radius: 14px; color: var(--text); background: var(--surface); text-align: left; }
-.grammar-confidence-option strong { font-size: 15px; }
-.grammar-confidence-option span { color: var(--text-soft); font-size: 12.5px; }
-.grammar-confidence-option:hover { border-color: var(--accent-strong); }
-.grammar-confidence-option.active[data-confidence="fuzzy"] { border: 2px solid var(--danger); color: var(--danger); background: var(--study-danger-soft); }
-.grammar-confidence-option.active[data-confidence="solid"] { border: 2px solid var(--success); color: var(--success); background: var(--study-success-soft); }
-.grammar-entry-actions { margin-top: 4px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.grammar-entry-form { grid-template-areas: "main preview" "actions actions"; }
-.grammar-entry-main { grid-area: main; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
-.grammar-entry-preview { grid-area: preview; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
-.grammar-entry-form > .grammar-entry-actions { grid-area: actions; margin: 0; padding: 14px 28px 18px; border-top: 1px solid var(--border); background: var(--surface); }
-.grammar-entry-actions-main { margin-left: auto; display: flex; gap: 10px; }
-.grammar-entry-delete { color: var(--danger) !important; }
-.grammar-entry-preview { min-width: 0; padding: 24px 22px; display: grid; align-content: start; gap: 14px; background: var(--study-sand); }
-.grammar-log-card.is-preview { grid-template-columns: 1fr; box-shadow: 0 10px 26px -20px var(--shadow-strong); }
-.grammar-log-card.is-preview .grammar-log-side { min-height: 110px; border-bottom: 1px solid var(--border); }
-.grammar-log-card.is-preview .grammar-log-body { padding: 14px 16px; }
-.grammar-entry-preview-note { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.55; }
 
 /* A dictionary entry: the point on the left, what to know on the right. */
 .grammar-detail-dialog { width: min(1020px, calc(100vw - 48px)); padding: 0; overflow: hidden; border-radius: 22px; }
@@ -487,11 +354,8 @@
   .grammar-resource-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .grammar-log-list,
   .grammar-tool-grid,
   .grammar-study-steps { grid-template-columns: minmax(0, 1fr); }
-  .grammar-entry-form { grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "actions"; }
-  .grammar-entry-preview { display: none; }
   .grammar-detail-shell { grid-template-columns: minmax(0, 1fr); }
   .grammar-detail-columns { grid-template-columns: minmax(0, 1fr); }
   .grammar-detail-column:last-child { padding-top: 0; }
@@ -531,11 +395,4 @@
   .grammar-detail-guide-copy span { display: none; }
   .grammar-detail-note { line-height: 1.45; }
 }
-/* Short windows: the log entry form tightens too. */
-@media (max-height: 700px) {
-  .grammar-entry-main h2 { font-size: 21px; }
-  .grammar-field input { min-height: 40px; }
-  .grammar-chip { min-height: 30px; padding: 4px 12px; }
-  .grammar-confidence-option { padding: 8px 12px; }
-  .grammar-entry-preview { padding: 18px; }
-}
+

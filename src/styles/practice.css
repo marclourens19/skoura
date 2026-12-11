@@ -85,8 +85,7 @@
 }
 
 .script-option.active,
-.segmented.compact .mastery-script.active,
-.grammar-confidence-option.active {
+.segmented.compact .mastery-script.active {
   box-shadow: none;
 }
 

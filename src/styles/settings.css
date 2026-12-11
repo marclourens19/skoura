@@ -184,7 +184,10 @@
 /* ---- Settings page -------------------------------------------------------
    The same warm palette as Grammar: a cream page, white cards with a thin
    grey border, light blue for anything filled or chosen, and DM Sans. */
-body:has(#settingsView:not([hidden])) { background: var(--study-bg); }
+/* Written as the exact path to the panel (child steps only): a :has() on
+   the page that looks anywhere below it makes the whole window restyle each
+   time anything is added, a key typed in Notes included. */
+body:has(> .desktop-shell > .app-shell > #settingsView:not([hidden])) { background: var(--study-bg); }
 
 .settings-view,
 .settings-sheet,
@@ -376,7 +379,9 @@ body:has(#settingsView:not([hidden])) { background: var(--study-bg); }
 .settings-list > :is(.settings-row, .settings-link-row):first-child,
 .settings-label + :is(.settings-row, .settings-link-row),
 .settings-danger-card > .settings-row { padding-top: 2px; border-top: 0; }
-.settings-list > :is(.settings-row, .settings-link-row):not(:has(~ .settings-row, ~ .settings-link-row)),
+/* The last row of a list. Not written with :has(~ ...): a rule like that
+   makes the whole window restyle each time anything is added anywhere. */
+.settings-list > :nth-last-child(1 of .settings-row, .settings-link-row),
 .settings-danger-card > .settings-row { padding-bottom: 0; }
 label.settings-row { cursor: pointer; }
 .settings-row-copy { min-width: 0; display: grid; gap: 2px; }

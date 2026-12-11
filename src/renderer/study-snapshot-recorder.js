@@ -20,21 +20,43 @@ function studySnapshotKana() {
 // start-up; the card list loads with Vocab, so until then Vocab is left out
 // of the write and keeps today's last figures.
 function savedVocabDeck() {
-  return window.VocabSrs ? VocabSrs.normalise(loadJson(VOCAB_SRS_KEY, null)) : null;
+  return window.VocabSrs ? readRecord(VOCAB_SRS_KEY, VocabSrs.normalise) : null;
 }
 
 // The deck's answers as one session per day (vocab-srs.js daySessions).
 // The deck's milestone facts and dates (vocab-srs.js milestoneFacts), once
 // its cards have loaded.
+//
+// Both read every answer ever given, so each is worked out once per state of
+// the deck: the kept record (readRecord) only changes by a rating, which adds
+// an answer to its log, or by being read again after another write.
+let vocabDeckWorked = { store: null, answers: -1 };
+function vocabDeckWork(store) {
+  if (vocabDeckWorked.store !== store || vocabDeckWorked.answers !== store.log.length) {
+    vocabDeckWorked = { store, answers: store.log.length };
+  }
+  return vocabDeckWorked;
+}
+
 function vocabDeckMilestoneFacts() {
   const cards = window.VocabDeckCards?.CARDS;
   const store = savedVocabDeck();
-  return store && cards?.length ? VocabSrs.milestoneFacts(store, cards.map((card) => card.wordId)) : null;
+  if (!store || !cards?.length) return null;
+  const worked = vocabDeckWork(store);
+  worked.facts ??= VocabSrs.milestoneFacts(store, cards.map((card) => card.wordId));
+  return worked.facts;
 }
 
 function vocabDeckSessions() {
   const store = savedVocabDeck();
-  return store ? VocabSrs.daySessions(store, JlptLevel.sectionLevel("vocab")) : [];
+  if (!store) return [];
+  const level = JlptLevel.sectionLevel("vocab");
+  const worked = vocabDeckWork(store);
+  if (worked.sessionsLevel !== level) {
+    worked.sessions = VocabSrs.daySessions(store, level);
+    worked.sessionsLevel = level;
+  }
+  return worked.sessions;
 }
 
 function studySnapshotVocab() {
@@ -113,12 +135,12 @@ function measureStudySnapshot(dateKey) {
 
 function writeStudySnapshot() {
   const dateKey = localDateKey();
-  const next = StudySnapshot.record(loadJson(STUDY_SNAPSHOT_KEY, null), {
+  const next = StudySnapshot.record(readRecord(STUDY_SNAPSHOT_KEY, StudySnapshot.normalise), {
     dateKey,
     now: Date.now(),
     measured: measureStudySnapshot(dateKey)
   });
-  saveJson(STUDY_SNAPSHOT_KEY, next);
+  writeRecord(STUDY_SNAPSHOT_KEY, next);
 }
 
 // The weekly roll-up (study-rollup.js) is worked out again from every
@@ -128,7 +150,7 @@ function writeStudySnapshot() {
 // it, so each session is counted while it is still held.
 function studyRollupSessions() {
   const vocab = loadJson(VOCAB_PRACTICE_KEY, null);
-  const kanji = loadJson(KANJI_PRACTICE_KEY, null);
+  const kanji = readRecord(KANJI_PRACTICE_KEY);
   return {
     kana: kanaHistory.sessions,
     // Vocab Practice rounds, and the deck's study as one session a day.
@@ -190,7 +212,7 @@ function writeN5Journey() {
 // The dates the app already keeps, for dating milestones earned before the
 // record existed. Only worked out the first time a group is checked.
 function milestoneEstimateInputs(facts) {
-  const savedKanji = loadJson(KANJI_PRACTICE_KEY, null);
+  const savedKanji = readRecord(KANJI_PRACTICE_KEY);
   const srs = savedKanjiSrs(savedKanji);
   const kanjiIds = KanjiSrs.LEVELS.flat().map(KanjiSrs.kanjiItemId);
   const vocabSessions = loadJson(VOCAB_PRACTICE_KEY, null)?.foundation?.sessions || [];

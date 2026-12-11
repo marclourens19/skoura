@@ -279,6 +279,8 @@ const kanaTestFocus = FocusPractice.create({
     // The screen guard is on only while items are on screen; the results can
     // be screenshotted and copied.
     ScreenGuard.set("kana-test", state === "practice", { text: "The test is hidden while Skoura isn't the active window." });
+    // Notes is closed until the results show (notes-lock.js).
+    void NotesLock.set("kana-test", state === "practice");
   },
   onSummaryEscape: () => kanaTestScreen.done.click()
 });

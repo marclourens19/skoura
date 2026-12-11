@@ -119,11 +119,15 @@ try {
   assert.ok(packageJson.scripts["package:win:test"].includes("test:installer"), "Unsigned packages must be installed, launched, and uninstalled before they pass.");
   assert.ok(packageJson.scripts["test:installer"]);
 
-  // The audit gate blocks on high severity. The one accepted moderate advisory
-  // (sprintf-js, no patched release) must stay documented while that is true.
+  // The audit gate blocks on high severity. The moderate advisories it lets
+  // through (all in Electron Builder, the packaging tool) must stay documented
+  // while that is true.
   assert.equal(packageJson.scripts["audit:dependencies"], "npm audit --audit-level=high");
   const releasing = fs.readFileSync(path.resolve(__dirname, "..", "docs", "RELEASING.md"), "utf8");
-  assert.ok(releasing.includes("GHSA-hp3w-g68c-fv3c"), "The accepted moderate advisory must be documented in docs/RELEASING.md.");
+  for (const advisory of ["GHSA-w74x-v6f9-j3xg", "GHSA-xhq7-xmqj-769h", "GHSA-wjr9-j795-jxcr", "GHSA-333x-w4r6-6crp",
+    "GHSA-c6wh-w8c3-cv3g", "GHSA-g3hv-75wg-m249", "GHSA-c859-jr93-m5j4"]) {
+    assert.ok(releasing.includes(advisory), `The accepted moderate advisory ${advisory} must be documented in docs/RELEASING.md.`);
+  }
   assert.ok(releasing.includes(`fast-uri\` ${packageJson.overrides["fast-uri"]}`), "docs/RELEASING.md must list the current fast-uri override.");
 
   // The Anki history uses node:sqlite, which is unflagged from Node 22.13. CI must

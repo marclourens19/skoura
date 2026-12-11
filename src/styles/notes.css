@@ -1,0 +1,2421 @@
+/* Skoura Notes. The editor's own rules come first: what ProseMirror needs
+   to edit text correctly (adapted from prosemirror-view's style sheet, MIT,
+   see docs/THIRD_PARTY_NOTICES.md), on Skoura's class for the editable text. */
+
+.notes-editor-text {
+  position: relative;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  white-space: break-spaces;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+  outline: none;
+}
+
+/* A long page stays quick to type in: blocks off the screen skip layout. */
+.notes-editor-text > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.6em;
+}
+
+.notes-editor-text li {
+  position: relative;
+}
+
+.ProseMirror-hideselection *::selection {
+  background: transparent;
+}
+
+.ProseMirror-hideselection {
+  caret-color: transparent;
+}
+
+.ProseMirror-selectednode {
+  outline: 2px solid var(--study-primary);
+}
+
+li.ProseMirror-selectednode {
+  outline: none;
+}
+
+img.ProseMirror-separator {
+  display: inline !important;
+  border: none !important;
+  margin: 0 !important;
+}
+
+/* ---- The Notes view ---- */
+
+/* Notes fills the whole area right of Skoura's sidebar, like Notion: no page
+   header, no side margins. */
+.app-shell:has(> .notes-view:not([hidden])) {
+  width: 100%;
+  padding: 0;
+}
+
+.notes-view {
+  display: block;
+  min-height: 0;
+  background: var(--study-bg);
+}
+
+/* The page list's head and the top bar's buttons sit on one line with
+   Skoura's sidebar toggle, so they start where the sidebar starts at each
+   window height (responsive.css). */
+.notes-area {
+  --notes-top: 26px;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+
+.notes-area.is-animating {
+  transition: grid-template-columns .18s ease;
+}
+
+/* Only one sidebar open at a time: the page list folds right away. */
+.notes-area.is-pages-hidden {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.notes-area.is-pages-hidden .notes-pages {
+  visibility: hidden;
+  border-right: 0;
+}
+
+.notes-area.is-pages-hidden .notes-pages {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* Notes' own window: the page list opens beside the page (» opens it,
+   « folds it) and the page moves over to make room, so nothing is ever
+   behind it. A window too narrow for both shows the list across the whole
+   window, over the page, until a page is chosen. */
+body.notes-window-body {
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--study-bg);
+}
+
+body.notes-window-body .notes-view { height: 100%; }
+
+.notes-area.is-window {
+  position: relative;
+  grid-template-columns: clamp(240px, 34vw, 312px) minmax(0, 1fr);
+}
+
+.notes-area.is-window.is-pages-hidden { grid-template-columns: 0 minmax(0, 1fr); }
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-area.is-window.is-animating { transition: none; }
+}
+
+@media (max-width: 599px) {
+  .notes-area.is-window,
+  .notes-area.is-window.is-pages-hidden { grid-template-columns: minmax(0, 1fr); }
+
+  .notes-area.is-window .notes-page { grid-column: 1; }
+
+  .notes-area.is-window .notes-pages {
+    position: absolute;
+    z-index: 30;
+    inset: 0;
+    border-right: 0;
+    padding: var(--notes-top) 0 14px;
+  }
+
+  /* It shows at once, so the keyboard can move into it, and hides once it
+     has slid away. */
+  .notes-area.is-window.is-animating { transition: none; }
+  .notes-area.is-window.is-animating .notes-pages { transition: transform .18s ease; }
+  .notes-area.is-window.is-animating.is-pages-hidden .notes-pages { transition: transform .18s ease, visibility 0s linear .18s; }
+
+  .notes-area.is-window.is-pages-hidden .notes-pages { transform: translateX(-100%); }
+}
+
+@media (max-width: 599px) and (prefers-reduced-motion: reduce) {
+  .notes-area.is-window.is-animating .notes-pages { transition: none; }
+}
+
+/* Skoura's own Notes view while Notes is in its own window: one calm card,
+   the first-page card's look a size up. */
+.notes-away {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px 120px;
+}
+.notes-view.is-away .notes-area { display: none; }
+.notes-view:not(.is-away) .notes-away { display: none; }
+
+.notes-away-card {
+  width: min(575px, 100%);
+  padding: 40px 36px 36px;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.notes-away-icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 14px;
+  display: block;
+  object-fit: contain;
+}
+
+.notes-away-card h2 { margin: 0; font-size: 26px; font-weight: 700; }
+
+.notes-away-card p {
+  margin: 0;
+  color: var(--study-text-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.notes-away-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* The page list, in the Skoura sidebar's style. Its head, Search, Journal
+   and Study plans stay at the top and Trash at the bottom; only the middle
+   scrolls. */
+.notes-pages {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: var(--notes-top) 0 14px;
+  border-right: 1px solid var(--study-border);
+  background: var(--study-card-top);
+}
+
+.notes-pages-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.notes-pages-scroll {
+  position: relative;
+  height: 100%;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 10px 10px;
+  /* Rows fade as they scroll under the top part. */
+  mask-image: linear-gradient(to bottom, transparent, #000 8px);
+  scrollbar-width: none;
+}
+
+.notes-pages-head,
+.notes-pages-top { padding-inline: 10px; }
+
+.notes-pages-top {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: none;
+  padding-bottom: 6px;
+}
+
+/* Skoura's own slim scroll bar, not the system one (settings.css). */
+.notes-pages-scroll::-webkit-scrollbar,
+.notes-scroll::-webkit-scrollbar { width: 0; height: 0; display: none; }
+.settings-scrollbar.notes-scrollbar { top: 4px; right: 1px; bottom: 10px; }
+
+.notes-pages-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.notes-pages-label {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* « and »: no border at rest, Skoura's blue outline and light blue on hover. */
+.notes-area .sidebar-toggle {
+  border-color: transparent;
+  background: none;
+}
+
+.notes-area .sidebar-toggle:hover,
+.notes-area .sidebar-toggle:focus-visible {
+  border-color: var(--study-primary);
+  color: var(--study-text-soft);
+  background: var(--study-primary-soft);
+}
+
+/* « sits at the page list's right edge, and the list scrolls, so its tooltip
+   opens to the left, inside the list, instead of being cut off. */
+.notes-pages-hide::after {
+  right: calc(100% + 10px);
+  left: auto;
+}
+
+.notes-pages-show {
+  flex-basis: 34px;
+  width: 34px;
+  height: 34px;
+  margin: 0 4px 0 -12px;
+  border-radius: 10px;
+}
+
+.notes-pages-show[hidden] {
+  display: none;
+}
+
+/* The page. */
+.notes-page {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  /* Never wider than its column, whatever the page holds. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  background: var(--study-bg);
+}
+
+.notes-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--notes-top) + 40px);
+  padding: calc(var(--notes-top) - 2px) 18px 8px 22px;
+}
+
+.notes-scroll-frame {
+  position: relative;
+  min-height: 0;
+}
+
+.notes-scroll {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 90px;
+  scrollbar-width: none;
+}
+
+/* First run: one card, centred. The icon is drawn at the size Today's empty
+   day uses. */
+.notes-empty {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 40px 20px 120px;
+}
+
+.notes-empty-card {
+  width: min(460px, 100%);
+  padding: 30px 30px 28px;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.notes-empty-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  display: block;
+  object-fit: contain;
+}
+
+.notes-empty-card h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.notes-empty-card p {
+  margin: 0;
+  color: var(--study-text-soft);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.notes-empty-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Line icons: drawn like Skoura's own (18 px, 1.8 stroke, round caps). */
+.notes-line {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A page icon: one character on Skoura's stacked cards. The cards are the
+   section icons' own art (notes-page-card.png is the Reading icon without
+   its character), and the character sits where theirs do: centred on the
+   front card, about half the icon tall. Black on white in light and dark. */
+.notes-glyph {
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-block;
+  background: url("../../assets/icons/notes-page-card.png") center / contain no-repeat;
+}
+
+.notes-glyph > span {
+  position: absolute;
+  top: 42.6%;
+  left: 42.6%;
+  color: #12100e;
+  font-family: "Zen Maru Gothic", "DM Sans", sans-serif;
+  font-size: 11.4px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* A bundled icon sits where the letter would, about as big. */
+.notes-glyph > svg {
+  position: absolute;
+  top: 42.6%;
+  left: 42.6%;
+  width: 46%;
+  height: 46%;
+  fill: #12100e;
+  transform: translate(-50%, -50%);
+}
+
+.notes-glyph.is-tiny { width: 18px; height: 18px; }
+.notes-glyph.is-tiny > span { font-size: 9.4px; }
+.notes-glyph.is-mid { width: 34px; height: 34px; }
+.notes-glyph.is-mid > span { font-size: 17.7px; }
+.notes-glyph.is-page { width: 76px; height: 76px; }
+.notes-glyph.is-page > span { font-size: 39.5px; }
+
+/* A page with no icon of its own: a plain file line icon, no card. */
+.notes-glyph.is-plain { background: none; color: var(--study-text-soft); }
+.notes-glyph.is-plain > svg.notes-line {
+  position: static;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  transform: none;
+  stroke-width: 1.6;
+}
+
+/* ---- The page list ---- */
+
+.notes-pages-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.notes-search {
+  min-height: 36px;
+  margin-bottom: 8px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--study-border);
+  border-radius: 11px;
+  color: var(--study-muted);
+  background: var(--study-card);
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.notes-search:hover { border-color: var(--study-primary); }
+
+.notes-search kbd,
+.notes-keys kbd {
+  padding: 1px 6px;
+  border-radius: 6px;
+  color: var(--study-sand-text);
+  background: var(--study-sand);
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.notes-search kbd { margin-left: auto; }
+
+.notes-group {
+  margin-top: 14px;
+  padding: 0 10px 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* A long page list stays quick: rows off the screen skip layout. */
+.notes-item { position: relative; content-visibility: auto; contain-intrinsic-size: auto 34px; }
+
+/* A group's heading (Pages, or one of the learner's own sections): + and,
+   for a section, its menu show on hover, like a row's ···. */
+.notes-group-head {
+  position: relative;
+  min-height: 28px;
+  margin-top: 14px;
+  padding-right: 4px;
+  display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.notes-group-head > .notes-group {
+  min-width: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  padding: 4px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-group-head > [role="button"] { cursor: pointer; border-radius: 7px; }
+.notes-group-head > [role="button"]:hover { color: var(--study-text); }
+.notes-group-head > [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.notes-group-tools { display: none; gap: 2px; }
+.notes-group-head:hover .notes-group-tools,
+.notes-group-head:focus-within .notes-group-tools { display: flex; }
+
+.notes-group-tool {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--study-text-soft);
+  background: none;
+  cursor: pointer;
+}
+
+.notes-group-tool:hover,
+.notes-group-tool:focus-visible { border-color: var(--study-primary); background: var(--study-primary-soft); }
+.notes-group-tool .notes-line { width: 15px; height: 15px; }
+
+.notes-rename.is-section {
+  height: 26px;
+  margin: 1px 4px;
+  font-size: 13px;
+}
+
+/* Pages chosen together (Ctrl+click): tinted like the open page. */
+.notes-row.is-chosen { background: var(--study-primary-soft); }
+.notes-row.is-chosen:not(.is-active) { border-color: color-mix(in srgb, var(--study-primary) 55%, transparent); }
+
+/* Dragging pages: where they will go. */
+.notes-group-body { display: flex; flex-direction: column; gap: 2px; }
+.notes-pages-body.is-dragging,
+.notes-pages-body.is-dragging * { cursor: grabbing; user-select: none; }
+.notes-pages-body.is-dragging .notes-item .notes-more,
+.notes-pages-body.is-dragging .notes-group-head .notes-group-tools { display: none; }
+.notes-pages-body.is-dragging .notes-row:focus-visible { outline: none; }
+/* The pages being moved fade where they were. */
+.notes-row.is-dragged { opacity: .45; }
+.notes-pages-body.is-dragging .notes-row:hover:not(.is-drop-inside) { border-color: transparent; }
+
+.notes-drop-line {
+  position: absolute;
+  z-index: 5;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--study-primary);
+  pointer-events: none;
+}
+
+.notes-row.is-drop-inside,
+.notes-group-head.is-drop-inside,
+.notes-add.is-drop-inside {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+/* The card that follows the mouse: the page's name, drawn by Notes. */
+.notes-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  max-width: 260px;
+  padding: 6px 12px 6px 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--study-primary);
+  border-radius: 10px;
+  color: var(--study-text);
+  background: var(--study-card);
+  box-shadow: 0 8px 22px var(--shadow-strong);
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+  user-select: none;
+}
+
+.notes-drag-ghost > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-drag-ghost .notes-line { color: var(--study-text-soft); }
+
+/* A row: like the app sidebar's, smaller. Hover outlines it in blue; the
+   open page is tinted light blue, exactly like the sidebar's active row. */
+.notes-row {
+  --notes-depth: 0;
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 9px 5px calc(9px + var(--notes-depth) * 18px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--study-text);
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notes-row:hover { border-color: var(--study-primary); }
+
+.notes-row.is-active {
+  background: var(--study-primary-soft);
+  font-weight: 600;
+}
+
+.notes-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.notes-row .notes-line { color: var(--study-text-soft); }
+
+.notes-row small {
+  margin-left: auto;
+  color: var(--study-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.notes-row-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-row-label.is-untitled,
+.notes-title.is-untitled { color: var(--study-muted); }
+
+.notes-caret {
+  flex: 0 0 14px;
+  width: 14px;
+  margin-left: -4px;
+  display: grid;
+  place-items: center;
+  color: var(--study-muted);
+}
+
+.notes-caret .notes-line { width: 13px; height: 13px; color: inherit; }
+
+/* The row's ··· shows on hover, over the end of the row. */
+.notes-more {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: none;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--study-text-soft);
+  background: var(--study-card-top);
+}
+
+.notes-item:hover .notes-more { display: grid; }
+.notes-more:hover { border-color: var(--study-primary); background: var(--study-primary-soft); }
+.notes-more .notes-line { width: 16px; height: 16px; }
+
+.notes-rename {
+  min-width: 0;
+  flex: 1;
+  height: 24px;
+  margin: -2px 0;
+  padding: 0 6px;
+  border: 1px solid var(--study-primary);
+  border-radius: 7px;
+  color: var(--study-text);
+  background: var(--study-card);
+  font: inherit;
+  font-weight: 500;
+}
+
+.notes-add { color: var(--study-muted); }
+.notes-add .notes-line { width: 16px; height: 16px; margin: 0 2px 0 3px; color: inherit; }
+
+.notes-pages-foot {
+  flex: none;
+  margin: 0 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--study-border);
+}
+
+/* ---- Menus: Today's task menu, with Skoura's blue hover ---- */
+
+.task-menu.notes-menu {
+  position: fixed;
+  top: 0;
+  right: auto;
+  z-index: 60;
+  line-height: 1.4;
+}
+
+/* A choice in a set (Turn into), drawn like Today's menu items. */
+.notes-menu [role="menuitemradio"] {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.notes-menu :is([role="menuitem"], [role="menuitemradio"]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: inset 0 0 0 1px transparent;
+  cursor: pointer;
+}
+
+.notes-menu :is([role="menuitem"], [role="menuitemradio"]):hover,
+.notes-menu :is([role="menuitem"], [role="menuitemradio"]):focus-visible {
+  outline: none;
+  background: var(--study-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--study-primary);
+}
+
+.notes-menu [role="menuitem"][aria-disabled="true"] {
+  color: var(--study-muted);
+  cursor: default;
+}
+
+.notes-menu [role="menuitem"][aria-disabled="true"]:hover {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+.notes-menu .notes-line { width: 16px; height: 16px; color: var(--study-text-soft); }
+
+.notes-menu-name { flex: 1 1 auto; }
+
+/* The key that does the same, at the end of the line. */
+.notes-menu-hint {
+  margin-left: 18px;
+  color: var(--study-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notes-menu .notes-menu-tick { color: var(--study-primary); stroke-width: 2.2; }
+
+/* A block's small sand tile in Turn into. */
+.notes-menu-mark {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--study-sand);
+  color: var(--study-sand-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+.notes-menu-mark.is-small { font-size: 10px; }
+.notes-menu .notes-menu-mark .notes-line { width: 14px; height: 14px; color: inherit; }
+
+/* The menu's own name, small and grey, and when the page was edited. */
+.notes-menu-heading {
+  padding: 6px 10px 4px;
+  color: var(--study-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.notes-menu-foot {
+  padding: 6px 10px 5px;
+  display: grid;
+  gap: 1px;
+  color: var(--study-muted);
+  font-size: 12px;
+}
+
+.notes-menu-foot > span:first-child { font-weight: 650; }
+
+.notes-menu-line {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--study-border);
+}
+
+/* What couldn't be done, in the Undo note. */
+.task-handoff-done.is-problem { color: var(--danger); }
+
+/* ---- Move to… ---- */
+
+.settings-dialog.notes-move {
+  width: min(460px, calc(100% - 40px));
+  margin: 11vh auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--study-border);
+  border-radius: 18px;
+  color: var(--study-text);
+  background: var(--study-card);
+  box-shadow: 0 30px 100px var(--shadow-strong);
+  line-height: 1.4;
+}
+
+.notes-move-title {
+  margin: 0;
+  padding: 16px 18px 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.notes-move-field {
+  padding: 14px;
+  border-bottom: 1px solid var(--study-border);
+}
+
+.notes-move-field .grammar-search input { border-color: var(--study-primary); }
+
+.notes-move-list {
+  max-height: 46vh;
+  overflow: auto;
+  padding: 6px 8px 8px;
+  display: grid;
+  gap: 2px;
+}
+
+.notes-move-option {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.notes-move-option:hover,
+.notes-move-option.is-active {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-move-option.is-here { cursor: default; }
+.notes-move-option.is-here:hover { border-color: transparent; background: none; }
+
+.notes-move-top {
+  width: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--study-text-soft);
+}
+
+.notes-move-copy { min-width: 0; display: grid; gap: 1px; }
+.notes-move-copy strong { font-size: 14px; }
+
+.notes-move-copy small {
+  overflow: hidden;
+  color: var(--study-text-soft);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notes-move-option em {
+  margin-left: auto;
+  color: var(--study-muted);
+  font-size: 12.5px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.notes-move-none {
+  margin: 0;
+  padding: 26px 20px 30px;
+  color: var(--study-text-soft);
+  font-size: 14px;
+  text-align: center;
+}
+
+.notes-keys {
+  padding: 10px 18px;
+  display: flex;
+  gap: 16px;
+  border-top: 1px solid var(--study-border);
+  color: var(--study-muted);
+  background: var(--study-card-top);
+  font-size: 12px;
+}
+
+.notes-keys kbd { margin-right: 4px; padding: 0 5px; border-radius: 5px; }
+
+/* ---- Search ---- */
+
+.settings-dialog.notes-move.notes-find { width: min(620px, calc(100% - 40px)); }
+.notes-find .notes-move-field .grammar-search input { min-height: 48px; font-size: 16px; }
+.notes-find-list { max-height: 56vh; }
+.notes-find-list .notes-find-group { margin: 0; padding: 10px 10px 4px; }
+/* Esc closes the panel; the field needs no clear button of its own. */
+.notes-find input::-webkit-search-cancel-button { display: none; }
+
+.notes-find-option mark {
+  padding: 0 2px;
+  border-radius: 4px;
+  color: inherit;
+  background: var(--study-primary-soft);
+}
+
+.notes-find-option.is-active mark { background: var(--study-card); }
+
+.notes-find-none {
+  padding: 34px 20px 38px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.notes-find-none strong { font-size: 15px; }
+.notes-find-none span { color: var(--study-text-soft); font-size: 13.5px; }
+
+/* ---- The page ---- */
+
+.notes-crumbs {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--study-text-soft);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.notes-crumb {
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+}
+
+button.notes-crumb:hover { color: var(--study-text); text-decoration: underline; }
+.notes-crumb .notes-line { width: 16px; height: 16px; }
+.notes-crumb-line { color: var(--study-border-strong); }
+
+.notes-doc {
+  width: min(720px, calc(100% - 80px));
+  margin: 34px auto 0;
+}
+
+.notes-title {
+  margin: 16px 0 12px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+
+.notes-place-head .notes-title { margin-top: 14px; }
+
+/* ---- The top bar: where the page saved, and its tools ---- */
+
+/* Where the page is gives way before "Edited …" and the tools. */
+.notes-crumbs { flex: 0 1000 auto; overflow: hidden; }
+.notes-crumbs > :not(:last-child) { flex-shrink: 0; }
+.notes-crumbs > :last-child { min-width: 0; overflow: hidden; }
+.notes-crumbs > :last-child > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+
+/* In a narrow window the crumbs give way first, then this line; the tools
+   always stay in view. */
+.notes-save {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 8px 0 auto;
+  color: var(--study-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.notes-save.is-problem { color: var(--study-danger); font-weight: 600; }
+
+.notes-save-again {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.notes-tools { flex: 0 0 auto; display: flex; gap: 2px; }
+.notes-tools[hidden] { display: none; }
+
+.notes-tool {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--study-text-soft);
+  background: none;
+  cursor: pointer;
+}
+
+.notes-tool:hover,
+.notes-tool:focus-visible,
+.notes-tool.is-on {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-tool[aria-disabled="true"] { cursor: default; opacity: .45; }
+
+.notes-tool[aria-disabled="true"]:hover {
+  border-color: transparent;
+  background: none;
+}
+
+.notes-page-star.is-on .notes-line {
+  fill: var(--study-primary);
+  stroke: var(--study-primary-strong);
+}
+
+.notes-page-star.is-on:not(:hover):not(:focus-visible) {
+  border-color: transparent;
+  background: none;
+}
+
+/* Tooltips: Skoura's sidebar tooltip, opening under the tools and to the
+   right of the page icon. "/ ''" keeps them out of the accessible name. */
+.notes-tool::after,
+.notes-icon-button::after {
+  content: attr(data-tooltip) / "";
+  position: absolute;
+  z-index: 50;
+  padding: 5px 9px;
+  border-radius: 7px;
+  color: var(--bg);
+  background: var(--text);
+  box-shadow: 0 6px 18px var(--shadow-strong);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .12s ease, visibility 0s linear .12s;
+}
+
+.notes-tool::after { top: calc(100% + 8px); right: 0; }
+.notes-icon-button::after { top: 50%; left: calc(100% + 10px); transform: translateY(-50%); }
+
+.notes-tool:hover::after,
+.notes-tool:focus-visible::after,
+.notes-icon-button:hover::after,
+.notes-icon-button:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .12s ease .35s, visibility 0s linear .35s;
+}
+
+.notes-tool.is-on::after,
+.notes-icon-button.is-on::after { display: none; }
+
+/* ---- The page head ---- */
+
+/* A container, so a plan can lay itself out for a narrow window. */
+.notes-doc { position: relative; container-type: inline-size; }
+
+.notes-icon-button {
+  position: relative;
+  display: inline-grid;
+  margin: -5px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: none;
+  cursor: pointer;
+}
+
+.notes-icon-button:hover,
+.notes-icon-button:focus-visible,
+.notes-icon-button.is-on {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-icon-button[aria-disabled="true"] { cursor: default; }
+
+/* No icon yet: a quiet "Add icon" above the title, like an outlined
+   settings button only on hover. */
+.notes-icon-button.is-bare {
+  margin: 0 0 6px -9px;
+  padding: 4px 10px 4px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px;
+  color: var(--study-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.notes-icon-button.is-bare .notes-line { width: 16px; height: 16px; }
+.notes-icon-button.is-bare:hover,
+.notes-icon-button.is-bare:focus-visible,
+.notes-icon-button.is-bare.is-on { color: var(--study-text); }
+
+.notes-icon-button[aria-disabled="true"]:hover {
+  border-color: transparent;
+  background: none;
+}
+
+.notes-title-text {
+  display: block;
+  min-height: 1.12em;
+  outline: none;
+  cursor: text;
+}
+
+.notes-title-text:empty::before {
+  content: attr(data-placeholder) / "";
+  color: var(--study-muted);
+  pointer-events: none;
+}
+
+.notes-props {
+  margin: 0 0 18px;
+  padding-bottom: 16px;
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--study-border);
+}
+
+.notes-prop {
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: center;
+}
+
+.notes-prop dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--study-muted);
+  font-size: 14px;
+}
+
+.notes-prop dt .notes-line { width: 16px; height: 16px; }
+
+.notes-prop dd {
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.notes-prop-empty { color: var(--study-muted); }
+
+/* A link to Skoura: its section icon and name. */
+.notes-link-chip {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 5px;
+  overflow: hidden;
+  border: 1px solid var(--study-border);
+  border-radius: 9px;
+  color: var(--study-text);
+  background: var(--study-card);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.notes-link-chip:hover,
+.notes-link-chip:focus-visible {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-link-chip img { width: 18px; height: 18px; flex: 0 0 auto; }
+
+.notes-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+}
+
+/* A tag's x shows while the tags are pointed at or in use. */
+.notes-tag-remove {
+  width: 16px;
+  height: 16px;
+  display: none;
+  place-items: center;
+  margin: 0 -5px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.notes-tags:hover .notes-tag-remove,
+.notes-tags:focus-within .notes-tag-remove { display: inline-grid; }
+.notes-tag-remove:hover,
+.notes-tag-remove:focus-visible { color: var(--study-text); background: var(--study-sand-strong); }
+.notes-tag-remove .notes-line { width: 12px; height: 12px; stroke-width: 2.2; }
+
+.notes-tag-add {
+  min-height: 26px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--study-muted);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.notes-tag-add:has(> svg) { width: 26px; padding: 0; }
+.notes-tag-add:not(:has(> svg)) { margin-left: -9px; }
+.notes-tag-add .notes-line { width: 15px; height: 15px; }
+
+.notes-tag-add:hover,
+.notes-tag-add:focus-visible {
+  border-color: var(--study-primary);
+  color: var(--study-text-soft);
+  background: var(--study-primary-soft);
+}
+
+.notes-tag-input {
+  flex: 0 0 150px;
+  width: 150px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--study-primary);
+  border-radius: 8px;
+  color: var(--study-text);
+  background: var(--study-card);
+  font: inherit;
+  outline: none;
+}
+
+.notes-tag-input::placeholder { color: var(--study-muted); }
+
+/* ---- The page's text ---- */
+
+.notes-blocks {
+  position: relative;
+  color: var(--study-text);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+/* Skoura's font has no italic of its own, so a note's italic is slanted. */
+.notes-blocks .notes-editor-text { min-height: 1.75em; font-synthesis: style; }
+
+.notes-blocks .notes-editor-text :where(p, h2, h3, ul, ol, blockquote) { margin: 0; }
+
+/* Blocks sit 10px apart; the lines inside a list sit close. */
+.notes-blocks .notes-editor-text > * + *,
+.notes-blocks .notes-editor-text :is(.notes-callout-body, .notes-toggle-body, blockquote) > * + * { margin-top: 10px; }
+.notes-blocks .notes-editor-text li > * + *,
+.notes-blocks .notes-editor-text li + li { margin-top: 2px; }
+
+.notes-blocks .notes-editor-text h2 { font-size: 22px; font-weight: 700; line-height: 1.4; }
+.notes-blocks .notes-editor-text h3 { font-size: 18px; font-weight: 700; line-height: 1.4; }
+.notes-blocks .notes-editor-text > h2:not(:first-child) { margin-top: 24px; }
+.notes-blocks .notes-editor-text > h3:not(:first-child) { margin-top: 16px; }
+
+.notes-blocks .notes-editor-text mark {
+  padding: 2px 4px;
+  border-radius: 5px;
+  background: var(--study-primary-soft);
+  color: inherit;
+}
+
+.notes-blocks .notes-editor-text code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--study-sand);
+  color: var(--study-sand-text);
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: .86em;
+}
+
+.notes-blocks .notes-editor-text ruby rt { font-size: .5em; color: var(--study-text-soft); }
+
+.notes-blocks .notes-editor-text a { color: inherit; text-decoration-color: var(--study-primary); text-underline-offset: 3px; }
+
+/* Lists: each level in steps 1. a. i. and • ◦ ▪, then round again. */
+.notes-blocks .notes-editor-text :is(ul, ol) { padding-left: 24px; }
+.notes-blocks .notes-editor-text li::marker { color: var(--study-text-soft); }
+.notes-blocks .notes-editor-text ol { list-style-type: decimal; }
+.notes-blocks .notes-editor-text ol ol { list-style-type: lower-alpha; }
+.notes-blocks .notes-editor-text ol ol ol { list-style-type: lower-roman; }
+.notes-blocks .notes-editor-text ol ol ol ol { list-style-type: decimal; }
+.notes-blocks .notes-editor-text ul { list-style-type: disc; }
+.notes-blocks .notes-editor-text ul ul { list-style-type: circle; }
+.notes-blocks .notes-editor-text ul ul ul { list-style-type: square; }
+.notes-blocks .notes-editor-text ul ul ul ul { list-style-type: disc; }
+
+/* To-dos: a round tick before each line, blue with a tick mark when done. */
+.notes-blocks .notes-editor-text ul.notes-todos { padding-left: 0; list-style: none; }
+.notes-blocks .notes-editor-text :is(ul, ol, .notes-todo-text) ul.notes-todos { padding-left: 0; }
+.notes-blocks .notes-editor-text li.notes-todo {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+.notes-blocks .notes-editor-text li.notes-todo + li.notes-todo { margin-top: 6px; }
+.notes-check {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  box-sizing: border-box;
+  border: 2px solid var(--study-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+}
+.notes-check:hover { border-color: var(--study-primary); }
+.notes-todo[data-checked="true"] > .notes-check {
+  border-color: var(--study-primary);
+  background: var(--study-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%2310212d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+.notes-todo[data-checked="true"] > .notes-todo-text > p {
+  color: var(--study-muted);
+  text-decoration: line-through;
+}
+.notes-todo-text > :is(ul, ol) { margin-top: 2px; }
+
+/* Callout: a sand tile with a round blue "!" mark, its "!" on the first
+   line's baseline so it sits level with the words, furigana or not. */
+.notes-blocks .notes-editor-text .notes-callout {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--study-sand);
+  color: var(--study-sand-text);
+}
+.notes-callout strong { color: var(--study-text); }
+.notes-callout-mark {
+  flex: 0 0 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--study-primary);
+  color: var(--study-primary-contrast);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  user-select: none;
+}
+.notes-callout-body,
+.notes-toggle-body { flex: 1 1 auto; min-width: 0; }
+
+/* Toggle: its first line shows beside a chevron; the rest folds away. */
+.notes-blocks .notes-editor-text .notes-toggle { display: flex; gap: 6px; }
+.notes-toggle-mark {
+  flex: 0 0 16px;
+  height: 16px;
+  margin-top: 6px;
+  background: var(--study-text-soft);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+  cursor: pointer;
+  transition: transform .15s ease;
+  user-select: none;
+}
+.notes-toggle-mark:hover { background: var(--study-primary); }
+.notes-toggle.is-open > .notes-toggle-mark { transform: rotate(90deg); }
+.notes-toggle-body > :first-child { font-weight: 600; }
+.notes-toggle-body > :not(:first-child) { color: var(--study-text-soft); }
+.notes-toggle:not(.is-open) > .notes-toggle-body > :not(:first-child) { display: none; }
+
+/* Quote: soft italic text set in, no bar. */
+.notes-blocks .notes-editor-text blockquote {
+  padding-left: 22px;
+  color: var(--study-text-soft);
+  font-style: italic;
+}
+
+.notes-blocks .notes-editor-text hr {
+  margin-block: 18px;
+  border: 0;
+  border-top: 1px solid var(--study-border);
+}
+
+.notes-empty-hint::before {
+  content: attr(data-hint) / "";
+  float: left;
+  height: 0;
+  color: var(--study-muted);
+  pointer-events: none;
+}
+
+.notes-text-problem { gap: 8px; padding: 20px 22px; }
+.notes-text-problem h2 { margin: 0; font-size: 17px; }
+.notes-text-problem p { margin: 0; color: var(--study-text-soft); font-size: 14px; }
+.notes-text-problem .settings-button { justify-self: start; margin-top: 6px; }
+
+/* ---- The page icon picker ---- */
+
+.notes-icons {
+  position: absolute;
+  z-index: 6;
+  top: 92px;
+  left: -6px;
+  width: 372px;
+  padding: 14px;
+  gap: 12px;
+  box-shadow: 0 18px 40px -18px rgba(20, 18, 14, .35);
+  line-height: 1.4;
+}
+
+.notes-icons-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.notes-icons-head .settings-button:disabled { cursor: default; opacity: .5; }
+
+/* Skoura's section tabs, sized for a small card. */
+.notes-icons-tabs .section-tab { min-width: 0; min-height: 32px; padding: 6px 14px; }
+
+.notes-icons-panel { display: grid; gap: 12px; }
+.notes-icons-panel[hidden] { display: none; }
+
+.notes-icons-tools { display: flex; align-items: center; gap: 8px; }
+.notes-icons-search { flex: 1; min-width: 0; }
+
+/* The icons scroll in a slim track with no arrow buttons, as in Skoura's
+   sheets (settings.css). */
+.notes-icons-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-right: -8px;
+  padding-right: 4px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.notes-icons-list::-webkit-scrollbar,
+.notes-fill-list::-webkit-scrollbar,
+.notes-slash-list::-webkit-scrollbar { width: 5px; }
+.notes-icons-list::-webkit-scrollbar-button,
+.notes-fill-list::-webkit-scrollbar-button,
+.notes-slash-list::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.notes-icons-list::-webkit-scrollbar-track,
+.notes-fill-list::-webkit-scrollbar-track,
+.notes-slash-list::-webkit-scrollbar-track { background: transparent; }
+.notes-icons-list::-webkit-scrollbar-thumb,
+.notes-fill-list::-webkit-scrollbar-thumb,
+.notes-slash-list::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--border-strong); }
+.notes-icons-list::-webkit-scrollbar-thumb:hover,
+.notes-fill-list::-webkit-scrollbar-thumb:hover,
+.notes-slash-list::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+.notes-icons-group { display: grid; gap: 4px; }
+.notes-icons-group[hidden] { display: none; }
+.notes-icons-symbols { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; }
+
+.notes-icons-symbol {
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--study-text-soft);
+  background: none;
+  cursor: pointer;
+}
+.notes-icons-symbol[hidden] { display: none; }
+.notes-icons-symbol:hover,
+.notes-icons-symbol:focus-visible,
+.notes-icons-symbol.is-active {
+  border-color: var(--study-primary);
+  color: var(--study-text);
+  background: var(--study-primary-soft);
+}
+.notes-icons-art { display: block; width: 22px; height: 22px; }
+.notes-icons-art > svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+.notes-icons-none { margin: 0; padding: 18px 0; color: var(--study-muted); font-size: 13px; text-align: center; }
+
+.notes-icons-field {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--study-primary);
+  border-radius: 11px;
+  color: var(--study-text);
+  background: var(--study-card);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.notes-icons-field::placeholder { color: var(--study-muted); }
+.notes-icons-field[aria-invalid="true"] { border-color: var(--study-danger); }
+
+.notes-icons-sub { margin: 0; color: var(--study-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.notes-icons-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+
+.notes-icons-choice {
+  height: 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+}
+
+.notes-icons-choice:hover,
+.notes-icons-choice:focus-visible,
+.notes-icons-choice.is-active {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-icons-note { margin: 0; color: var(--study-muted); font-size: 12.5px; }
+.notes-icons-note.is-problem { color: var(--study-danger); }
+
+.notes-place-mark {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  color: var(--study-sand-text);
+  background: var(--study-sand);
+}
+
+.notes-place-mark .notes-line { width: 26px; height: 26px; }
+
+.notes-place-lead {
+  margin: 0;
+  color: var(--study-text-soft);
+  font-size: 15px;
+}
+
+.notes-trash-lead { margin-bottom: 20px; }
+
+.notes-trash-list {
+  margin: 0;
+  padding: 6px 16px;
+  gap: 0;
+  list-style: none;
+}
+
+.notes-trash-row {
+  min-height: 62px;
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.notes-trash-row + .notes-trash-row { border-top: 1px solid var(--study-border); }
+.notes-trash-copy { min-width: 0; display: grid; gap: 1px; }
+.notes-trash-row .notes-trash-copy { margin-right: auto; }
+.notes-trash-row .notes-trash-copy small { overflow: hidden; color: var(--study-muted); text-overflow: ellipsis; white-space: nowrap; }
+.notes-trash-row .settings-button { flex: none; }
+.notes-trash-empty .notes-place-mark { margin-bottom: 6px; }
+.notes-trash-copy strong { font-size: 15px; }
+.notes-trash-copy small { color: var(--study-text-soft); font-size: 13px; }
+
+@media (max-height: 840px) {
+  .notes-area { --notes-top: 18px; }
+}
+
+@media (max-height: 715px) {
+  .notes-area { --notes-top: 12px; }
+}
+
+@media (max-height: 572px) {
+  .notes-area { --notes-top: 5px; }
+}
+
+/* ---- Making blocks: the + button, the "/" menu, the chosen block ---- */
+
+.notes-plus {
+  position: absolute;
+  left: -38px;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--study-muted);
+  cursor: pointer;
+}
+.notes-plus[hidden] { display: none; }
+.notes-plus:hover {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+  color: var(--study-text);
+}
+.notes-plus .notes-line { width: 17px; height: 17px; stroke-width: 2; }
+
+.kh-card.notes-slash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 330px;
+  max-height: min(452px, calc(100vh - 16px));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-shadow: 0 18px 40px -18px rgba(20, 18, 14, .35);
+  line-height: 1.4;
+}
+.notes-slash[hidden] { display: none; }
+
+.notes-slash-label {
+  padding: 8px 10px 4px;
+  color: var(--study-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/* The choices keep clear of the scroll bar beside them. */
+.notes-slash-list {
+  min-height: 0;
+  display: grid;
+  gap: 2px;
+  padding-right: 8px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.notes-slash-list::-webkit-scrollbar-track { margin: 4px 0; }
+
+.notes-slash-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--study-text);
+  cursor: pointer;
+}
+.notes-slash-item.is-active {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-slash-mark {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--study-sand);
+  color: var(--study-sand-text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.notes-slash-mark.is-small { font-size: 12px; }
+.notes-slash-mark .notes-line { width: 18px; height: 18px; color: inherit; stroke-width: 1.8; }
+
+.notes-slash-words { min-width: 0; }
+.notes-slash-words strong { display: block; font-size: 14px; line-height: 1.3; }
+.notes-slash-words small { display: block; color: var(--study-muted); font-size: 12.5px; }
+
+.notes-slash-foot {
+  margin: 4px 2px 0;
+  padding: 8px 8px 2px;
+  border-top: 1px solid var(--study-border);
+  color: var(--study-muted);
+  font-size: 12px;
+}
+
+/* The block a menu is open for. */
+.notes-blocks .notes-editor-text .is-picked {
+  border-radius: 6px;
+  outline: 2px solid var(--study-primary);
+  outline-offset: 4px;
+}
+
+/* ---- Japanese: 1.1 times the English round it, as in lessons; the part a
+   learner marks (bold) in Skoura's deep blue, as Grammar's lessons mark it ---- */
+
+.notes-blocks .notes-editor-text :is(.notes-ja, ruby) { font-size: 1.1em; line-height: 1; }
+.notes-blocks .notes-editor-text ruby { ruby-position: over; }
+.notes-blocks .notes-editor-text :is(strong .notes-ja, .notes-ja strong, strong ruby) { color: var(--study-primary-strong); }
+
+/* ---- The furigana box ---- */
+
+.kh-card.notes-furigana {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 280px;
+  padding: 14px;
+  gap: 12px;
+  box-shadow: 0 18px 40px -18px rgba(20, 18, 14, .35);
+  line-height: 1.4;
+}
+
+.notes-furigana-field { display: grid; gap: 6px; }
+
+.notes-furigana-name {
+  color: var(--study-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.notes-furigana-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.notes-furigana-actions [hidden] { display: none; }
+
+/* ---- Links to Skoura in the text: the chip, sitting in the line ---- */
+
+.notes-blocks .notes-editor-text .notes-skoura-link {
+  margin: 0 1px;
+  padding: 0 8px 0 4px;
+  vertical-align: -3px;
+  line-height: 1.45;
+}
+.notes-link-chip.ProseMirror-selectednode { border-color: var(--study-primary); background: var(--study-primary-soft); }
+
+/* A link whose lesson (or word, book...) Skoura no longer has. */
+.notes-link-chip.is-broken,
+.notes-link-chip.is-broken:hover {
+  border-color: var(--study-border);
+  color: var(--study-muted);
+  background: var(--study-card);
+  text-decoration: line-through;
+  cursor: default;
+}
+.notes-link-chip.is-broken img { opacity: .5; filter: grayscale(1); }
+
+/* ---- Cards: a lesson's hero, smaller; a word or kanji as the Dictionary shows it ---- */
+
+.notes-blocks .notes-editor-text .notes-card { margin: 4px 0; border-radius: 18px; cursor: pointer; }
+.notes-blocks .notes-editor-text .notes-card.ProseMirror-selectednode { outline: 2px solid var(--study-primary); outline-offset: 2px; }
+
+.notes-lesson-card { grid-template-columns: 150px minmax(0, 1fr); }
+.notes-lesson-card .grammar-lesson-hero-art { min-height: 0; padding: 10px 12px 12px; }
+.notes-lesson-card .grammar-glyph { font-size: 44px; }
+.notes-lesson-card .grammar-glyph[data-length="2"] { font-size: 36px; }
+.notes-lesson-card .grammar-glyph[data-length="3"] { font-size: 30px; }
+.notes-lesson-card .grammar-glyph[data-length="4"] { font-size: 25px; }
+.notes-lesson-card .grammar-lesson-hero-copy { padding: 16px 20px; gap: 6px; }
+.notes-lesson-card .grammar-lesson-hero-title { font-size: 20px; }
+.notes-lesson-card .grammar-lesson-intro { font-size: 14px; line-height: 1.55; }
+.notes-card:hover .notes-lesson-card,
+.notes-card:hover .notes-entry-card { border-color: var(--study-primary); }
+
+.notes-card-open {
+  justify-self: start;
+  margin-top: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--study-primary-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.notes-entry-card { max-width: 380px; min-height: 92px; }
+.notes-entry-card .grammar-library-point-body { padding-right: 38px; }
+.notes-entry-card > .notes-link-icon { position: absolute; top: 10px; right: 10px; width: 18px; height: 18px; }
+
+/* A card still loading, or gone: the name the note kept, on a quiet tile. */
+.notes-card-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px dashed var(--study-border-strong);
+  border-radius: 14px;
+  color: var(--study-text-soft);
+  font-weight: 600;
+}
+.notes-card-quiet img { width: 18px; height: 18px; }
+/* A card's furigana is drawn as its section draws it, not as the page's own. */
+.notes-blocks .notes-editor-text .notes-card ruby { color: inherit; font-size: inherit; line-height: inherit; }
+.notes-blocks .notes-editor-text .notes-card rt { font-size: .45em; }
+.notes-card.is-broken { cursor: default; }
+.notes-card.is-broken .notes-card-quiet { color: var(--study-muted); text-decoration: line-through; }
+.notes-card.is-broken .notes-card-quiet img { opacity: .5; filter: grayscale(1); }
+
+/* ---- The "@" menu: section icons on the tiles, and the wait while it loads ---- */
+
+.notes-slash-mark.is-icon img { width: 18px; height: 18px; }
+.notes-slash-wait { margin: 0; padding: 14px 12px; color: var(--study-muted); font-size: 13.5px; }
+
+/* "Notes" inside the sections: a Settings button with the Notes icon, in a
+   Grammar lesson's top bar, a kanji's entry, a Vocab card's answer side and
+   a book's header. As tall as the buttons beside it. Notes is closed while
+   a test runs, so the buttons are hidden then. */
+.button.notes-section-button { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.notes-section-button img { width: 18px; height: 18px; flex: 0 0 auto; }
+html.is-exam-guarded .button.notes-section-button,
+html.is-notes-locked .button.notes-section-button { display: none; }
+.grammar-lesson-actions { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
+.grammar-lesson-actions .button.notes-section-button { min-height: 36px; }
+.reading-header-actions .button.notes-section-button { min-height: 34px; }
+.vh-card-notes { margin-top: 6px; display: flex; justify-content: center; }
+
+/* ---- The Grammar log page's list of patterns ---- */
+
+.notes-glog-list { margin: 22px 0 0; }
+.notes-glog-item + .notes-glog-item { border-top: 1px solid var(--study-border); }
+.notes-glog-row {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.notes-glog-row:hover strong,
+.notes-glog-row:focus-visible strong { color: var(--study-primary-strong); }
+.notes-glog-row .notes-trash-copy { flex: 1 1 auto; }
+.notes-glog-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-glog-tag { flex: 0 0 auto; margin-left: auto; }
+.notes-glog-none { margin-top: 18px; }
+
+/* ---- A page inside this one: its icon and title, like a page-list row ---- */
+
+.notes-blocks .notes-editor-text .notes-page-link {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 34px;
+  margin: 2px 0 2px -9px;
+  padding: 4px 10px 4px 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--study-text);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+
+.notes-page-link-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--study-border-strong);
+  text-underline-offset: 4px;
+}
+
+.notes-page-link-name.is-untitled { color: var(--study-muted); }
+.notes-blocks .notes-editor-text .notes-page-link:hover { border-color: var(--study-primary); }
+.notes-blocks .notes-editor-text .notes-page-link.ProseMirror-selectednode {
+  border-color: var(--study-primary);
+  background: var(--study-primary-soft);
+}
+
+.notes-blocks .notes-editor-text .notes-page-link.is-broken { color: var(--study-muted); cursor: default; }
+.notes-blocks .notes-editor-text .notes-page-link.is-broken .notes-page-link-name { text-decoration: line-through; }
+
+/* ---- The learner's own pictures ---- */
+
+.notes-blocks .notes-editor-text .notes-picture {
+  margin: 10px 0;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  user-select: none;
+}
+
+.notes-picture-frame {
+  position: relative;
+  max-width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--study-card-top);
+}
+
+.notes-picture-img {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+.notes-blocks .notes-editor-text .notes-picture.ProseMirror-selectednode { outline: none; }
+.notes-picture.ProseMirror-selectednode .notes-picture-frame { outline: 2px solid var(--study-primary); outline-offset: 2px; }
+
+/* A picture whose file is gone. */
+.notes-picture-gone { display: none; }
+.notes-picture.is-broken .notes-picture-img { display: none; }
+.notes-picture.is-broken .notes-picture-gone {
+  min-width: 260px;
+  min-height: 72px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  border: 1px dashed var(--study-border);
+  border-radius: 10px;
+  color: var(--study-muted);
+  font-size: 14px;
+}
+
+.notes-picture-caption {
+  width: min(100%, 560px);
+  min-height: 26px;
+  padding: 2px 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--study-text-soft);
+  font: inherit;
+  font-size: 14px;
+}
+
+.notes-picture-caption::placeholder { color: var(--study-muted); opacity: 0; }
+.notes-picture:hover .notes-picture-caption::placeholder,
+.notes-picture-caption:focus::placeholder { opacity: 1; }
+.notes-picture-caption:focus-visible { box-shadow: 0 1px 0 var(--study-primary); }
+
+/* ---- The journal ---- */
+
+/* A day's icon is its weekday's kanji, and isn't a button. */
+.notes-icon-button.is-fixed,
+.notes-icon-button.is-fixed:hover { border-color: transparent; background: none; cursor: default; }
+.notes-icon-button.is-fixed::after { display: none; }
+
+.notes-journal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.notes-journal-nav { display: flex; align-items: center; gap: 8px; }
+.notes-journal-nav .calendar-month-arrow { display: inline-grid; place-items: center; cursor: pointer; }
+.notes-journal-nav .calendar-month-arrow:disabled,
+.notes-journal-nav .calendar-month-arrow:disabled:hover {
+  border-color: var(--border);
+  color: var(--text-soft);
+  background: var(--surface);
+  opacity: .45;
+  cursor: default;
+}
+
+.notes-prop dd.notes-journal-study { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 22px; color: var(--study-text-soft); }
+.notes-journal-study > span { display: inline-flex; align-items: center; gap: 5px; }
+.notes-journal-study img { width: 18px; height: 18px; flex: 0 0 auto; }
+.notes-journal-study i { color: var(--study-border-strong); font-style: normal; }
+
+.notes-journal-kept { margin: 2px 0 0; color: var(--study-muted); font-size: 13.5px; }
+
+.notes-doc.notes-journal.is-month { width: min(880px, calc(100% - 80px)); }
+.notes-journal-month-title { margin: 4px 0 6px; font-size: 26px; font-weight: 700; }
+.notes-journal-grid,
+.notes-journal-weekdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.notes-journal-weekdays { margin: 10px 0 6px; }
+.notes-journal-weekdays span {
+  color: var(--study-muted);
+  font-size: 10.5px;
+  font-weight: 750;
+  letter-spacing: .06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.notes-journal-grid { margin-bottom: 40px; }
+
+/* A day with a page is a whole tinted tile, never a dot. */
+.notes-journal-day {
+  min-width: 0;
+  min-height: 96px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border: 1px solid var(--study-border);
+  border-radius: 12px;
+  background: var(--study-card);
+  color: var(--study-text);
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+}
+button.notes-journal-day { cursor: pointer; }
+button.notes-journal-day:hover,
+button.notes-journal-day:focus-visible { border-color: var(--study-primary); }
+.notes-journal-day.is-page { border-color: transparent; background: var(--study-primary-soft); }
+button.notes-journal-day.is-page:hover,
+button.notes-journal-day.is-page:focus-visible { border-color: var(--study-primary); }
+.notes-journal-day.is-today { border-color: transparent; box-shadow: inset 0 0 0 2px var(--study-primary); }
+.notes-journal-day.is-future { color: var(--study-muted); }
+.notes-journal-day.is-out { border-color: transparent; background: none; color: var(--study-muted); opacity: .6; }
+.notes-journal-number { font-size: 13px; font-weight: 700; }
+.notes-journal-snippet {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  color: var(--study-text-soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Study plans ---- */
+
+.notes-doc.is-plan { width: min(880px, calc(100% - 80px)); }
+
+.notes-plan-progress { display: flex; align-items: center; gap: 12px; }
+.notes-plan-progress .grammar-progress { width: 180px; flex: 0 0 auto; }
+
+.notes-plan-exam-button {
+  margin: -3px -7px;
+  padding: 3px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.notes-plan-exam-button:hover,
+.notes-plan-exam-button:focus-visible { border-color: var(--study-primary); background: var(--study-primary-soft); }
+.notes-plan-exam-button[aria-disabled="true"] { cursor: default; }
+.notes-plan-exam-button[aria-disabled="true"]:hover { border-color: transparent; background: none; }
+
+.notes-plan-input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--study-primary);
+  border-radius: 8px;
+  color: var(--study-text);
+  background: var(--study-card);
+  font: inherit;
+  outline: none;
+}
+.notes-plan-input::placeholder { color: var(--study-muted); }
+.notes-plan-input.is-date { width: 160px; color-scheme: light; }
+:root[data-theme="dark"] .notes-plan-input.is-date { color-scheme: dark; }
+
+.notes-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 10px; }
+.notes-plan-fill[aria-disabled="true"] { cursor: default; opacity: .6; }
+
+/* The table: a kh-card-like box, Skoura's muted capital headings. */
+.notes-plan-table {
+  width: 100%;
+  border: 1px solid var(--study-border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--study-card);
+  font-size: 14.5px;
+  table-layout: fixed;
+}
+.notes-plan-th {
+  height: 40px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--study-border);
+  color: var(--study-muted);
+  background: var(--study-card-top);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.notes-plan-th.is-section { width: 24%; }
+.notes-plan-th.is-due { width: 15%; }
+.notes-plan-th.is-status { width: 15%; }
+.notes-plan-th.is-more { width: 48px; }
+.notes-plan-sort {
+  margin: 0 -8px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.notes-plan-sort:hover,
+.notes-plan-sort:focus-visible { border-color: var(--study-primary); background: var(--study-primary-soft); color: var(--study-text); }
+.notes-plan-sort.is-on { color: var(--study-text); }
+.notes-plan-sort .notes-line { width: 14px; height: 14px; }
+.notes-plan-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.notes-plan-td { height: 52px; padding: 0 6px; border-bottom: 1px solid var(--study-border); }
+.notes-plan-row:last-child .notes-plan-td { border-bottom: 0; }
+.notes-plan-row:hover .notes-plan-td { background: var(--study-primary-soft); }
+
+/* Each cell is one button: a 2 px blue ring when it has the keyboard. */
+.notes-plan-cell {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.notes-plan-cell:focus-visible { outline: 2px solid var(--study-primary); outline-offset: -2px; }
+.notes-plan-cell.is-editing { cursor: default; }
+.notes-plan-cell[aria-disabled="true"] { cursor: default; }
+.notes-plan-cell.is-task { font-weight: 600; }
+.notes-plan-cell.is-due { white-space: nowrap; }
+.notes-plan-cell.is-late { color: #b4433a; }
+:root[data-theme="dark"] .notes-plan-cell.is-late { color: #f09a8f; }
+.notes-plan-cell.is-more { width: 34px; justify-content: center; padding: 0; color: var(--study-muted); opacity: 0; }
+.notes-plan-row:hover .notes-plan-cell.is-more,
+.notes-plan-cell.is-more:focus-visible { opacity: 1; }
+
+.notes-plan-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-plan-text.is-empty { color: var(--study-muted); font-weight: 500; }
+.notes-plan-row.is-done .notes-plan-text { color: var(--study-muted); font-weight: 500; text-decoration: line-through; }
+
+.notes-plan-tick {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--study-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.notes-plan-tick:hover { border-color: var(--study-primary); }
+.notes-plan-tick.is-on { border-color: var(--study-primary); color: var(--study-primary-contrast); background: var(--study-primary); }
+.notes-plan-tick .notes-line { width: 13px; height: 13px; stroke-width: 3; }
+
+.notes-plan-section { min-width: 0; display: inline-flex; align-items: center; gap: 8px; }
+.notes-plan-section img { width: 22px; height: 22px; flex: 0 0 auto; }
+.notes-plan-section.is-empty,
+.notes-plan-empty { color: var(--study-muted); }
+.notes-plan-todo { padding: 3px 10px; color: var(--study-muted); font-size: 12px; font-weight: 600; }
+.notes-plan-menu-icon { width: 18px; height: 18px; }
+
+.notes-plan-none { margin: 12px 2px 0; color: var(--study-text-soft); font-size: 14px; }
+
+.notes-plan-add {
+  margin: 10px 0 40px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--study-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.notes-plan-add:hover,
+.notes-plan-add:focus-visible { border-color: var(--study-primary); background: var(--study-primary-soft); color: var(--study-text); }
+.notes-plan-add .notes-line { width: 16px; height: 16px; }
+
+/* The Study plans place: one row per plan. */
+.notes-plan-list { margin: 8px 0 0; padding: 4px 16px; gap: 0; list-style: none; }
+.notes-plan-list li + li { border-top: 1px solid var(--study-border); }
+.notes-plan-list-row {
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.notes-plan-list-row:hover strong,
+.notes-plan-list-row:focus-visible strong { text-decoration: underline; }
+.notes-plan-list-copy { min-width: 0; display: grid; gap: 1px; }
+.notes-plan-list-copy strong { font-size: 15px; }
+.notes-plan-list-copy small { color: var(--study-text-soft); font-size: 13px; }
+.notes-place-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 0 12px; }
+.notes-place-title-row .notes-title { margin: 0; min-width: 0; }
+.notes-plan-new { flex: 0 0 auto; }
+
+/* The board: three sand columns of small white cards. */
+.notes-board { margin-bottom: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.notes-board-col { padding: 10px; display: grid; gap: 8px; border-radius: 16px; background: var(--study-sand); }
+.notes-board-head {
+  margin: 0;
+  padding: 2px 6px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--study-sand-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.notes-board-list { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.notes-board-list:empty { display: none; }
+.notes-board-card {
+  position: relative;
+  border: 1px solid var(--study-border);
+  border-radius: 12px;
+  background: var(--study-card);
+}
+.notes-board-card:hover,
+.notes-board-card:focus-within { border-color: var(--study-primary); }
+.notes-board-card.is-editing { padding: 8px; }
+.notes-board-face {
+  width: 100%;
+  padding: 11px 12px;
+  display: grid;
+  gap: 8px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.notes-board-face:focus-visible { outline: 2px solid var(--study-primary); outline-offset: -2px; }
+.notes-board-task { padding-right: 22px; display: flex; align-items: flex-start; gap: 10px; font-weight: 600; }
+.notes-board-task .notes-plan-text { white-space: normal; overflow-wrap: anywhere; }
+.notes-board-card.is-done .notes-plan-text { color: var(--study-muted); font-weight: 500; text-decoration: line-through; }
+.notes-board-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--study-muted); font-size: 12.5px; }
+.notes-board-meta .notes-plan-section { gap: 6px; }
+.notes-board-meta .notes-plan-section img { width: 18px; height: 18px; }
+.notes-board-due { flex: 0 0 auto; }
+.notes-board-due.is-late { color: #b4433a; }
+:root[data-theme="dark"] .notes-board-due.is-late { color: #f09a8f; }
+.notes-board-more {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--study-card);
+  color: var(--study-muted);
+  cursor: pointer;
+  opacity: 0;
+}
+.notes-board-card:hover .notes-board-more,
+.notes-board-card:focus-within .notes-board-more { opacity: 1; }
+.notes-board-more:hover { border-color: var(--study-primary); background: var(--study-primary-soft); color: var(--study-text); }
+.notes-board-more .notes-line { width: 16px; height: 16px; }
+.notes-board-add { margin: 0; color: var(--study-sand-text); justify-self: start; }
+
+/* The calendar: the journal's month, a chip for each task due that day. */
+.notes-plan-cal-head { margin-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.notes-plan-cal-title { margin: 0; font-size: 20px; font-weight: 700; }
+.notes-plan-day { min-height: 104px; align-content: start; gap: 5px; }
+.notes-plan-day.is-page { background: var(--study-primary-soft); }
+.notes-plan-chip {
+  max-width: 100%;
+  padding: 2px 7px 2px 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  overflow: hidden;
+  border: 1px solid var(--study-border);
+  border-radius: 8px;
+  background: var(--study-card);
+  color: var(--study-text);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.notes-plan-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.notes-plan-chip img { width: 16px; height: 16px; flex: 0 0 auto; }
+.notes-plan-chip:hover,
+.notes-plan-chip:focus-visible { border-color: var(--study-primary); }
+.notes-plan-chip:focus-visible { outline: 2px solid var(--study-primary); outline-offset: 1px; }
+.notes-plan-chip.is-done { color: var(--study-muted); text-decoration: line-through; }
+.notes-plan-chip-more { color: var(--study-text-soft); font-size: 11.5px; font-weight: 600; }
+.notes-plan-undated { margin: -24px 0 40px; color: var(--study-text-soft); font-size: 14px; }
+
+/* Fill from my progress: one row per suggestion, ticked. */
+.notes-fill .settings-sheet-head h2 { margin: 0; }
+.notes-fill-why { margin-top: -6px; }
+/* The scroll bar keeps a 12 px gap from the rows' lines, in the sheet's
+   right padding, so it never sits on them. */
+.notes-fill-list { min-height: 0; margin-right: -17px; padding-right: 12px; display: grid; align-content: start; overflow-y: auto; }
+.notes-fill-row:first-child { border-top: 1px solid var(--study-border); }
+.notes-fill-row {
+  position: relative;
+  padding: 10px 2px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--study-border);
+  cursor: pointer;
+}
+.notes-fill-check { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.notes-fill-check:focus-visible + .notes-plan-tick { outline: 2px solid var(--study-primary); outline-offset: 2px; }
+.notes-fill-row:hover .notes-plan-tick { border-color: var(--study-primary); }
+.notes-fill-icon { width: 24px; height: 24px; flex: 0 0 auto; }
+.notes-fill-copy { min-width: 0; display: grid; gap: 1px; line-height: 1.35; }
+.notes-fill-copy strong { font-size: 14px; }
+.notes-fill-copy small { color: var(--study-muted); font-size: 12.5px; }
+.notes-fill-due { margin-left: auto; padding-right: 4px; flex: 0 0 auto; color: var(--study-text-soft); font-size: 12.5px; font-style: normal; white-space: nowrap; }
+.notes-fill-add:disabled { cursor: default; opacity: .6; }
+
+/* A narrow page (Notes' own window at its smallest): the switch and "Fill
+   from my progress" take a line each if they must, a section shows only its
+   picture (its name stays for screen readers), and dates keep to one line. */
+@container (max-width: 520px) {
+  .notes-plan-head { flex-wrap: wrap; }
+  .notes-plan-head .kh-segmented { flex-wrap: nowrap; }
+  .notes-plan-th.is-section { width: 42px; }
+  .notes-plan-th.is-section .notes-plan-th-text,
+  .notes-plan-cell.is-section .notes-plan-section > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .notes-plan-th.is-due { width: 66px; }
+  .notes-plan-th.is-status { width: 80px; }
+  .notes-plan-th.is-more { width: 36px; }
+  .notes-plan-th { padding: 0 8px; }
+  .notes-plan-td { padding: 0 2px; }
+  .notes-plan-cell { padding: 0 6px; gap: 10px; }
+  /* The board's columns stand one under another. */
+  .notes-board { grid-template-columns: minmax(0, 1fr); }
+  /* A task's name takes two lines before it is cut short. */
+  .notes-plan-cell.is-task .notes-plan-text { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.3; }
+}

@@ -57,8 +57,17 @@
     if (typeof root.updateVocabHomeScrollbar === "function") requestAnimationFrame(root.updateVocabHomeScrollbar);
   }
 
+  // Whether the page is at the top, kept as it scrolls, so going back to
+  // the top after a page is drawn doesn't make the browser lay it out at
+  // once to find out (65 ms on a first visit with a long history).
+  let atTop = true;
+  elements.vocabHomeScroll.addEventListener("scroll", () => {
+    atTop = elements.vocabHomeScroll.scrollTop === 0;
+  }, { passive: true });
+
   function scrollToTop() {
-    elements.vocabHomeScroll.scrollTop = 0;
+    if (!atTop) elements.vocabHomeScroll.scrollTop = 0;
+    atTop = true;
   }
 
 
@@ -80,33 +89,15 @@
   const cardIds = Object.freeze(deckWords.filter((id) => deckCards?.cardFor(id)));
   const number = (value) => value.toLocaleString("en-GB");
 
-  // The cog's settings, kept with the deck: new words a day, the most
-  // reviews a day, the desired retention, whether a card says its word
-  // when the answer shows, and the font of the word and sentence on cards. Defaults follow the guide: 10 new a day, reviews
-  // never hidden, 90% retention.
-  const SETTING_CHOICES = Object.freeze({
-    newPerDay: [0, 5, 10, 15, 20, 30, 50],
-    maxReviews: [50, 100, 200, 500, 9999],
-    retention: [0.8, 0.85, 0.9, 0.95],
-    cardFont: ["rounded", "gothic", "ud", "mincho", "textbook"]
-  });
-  const DEFAULT_SETTINGS = Object.freeze({ newPerDay: 10, maxReviews: 9999, retention: 0.9, autoplay: true, cardFont: "rounded" });
-  function deckSettings() {
-    const saved = loadJson(VOCAB_DECK_SETTINGS_KEY, null) || {};
-    const pick = (key) => SETTING_CHOICES[key].includes(Number(saved[key])) ? Number(saved[key]) : DEFAULT_SETTINGS[key];
-    const pickText = (key) => SETTING_CHOICES[key].includes(saved[key]) ? saved[key] : DEFAULT_SETTINGS[key];
-    return {
-      newPerDay: pick("newPerDay"),
-      maxReviews: pick("maxReviews"),
-      retention: pick("retention"),
-      autoplay: typeof saved.autoplay === "boolean" ? saved.autoplay : DEFAULT_SETTINGS.autoplay,
-      cardFont: pickText("cardFont")
-    };
-  }
+  // The cog's settings, kept with the deck (VocabSrs.deckSettings: Today
+  // reads them too).
+  const deckSettings = () => srs.deckSettings(loadJson(VOCAB_DECK_SETTINGS_KEY, null));
   const srsOptions = () => ({ desiredRetention: deckSettings().retention });
   const limits = () => { const settings = deckSettings(); return { newPerDay: settings.newPerDay, maxReviews: settings.maxReviews }; };
-  const loadStore = () => srs.normalise(loadJson(VOCAB_SRS_KEY, null));
-  const saveStore = (store) => saveJson(VOCAB_SRS_KEY, store);
+  // Kept in memory (persistence.js readRecord): a rating changes the kept
+  // record, and its text is written once with the next save.
+  const loadStore = () => readRecord(VOCAB_SRS_KEY, srs.normalise);
+  const saveStore = (store) => writeRecord(VOCAB_SRS_KEY, store);
 
   // A word is seen once it has been studied in the deck (it has a card), and
   // known once it has graduated to reviews (or was known before the deck).
@@ -671,6 +662,14 @@
       caption.append(outLink("Image source", card.imageSource), make("span", "vh-deck-dot", "·"), outLink("Learn more", card.learnMore));
       figure.append(caption);
       answer.append(figure);
+      // The learner's page about this word in Notes.
+      const notes = root.notesSectionButton?.({ type: "word", id: word.id, label: word.expression }, { tooltip: "Open this word's page in Notes" });
+      if (notes) {
+        notes.id = "vocabStudyNotes";
+        const row = make("div", "vh-card-notes");
+        row.append(notes);
+        answer.append(row);
+      }
       face.append(answer);
     } else {
       face.append(make("p", "vh-card-hint", "Recall the reading and the meaning. The sentence gives you context."));
@@ -707,7 +706,8 @@
   // joins it the first time it's studied in Skoura N5; ✓ marks one that's
   // known (it has graduated to reviews).
   const DICTIONARY_PAGE = 30;
-  const dictionary = { query: "", category: "all", show: "everything", limit: DICTIONARY_PAGE };
+  // waiting: the word a note's link asked for, while it isn't learned yet.
+  const dictionary = { query: "", category: "all", show: "everything", limit: DICTIONARY_PAGE, waiting: null };
 
   function makeDictionaryWord({ id, unitRow }) {
     const word = course.wordById(id);
@@ -819,7 +819,13 @@
     const grid = make("div", "grammar-library-points");
     if (!words.length) {
       const empty = make("div", "grammar-library-empty");
-      if (!learned.length) {
+      if (dictionary.waiting && !learned.some((entry) => entry.id === dictionary.waiting.id)) {
+        const written = make("span", "", dictionary.waiting.expression);
+        written.lang = "ja";
+        const title = make("strong", "", "");
+        title.append(written, " isn't in your dictionary yet");
+        empty.append(title, make("p", "", "It joins the first time you study it in Skoura N5."));
+      } else if (!learned.length) {
         empty.append(make("strong", "", "Your dictionary fills up as you learn"),
           make("p", "", "Words you learn appear here, ready to look up."));
       } else {
@@ -843,6 +849,7 @@
 
     input.addEventListener("input", () => {
       dictionary.query = input.value;
+      dictionary.waiting = null;
       dictionary.limit = DICTIONARY_PAGE;
       const position = input.selectionStart;
       renderDictionary();
@@ -850,6 +857,20 @@
       next.focus();
       next.setSelectionRange(position, position);
     });
+  }
+
+  // A word, as a note's link opens it: the Dictionary searched for it, its
+  // card scrolled to. A word not studied yet isn't in the Dictionary, and
+  // the page says so.
+  function openWord(id) {
+    const word = course.wordById(id);
+    if (!word) return false;
+    Object.assign(dictionary, { query: word.expression, category: "all", show: "everything", limit: DICTIONARY_PAGE, waiting: word });
+    setVocabMode("dictionary");
+    const card = dictionaryPage.querySelector(`[data-word-id="${CSS.escape(word.id)}"]`);
+    card?.scrollIntoView({ block: "center" });
+    if (card) atTop = false;
+    return Boolean(card);
   }
 
   // ---- Navigation ---------------------------------------------------------------
@@ -870,6 +891,7 @@
   registerRendererController("vocab-home", {
     elements: ownRendererElements({ prefixes: ["vocabHome"], names: ["vocabDecksPage", "vocabDictionaryPage"] }),
     show,
+    openWord,
     // Today's New, Learning and Due counts with the learner's limits, for
     // Profile's Overview.
     todayCounts: () => deckToday().counts

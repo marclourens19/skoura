@@ -44,6 +44,9 @@ module.exports = {
   },
   files: [
     "src/**/*",
+    // Grammar's lessons as written: Skoura loads the checked copy built from
+    // them (scripts/build-grammar-lessons.js).
+    "!src/shared/grammar-lessons-data.js",
     "package.json",
     "LICENSE",
     "docs/SECURITY.md",

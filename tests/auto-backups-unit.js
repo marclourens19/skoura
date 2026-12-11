@@ -137,16 +137,18 @@ async function run() {
     await fs.rm(root, { recursive: true, force: true });
   }
 
-  // main.js: the copy is taken inside the save queue before the file is
-  // written, "Delete all local data" removes the folder, and the page reaches
-  // the backups only through trusted IPC.
+  // main.js: the copy is made from the study records as they stand, inside
+  // their save queue before a save writes (study-data-store-unit.js checks
+  // the store's side), "Delete all local data" removes the folder, and the
+  // page reaches the backups only through trusted IPC.
   const main = (await fs.readFile(path.join(__dirname, "../src/main/main.js"), "utf8")).replace(/\r\n/g, "\n");
-  const writer = main.slice(main.indexOf("const dataFileWriter = createSnapshotWriter("), main.indexOf("function restoreDurableData"));
-  assert.ok(writer.includes("await autoBackups.takeDailyBackup()"), "the save queue takes the daily backup");
-  assert.ok(writer.indexOf("takeDailyBackup") < writer.indexOf("writeAtomicJsonFile"), "the backup is taken before the file is written");
+  const wiring = main.slice(main.indexOf("const autoBackups = createAutoBackups("), main.indexOf("// The learner's notebook"));
+  assert.ok(wiring.includes("readCurrent: () => studyData.snapshotText()"), "the copy is made from the study records");
+  assert.ok(/studyData\.setBeforeWrite\(async \(\) => \{\n\s+const backup = await autoBackups\.takeDailyBackup\(\)/.test(wiring), "the save queue takes the daily backup");
   const clearAll = main.slice(main.indexOf("async function clearAllLocalData()"), main.indexOf("function requestAnkiStore"));
   assert.ok(clearAll.includes("autoBackups.removeAll()"), "Delete all local data removes the backups");
-  assert.ok(clearAll.indexOf("dataFileWriter.pause()") < clearAll.indexOf("autoBackups.removeAll()"), "saving is paused before the backups are removed");
+  assert.ok(clearAll.includes("studyData.removeAll()"), "and the study records");
+  assert.ok(clearAll.indexOf("studyData.pause()") < clearAll.indexOf("autoBackups.removeAll()"), "saving is paused before the backups are removed");
   for (const channel of ["auto-backups-list", "auto-backup-read"]) {
     assert.ok(main.includes(`handleTrusted("${channel}"`), `${channel} goes through handleTrusted`);
     assert.ok(!main.includes(`ipcMain.handle("${channel}"`), `${channel} is never an untrusted handler`);

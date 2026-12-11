@@ -188,10 +188,10 @@ app.whenReady().then(async () => {
   const dictionary = await js(`(()=>{const d=document.querySelector("#vocabDictionaryPage");return {words:d.querySelectorAll(".vh-dictionary-word").length,total:d.querySelector(".grammar-library-total strong")?.textContent,tags:d.querySelectorAll(".grammar-library-point-where").length,known:d.querySelectorAll(".grammar-library-point-logged").length}})()`);
   check(dictionary.words === 10 && dictionary.total === "10" && dictionary.tags === 0, `the Dictionary holds the 10 studied words, untagged (${JSON.stringify(dictionary)})`);
   check(dictionary.known === 0, `no ✓ after one day: Known takes ${60} days between reviews (${dictionary.known})`);
-  const colours = await js(`(()=>{const cards=JSON.parse(localStorage.getItem(VOCAB_SRS_KEY)).cards;return [...document.querySelectorAll(".vh-dictionary-word")].every(c=>c.dataset.stage===VocabSrs.stageOf(cards[c.dataset.wordId])&&c.querySelector(".grammar-library-point-side").dataset.colour===({learning:"terracotta",young:"teal",mature:"green",known:"plum"})[c.dataset.stage])})()`);
+  const colours = await js(`(()=>{const cards=loadJson(VOCAB_SRS_KEY, null).cards;return [...document.querySelectorAll(".vh-dictionary-word")].every(c=>c.dataset.stage===VocabSrs.stageOf(cards[c.dataset.wordId])&&c.querySelector(".grammar-library-point-side").dataset.colour===({learning:"terracotta",young:"teal",mature:"green",known:"plum"})[c.dataset.stage])})()`);
   check(colours, "each Dictionary card is in its stage's colour");
   // A word made known (60+ days) turns purple, gets ✓ and shows under Known.
-  await js(`(()=>{const store=JSON.parse(localStorage.getItem(VOCAB_SRS_KEY));store.cards[${JSON.stringify(first)}]={...store.cards[${JSON.stringify(first)}],state:"review",interval:75};saveJson(VOCAB_SRS_KEY,store);setVocabMode("word-practice");setVocabMode("dictionary");return true})()`);
+  await js(`(()=>{const store=loadJson(VOCAB_SRS_KEY, null);store.cards[${JSON.stringify(first)}]={...store.cards[${JSON.stringify(first)}],state:"review",interval:75};saveJson(VOCAB_SRS_KEY,store);setVocabMode("word-practice");setVocabMode("dictionary");return true})()`);
   await capture("dictionary");
   await js(`(()=>{const s=document.querySelector("#vocabDictionarySearch");s.value=VocabCourse.wordById(${JSON.stringify(first)}).meanings[0];s.dispatchEvent(new Event("input",{bubbles:true}));return true})()`);
   check(await js(`[...document.querySelectorAll(".vh-dictionary-word")].some(c=>c.dataset.wordId===${JSON.stringify(first)})`), "search finds a studied word by its meaning");
@@ -249,26 +249,26 @@ app.whenReady().then(async () => {
   const dayOne = await studyAll("3");
   await js(`(()=>{setVocabMode("dictionary");setVocabMode("decks");return true})()`);
   const afterDayOne = await home();
-  const dayOneCards = await js(`Object.values(JSON.parse(localStorage.getItem(VOCAB_SRS_KEY)).cards).map(c=>c.state+":"+c.interval)`);
+  const dayOneCards = await js(`Object.values(loadJson(VOCAB_SRS_KEY, null).cards).map(c=>c.state+":"+c.interval)`);
   check(dayOne === 20 && dayOneCards.length === 10 && dayOneCards.every((card) => card.startsWith("review:")), `day 1: 10 new cards, two Goods each (into the 10m step, then graduate), all in review (${dayOne} answers; ${dayOneCards.join()})`);
   check(afterDayOne.counts === "0/0/0" && afterDayOne.studied === "10", `day 1 done: nothing left today, 10 words studied (${JSON.stringify(afterDayOne)})`);
   await capture("day-1-done");
 
   // The day the first reviews fall due: they open, with 10 new.
-  await js(`(()=>{const first=Math.min(...Object.values(JSON.parse(localStorage.getItem(VOCAB_SRS_KEY)).cards).map(c=>c.due));window.__offset+=first-Date.now()+60*60*1000;return true})()`);
+  await js(`(()=>{const first=Math.min(...Object.values(loadJson(VOCAB_SRS_KEY, null).cards).map(c=>c.due));window.__offset+=first-Date.now()+60*60*1000;return true})()`);
   await js(`(()=>{setVocabMode("dictionary");setVocabMode("decks");return true})()`);
-  const dueTomorrow = await js(`(()=>{const day=VocabSrs.dayNumber(Date.now());return Object.values(JSON.parse(localStorage.getItem(VOCAB_SRS_KEY)).cards).filter(c=>VocabSrs.dayNumber(c.due)<=day).length})()`);
+  const dueTomorrow = await js(`(()=>{const day=VocabSrs.dayNumber(Date.now());return Object.values(loadJson(VOCAB_SRS_KEY, null).cards).filter(c=>VocabSrs.dayNumber(c.due)<=day).length})()`);
   const dayTwoHome = await home();
   check(dayTwoHome.counts === `10/0/${dueTomorrow}`, `review day: 10 new and the ${dueTomorrow} reviews that came due (${dayTwoHome.counts})`);
   check(await js(`[...document.querySelectorAll(".vh-studied .kh-forecast-row")].slice(1).some(row=>row.querySelector(".kh-forecast-count")?.textContent==="10")`), "Words studied still shows day 1's 10");
   await capture("day-2-home");
   const dayTwo = await studyAll("3");
-  const dayTwoLog = await js(`(()=>{const day=VocabSrs.dayNumber(Date.now());return JSON.parse(localStorage.getItem(VOCAB_SRS_KEY)).log.filter(e=>VocabSrs.dayNumber(e.at)===day).map(e=>e.from)})()`);
+  const dayTwoLog = await js(`(()=>{const day=VocabSrs.dayNumber(Date.now());return loadJson(VOCAB_SRS_KEY, null).log.filter(e=>VocabSrs.dayNumber(e.at)===day).map(e=>e.from)})()`);
   check(dueTomorrow > 0 && dayTwoLog.filter((from) => from === "review").length === dueTomorrow && dayTwoLog.slice(0, dueTomorrow).every((from) => from === "review") && dayTwoLog.indexOf("new") === dueTomorrow, `review day: the ${dueTomorrow} reviews come before the new cards (${dayTwo} answers)`);
   await js(`(()=>{setVocabMode("dictionary");setVocabMode("decks");return true})()`);
   const afterDayTwo = await home();
   check(afterDayTwo.counts === "0/0/0" && afterDayTwo.memory === "100%" && /On target|Above target/.test(afterDayTwo.memoryLabel), `review day done: Memory counts the reviews (${afterDayTwo.memory}, ${afterDayTwo.memoryLabel})`);
-  check(await js(`Object.values(JSON.parse(localStorage.getItem(VOCAB_SRS_KEY)).cards).filter(c=>c.reps>=4).every(c=>c.state==="review"&&c.interval>1)`), "a reviewed card moves further out");
+  check(await js(`Object.values(loadJson(VOCAB_SRS_KEY, null).cards).filter(c=>c.reps>=4).every(c=>c.state==="review"&&c.interval>1)`), "a reviewed card moves further out");
   await capture("day-2-done");
   await js("Date.now = window.__realNow; window.__offset = 0; true");
 

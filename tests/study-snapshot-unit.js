@@ -134,6 +134,58 @@ const at = (day, hour = 12) => new Date(2026, 10, day, hour).getTime();
   assert.equal(later.account.today.done, 2);
   assert.deepEqual(snapshot.dates(saved), ["2026-11-10", "2026-11-14"], "no rows are invented for the gap");
   assert.equal(snapshot.rowOn(saved, "junk"), null);
+  assert.deepEqual(snapshot.rows(snapshot.emptyRecord()), [], "no rows, nothing to list");
+}
+
+// ---- Every row in one pass ------------------------------------------------------
+// rows gives exactly what rowOn gives for each saved date, however the
+// sections were measured: some days only some sections, some at N4, some
+// only the account.
+
+{
+  let saved = snapshot.emptyRecord();
+  let seed = 3;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let day = 0; day < 400; day += 1) {
+    if (random() < 0.3) continue;
+    const dateKey = new Date(Date.UTC(2026, 0, 1) + day * 86400000).toISOString().slice(0, 10);
+    const levels = {};
+    if (random() < 0.7) levels.N5 = { kana: { mastered: day % 50, seen: day }, ...(random() < 0.5 ? { grammar: { secure: day % 9 } } : {}) };
+    if (random() < 0.2) levels.N4 = { vocab: { met: day, strong: day % 7 } };
+    if (random() < 0.3) levels.N5 = { ...(levels.N5 || {}), kanji: { known: day % 30, levelReached: 2, stages: [1, 2, 3] } };
+    const account = random() < 0.5 ? { today: { planned: 3, done: day % 4 } } : {};
+    saved = snapshot.record(saved, { dateKey, now: Date.UTC(2026, 0, 1) + day * 86400000 + 3600000, measured: { levels, account } });
+  }
+  const listed = snapshot.rows(saved);
+  const dates = snapshot.dates(saved);
+  assert.ok(dates.length > 200, "the test saved many days");
+  assert.deepEqual(listed.map((entry) => entry.dateKey), dates, "one row for each saved date, oldest first");
+  listed.forEach((entry) => assert.deepEqual(entry.row, snapshot.rowOn(saved, entry.dateKey), `${entry.dateKey} reads as rowOn reads it`));
+  listed[0].row.levels.N5 && (listed[0].row.levels.N5.kana = null);
+  assert.deepEqual(listed[1].row, snapshot.rowOn(saved, listed[1].dateKey), "rows don't share their objects");
+}
+
+// ---- A record read again ---------------------------------------------------------
+// A record this file made isn't checked again field by field, so reading it
+// again must give the same record, and writing a day must leave the record
+// passed in exactly as it was.
+{
+  const raw = { version: 1, days: {
+    "2026-11-10": { levels: { N5: { kana: { mastered: 5, junk: 1 } } }, account: { today: { planned: 2, done: 1 } } },
+    "not-a-date": { levels: { N5: { kana: { mastered: 1 } } } }
+  } };
+  const once = snapshot.normalise(raw);
+  assert.deepEqual(snapshot.normalise(once), once, "normalising a normalised record changes nothing");
+  assert.notEqual(snapshot.normalise(once), once, "it is still a new record");
+  const before = JSON.stringify(once);
+  const next = snapshot.record(once, { dateKey: "2026-11-10", now: at(10, 18), measured: { levels: { N5: { vocab: { met: 3 } } }, account: { today: { done: 2 } } } });
+  assert.equal(JSON.stringify(once), before, "writing a day leaves the record passed in as it was");
+  assert.equal(next.days["2026-11-10"].levels.N5.vocab.met, 3);
+  assert.equal(next.days["2026-11-10"].levels.N5.kana.mastered, 5, "the rest of the day is kept");
+  assert.equal(next.days["2026-11-10"].account.today.done, 2);
+  const later = snapshot.record(next, { dateKey: "2026-11-11", now: at(11), measured: { levels: { N5: { kana: { mastered: 6 } } } } });
+  assert.deepEqual(Object.keys(next.days), ["2026-11-10"], "a new day is added to a new record only");
+  assert.deepEqual(Object.keys(later.days), ["2026-11-10", "2026-11-11"]);
 }
 
 // ---- Old rows are trimmed -----------------------------------------------------
